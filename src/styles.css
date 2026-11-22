@@ -1394,17 +1394,18 @@ select:focus-visible {
   pointer-events: none;
 }
 
-/* the blur fades in from the top edge, so the row has no hard line against the sky */
+/* the blur fades in from the top edge, so the row has no hard line against the sky, and runs on down behind
+   the timeline to the bottom of the screen, or it floats there with sky showing under it */
 .credits::before {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: 0 0 calc(-1 * (var(--tl-h, 120px) + 14px + var(--bottom)));
   z-index: -1;
-  background: linear-gradient(transparent, rgb(0 0 0 / 0.55));
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.55) 56px);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  mask-image: linear-gradient(transparent, #000 60%);
-  -webkit-mask-image: linear-gradient(transparent, #000 60%);
+  mask-image: linear-gradient(transparent, #000 40px);
+  -webkit-mask-image: linear-gradient(transparent, #000 40px);
 }
 
 .credits a {
