@@ -41,8 +41,7 @@ const PAL = {
   dust: '#5a3422',
 };
 type Hex = string;
-export type IrPhoto = 'pillars' | 'eagle';
-const REDDENED = '#ff5a3c';
+export type IrPhoto = 'pillars' | 'eagle' | 'north-america';
 
 const vert = /* glsl */ `
 ${LOGDEPTH_VERT_PARS}
@@ -461,6 +460,86 @@ function eagle(b: Builder, look: EagleLook) {
   blob(b, [10, 10, 10], 900, look.hot, look.hotBright, 4, star);
   // the Spire; the Pillars of Creation are their own entry, drawn in more detail
   pillar(b, [-14, -6, -3], [-13, 3, -3], 1.6, 1400, [8, 12, 3], look.rim, look.dust, look.absorb);
+}
+
+interface NorthAmericaLook {
+  // the glowing gas, faint and bright
+  gas: [Hex, Hex];
+  // the dark cloud L935 and the Gulf of Mexico: how much they hide, and their own glow
+  dust: Hex;
+  absorb: number;
+  dustGlow: number;
+  // the bright Cygnus Wall along the 'Mexico' coast
+  wall: Hex;
+}
+
+// after a picture from Kitt Peak through broad colour filters: pink hydrogen, cut by dark dust
+const NA_EYE: NorthAmericaLook = {
+  gas: ['#d83a5e', '#ff7a9e'],
+  dust: PAL.dust,
+  absorb: 0.3,
+  dustGlow: 0.02,
+  wall: '#ff9ab4',
+};
+
+// after Spitzer's picture, which stands infrared for colours: the dust glows red there, so the dark cloud
+// that draws the continent's outline all but disappears
+const NA_SPITZER: NorthAmericaLook = {
+  gas: ['#a8243a', '#f05060'],
+  dust: '#c83848',
+  absorb: 0.04,
+  dustGlow: 0.06,
+  wall: '#ffb0b4',
+};
+
+/** Two glowing clouds, NGC 7000 to the east and the Pelican to the west, with the dark cloud L935 in front. */
+function northAmerica(b: Builder, look: NorthAmericaLook) {
+  clumps(b, {
+    axes: [42, 40, 25],
+    n: 11000,
+    center: [26, 0, 0],
+    levels: [12, 6, 5],
+    bright: 0.1,
+    color: (_p, u) => mix(look.gas[1], look.gas[0], u),
+  });
+  clumps(b, {
+    axes: [18, 22, 14],
+    n: 5000,
+    center: [-42, 4, 0],
+    levels: [7, 6, 5],
+    bright: 0.16,
+    color: (_p, u) => mix(look.gas[1], look.gas[0], u),
+  });
+  // L935, lying in front between them, which is all that makes the outline of the continent
+  lane(
+    b,
+    [
+      [-12, 40, -12],
+      [-14, 15, -12],
+      [-8, -8, -12],
+      [-14, -35, -12],
+    ],
+    7,
+    2500,
+    look.absorb,
+    look.dust,
+    look.dustGlow,
+  );
+  // the Gulf of Mexico, and the Cygnus Wall below it
+  blob(b, [10, 8, 6], 900, look.dust, look.dustGlow / 2, 4, [6, -16, -10], look.absorb * 1.5);
+  lane(
+    b,
+    [
+      [4, -28, -4],
+      [14, -33, -4],
+      [24, -31, -4],
+    ],
+    4,
+    1500,
+    0,
+    look.wall,
+    0.05,
+  );
 }
 
 /** A thin bubble blown by a star's wind, brightest at its rim where we look along the wall. */
@@ -1300,56 +1379,11 @@ const MODELS: Record<string, Model> = {
   'north-america-nebula': {
     // y north, x east
     pa: 90,
-    build: (b) => {
-      // the dust in front dims blue Hβ more than red Hα, so it is redder and warmer than the pink of most
-      // emission nebulae
-      // two glowing clouds, NGC 7000 to the east and the Pelican to the west, with the dark cloud L935 lying
-      // in front between them, which is all that makes the outline of the continent
-      clumps(b, {
-        axes: [42, 40, 25],
-        n: 11000,
-        center: [26, 0, 0],
-        levels: [12, 6, 5],
-        bright: 0.1,
-        color: (_p, u) => mix(REDDENED, PAL.ha, u),
-      });
-      clumps(b, {
-        axes: [18, 22, 14],
-        n: 5000,
-        center: [-42, 4, 0],
-        levels: [7, 6, 5],
-        bright: 0.16,
-        color: (_p, u) => mix(REDDENED, PAL.ha, u),
-      });
-      lane(
-        b,
-        [
-          [-12, 40, -12],
-          [-14, 15, -12],
-          [-8, -8, -12],
-          [-14, -35, -12],
-        ],
-        7,
-        2500,
-        0.3,
-      );
-      // the Gulf of Mexico, and the bright Cygnus Wall along the 'Mexico' coast below it
-      blob(b, [10, 8, 6], 900, PAL.dust, 0.01, 4, [6, -16, -10], 0.45);
-      lane(
-        b,
-        [
-          [4, -28, -4],
-          [14, -33, -4],
-          [24, -31, -4],
-        ],
-        4,
-        1500,
-        0,
-        REDDENED,
-        0.05,
-      );
-    },
+    irPhoto: 'north-america',
+    build: (b) => northAmerica(b, NA_EYE),
+    infrared: (b) => northAmerica(b, NA_SPITZER),
   },
+
   'heart-nebula': {
     pa: 90,
     scale: 1.85,

@@ -173,6 +173,7 @@ export const en: Dict = {
   lightKind: 'Which picture',
   eyeLight: 'Rough colours to the eye',
   webbLight: "Webb's infrared colours",
+  spitzerLight: "Spitzer's infrared colours",
   photoKind: { visible: 'Visible light', infrared: 'Infrared' },
   photoPart: {
     part: 'Part only',
@@ -199,6 +200,10 @@ export const en: Dict = {
     "After ESO's picture, close to the colours the eye would see but far brighter: red from hydrogen, paler pink and lilac in the middle where oxygen glows and dust scatters the cluster's blue light.",
   eagleIrNote:
     "In the colours of Webb's picture of the Pillars, so the two match as you fly in: no picture of the whole nebula like it exists. Infrared light the eye can't see is turned into colours; the glowing gas shows blue and the dust gold. ESO's near-infrared picture on this card covers only the middle and uses colours of its own.",
+  naEyeNote:
+    'After a picture from Kitt Peak through broad colour filters, close to the colours the eye would see but far brighter: pink from hydrogen, the dark cloud in front drawing the outline of the continent.',
+  naIrNote:
+    "After Spitzer's infrared picture, which turns infrared light the eye can't see into colours. Dust that hides the gas in visible light glows red there itself, so the dark cloud that draws the continent all but disappears.",
   webbNote:
     "After Webb's infrared picture (NIRCam), which turns infrared light the eye can't see into colours, so these are not the colours you would see. Infrared gets through dust better, so the pillars look see-through; the wavy red edges at their tips are gas struck by jets from stars still forming.",
   nebulaGlow:

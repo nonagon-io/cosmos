@@ -5,6 +5,7 @@ import { dropdown } from './dropdown';
 import { esc, fmtDistance, fmtLightTime, fmtMass, fmtPeriod } from './format';
 import { t } from './i18n';
 import { M31_SYSTEM } from './scene/localgroup';
+import type { IrPhoto } from './scene/nebulae';
 import { AU_PER_LY } from './scene/stars';
 import type { Layers, Store } from './store';
 import { ScaleWheel } from './wheel';
@@ -17,7 +18,7 @@ export interface Actions {
   centerOnRegion(r: Region): void;
   centerOnEvent(e: SpaceEvent): void;
   infrared(id: string, on?: boolean): boolean | null;
-  infraredFromPhoto(id: string): 'pillars' | 'eagle' | undefined;
+  infraredFromPhoto(id: string): IrPhoto | undefined;
   canChase(): boolean;
   chase(on?: boolean): boolean;
   goToRegion(r: Region): void;
@@ -347,13 +348,17 @@ export function setupUI(store: Store, act: Actions) {
       return '';
     }
     const photo = act.infraredFromPhoto(r.id);
-    const irNote = photo === 'pillars' ? t.webbNote : photo === 'eagle' ? t.eagleIrNote : t.irNote;
-    const eyeNote = photo === 'pillars' ? t.pillarsEyeNote : photo === 'eagle' ? t.eagleEyeNote : t.eyeNote;
+    const irNote = photo
+      ? { pillars: t.webbNote, eagle: t.eagleIrNote, 'north-america': t.naIrNote }[photo]
+      : t.irNote;
+    const eyeNote = photo
+      ? { pillars: t.pillarsEyeNote, eagle: t.eagleEyeNote, 'north-america': t.naEyeNote }[photo]
+      : t.eyeNote;
     const note = ir ? irNote : eyeNote;
     return `
       <div class="seg ir-seg" role="group" aria-label="${esc(t.lightKind)}">
         <button type="button" data-ir="0" aria-pressed="${!ir}">${t.eyeLight}</button>
-        <button type="button" data-ir="1" aria-pressed="${ir}">${photo ? t.webbLight : t.irLight}</button>
+        <button type="button" data-ir="1" aria-pressed="${ir}">${photo === 'north-america' ? t.spitzerLight : photo ? t.webbLight : t.irLight}</button>
       </div>
       <p class="note">${esc(note)}</p>`;
   };
