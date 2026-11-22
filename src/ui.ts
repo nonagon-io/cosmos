@@ -17,7 +17,7 @@ export interface Actions {
   centerOnRegion(r: Region): void;
   centerOnEvent(e: SpaceEvent): void;
   infrared(id: string, on?: boolean): boolean | null;
-  infraredFromPhoto(id: string): boolean;
+  infraredFromPhoto(id: string): 'pillars' | 'eagle' | undefined;
   canChase(): boolean;
   chase(on?: boolean): boolean;
   goToRegion(r: Region): void;
@@ -347,7 +347,9 @@ export function setupUI(store: Store, act: Actions) {
       return '';
     }
     const photo = act.infraredFromPhoto(r.id);
-    const note = ir ? (photo ? t.webbNote : t.irNote) : photo ? t.pillarsEyeNote : t.eyeNote;
+    const irNote = photo === 'pillars' ? t.webbNote : photo === 'eagle' ? t.eagleIrNote : t.irNote;
+    const eyeNote = photo === 'pillars' ? t.pillarsEyeNote : photo === 'eagle' ? t.eagleEyeNote : t.eyeNote;
+    const note = ir ? irNote : eyeNote;
     return `
       <div class="seg ir-seg" role="group" aria-label="${esc(t.lightKind)}">
         <button type="button" data-ir="0" aria-pressed="${!ir}">${t.eyeLight}</button>

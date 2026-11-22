@@ -192,9 +192,13 @@ export const en: Dict = {
   eyeNote:
     'The colours of the light each gas really gives off, but far brighter than the eye would see them, like a long-exposure photograph. To the eye it would be fainter and paler.',
   pillarsEyeNote:
-    "After a picture from Kitt Peak through broad colour filters, close to the colours the eye would see: red from hydrogen, with the pillars as dark shadows. To the eye itself it would be far fainter. The famous Hubble pictures are not true colour; each colour there stands for the light of a different gas.",
+    'After a picture from Kitt Peak through broad colour filters, close to the colours the eye would see: red from hydrogen, with the pillars as dark shadows. To the eye itself it would be far fainter. The famous Hubble pictures are not true colour; each colour there stands for the light of a different gas.',
   irNote:
     "Worked out from the same model by the way near-infrared pictures like Webb's usually look, not copied from an infrared picture of this nebula: infrared gets through dust, so the dust that hides things turns see-through and glows gold, and gas glowing red or teal shows blue. All of these colours stand in for light the eye can't see.",
+  eagleEyeNote:
+    "After ESO's picture, close to the colours the eye would see but far brighter: red from hydrogen, paler pink and lilac in the middle where oxygen glows and dust scatters the cluster's blue light.",
+  eagleIrNote:
+    "In the colours of Webb's picture of the Pillars, so the two match as you fly in: no picture of the whole nebula like it exists. Infrared light the eye can't see is turned into colours; the glowing gas shows blue and the dust gold. ESO's near-infrared picture on this card covers only the middle and uses colours of its own.",
   webbNote:
     "After Webb's infrared picture (NIRCam), which turns infrared light the eye can't see into colours, so these are not the colours you would see. Infrared gets through dust better, so the pillars look see-through; the wavy red edges at their tips are gas struck by jets from stars still forming.",
   nebulaGlow:

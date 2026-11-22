@@ -35,7 +35,7 @@ import { LensPass } from './lens';
 import { LocalGroup, type LocalGroupRow, M31_SYSTEM } from './localgroup';
 import { LocalVolume, type LocalVolumeRow } from './localvolume';
 import { LowResPass } from './lowres';
-import { Nebulae } from './nebulae';
+import { type IrPhoto, Nebulae } from './nebulae';
 import { ellipseHead, ellipseLoop, OrbitLine, pathLine, sampleLoop } from './orbits';
 import { type ElementSets, OORT_GONE, OortCloud, SmallBodies } from './particles';
 import { SgrA } from './sgra';
@@ -394,7 +394,7 @@ export class World {
     return this.sgr?.diskLook();
   }
 
-  infraredFromPhoto(id: string) {
+  infraredFromPhoto(id: string): IrPhoto | undefined {
     return this.nebulae.infraredFromPhoto(id);
   }
 

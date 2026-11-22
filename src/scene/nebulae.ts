@@ -41,6 +41,7 @@ const PAL = {
   dust: '#5a3422',
 };
 type Hex = string;
+export type IrPhoto = 'pillars' | 'eagle';
 const REDDENED = '#ff5a3c';
 
 const vert = /* glsl */ `
@@ -372,7 +373,17 @@ function lane(
 }
 
 /** A column of dust, lit on the side facing the stars that are eating it away. */
-function pillar(b: Builder, base: Vec, top: Vec, width: number, n: number, light: Vec) {
+function pillar(
+  b: Builder,
+  base: Vec,
+  top: Vec,
+  width: number,
+  n: number,
+  light: Vec,
+  rim: Hex | Color = mix(PAL.ha, PAL.hot, 0.35),
+  dust: Hex = PAL.dust,
+  absorb = 0.5,
+) {
   const L = new Vector3(...light).normalize();
   for (let i = 0; i < n; i++) {
     const t = b.rand();
@@ -382,18 +393,74 @@ function pillar(b: Builder, base: Vec, top: Vec, width: number, n: number, light
       [base[0] + (top[0] - base[0]) * t, base[1] + (top[1] - base[1]) * t, base[2] + (top[2] - base[2]) * t],
       off,
     );
-    b.add(p, PAL.dust, 0.03, w * 0.9, 0.5);
+    b.add(p, dust, absorb < 0.2 ? 0.12 : 0.03, w * 0.9, absorb);
     // the rim toward the light glows where the gas is boiled off
     const facing = new Vector3(...off).normalize().dot(L);
     if (facing > 0.4) {
-      b.add(
-        add3(p, [L.x * w * 0.4, L.y * w * 0.4, L.z * w * 0.4]),
-        mix(PAL.ha, PAL.hot, 0.35),
-        0.6,
-        w * 0.35,
-      );
+      b.add(add3(p, [L.x * w * 0.4, L.y * w * 0.4, L.z * w * 0.4]), rim, 0.6, w * 0.35);
     }
   }
+}
+
+interface EagleLook {
+  // the gas near the cluster and out at the edges
+  inner: Hex;
+  outer: Hex;
+  hot: Hex;
+  hotBright: number;
+  rim: Hex | Color;
+  // the Spire's dust, and how much of what is behind it it hides
+  dust: Hex;
+  absorb: number;
+}
+
+// after ESO's picture through broad filters and hydrogen alpha: red hydrogen, going pale pink and lilac in the
+// middle where oxygen glows and dust scatters the cluster's blue light
+const EAGLE_EYE: EagleLook = {
+  inner: '#f0b4cc',
+  outer: '#d8344e',
+  hot: '#f4e4ff',
+  hotBright: 0.06,
+  rim: mix(PAL.ha, PAL.hot, 0.35),
+  dust: PAL.dust,
+  absorb: 0.5,
+};
+
+// in the colours of Webb's picture of the Pillars, so the two match as the camera flies in: gas blue, the dust
+// gold where it catches the light. There is no picture of the whole nebula like it; ESO's near-infrared one
+// covers only the middle, in colours of its own
+const EAGLE_WEBB: EagleLook = {
+  inner: '#4a72d0',
+  outer: '#1a2a64',
+  hot: '#c8d8ff',
+  hotBright: 0.05,
+  rim: '#e8a850',
+  dust: '#c07a34',
+  absorb: 0.06,
+};
+
+function eagle(b: Builder, look: EagleLook) {
+  // lit by the cluster NGC 6611, which sits a little north-west of the middle
+  const star: Vec = [-6, 6, 0];
+  clumps(b, {
+    axes: [35, 28, 25],
+    n: 12000,
+
+    levels: [10, 6, 5],
+    bright: 0.13,
+    color: (p) =>
+      mix(
+        look.inner,
+        look.outer,
+        MathUtils.smoothstep(Math.hypot(p[0] - star[0], p[1] - star[1], p[2] - star[2]), 6, 24),
+      ),
+  });
+  // the cluster has cleared a cavity open toward us, which is how we can see the Pillars standing in it
+  // and the Pillars, which have their own entry, bring their own haze behind them
+  b.carve((p) => Math.hypot(p[0] - 2, p[1] + 3) > 7 || (p[2] > 2 && Math.hypot(p[0] - 2, p[1] + 3) > 4.5));
+  blob(b, [10, 10, 10], 900, look.hot, look.hotBright, 4, star);
+  // the Spire; the Pillars of Creation are their own entry, drawn in more detail
+  pillar(b, [-14, -6, -3], [-13, 3, -3], 1.6, 1400, [8, 12, 3], look.rim, look.dust, look.absorb);
 }
 
 /** A thin bubble blown by a star's wind, brightest at its rim where we look along the wall. */
@@ -726,8 +793,10 @@ interface Model {
   // to fit a model drawn at one size to the measured one
   scale?: number;
   build: (b: Builder) => void;
-  // the same nebula in the false colours of an infrared picture, where it has a famous one
+  // the same nebula in the false colours of an infrared picture, where it has a famous one, and which notes
+  // the card shows for it
   infrared?: (b: Builder) => void;
+  irPhoto?: IrPhoto;
   // a nebula this one is a close-up of, faded out around it while this is shown in false colour
   covers?: string;
   infraredGlow?: number;
@@ -933,27 +1002,11 @@ const MODELS: Record<string, Model> = {
   'eagle-nebula': {
     // y north
     pa: 90,
-    build: (b) => {
-      // lit by the cluster NGC 6611, which sits a little north-west of the middle
-      const star: Vec = [-6, 6, 0];
-      clumps(b, {
-        axes: [35, 28, 25],
-        n: 12000,
-
-        levels: [10, 6, 5],
-        bright: 0.13,
-        color: (_p, u) => mix(PAL.pink, PAL.ha, u),
-      });
-      // the cluster has cleared a cavity open toward us, which is how we can see the Pillars standing in it
-      // and the Pillars, which have their own entry, bring their own haze behind them
-      b.carve(
-        (p) => Math.hypot(p[0] - 2, p[1] + 3) > 7 || (p[2] > 2 && Math.hypot(p[0] - 2, p[1] + 3) > 4.5),
-      );
-      blob(b, [10, 10, 10], 900, PAL.hot, 0.06, 4, star);
-      // the Spire; the Pillars of Creation are their own entry, drawn in more detail
-      pillar(b, [-14, -6, -3], [-13, 3, -3], 1.6, 1400, [8, 12, 3]);
-    },
+    irPhoto: 'eagle',
+    build: (b) => eagle(b, EAGLE_EYE),
+    infrared: (b) => eagle(b, EAGLE_WEBB),
   },
+
   'rosette-nebula': {
     pa: 0,
     build: (b) => {
@@ -1622,6 +1675,7 @@ const MODELS: Record<string, Model> = {
     covers: 'eagle-nebula',
     // the dense dust piles up far less light on screen than its points add up to
     infraredGlow: 2,
+    irPhoto: 'pillars',
     build: (b) => pillarsOfCreation(b, EYE_PILLARS),
     infrared: (b) => pillarsOfCreation(b, WEBB_PILLARS),
   },
@@ -1828,8 +1882,9 @@ export class Nebulae {
   }
 
   /** Whether the infrared look is copied from a real picture, rather than worked out from the visible one. */
-  infraredFromPhoto(id: string) {
-    return !!MODELS[id]?.infrared;
+  /** Which infrared picture a nebula's infrared look is drawn after, if any rather than worked out by rule. */
+  infraredFromPhoto(id: string): IrPhoto | undefined {
+    return MODELS[id]?.irPhoto;
   }
 
   /** Shows a nebula as Webb sees it in the infrared, or as the eye would. */

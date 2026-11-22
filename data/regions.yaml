@@ -202,7 +202,7 @@
   view: 15500000
   photos:
     - { file: eagle-nebula-visible.jpg, kind: visible, by: "ESO 2.2 m", year: 2009, credit: "ESO", url: "https://www.eso.org/public/images/eso0926a/" }
-    - { file: eagle-nebula-infrared.jpg, kind: infrared, by: "Spitzer", year: 2007, credit: "NASA/JPL-Caltech/STScI/Institut d'Astrophysique Spatiale", url: "https://photojournal.jpl.nasa.gov/catalog/PIA09107" }
+    - { file: eagle-nebula-infrared.jpg, kind: infrared, by: "ESO VLT", year: 2001, part: core, credit: "ESO/M. McCaughrean & M. Andersen (AIP)", url: "https://www.eso.org/public/images/eso0142a/" }
   desc: M16 ในกลุ่มดาวงู ห่างราว 5,700 ปีแสง เป็นบ้านของ "เสาแห่งการก่อกำเนิด" ที่ฮับเบิลถ่ายไว้ในปี 1995 เสาฝุ่นสูงราว 4 ปีแสงที่ถูกแสงจากกระจุกดาว NGC 6611 กัดกร่อน ขอบด้านที่หันเข้าหาดาวจึงเรืองแสง ข้างในเสามีดาวกำลังเกิด เสาเล็กมากเมื่อเทียบกับทั้งเนบิวลา จึงแยกเป็นอีกรายการ ค้นหา "เสาแห่งการก่อกำเนิด" เพื่อบินไปดูใกล้ๆ รูปทรงสามมิติที่เห็นเป็นแบบจำลอง เพราะเราเห็นเนบิวลาจากด้านเดียว ตำแหน่ง ระยะ และขนาดอิงค่าที่วัดได้จริง ส่วนทิศที่หันบนฟ้าเป็นค่าประมาณ สีเป็นสีของแสงที่แก๊สแต่ละชนิดเปล่งออกมาจริง แต่สีไหนอยู่ตรงไหน สว่างแค่ไหน รวมถึงแถบฝุ่น วาดด้วยมือเลียนแบบภาพถ่าย ภาพในแอปสว่างและสีจัดแบบภาพถ่ายเปิดรับแสงนาน กล้องสองตาเห็นกระจุกดาวกับฝ้าจางๆ ส่วนเสาฝุ่นเห็นได้ในภาพถ่ายเท่านั้น
 
 - id: crab-nebula
