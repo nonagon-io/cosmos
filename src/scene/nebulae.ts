@@ -1747,7 +1747,10 @@ interface Nebula {
 /** The modelled nebulae, each placed and turned as it is on our sky. */
 export class Nebulae {
   private readonly list: Nebula[] = [];
-  private readonly infrared = new Set<string>();
+  // one look for all of them, so nebulae seen together, like the Eagle and the Pillars in it, never clash
+  private ir = false;
+  // nebulae waiting for the look just switched to, built one a frame so the switch doesn't stall
+  private readonly wanted = new Set<string>();
   private readonly inv = new Matrix4();
   private readonly v = new Vector3();
 
@@ -1764,13 +1767,8 @@ export class Nebulae {
         continue;
       }
       this.regions.set(r.id, r);
-      // the Pillars are best known from Webb's picture, so they open in it; the other look is built when first
-      // asked for
-      const ir = !!model.infrared;
-      if (ir) {
-        this.infrared.add(r.id);
-      }
-      this.make(r, model, ir);
+      // the other look is built when first asked for
+      this.make(r, model, this.ir);
     }
   }
 
@@ -1887,21 +1885,24 @@ export class Nebulae {
     return MODELS[id]?.irPhoto;
   }
 
-  /** Shows a nebula as Webb sees it in the infrared, or as the eye would. */
+  /**
+   * Shows every nebula in infrared colours or as the eye would. `id`, the one asked about, gets its look at once;
+   * the rest as they come into view.
+   */
   setInfrared(id: string, on: boolean) {
+    this.ir = on;
     const r = this.regions.get(id);
-    if (r && !this.list.some((n) => n.id === id && n.infrared === on)) {
+    if (r && !this.built(id, on)) {
       this.make(r, MODELS[id], on);
-    }
-    if (on) {
-      this.infrared.add(id);
-    } else {
-      this.infrared.delete(id);
     }
   }
 
-  isInfrared(id: string) {
-    return this.infrared.has(id);
+  isInfrared(_id?: string) {
+    return this.ir;
+  }
+
+  private built(id: string, infrared: boolean) {
+    return this.list.some((n) => n.id === id && n.infrared === infrared);
   }
 
   has(id: string) {
@@ -1914,6 +1915,14 @@ export class Nebulae {
    * galaxies; at true size it is left to shrink and fades once it is only a pixel or two.
    */
   update(cam: Vec, height: number, fovDeg: number, pixelRatio: number, on: boolean, trueSize: boolean) {
+    for (const id of this.wanted) {
+      this.wanted.delete(id);
+      const r = this.regions.get(id);
+      if (r && !this.built(id, this.ir)) {
+        this.make(r, MODELS[id], this.ir);
+        break;
+      }
+    }
     this.shown.clear();
     const scale = (height * pixelRatio) / (2 * Math.tan(MathUtils.degToRad(fovDeg / 2)));
     const sunDist = Math.hypot(...cam);
@@ -1935,8 +1944,11 @@ export class Nebulae {
       if (!on) {
         continue;
       }
-      if (n.infrared !== undefined && n.infrared !== this.infrared.has(n.id)) {
+      if (n.infrared !== this.ir) {
         n.group.visible = false;
+        if (!this.built(n.id, this.ir)) {
+          this.wanted.add(n.id);
+        }
         continue;
       }
       const dist = Math.hypot(cam[0] - n.center[0], cam[1] - n.center[1], cam[2] - n.center[2]);
