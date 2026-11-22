@@ -489,18 +489,18 @@ interface PillarLook {
   stars: number;
 }
 
-// after Hubble's picture of 2014, which gives each gas a colour of its own: steel blue and teal around brown
-// dust, lit gold at the edges that face the cluster
+// after a picture from Kitt Peak through broad colour filters, close to what the eye would see if it could
+// gather that much light: red hydrogen, the pillars dark against it with pinkish rims where the light strikes
 const EYE_PILLARS: PillarLook = {
-  core: '#1e0e0e',
-  body: '#5c2a26',
-  lit: '#b07c48',
-  tip: '#d8b080',
-  halo: '#8cb0aa',
-  haze: ['#2a3e58', '#5a8a92'],
-  absorb: 0.25,
-  bright: 0.3,
-  hazeBright: 0.09,
+  core: '#120e0e',
+  body: '#3a2a28',
+  lit: '#a04848',
+  tip: '#d89090',
+  halo: '#b0444a',
+  haze: ['#64302f', '#9a4a4c'],
+  absorb: 0.5,
+  bright: 0.14,
+  hazeBright: 0.06,
   stars: 60,
 };
 
@@ -1866,8 +1866,8 @@ export class Nebulae {
     // in and around the Solar System the sky is the background picture, which has its own Milky Way; the
     // nebulae come in with the 3D stars, once the camera is out among them
     const out = MathUtils.smoothstep(Math.log10(Math.max(sunDist, 1)), 4.6, 5.4);
-    // a close-up in a photograph's colours would clash with the true-colour nebula around it, so that one fades
-    // nearby
+    // the nebula around a close-up is drawn coarser and in its own colours, which clash with the close-up's own
+    // haze up close, so it fades nearby
     const fade = new Map<string, number>();
     for (const n of this.list) {
       if (n.covers) {
