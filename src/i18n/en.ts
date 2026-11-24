@@ -174,6 +174,7 @@ export const en: Dict = {
   eyeLight: 'Rough colours to the eye',
   webbLight: "Webb's infrared colours",
   spitzerLight: "Spitzer's infrared colours",
+  photoIrLight: "The infrared picture's colours",
   photoKind: { visible: 'Visible light', infrared: 'Infrared' },
   photoPart: {
     part: 'Part only',
@@ -210,6 +211,8 @@ export const en: Dict = {
     "After Webb's infrared picture on this card, which turns infrared light the eye can't see into colours, so these are not the colours you would see. The shape stays the visible-light model's, so what infrared alone shows may be missing.",
   spitzerPhotoNote:
     "After Spitzer's infrared picture on this card, which turns infrared light the eye can't see into colours, so these are not the colours you would see. Dust that hides things in visible light glows there itself. The shape stays the visible-light model's.",
+  otherIrPhotoNote:
+    "After the infrared picture on this card, which turns infrared light the eye can't see into colours, so these are not the colours you would see. The shape stays the visible-light model's.",
   webbNote:
     "After Webb's infrared picture (NIRCam), which turns infrared light the eye can't see into colours, so these are not the colours you would see. Infrared gets through dust better, so the pillars look see-through; the wavy red edges at their tips are gas struck by jets from stars still forming.",
   nebulaGlow:

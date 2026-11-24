@@ -42,7 +42,7 @@ const PAL = {
 };
 type Hex = string;
 // the nebulae with notes of their own, or which telescope's picture on the card the colours follow
-export type IrPhoto = 'pillars' | 'eagle' | 'north-america' | 'webb' | 'spitzer';
+export type IrPhoto = 'pillars' | 'eagle' | 'north-america' | 'webb' | 'spitzer' | 'other';
 
 const vert = /* glsl */ `
 ${LOGDEPTH_VERT_PARS}
@@ -821,20 +821,32 @@ function pillarsOfCreation(b: Builder, look: PillarLook) {
 }
 
 const srgb = (hex: Hex) => new Color(hex).convertLinearToSRGB();
-const IR = {
-  dust: srgb('#d08a34'),
-  hydrogen: srgb('#3f6fe0'),
-  oxygen: srgb('#86b4ff'),
-  warm: srgb('#f0b060'),
-};
+/** What each kind of point turns into in infrared: gas glowing red, gas glowing teal or blue, yellow, and dust. */
+interface IrLook {
+  hydrogen: Hex;
+  oxygen: Hex;
+  warm: Hex;
+  dust: Hex;
+  // how much dust glows, and how much of its darkening it keeps
+  dustGlow?: number;
+  dustKeep?: number;
+}
+
+const IR: IrLook = { dust: '#d08a34', hydrogen: '#3f6fe0', oxygen: '#86b4ff', warm: '#f0b060' };
 
 /**
  * Turns a model's visible-light colours into the look of a near-infrared picture like Webb's, by rule rather
  * than from a picture of that nebula: dust that hides things in visible light glows a warm gold and lets most
  * light through, gas glowing red or teal comes out blue, as these pictures usually show it.
  */
-function toInfrared(b: Builder) {
+function toInfrared(b: Builder, look: IrLook = IR) {
   const c = new Color();
+  const pal = {
+    dust: srgb(look.dust),
+    warm: srgb(look.warm),
+    hydrogen: srgb(look.hydrogen),
+    oxygen: srgb(look.oxygen),
+  };
   for (let i = 0; i < b.size.length; i++) {
     const r = b.col[i * 3];
     const g = b.col[i * 3 + 1];
@@ -842,17 +854,17 @@ function toInfrared(b: Builder) {
     const lum = Math.max(r, g, bl);
     const absorb = b.abs[i];
     if (absorb > 0.02) {
-      c.copy(IR.dust).multiplyScalar(lum + absorb * 0.25);
-      b.abs[i] = absorb * 0.12;
+      c.copy(pal.dust).multiplyScalar(lum + absorb * (look.dustGlow ?? 0.25));
+      b.abs[i] = absorb * (look.dustKeep ?? 0.12);
     } else if (Math.min(r, g, bl) > lum * 0.75) {
       // white-hot stays white
       continue;
     } else if (r > bl * 1.6 && g > bl * 1.3) {
-      c.copy(IR.warm).multiplyScalar(lum);
+      c.copy(pal.warm).multiplyScalar(lum);
     } else if (r >= g && r >= bl) {
-      c.copy(IR.hydrogen).multiplyScalar(lum * 0.9);
+      c.copy(pal.hydrogen).multiplyScalar(lum * 0.9);
     } else {
-      c.copy(IR.oxygen).multiplyScalar(lum * 0.7);
+      c.copy(pal.oxygen).multiplyScalar(lum * 0.7);
     }
     b.col[i * 3] = c.r;
     b.col[i * 3 + 1] = c.g;
@@ -1142,6 +1154,8 @@ interface Model {
   // the card shows for it
   infrared?: (b: Builder) => void;
   irPhoto?: IrPhoto;
+  // for the rest, the colours the rule turns each kind of point into, after the infrared picture on the card
+  irColors?: Partial<IrLook>;
   // the colours to the eye follow the card's visible-light picture, taken through broad colour filters
   eyePhoto?: boolean;
   // a nebula this one is a close-up of, faded out around it while this is shown in false colour
@@ -1159,6 +1173,8 @@ const MODELS: Record<string, Model> = {
   },
   'helix-nebula': {
     pa: 120,
+    irPhoto: 'webb',
+    irColors: { hydrogen: '#e07a30', oxygen: '#d0a050', warm: '#f0b060', dust: '#c06a28' },
     build: (b) => {
       blob(b, [1.4, 1.4, 1.6], 2500, PAL.teal, 0.3, 0.6);
       barrel(b, {
@@ -1185,6 +1201,8 @@ const MODELS: Record<string, Model> = {
   },
   'dumbbell-nebula': {
     pa: 120,
+    irPhoto: 'spitzer',
+    irColors: { hydrogen: '#d03030', oxygen: '#40c050', warm: '#a0c040' },
     build: (b) => {
       // a football of red gas, seen side on, with the bright oxygen 'apple core' across its waist: an
       // hourglass, narrowest in the middle, which leaves the two dark 'bites' either side
@@ -1238,6 +1256,8 @@ const MODELS: Record<string, Model> = {
   },
   'orion-nebula': {
     pa: 20,
+    irPhoto: 'webb',
+    irColors: { hydrogen: '#5aa8b8', oxygen: '#7ac0d0', warm: '#f0c080', dust: '#d08040', dustGlow: 0.5 },
     build: (b) => {
       // a blister on the face of a dark cloud: lit gas in front, the cloud it is eating into behind
       clumps(b, {
@@ -1275,6 +1295,8 @@ const MODELS: Record<string, Model> = {
   },
   'lagoon-nebula': {
     pa: 75,
+    irPhoto: 'other',
+    irColors: { hydrogen: '#7a7ad8', oxygen: '#a0a8f0', dust: '#5a4030', dustGlow: 0.05, dustKeep: 0.5 },
     build: (b) => {
       clumps(b, {
         axes: [50, 22, 20],
@@ -1302,6 +1324,8 @@ const MODELS: Record<string, Model> = {
   'trifid-nebula': {
     // y north
     pa: 90,
+    irPhoto: 'other',
+    irColors: { hydrogen: '#7a7ad8', oxygen: '#a0a8f0', dust: '#5a4030', dustGlow: 0.05, dustKeep: 0.5 },
     build: (b) => {
       // red glowing gas to the south, blue dust lit by the same stars to the north
       clumps(b, {
@@ -1353,6 +1377,8 @@ const MODELS: Record<string, Model> = {
   },
   'carina-nebula': {
     pa: 60,
+    irPhoto: 'webb',
+    irColors: { hydrogen: '#c87a48', oxygen: '#5a8ad8', dust: '#d08040', dustGlow: 0.5 },
     build: (b) => {
       clumps(b, {
         axes: [115, 80, 70],
@@ -1423,6 +1449,8 @@ const MODELS: Record<string, Model> = {
   'horsehead-nebula': {
     // y north, so 'up' here is up in the usual pictures
     pa: 90,
+    irPhoto: 'other',
+    irColors: { hydrogen: '#7a8ca8', oxygen: '#90a0b8', dust: '#c88a68', dustGlow: 0.6 },
     build: (b) => {
       // the glowing sheet IC 434 behind, lit from the north by Sigma Orionis, and the dark cloud in front of it
       for (let i = 0; i < 10000; i++) {
@@ -1483,6 +1511,8 @@ const MODELS: Record<string, Model> = {
   },
   'southern-ring-nebula': {
     pa: 75,
+    irPhoto: 'webb',
+    irColors: { hydrogen: '#d0603a', oxygen: '#6a9ae8', warm: '#a8c0f0' },
     scale: 0.8,
     build: (b) => {
       // like the Ring, a barrel seen near its axis, but further from it, so an oval with rippled shells round it
@@ -1512,6 +1542,8 @@ const MODELS: Record<string, Model> = {
   },
   'butterfly-nebula': {
     pa: 110,
+    irPhoto: 'webb',
+    irColors: { hydrogen: '#e05030', oxygen: '#50c070', warm: '#f0a040' },
     build: (b) => {
       // two lobes of glowing gas from a star buried in a thick torus of dust, which hides it from us
       lobes(
@@ -1634,6 +1666,8 @@ const MODELS: Record<string, Model> = {
   },
   'soul-nebula': {
     pa: 90,
+    irPhoto: 'spitzer',
+    irColors: { hydrogen: '#c02840', oxygen: '#60b060', dust: '#80c060', dustGlow: 0.5 },
     scale: 1.8,
     build: (b) => {
       // two cavities side by side, each blown by its own cluster
@@ -1695,6 +1729,8 @@ const MODELS: Record<string, Model> = {
   'rho-ophiuchi': {
     // y north, x east
     pa: 90,
+    irPhoto: 'webb',
+    irColors: { hydrogen: '#e8d8b0', oxygen: '#b8a8e0', warm: '#f0e0b8', dust: '#d8c098' },
     build: (b) => {
       // three stars light three colours of the same dust: blue round Rho Ophiuchi to the north, yellow round
       // Antares to the south (which is further off, some hundred light years behind), and red round Sigma
@@ -1752,6 +1788,8 @@ const MODELS: Record<string, Model> = {
   },
   'tarantula-nebula': {
     pa: 90,
+    irPhoto: 'webb',
+    irColors: { hydrogen: '#e8c8b0', oxygen: '#d8d0e0', dust: '#c85030', dustGlow: 0.5 },
     scale: 3,
     build: (b) => {
       // round the cluster R136, the most massive stars known, which have blown a cavity with arms of gas
@@ -1807,6 +1845,8 @@ const MODELS: Record<string, Model> = {
   },
   'iris-nebula': {
     pa: 0,
+    irPhoto: 'spitzer',
+    irColors: { hydrogen: '#d05030', oxygen: '#c8c080', dust: '#e07030', dustGlow: 0.5 },
     build: (b) => {
       // dust lit blue by the star in its middle, threaded with faint red, inside a larger dark cloud
       clumps(b, {
@@ -1840,6 +1880,8 @@ const MODELS: Record<string, Model> = {
   'flame-nebula': {
     // y north
     pa: 90,
+    irPhoto: 'other',
+    irColors: { hydrogen: '#e8b0b8', oxygen: '#c8d0f0', dust: '#d07a40' },
     build: (b) => {
       // glowing gas round a cluster hidden in dust, with a dark trunk and its branches lying across the front
       clumps(b, {
@@ -1993,7 +2035,7 @@ export class Nebulae {
       ? (model.infrared ??
         ((b: Builder) => {
           model.build(b);
-          toInfrared(b);
+          toInfrared(b, model.irColors ? { ...IR, ...model.irColors } : IR);
         }))
       : model.build;
     const maxPoint = this.maxPoint;

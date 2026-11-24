@@ -356,6 +356,7 @@ export function setupUI(store: Store, act: Actions) {
           'north-america': t.naIrNote,
           webb: t.webbPhotoNote,
           spitzer: t.spitzerPhotoNote,
+          other: t.otherIrPhotoNote,
         }[photo]
       : t.irNote;
     const eyeNotes: Partial<Record<IrPhoto, string>> = {
@@ -368,7 +369,7 @@ export function setupUI(store: Store, act: Actions) {
     return `
       <div class="seg ir-seg" role="group" aria-label="${esc(t.lightKind)}">
         <button type="button" data-ir="0" aria-pressed="${!ir}">${t.eyeLight}</button>
-        <button type="button" data-ir="1" aria-pressed="${ir}">${photo === 'north-america' || photo === 'spitzer' ? t.spitzerLight : photo ? t.webbLight : t.irLight}</button>
+        <button type="button" data-ir="1" aria-pressed="${ir}">${photo === 'north-america' || photo === 'spitzer' ? t.spitzerLight : photo === 'other' ? t.photoIrLight : photo ? t.webbLight : t.irLight}</button>
       </div>
       <p class="note">${esc(note)}</p>`;
   };
