@@ -123,6 +123,8 @@ const Region = z.object({
         part: z.enum(['part', 'centre', 'core', 'ring', 'bar', 'cliffs', 'mexico', 'xray']).optional(),
         // filters shown as red, green and blue, when they are gas lines given colours that are not their own
         mapped: z.tuple([z.string(), z.string(), z.string()]).optional(),
+        // for pictures from outside the archives that are all CC BY 4.0
+        license: z.string().optional(),
       }),
     )
     .optional(),

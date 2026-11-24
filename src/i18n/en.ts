@@ -205,7 +205,7 @@ export const en: Dict = {
   naIrNote:
     "After Spitzer's infrared picture, which turns infrared light the eye can't see into colours. Dust that hides the gas in visible light glows red there itself, so the dark cloud that draws the continent all but disappears.",
   eyePhotoNote:
-    'After the visible-light picture on this card, taken through broad colour filters close to the colours the eye would see, but far brighter. To the eye itself it would be much fainter and paler.',
+    'After the visible-light picture on this card, which keeps each gas in its own colour, close to what the eye would see, but far brighter. To the eye itself it would be much fainter and paler.',
   webbPhotoNote:
     "After Webb's infrared picture on this card, which turns infrared light the eye can't see into colours, so these are not the colours you would see. The shape stays the visible-light model's, so what infrared alone shows may be missing.",
   spitzerPhotoNote:

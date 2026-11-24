@@ -870,9 +870,9 @@ interface RingLook {
 }
 
 const RING_EYE: RingLook = {
-  inside: PAL.teal,
-  insideBright: 0.25,
-  wall: [PAL.oiii, PAL.yellow, PAL.nii],
+  inside: '#2e7a6a',
+  insideBright: 0.6,
+  wall: ['#6ac0a0', '#c8a8a8', '#f04858'],
   halo: PAL.ha,
   haloBright: 0.05,
 };
@@ -963,7 +963,7 @@ interface CrabLook {
   threads: [Hex, Hex];
 }
 
-const CRAB_EYE: CrabLook = { inside: PAL.sync, insideBright: 0.09, threads: [PAL.nii, PAL.yellow] };
+const CRAB_EYE: CrabLook = { inside: '#a0d8f0', insideBright: 0.1, threads: ['#e06a2a', '#f0b060'] };
 const CRAB_WEBB: CrabLook = { inside: '#8ea4b8', insideBright: 0.11, threads: ['#e07a3c', '#f4dcc0'] };
 
 function crab(b: Builder, look: CrabLook) {
@@ -990,11 +990,11 @@ interface EskimoLook {
 }
 
 const ESKIMO_EYE: EskimoLook = {
-  inner: [PAL.hot, PAL.oiii],
-  core: PAL.hot,
-  streaks: [PAL.orange, PAL.nii],
-  hood: PAL.pink,
-  hoodBright: 0.06,
+  inner: ['#ffffff', '#e8a0d8'],
+  core: '#f0d0f0',
+  streaks: ['#e06a80', '#c05070'],
+  hood: '#40b0b8',
+  hoodBright: 4,
 };
 const ESKIMO_WEBB: EskimoLook = {
   inner: ['#ffe4f0', '#f08cc0'],
@@ -1038,7 +1038,7 @@ interface PacmanLook {
 }
 
 const PACMAN_EYE: PacmanLook = {
-  gas: [PAL.hot, PAL.pink, PAL.ha],
+  gas: ['#f0d0d8', '#e04868', '#c02848'],
   dust: PAL.dust,
   dustGlow: 0.02,
   absorb: 0.55,
@@ -1152,6 +1152,7 @@ interface Model {
 const MODELS: Record<string, Model> = {
   'ring-nebula': {
     pa: 60,
+    eyePhoto: true,
     irPhoto: 'webb',
     build: (b) => ring(b, RING_EYE),
     infrared: (b) => ring(b, RING_WEBB),
@@ -1345,6 +1346,7 @@ const MODELS: Record<string, Model> = {
 
   'rosette-nebula': {
     pa: 0,
+    eyePhoto: true,
     irPhoto: 'spitzer',
     build: (b) => rosette(b, ROSETTE_EYE),
     infrared: (b) => rosette(b, ROSETTE_SPITZER),
@@ -1392,6 +1394,7 @@ const MODELS: Record<string, Model> = {
   },
   'crab-nebula': {
     pa: 130,
+    eyePhoto: true,
     irPhoto: 'webb',
     build: (b) => crab(b, CRAB_EYE),
     infrared: (b) => crab(b, CRAB_WEBB),
@@ -1399,6 +1402,7 @@ const MODELS: Record<string, Model> = {
   'veil-nebula': {
     // x east
     pa: 90,
+    eyePhoto: true,
     build: (b) => {
       // a shell some 20,000 years old, bright only where we look along it: the Eastern and Western Veil on its
       // two edges, Pickering's Triangle between, and gaps elsewhere
@@ -1411,7 +1415,8 @@ const MODELS: Record<string, Model> = {
         bright: 0.3,
         patch: (d) =>
           0.08 + MathUtils.smoothstep(Math.abs(d[0]), 0.55, 0.9) + 0.4 * MathUtils.smoothstep(d[1], 0.5, 0.9),
-        color: (b) => (b.rand() < 0.5 ? mix(PAL.oiii, PAL.teal, b.rand()) : mix(PAL.ha, PAL.pink, b.rand())),
+        color: (b) =>
+          b.rand() < 0.3 ? mix('#5ac8b8', '#7ad8d0', b.rand()) : mix('#e03c34', '#f07060', b.rand()),
       });
     },
   },
@@ -1499,6 +1504,7 @@ const MODELS: Record<string, Model> = {
   },
   'eskimo-nebula': {
     pa: 0,
+    eyePhoto: true,
     scale: 1.9,
     irPhoto: 'webb',
     build: (b) => eskimo(b, ESKIMO_EYE),
@@ -1550,6 +1556,7 @@ const MODELS: Record<string, Model> = {
 
   'cone-nebula': {
     pa: 90,
+    eyePhoto: true,
     build: (b) => {
       // NGC 2264: red gas lit by the young cluster round S Monocerotis to the north, and the Cone, a pillar of
       // dust to the south, pointing at it
@@ -1560,7 +1567,7 @@ const MODELS: Record<string, Model> = {
         bright: 0.13,
         color: (_p, u) => mix(PAL.pink, PAL.ha, u),
       });
-      blob(b, [4, 4, 4], 900, PAL.blue, 0.12, 1.5, [1, 10, -2]);
+      blob(b, [4, 4, 4], 900, PAL.blue, 0.3, 1.5, [1, 10, -2]);
       blob(b, [1.2, 1.2, 1.2], 200, PAL.hot, 0.5, 0.6, [1, 10, -2]);
       column(
         b,
@@ -1646,6 +1653,7 @@ const MODELS: Record<string, Model> = {
   },
   'pacman-nebula': {
     pa: 90,
+    eyePhoto: true,
     scale: 2,
     irPhoto: 'spitzer',
     build: (b) => pacman(b, PACMAN_EYE),
@@ -1653,18 +1661,19 @@ const MODELS: Record<string, Model> = {
   },
   'bubble-nebula': {
     pa: 0,
+    eyePhoto: true,
     scale: 1.2,
     build: (b) => {
       // a bubble blown by one hot star, set a little off its centre, into the edge of a larger cloud
-      bubble(b, [3.5, 3.5, 3.5], 9000, (d) => mix(PAL.oiii, PAL.teal, 0.5 + d[1] * 0.5), 0.15, 0.02);
-      blob(b, [2.6, 2.6, 2.6], 800, PAL.teal, 0.04, 1.0);
+      bubble(b, [3.5, 3.5, 3.5], 9000, (d) => mix('#f07888', '#e04858', 0.5 + d[1] * 0.5), 0.08, 0.02);
+      blob(b, [2.6, 2.6, 2.6], 800, '#c06070', 0.03, 1.0);
       clumps(b, {
         axes: [14, 10, 10],
         n: 8000,
         center: [9, -7, 8],
         levels: [9, 6, 5],
         bright: 0.05,
-        color: (_p, u) => (u < 0.4 ? mix(PAL.orange, PAL.ha, u * 2.5) : mix(PAL.ha, PAL.nii, u)),
+        color: (_p, u) => (u < 0.4 ? mix('#f06070', '#e03848', u * 2.5) : mix('#e03848', '#b02838', u)),
       });
     },
   },
