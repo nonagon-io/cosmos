@@ -1173,10 +1173,11 @@ const MODELS: Record<string, Model> = {
   },
   'helix-nebula': {
     pa: 120,
+    eyePhoto: true,
     irPhoto: 'webb',
     irColors: { hydrogen: '#e07a30', oxygen: '#d0a050', warm: '#f0b060', dust: '#c06a28' },
     build: (b) => {
-      blob(b, [1.4, 1.4, 1.6], 2500, PAL.teal, 0.3, 0.6);
+      blob(b, [1.4, 1.4, 1.6], 2500, PAL.teal, 0.6, 0.6);
       barrel(b, {
         r: 1.0,
         len: 0.5,
@@ -1201,6 +1202,7 @@ const MODELS: Record<string, Model> = {
   },
   'dumbbell-nebula': {
     pa: 120,
+    eyePhoto: true,
     irPhoto: 'spitzer',
     irColors: { hydrogen: '#d03030', oxygen: '#40c050', warm: '#a0c040' },
     build: (b) => {
@@ -1212,7 +1214,7 @@ const MODELS: Record<string, Model> = {
         const p: Vec = [(b.rand() * 2 - 1) * half, y, b.gauss() * 0.35];
         b.add(
           p,
-          mix(PAL.oiii, PAL.yellow, Math.abs(y) * 0.6 + b.rand() * 0.2),
+          mix('#48d888', '#b8e070', Math.abs(y) * 0.6 + b.rand() * 0.2),
           0.4 * (0.6 + 0.8 * b.rand()),
           0.22,
         );
@@ -1229,6 +1231,7 @@ const MODELS: Record<string, Model> = {
   },
   'cats-eye-nebula': {
     pa: 0,
+    eyePhoto: true,
     build: (b) => {
       // crossing bubbles at the core, knots at their tips and, far out, the rings of earlier puffs
       for (const [deg, roll, len] of [
@@ -1244,11 +1247,11 @@ const MODELS: Record<string, Model> = {
           n: 1500,
           thick: 0.4,
           bright: 0.55,
-          color: (t) => mix(PAL.oiii, PAL.teal, t),
+          color: (t) => mix('#7ab0f0', '#a0a0f0', t),
         });
         const tip = turn([0, 0, len * 1.15], deg, roll);
-        blob(b, [0.04, 0.04, 0.04], 120, PAL.nii, 0.8, 0.04, tip);
-        blob(b, [0.04, 0.04, 0.04], 120, PAL.nii, 0.8, 0.04, [-tip[0], -tip[1], -tip[2]]);
+        blob(b, [0.04, 0.04, 0.04], 120, '#f08040', 0.8, 0.04, tip);
+        blob(b, [0.04, 0.04, 0.04], 120, '#f08040', 0.8, 0.04, [-tip[0], -tip[1], -tip[2]]);
       }
       shells(b, [0.6, 0.8, 1.0, 1.2, 1.4], 500, PAL.ha, 0.035);
       blob(b, [3, 3, 3], 1200, PAL.ha, 0.012, 0.8);
@@ -1256,6 +1259,7 @@ const MODELS: Record<string, Model> = {
   },
   'orion-nebula': {
     pa: 20,
+    eyePhoto: true,
     irPhoto: 'webb',
     irColors: { hydrogen: '#5aa8b8', oxygen: '#7ac0d0', warm: '#f0c080', dust: '#d08040', dustGlow: 0.5 },
     build: (b) => {
@@ -1295,6 +1299,7 @@ const MODELS: Record<string, Model> = {
   },
   'lagoon-nebula': {
     pa: 75,
+    eyePhoto: true,
     irPhoto: 'other',
     irColors: { hydrogen: '#7a7ad8', oxygen: '#a0a8f0', dust: '#5a4030', dustGlow: 0.05, dustKeep: 0.5 },
     build: (b) => {
@@ -1324,6 +1329,7 @@ const MODELS: Record<string, Model> = {
   'trifid-nebula': {
     // y north
     pa: 90,
+    eyePhoto: true,
     irPhoto: 'other',
     irColors: { hydrogen: '#7a7ad8', oxygen: '#a0a8f0', dust: '#5a4030', dustGlow: 0.05, dustKeep: 0.5 },
     build: (b) => {
@@ -1377,6 +1383,7 @@ const MODELS: Record<string, Model> = {
   },
   'carina-nebula': {
     pa: 60,
+    eyePhoto: true,
     irPhoto: 'webb',
     irColors: { hydrogen: '#c87a48', oxygen: '#5a8ad8', dust: '#d08040', dustGlow: 0.5 },
     build: (b) => {
@@ -1449,6 +1456,7 @@ const MODELS: Record<string, Model> = {
   'horsehead-nebula': {
     // y north, so 'up' here is up in the usual pictures
     pa: 90,
+    eyePhoto: true,
     irPhoto: 'other',
     irColors: { hydrogen: '#7a8ca8', oxygen: '#90a0b8', dust: '#c88a68', dustGlow: 0.6 },
     build: (b) => {
@@ -1511,12 +1519,13 @@ const MODELS: Record<string, Model> = {
   },
   'southern-ring-nebula': {
     pa: 75,
+    eyePhoto: true,
     irPhoto: 'webb',
     irColors: { hydrogen: '#d0603a', oxygen: '#6a9ae8', warm: '#a8c0f0' },
     scale: 0.8,
     build: (b) => {
       // like the Ring, a barrel seen near its axis, but further from it, so an oval with rippled shells round it
-      blob(b, [0.36, 0.28, 0.3], 1500, PAL.teal, 0.3, 0.1);
+      blob(b, [0.36, 0.28, 0.3], 1500, '#5a90f0', 0.5, 0.1);
       barrel(b, {
         r: 0.22,
         len: 0.26,
@@ -1525,10 +1534,10 @@ const MODELS: Record<string, Model> = {
         thick: 0.5,
         bright: 0.5,
         color: (t) =>
-          t < 0.45 ? mix(PAL.oiii, PAL.yellow, t * 2.2) : mix(PAL.orange, PAL.nii, (t - 0.45) * 2),
+          t < 0.45 ? mix('#7aa8f8', '#9aa0f0', t * 2.2) : mix('#e060a0', '#e04060', (t - 0.45) * 2),
       });
       for (const r of [0.34, 0.38, 0.42, 0.46]) {
-        bubble(b, [r * 1.2, r, r], 500, () => mix(PAL.orange, PAL.ha, b.rand()), 0.04, 0.012);
+        bubble(b, [r * 1.2, r, r], 500, () => mix(PAL.ha, PAL.pink, b.rand()), 0.04, 0.012);
       }
     },
   },
@@ -1542,6 +1551,7 @@ const MODELS: Record<string, Model> = {
   },
   'butterfly-nebula': {
     pa: 110,
+    eyePhoto: true,
     irPhoto: 'webb',
     irColors: { hydrogen: '#e05030', oxygen: '#50c070', warm: '#f0a040' },
     build: (b) => {
@@ -1551,7 +1561,7 @@ const MODELS: Record<string, Model> = {
         1.6,
         0.42,
         9000,
-        (t) => (t < 0.3 ? mix(PAL.hot, PAL.oiii, t * 3) : mix(PAL.nii, PAL.ha, t)),
+        (t) => (t < 0.3 ? mix(PAL.hot, '#a8c8ff', t * 3) : mix('#e86a3a', '#d04030', t)),
         0.5,
       );
       blob(b, [0.25, 0.2, 0.2], 800, PAL.hot, 0.15, 0.08);
@@ -1570,6 +1580,7 @@ const MODELS: Record<string, Model> = {
   },
   'owl-nebula': {
     pa: 90,
+    eyePhoto: true,
     scale: 1.25,
     build: (b) => {
       // a sphere of gas with two emptier hollows, side by side as we see them: the dark 'eyes'
@@ -1580,7 +1591,7 @@ const MODELS: Record<string, Model> = {
         if (Math.hypot(Math.abs(p[0]) - 0.34, p[1] - 0.08) < 0.27 && Math.abs(p[2]) < 0.95) {
           continue;
         }
-        b.add(p, mix(PAL.oiii, PAL.teal, r), 0.12 * (0.6 + 0.8 * b.rand()), 0.18);
+        b.add(p, mix('#80e0b8', '#a0e8d0', r), 0.12 * (0.6 + 0.8 * b.rand()), 0.18);
       }
       bubble(b, [1.05, 1.05, 1.05], 1500, () => new Color(PAL.ha), 0.04, 0.03);
     },
@@ -1637,6 +1648,7 @@ const MODELS: Record<string, Model> = {
 
   'heart-nebula': {
     pa: 90,
+    eyePhoto: true,
     scale: 1.85,
     build: (b) => {
       // a shell blown out by the cluster Melotte 15 at its heart
@@ -1646,7 +1658,7 @@ const MODELS: Record<string, Model> = {
         shell: [0.6, 1],
         levels: [20, 6, 5],
         bright: 0.09,
-        color: (_p, u) => mix(PAL.pink, PAL.ha, (u - 0.5) * 2),
+        color: (_p, u) => mix('#f07040', '#e04030', (u - 0.5) * 2),
       });
       blob(b, [10, 10, 10], 500, PAL.hot, 0.05, 5);
       // the notch at the top of the heart
@@ -1661,7 +1673,7 @@ const MODELS: Record<string, Model> = {
         0.35,
       );
       // the bright knot NGC 896 on its western edge, the Fish Head
-      blob(b, [10, 8, 8], 800, PAL.pink, 0.25, 4, [-62, 18, -10]);
+      blob(b, [10, 8, 8], 800, '#f08050', 0.25, 4, [-62, 18, -10]);
     },
   },
   'soul-nebula': {
@@ -1729,6 +1741,7 @@ const MODELS: Record<string, Model> = {
   'rho-ophiuchi': {
     // y north, x east
     pa: 90,
+    eyePhoto: true,
     irPhoto: 'webb',
     irColors: { hydrogen: '#e8d8b0', oxygen: '#b8a8e0', warm: '#f0e0b8', dust: '#d8c098' },
     build: (b) => {
@@ -1788,6 +1801,7 @@ const MODELS: Record<string, Model> = {
   },
   'tarantula-nebula': {
     pa: 90,
+    eyePhoto: true,
     irPhoto: 'webb',
     irColors: { hydrogen: '#e8c8b0', oxygen: '#d8d0e0', dust: '#c85030', dustGlow: 0.5 },
     scale: 3,
@@ -1800,7 +1814,7 @@ const MODELS: Record<string, Model> = {
         shell: [0.3, 1],
         levels: [18, 6, 5],
         bright: 0.09,
-        color: (_p, u) => (u < 0.45 ? mix(PAL.oiii, PAL.pink, u * 2) : mix(PAL.pink, PAL.ha, u)),
+        color: (_p, u) => (u < 0.45 ? mix('#d0c8f0', '#e8c8e0', u * 2) : mix('#e8c8e0', '#c890b0', u)),
       });
       // the legs: arcs of gas curling out from the middle
       for (let i = 0; i < 9; i++) {
@@ -1819,6 +1833,7 @@ const MODELS: Record<string, Model> = {
   },
   'thors-helmet': {
     pa: 90,
+    eyePhoto: true,
     scale: 1.15,
     build: (b) => {
       // a bubble of oxygen blown by a Wolf-Rayet star, with red 'wings' either side where it breaks out
@@ -1845,6 +1860,7 @@ const MODELS: Record<string, Model> = {
   },
   'iris-nebula': {
     pa: 0,
+    eyePhoto: true,
     irPhoto: 'spitzer',
     irColors: { hydrogen: '#d05030', oxygen: '#c8c080', dust: '#e07030', dustGlow: 0.5 },
     build: (b) => {
@@ -1880,8 +1896,9 @@ const MODELS: Record<string, Model> = {
   'flame-nebula': {
     // y north
     pa: 90,
+    eyePhoto: true,
     irPhoto: 'other',
-    irColors: { hydrogen: '#e8b0b8', oxygen: '#c8d0f0', dust: '#d07a40' },
+    irColors: { hydrogen: '#e8b0b8', oxygen: '#c8d0f0', warm: '#e8b8b0', dust: '#d07a40' },
     build: (b) => {
       // glowing gas round a cluster hidden in dust, with a dark trunk and its branches lying across the front
       clumps(b, {
@@ -1889,7 +1906,7 @@ const MODELS: Record<string, Model> = {
         n: 8000,
         levels: [9, 6, 5],
         bright: 0.17,
-        color: (_p, u) => (u < 0.4 ? mix(PAL.yellow, PAL.orange, u * 2.5) : mix(PAL.orange, PAL.ha, u)),
+        color: (_p, u) => (u < 0.4 ? mix(PAL.yellow, PAL.orange, u * 2.5) : mix(PAL.orange, '#d06030', u)),
       });
       lane(
         b,
