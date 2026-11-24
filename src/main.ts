@@ -424,6 +424,7 @@ async function start() {
     camera: () => ({ focus: rig.focusId, distance: rig.distance }),
     infrared: (id: string, on?: boolean) => world.infrared(id, on),
     infraredFromPhoto: (id: string) => world.infraredFromPhoto(id),
+    eyeFromPhoto: (id: string) => world.eyeFromPhoto(id),
     canChase: () => store.bodyById.has(rig.focusId) && rig.focusId !== 'sun',
     chase(on?: boolean) {
       if (on !== undefined) {

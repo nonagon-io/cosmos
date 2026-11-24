@@ -41,7 +41,8 @@ const PAL = {
   dust: '#5a3422',
 };
 type Hex = string;
-export type IrPhoto = 'pillars' | 'eagle' | 'north-america';
+// the nebulae with notes of their own, or which telescope's picture on the card the colours follow
+export type IrPhoto = 'pillars' | 'eagle' | 'north-america' | 'webb' | 'spitzer';
 
 const vert = /* glsl */ `
 ${LOGDEPTH_VERT_PARS}
@@ -859,6 +860,271 @@ function toInfrared(b: Builder) {
   }
 }
 
+interface RingLook {
+  inside: Hex;
+  insideBright: number;
+  // the wall from its inner edge out
+  wall: [Hex, Hex, Hex];
+  halo: Hex;
+  haloBright: number;
+}
+
+const RING_EYE: RingLook = {
+  inside: PAL.teal,
+  insideBright: 0.25,
+  wall: [PAL.oiii, PAL.yellow, PAL.nii],
+  halo: PAL.ha,
+  haloBright: 0.05,
+};
+const RING_WEBB: RingLook = {
+  inside: '#3a88b4',
+  insideBright: 1.6,
+  wall: ['#5ab4a4', '#e8dcb0', '#e8443c'],
+  halo: '#7a3c78',
+  haloBright: 0.08,
+};
+
+function ring(b: Builder, look: RingLook) {
+  blob(b, [0.6, 0.6, 0.9], 1500, look.inside, look.insideBright, 0.25);
+  const [a, m, z] = look.wall;
+  barrel(b, {
+    r: 0.45,
+    len: 0.55,
+    tilt: 30,
+    n: 5000,
+    thick: 0.45,
+    bright: 0.55,
+    color: (t) => (t < 0.5 ? mix(a, m, t * 2) : mix(m, z, (t - 0.5) * 2)),
+  });
+  shells(b, [1.0, 1.2], 900, look.halo, look.haloBright);
+}
+
+interface RosetteLook {
+  inner: Hex;
+  outer: Hex;
+  // the outermost wisps, where Spitzer sees warm dust rather than gas
+  rim: Hex;
+  globule: Hex;
+  globuleGlow: number;
+  absorb: number;
+}
+
+const ROSETTE_EYE: RosetteLook = {
+  inner: PAL.pink,
+  outer: PAL.ha,
+  rim: PAL.ha,
+  globule: PAL.dust,
+  globuleGlow: 0.02,
+  absorb: 0.5,
+};
+const ROSETTE_SPITZER: RosetteLook = {
+  inner: '#e0304a',
+  outer: '#a02044',
+  rim: '#62a848',
+  globule: '#7ab850',
+  globuleGlow: 0.12,
+  absorb: 0.05,
+};
+
+function rosette(b: Builder, look: RosetteLook) {
+  // a shell round the cluster NGC 2244, whose wind has blown out the middle
+  clumps(b, {
+    axes: [65, 60, 60],
+    n: 16000,
+    shell: [0.7, 1],
+    levels: [24, 6, 5],
+    bright: 0.08,
+    // the rim colour comes in patches
+    color: (p, u) =>
+      Math.sin(p[0] * 0.11 + p[2] * 0.07) * Math.cos(p[1] * 0.09) > 0.25
+        ? new Color(look.rim)
+        : mix(look.inner, look.outer, (u - 0.6) * 2.5),
+  });
+  // small dark globules in the shell
+  for (let i = 0; i < 12; i++) {
+    const d = b.dir();
+    const r = 30 + b.rand() * 20;
+    blob(
+      b,
+      [2, 2, 2],
+      120,
+      look.globule,
+      look.globuleGlow,
+      1.5,
+      [d[0] * r, d[1] * r, d[2] * r - 8],
+      look.absorb,
+    );
+  }
+}
+
+interface CrabLook {
+  inside: Hex;
+  insideBright: number;
+  threads: [Hex, Hex];
+}
+
+const CRAB_EYE: CrabLook = { inside: PAL.sync, insideBright: 0.09, threads: [PAL.nii, PAL.yellow] };
+const CRAB_WEBB: CrabLook = { inside: '#8ea4b8', insideBright: 0.11, threads: ['#e07a3c', '#f4dcc0'] };
+
+function crab(b: Builder, look: CrabLook) {
+  // the pulsar's glow fills it; the threads of gas from the star wrap round it
+  blob(b, [6, 4, 4], 4000, look.inside, look.insideBright, 1.0);
+  filaments(b, {
+    axes: [5.5, 3.6, 3.6],
+    count: 140,
+    steps: 40,
+    r: [0.75, 1],
+    width: 0.22,
+    bright: 0.25,
+    color: (b) => mix(look.threads[0], look.threads[1], b.rand() * 0.7),
+  });
+}
+
+interface EskimoLook {
+  // the inner bubble from its middle out
+  inner: [Hex, Hex];
+  core: Hex;
+  streaks: [Hex, Hex];
+  hood: Hex;
+  hoodBright: number;
+}
+
+const ESKIMO_EYE: EskimoLook = {
+  inner: [PAL.hot, PAL.oiii],
+  core: PAL.hot,
+  streaks: [PAL.orange, PAL.nii],
+  hood: PAL.pink,
+  hoodBright: 0.06,
+};
+const ESKIMO_WEBB: EskimoLook = {
+  inner: ['#ffe4f0', '#f08cc0'],
+  core: '#b8a0e8',
+  streaks: ['#b4bcff', '#8c9ae8'],
+  hood: '#7c90e0',
+  hoodBright: 4,
+};
+
+function eskimo(b: Builder, look: EskimoLook) {
+  // a bright inner bubble seen almost end on, with a hood of comet-like streaks blown outward round it
+  barrel(b, {
+    r: 0.13,
+    len: 0.2,
+    tilt: 15,
+    n: 2500,
+    thick: 0.5,
+    bright: 0.55,
+    color: (t) => mix(look.inner[0], look.inner[1], t),
+  });
+  blob(b, [0.22, 0.22, 0.22], 1200, look.core, 0.3, 0.08);
+  for (let i = 0; i < 420; i++) {
+    const d = b.dir();
+    const r0 = 0.3 + b.rand() * 0.06;
+    const len = 0.05 + b.rand() * 0.08;
+    const c = mix(look.streaks[0], look.streaks[1], b.rand());
+    for (let s = 0; s < 12; s++) {
+      const r = r0 + (len * s) / 12;
+      b.add([d[0] * r, d[1] * r, d[2] * r], c, 0.9 * (1 - s / 14), 0.03);
+    }
+  }
+  bubble(b, [0.38, 0.38, 0.38], 1500, () => new Color(look.hood), look.hoodBright, 0.06);
+}
+
+interface PacmanLook {
+  // the gas from the cluster in the middle out
+  gas: [Hex, Hex, Hex];
+  dust: Hex;
+  dustGlow: number;
+  absorb: number;
+}
+
+const PACMAN_EYE: PacmanLook = {
+  gas: [PAL.hot, PAL.pink, PAL.ha],
+  dust: PAL.dust,
+  dustGlow: 0.02,
+  absorb: 0.55,
+};
+// Spitzer's warm dust, with Chandra's X-rays from the cluster in purple
+const PACMAN_SPITZER: PacmanLook = {
+  gas: ['#e058f0', '#c03c5c', '#7a2a2c'],
+  dust: '#d4c8d0',
+  dustGlow: 0.1,
+  absorb: 0.04,
+};
+
+function pacman(b: Builder, look: PacmanLook) {
+  // a round cloud with a wedge of dust across its front: the mouth
+  const [c, m, o] = look.gas;
+  clumps(b, {
+    axes: [24, 24, 18],
+    n: 9000,
+    levels: [10, 6, 5],
+    bright: 0.14,
+    color: (_p, u) => (u < 0.3 ? mix(c, m, u * 3) : mix(m, o, u)),
+  });
+  for (const deg of [-30, -15, 0, 15, 30]) {
+    const a = MathUtils.degToRad(deg);
+    lane(
+      b,
+      [
+        [0, 0, -12],
+        [Math.cos(a) * 26, Math.sin(a) * 26, -12],
+      ],
+      3,
+      900,
+      look.absorb,
+      look.dust,
+      look.dustGlow,
+    );
+  }
+}
+
+interface CasALook {
+  // threads, a share of each: hydrogen and sulphur, oxygen, and the rest
+  threads: [[Hex, Hex], [Hex, Hex], [Hex, Hex]];
+  haze: Hex;
+  hazeBright: number;
+}
+
+const CASA_EYE: CasALook = {
+  threads: [
+    [PAL.ha, PAL.pink],
+    [PAL.oiii, PAL.teal],
+    [PAL.yellow, PAL.orange],
+  ],
+  haze: PAL.pink,
+  hazeBright: 0.02,
+};
+const CASA_WEBB: CasALook = {
+  threads: [
+    ['#f08a64', '#ffb8a0'],
+    ['#e86a5a', '#f4a088'],
+    ['#fff0e4', '#c8a8b8'],
+  ],
+  haze: '#8a7890',
+  hazeBright: 0.2,
+};
+
+function cassiopeiaA(b: Builder, look: CasALook) {
+  // the youngest known remnant in the Galaxy: a broken shell of fast threads of oxygen, sulphur and hydrogen,
+  // with nothing in the middle that glows in visible light
+  filaments(b, {
+    axes: [5, 5, 5],
+    count: 700,
+    steps: 10,
+    r: [0.7, 1],
+    width: 0.18,
+    bright: 0.6,
+    // brightest round the rim, where we look along the shell
+    patch: (d) => 1 - 0.75 * Math.abs(d[2]),
+    color: (b) => {
+      const u = b.rand();
+      const [p, q] = look.threads[u < 0.45 ? 0 : u < 0.8 ? 1 : 2];
+      return mix(p, q, b.rand());
+    },
+  });
+  bubble(b, [4.5, 4.5, 4.5], 1500, () => new Color(look.haze), look.hazeBright, 0.08);
+}
+
 // how many CSS pixels across a nebula is held at, when it would be smaller
 const NEBULA_MIN_PX = 8;
 // how far off, in light years, a nebula is no longer drawn
@@ -876,6 +1142,8 @@ interface Model {
   // the card shows for it
   infrared?: (b: Builder) => void;
   irPhoto?: IrPhoto;
+  // the colours to the eye follow the card's visible-light picture, taken through broad colour filters
+  eyePhoto?: boolean;
   // a nebula this one is a close-up of, faded out around it while this is shown in false colour
   covers?: string;
   infraredGlow?: number;
@@ -884,20 +1152,9 @@ interface Model {
 const MODELS: Record<string, Model> = {
   'ring-nebula': {
     pa: 60,
-    build: (b) => {
-      // teal inside from oxygen, red outside from hydrogen and nitrogen, the way the long exposures show it
-      blob(b, [0.6, 0.6, 0.9], 1500, PAL.teal, 0.25, 0.25);
-      barrel(b, {
-        r: 0.45,
-        len: 0.55,
-        tilt: 30,
-        n: 5000,
-        thick: 0.45,
-        bright: 0.55,
-        color: (t) => (t < 0.5 ? mix(PAL.oiii, PAL.yellow, t * 2) : mix(PAL.yellow, PAL.nii, (t - 0.5) * 2)),
-      });
-      shells(b, [1.0, 1.2], 900, PAL.ha, 0.05);
-    },
+    irPhoto: 'webb',
+    build: (b) => ring(b, RING_EYE),
+    infrared: (b) => ring(b, RING_WEBB),
   },
   'helix-nebula': {
     pa: 120,
@@ -1088,23 +1345,9 @@ const MODELS: Record<string, Model> = {
 
   'rosette-nebula': {
     pa: 0,
-    build: (b) => {
-      // a shell round the cluster NGC 2244, whose wind has blown out the middle
-      clumps(b, {
-        axes: [65, 60, 60],
-        n: 16000,
-        shell: [0.7, 1],
-        levels: [24, 6, 5],
-        bright: 0.08,
-        color: (_p, u) => mix(PAL.pink, PAL.ha, (u - 0.6) * 2.5),
-      });
-      // small dark globules in the shell
-      for (let i = 0; i < 12; i++) {
-        const d = b.dir();
-        const r = 30 + b.rand() * 20;
-        blob(b, [2, 2, 2], 120, PAL.dust, 0.02, 1.5, [d[0] * r, d[1] * r, d[2] * r - 8], 0.5);
-      }
-    },
+    irPhoto: 'spitzer',
+    build: (b) => rosette(b, ROSETTE_EYE),
+    infrared: (b) => rosette(b, ROSETTE_SPITZER),
   },
   'carina-nebula': {
     pa: 60,
@@ -1149,19 +1392,9 @@ const MODELS: Record<string, Model> = {
   },
   'crab-nebula': {
     pa: 130,
-    build: (b) => {
-      // the pulsar's glow fills it with bluish-white light; the threads round it glow red and yellow
-      blob(b, [6, 4, 4], 4000, PAL.sync, 0.09, 1.0);
-      filaments(b, {
-        axes: [5.5, 3.6, 3.6],
-        count: 140,
-        steps: 40,
-        r: [0.75, 1],
-        width: 0.22,
-        bright: 0.25,
-        color: (b) => mix(PAL.nii, PAL.yellow, b.rand() * 0.7),
-      });
-    },
+    irPhoto: 'webb',
+    build: (b) => crab(b, CRAB_EYE),
+    infrared: (b) => crab(b, CRAB_WEBB),
   },
   'veil-nebula': {
     // x east
@@ -1267,30 +1500,9 @@ const MODELS: Record<string, Model> = {
   'eskimo-nebula': {
     pa: 0,
     scale: 1.9,
-    build: (b) => {
-      // a bright inner bubble seen almost end on, with a hood of comet-like streaks blown outward round it
-      barrel(b, {
-        r: 0.13,
-        len: 0.2,
-        tilt: 15,
-        n: 2500,
-        thick: 0.5,
-        bright: 0.55,
-        color: (t) => mix(PAL.hot, PAL.oiii, t),
-      });
-      blob(b, [0.22, 0.22, 0.22], 1200, PAL.hot, 0.3, 0.08);
-      for (let i = 0; i < 420; i++) {
-        const d = b.dir();
-        const r0 = 0.3 + b.rand() * 0.06;
-        const len = 0.05 + b.rand() * 0.08;
-        const c = mix(PAL.orange, PAL.nii, b.rand());
-        for (let s = 0; s < 12; s++) {
-          const r = r0 + (len * s) / 12;
-          b.add([d[0] * r, d[1] * r, d[2] * r], c, 0.9 * (1 - s / 14), 0.03);
-        }
-      }
-      bubble(b, [0.38, 0.38, 0.38], 1500, () => new Color(PAL.pink), 0.06, 0.06);
-    },
+    irPhoto: 'webb',
+    build: (b) => eskimo(b, ESKIMO_EYE),
+    infrared: (b) => eskimo(b, ESKIMO_WEBB),
   },
   'butterfly-nebula': {
     pa: 110,
@@ -1435,32 +1647,9 @@ const MODELS: Record<string, Model> = {
   'pacman-nebula': {
     pa: 90,
     scale: 2,
-    build: (b) => {
-      // a round cloud with a wedge of dust across its front: the mouth
-      clumps(b, {
-        axes: [24, 24, 18],
-        n: 9000,
-        levels: [10, 6, 5],
-        bright: 0.14,
-        color: (_p, u) => (u < 0.3 ? mix(PAL.hot, PAL.pink, u * 3) : mix(PAL.pink, PAL.ha, u)),
-      });
-      const mouth = (deg: number) => {
-        const a = MathUtils.degToRad(deg);
-        lane(
-          b,
-          [
-            [0, 0, -12],
-            [Math.cos(a) * 26, Math.sin(a) * 26, -12],
-          ],
-          3,
-          900,
-          0.55,
-        );
-      };
-      for (const deg of [-30, -15, 0, 15, 30]) {
-        mouth(deg);
-      }
-    },
+    irPhoto: 'spitzer',
+    build: (b) => pacman(b, PACMAN_EYE),
+    infrared: (b) => pacman(b, PACMAN_SPITZER),
   },
   'bubble-nebula': {
     pa: 0,
@@ -1548,29 +1737,9 @@ const MODELS: Record<string, Model> = {
   'cassiopeia-a': {
     pa: 0,
     scale: 1.6,
-    build: (b) => {
-      // the youngest known remnant in the Galaxy: a broken shell of fast threads of oxygen, sulphur and
-      // hydrogen, with nothing in the middle that glows in visible light
-      filaments(b, {
-        axes: [5, 5, 5],
-        count: 700,
-        steps: 10,
-        r: [0.7, 1],
-        width: 0.18,
-        bright: 0.6,
-        // brightest round the rim, where we look along the shell
-        patch: (d) => 1 - 0.75 * Math.abs(d[2]),
-        color: (b) => {
-          const u = b.rand();
-          return u < 0.45
-            ? mix(PAL.ha, PAL.pink, b.rand())
-            : u < 0.8
-              ? mix(PAL.oiii, PAL.teal, b.rand())
-              : mix(PAL.yellow, PAL.orange, b.rand());
-        },
-      });
-      bubble(b, [4.5, 4.5, 4.5], 1500, () => new Color(PAL.pink), 0.02, 0.08);
-    },
+    irPhoto: 'webb',
+    build: (b) => cassiopeiaA(b, CASA_EYE),
+    infrared: (b) => cassiopeiaA(b, CASA_WEBB),
   },
   'tarantula-nebula': {
     pa: 90,
@@ -1913,10 +2082,13 @@ export class Nebulae {
     return this.regions.has(id);
   }
 
-  /** Whether the infrared look is copied from a real picture, rather than worked out from the visible one. */
   /** Which infrared picture a nebula's infrared look is drawn after, if any rather than worked out by rule. */
   infraredFromPhoto(id: string): IrPhoto | undefined {
     return MODELS[id]?.irPhoto;
+  }
+
+  eyeFromPhoto(id: string) {
+    return MODELS[id]?.eyePhoto ?? false;
   }
 
   /**

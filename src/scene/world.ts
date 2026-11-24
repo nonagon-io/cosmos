@@ -398,6 +398,10 @@ export class World {
     return this.nebulae.infraredFromPhoto(id);
   }
 
+  eyeFromPhoto(id: string): boolean {
+    return this.nebulae.eyeFromPhoto(id);
+  }
+
   minDistance(id: string) {
     const b = this.store.bodyById.get(id);
     if (!b) {

@@ -19,6 +19,7 @@ export interface Actions {
   centerOnEvent(e: SpaceEvent): void;
   infrared(id: string, on?: boolean): boolean | null;
   infraredFromPhoto(id: string): IrPhoto | undefined;
+  eyeFromPhoto(id: string): boolean;
   canChase(): boolean;
   chase(on?: boolean): boolean;
   goToRegion(r: Region): void;
@@ -349,16 +350,25 @@ export function setupUI(store: Store, act: Actions) {
     }
     const photo = act.infraredFromPhoto(r.id);
     const irNote = photo
-      ? { pillars: t.webbNote, eagle: t.eagleIrNote, 'north-america': t.naIrNote }[photo]
+      ? {
+          pillars: t.webbNote,
+          eagle: t.eagleIrNote,
+          'north-america': t.naIrNote,
+          webb: t.webbPhotoNote,
+          spitzer: t.spitzerPhotoNote,
+        }[photo]
       : t.irNote;
-    const eyeNote = photo
-      ? { pillars: t.pillarsEyeNote, eagle: t.eagleEyeNote, 'north-america': t.naEyeNote }[photo]
-      : t.eyeNote;
-    const note = ir ? irNote : eyeNote;
+    const eyeNotes: Partial<Record<IrPhoto, string>> = {
+      pillars: t.pillarsEyeNote,
+      eagle: t.eagleEyeNote,
+      'north-america': t.naEyeNote,
+    };
+    const eyeNote = photo && eyeNotes[photo];
+    const note = ir ? irNote : (eyeNote ?? (act.eyeFromPhoto(r.id) ? t.eyePhotoNote : t.eyeNote));
     return `
       <div class="seg ir-seg" role="group" aria-label="${esc(t.lightKind)}">
         <button type="button" data-ir="0" aria-pressed="${!ir}">${t.eyeLight}</button>
-        <button type="button" data-ir="1" aria-pressed="${ir}">${photo === 'north-america' ? t.spitzerLight : photo ? t.webbLight : t.irLight}</button>
+        <button type="button" data-ir="1" aria-pressed="${ir}">${photo === 'north-america' || photo === 'spitzer' ? t.spitzerLight : photo ? t.webbLight : t.irLight}</button>
       </div>
       <p class="note">${esc(note)}</p>`;
   };

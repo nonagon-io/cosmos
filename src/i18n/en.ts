@@ -204,6 +204,12 @@ export const en: Dict = {
     'After a picture from Kitt Peak through broad colour filters, close to the colours the eye would see but far brighter: pink from hydrogen, the dark cloud in front drawing the outline of the continent.',
   naIrNote:
     "After Spitzer's infrared picture, which turns infrared light the eye can't see into colours. Dust that hides the gas in visible light glows red there itself, so the dark cloud that draws the continent all but disappears.",
+  eyePhotoNote:
+    'After the visible-light picture on this card, taken through broad colour filters close to the colours the eye would see, but far brighter. To the eye itself it would be much fainter and paler.',
+  webbPhotoNote:
+    "After Webb's infrared picture on this card, which turns infrared light the eye can't see into colours, so these are not the colours you would see. The shape stays the visible-light model's, so what infrared alone shows may be missing.",
+  spitzerPhotoNote:
+    "After Spitzer's infrared picture on this card, which turns infrared light the eye can't see into colours, so these are not the colours you would see. Dust that hides things in visible light glows there itself. The shape stays the visible-light model's.",
   webbNote:
     "After Webb's infrared picture (NIRCam), which turns infrared light the eye can't see into colours, so these are not the colours you would see. Infrared gets through dust better, so the pillars look see-through; the wavy red edges at their tips are gas struck by jets from stars still forming.",
   nebulaGlow:
