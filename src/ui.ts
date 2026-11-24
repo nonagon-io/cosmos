@@ -49,6 +49,17 @@ const hypot = (a: Vec, b: Vec = [0, 0, 0]) => Math.hypot(a[0] - b[0], a[1] - b[1
 const ccBy = (url: string) =>
   /^https:\/\/(www\.)?(esahubble\.org|esawebb\.org|eso\.org|noirlab\.edu)\//.test(url);
 
+const licenseLinks: [string, string][] = [
+  ['CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'],
+  ['CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/'],
+  ['CC0', 'https://creativecommons.org/publicdomain/zero/1.0/'],
+];
+
+const licenseTag = (name: string) => {
+  const href = licenseLinks.find(([n]) => n === name)?.[1];
+  return href ? `<a href="${href}" target="_blank" rel="noopener">${esc(name)}</a>` : esc(name);
+};
+
 export function setupUI(store: Store, act: Actions) {
   for (const input of document.querySelectorAll<HTMLInputElement>('[data-layer]')) {
     const k = input.dataset.layer as keyof Layers;
@@ -336,7 +347,7 @@ export function setupUI(store: Store, act: Actions) {
         (p) => `
         <figure>
           <a href="${esc(p.url)}" target="_blank" rel="noopener"><img src="${import.meta.env.BASE_URL}photos/${esc(p.file)}" alt="${esc(`${r.name}, ${p.by} ${p.year}`)}" loading="lazy"></a>
-          <figcaption>${esc(t.photoKind[p.kind])} · ${esc(p.by)} ${p.year}${p.part ? `<em>${esc(t.photoPart[p.part])}</em>` : ''}${p.mapped ? `<span class="mapped">${esc(t.photoMapped(p.mapped))}</span>` : ''}<small>${esc(p.credit)}${p.license ? ` · ${esc(p.license)}` : ccBy(p.url) ? ` · ${t.photoLicense}` : ''}</small></figcaption>
+          <figcaption>${esc(t.photoKind[p.kind])} · ${esc(p.by)} ${p.year}${p.part ? `<em>${esc(t.photoPart[p.part])}</em>` : ''}${p.mapped ? `<span class="mapped">${esc(t.photoMapped(p.mapped))}</span>` : ''}<small>${esc(p.credit)}${p.license ? ` · ${licenseTag(p.license)}` : ccBy(p.url) ? ` · ${licenseTag(t.photoLicense)}` : ''}</small></figcaption>
         </figure>`,
       )
       .join('');
