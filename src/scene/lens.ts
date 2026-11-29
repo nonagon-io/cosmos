@@ -1,8 +1,10 @@
 import {
+  CubeCamera,
   FramebufferTexture,
   HalfFloatType,
   LinearFilter,
   MathUtils,
+  Matrix3,
   Mesh,
   NearestFilter,
   OrthographicCamera,
@@ -12,6 +14,7 @@ import {
   ShaderMaterial,
   Vector2,
   Vector3,
+  WebGLCubeRenderTarget,
   type WebGLRenderer,
   WebGLRenderTarget,
 } from 'three';
@@ -73,17 +76,10 @@ void main() {
     vec3 perp = cam + d * tc;
     v = normalize(v - normalize(perp) * full * 2.9452 / (b * b));
   }
-  // bent round behind the camera: nothing on screen to show there
-  if (v.z > -1e-4) {
-    gl_FragColor = vec4(0.0, 0.0, 1.0, 0.0);
-    return;
-  }
-  vec2 uv = v.xy / -v.z / halfTan * 0.5 + 0.5;
-  // past the edge of the frame there is nothing to read either; fade to the sky's colour
-  vec2 out2 = max(max(-uv, uv - 1.0), 0.0);
-  float edge = smoothstep(0.0, 0.04, max(out2.x, out2.y));
-  // the shift, kept small where it is small so half floats hold it to well under a pixel
-  gl_FragColor = vec4(uv - vUv, edge, 0.0);
+  // Where the ray ends up, stereographically from straight behind the camera, which holds every way it can
+  // point, behind the camera too. Kept as the shift from the pixel's own way, so where it is small half floats
+  // still hold it to well under a pixel.
+  gl_FragColor = vec4(v.xy / (1.0 - v.z) - d.xy / (1.0 - d.z), 0.0, 0.0);
 }
 `;
 
@@ -93,7 +89,11 @@ void main() {
 const apply = /* glsl */ `
 uniform sampler2D map;
 uniform sampler2D warp;
+uniform samplerCube sky;
+uniform float hasSky;
+uniform mat3 toWorld;
 uniform vec2 warpSize;
+uniform vec2 halfTan;
 uniform vec2 texel;
 varying vec2 vUv;
 void main() {
@@ -106,19 +106,31 @@ void main() {
     mix(texture2D(warp, o), texture2D(warp, o + vec2(px.x, 0.0)), f.x),
     mix(texture2D(warp, o + vec2(0.0, px.y)), texture2D(warp, o + px), f.x),
     f.y);
-  // w.a is 1 where the ray falls into the hole; w.b fades to the sky off the frame or behind the camera
-  if (w.a < 0.001 && w.b < 0.001 && length(w.xy / texel) < 0.25) discard;
-  vec2 uv = vUv + w.xy;
+  vec3 d = normalize(vec3((vUv * 2.0 - 1.0) * halfTan, -1.0));
+  vec2 s = d.xy / (1.0 - d.z) + w.xy;
+  float k = dot(s, s);
+  vec3 v = vec3(2.0 * s, k - 1.0) / (k + 1.0);
+  // w.a is 1 where the ray falls into the hole
+  float onFrame = 0.0;
+  vec2 uv = vUv;
+  if (v.z < -1e-4) {
+    uv = v.xy / -v.z / halfTan * 0.5 + 0.5;
+    vec2 out2 = max(max(-uv, uv - 1.0), 0.0);
+    onFrame = 1.0 - smoothstep(0.0, 0.04, max(out2.x, out2.y));
+  }
+  if (w.a < 0.001 && onFrame > 0.999 && length((uv - vUv) / texel) < 0.25) discard;
   vec3 c = texture2D(map, clamp(uv, texel * 0.5, 1.0 - texel * 0.5)).rgb;
-  c = mix(c, vec3(0.008, 0.012, 0.031), clamp(w.b, 0.0, 1.0));
+  // bent off the frame or round behind the camera: read the sky drawn all round the camera instead
+  vec3 around = hasSky > 0.5 ? textureCube(sky, toWorld * v).rgb : vec3(0.008, 0.012, 0.031);
+  c = mix(around, c, onFrame);
   gl_FragColor = vec4(c * (1.0 - clamp(w.a, 0.0, 1.0)), 1.0);
 }
 `;
 
 /**
  * Bends the finished frame around a black hole: everything already drawn is read back and drawn again where
- * light passing the hole would show it, so stars behind it smear into arcs, show twice, or ring it. The frame
- * only holds what is on screen, so light bent round from off screen or from behind the camera can't be shown.
+ * light passing the hole would show it, so stars behind it smear into arcs, show twice, or ring it. Light bent
+ * round from off screen or from behind the camera is read from a cube drawn all round the camera.
  */
 export class LensPass {
   private tex = new FramebufferTexture(1, 1);
@@ -128,6 +140,11 @@ export class LensPass {
   private readonly warpScene = new Scene();
   private readonly applyScene = new Scene();
   private readonly cam = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  // what is all round the camera, for light bent off the frame or from behind the camera; redrawn every so
+  // often, as it is far off and changes slowly
+  private readonly skyTarget = new WebGLCubeRenderTarget(256);
+  private readonly skyCam = new CubeCamera(1e-9, 1e9, this.skyTarget);
+  private skyAge = Number.POSITIVE_INFINITY;
 
   constructor() {
     const vert = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
@@ -150,7 +167,11 @@ export class LensPass {
         map: { value: this.tex },
         warp: { value: this.warp.texture },
         warpSize: { value: new Vector2(1, 1) },
+        halfTan: { value: new Vector2() },
         texel: { value: new Vector2() },
+        sky: { value: this.skyTarget.texture },
+        hasSky: { value: 0 },
+        toWorld: { value: new Matrix3() },
       },
       vertexShader: vert,
       fragmentShader: apply,
@@ -159,6 +180,21 @@ export class LensPass {
     });
     this.warpScene.add(new Mesh(new PlaneGeometry(2, 2), this.warpMat));
     this.applyScene.add(new Mesh(new PlaneGeometry(2, 2), this.applyMat));
+  }
+
+  /** Draws `scene` all round `camera`, every 20th call or when `now` is set. */
+  updateSky(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera, now = false) {
+    if (!now && ++this.skyAge < 20) {
+      return;
+    }
+    this.skyAge = 0;
+    camera.getWorldPosition(this.skyCam.position);
+    this.skyCam.updateMatrixWorld();
+    const auto = renderer.autoClear;
+    renderer.autoClear = true;
+    this.skyCam.update(renderer, scene);
+    renderer.autoClear = auto;
+    this.applyMat.uniforms.hasSky.value = 1;
   }
 
   /** `center` is the hole in view space, in the same units as `rs`. */
@@ -189,6 +225,8 @@ export class LensPass {
     renderer.render(this.warpScene, this.cam);
     renderer.setRenderTarget(null);
     this.applyMat.uniforms.warpSize.value.set(ww, wh);
+    this.applyMat.uniforms.halfTan.value.copy(u.halfTan.value);
+    this.applyMat.uniforms.toWorld.value.setFromMatrix4(camera.matrixWorld);
     this.applyMat.uniforms.texel.value.set(1 / w, 1 / h);
     renderer.render(this.applyScene, this.cam);
   }

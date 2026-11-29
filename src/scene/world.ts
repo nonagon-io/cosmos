@@ -180,6 +180,7 @@ export class World {
   private readonly webPass = new LowResPass(true);
   private holeScale = 1;
   private readonly lensPass = new LensPass();
+  private wasLensing = false;
   private lensing = false;
   private readonly holeView = new Vector3();
   // on a void, out among the galaxies: everything is true to size and nothing of the Milky Way's own shows
@@ -900,6 +901,14 @@ export class World {
     this.skyCamera.updateProjectionMatrix();
     this.renderer.render(this.sky, this.skyCamera);
     this.renderer.clearDepth();
+    if (this.lensing) {
+      // with nothing cut away round the hole, for the light bent off the frame or from behind the camera
+      for (const h of this.holes) {
+        h.cutAt(null);
+      }
+      this.lensPass.updateSky(this.renderer, this.scene, cam, !this.wasLensing);
+    }
+    this.wasLensing = this.lensing;
     // only what is behind the hole is bent: the rest of the orbits and stars round it are drawn afterwards
     for (const h of this.holes) {
       h.cutAt(h === this.hole && this.lensing ? cam.position : null);
