@@ -104,7 +104,7 @@
   sources:
     - { title: "NASA Mars fact sheet", url: "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html" }
     - { title: "NASA Science: Mars facts", url: "https://science.nasa.gov/mars/facts/" }
-    - { title: "NASA Science: Mars facts", url: "https://science.nasa.gov/mars/facts/" }
+    - { title: "NASA Photojournal: Olympus Mons", url: "https://science.nasa.gov/photojournal/pj-olympus-mons-26/" }
 
 - id: phobos
   name: โฟบอส
@@ -150,7 +150,7 @@
   rotation: 9.925
   texture: jupiter
   color: '#d9b38c'
-  moons: 97
+  moons: 115
   desc: ดาวเคราะห์ที่ใหญ่ที่สุด มวลมากกว่าดาวเคราะห์ดวงอื่นรวมกันสองเท่าครึ่ง จุดแดงใหญ่เป็นพายุที่กว้างกว่าโลก
   sources:
     - { title: "NASA Jupiter fact sheet", url: "https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html" }
@@ -228,7 +228,7 @@
   rotation: 10.656
   texture: saturn
   color: '#e8d4a2'
-  moons: 274
+  moons: 293
   rings: { inner: 74500, outer: 140220, texture: saturn_ring_alpha }
   desc: วงแหวนกว้างกว่า 280,000 กม. แต่หนาเพียงราว 10 เมตรถึง 1 กม. ทำจากน้ำแข็งและหิน ความหนาแน่นเฉลี่ยต่ำกว่าน้ำ
   sources:
@@ -277,7 +277,7 @@
   radius: 531.1
   rotation: 45.31
   color: '#d9d6cf'
-  desc: แทบทั้งดวงเป็นน้ำแข็ง มีหุบเขาอิทากาคัสมายาวเกือบสามในสี่รอบดวง
+  desc: แทบทั้งดวงเป็นน้ำแข็ง มีหุบเขาอิทากาคัสมาทอดยาวราวจากขั้วเหนือถึงขั้วใต้
   sources:
     - { title: "NASA Science: Tethys", url: "https://science.nasa.gov/saturn/moons/tethys/" }
     - { title: "JPL SSD planetary satellite physical parameters", url: "https://ssd.jpl.nasa.gov/sats/phys_par/" }
@@ -561,7 +561,8 @@
   en: Ceres
   kind: dwarf
   orbit: named
-  radius: 469.7
+  radius: 482.2
+  flattening: 0.0752
   rotation: 9.074
   texture: ceres_fictional
   illustrated: true
@@ -577,7 +578,8 @@
   en: Vesta
   kind: asteroid
   orbit: named
-  radius: 262.7
+  radius: 280.9
+  flattening: 0.1944
   rotation: 5.342
   color: '#c4bba8'
   desc: ดาวเคราะห์น้อยที่สว่างที่สุด บางครั้งเห็นได้ด้วยตาเปล่า อุกกาบาตหลายก้อนบนโลกมาจากที่นี่
@@ -705,7 +707,7 @@
   kind: dwarf
   orbit: named
   radius: 545
-  rotation: 17.68
+  rotation: 8.84
   color: '#b88a70'
   desc: มีวงแหวนอยู่ไกลเกินกว่าขีดจำกัดโรช ซึ่งทฤษฎีบอกว่าน่าจะรวมตัวเป็นดวงจันทร์ไปแล้ว
   sources:
@@ -717,7 +719,7 @@
   kind: dwarf
   orbit: named
   radius: 455
-  rotation: 10.47
+  rotation: 13.188
   color: '#9ea3a8'
   desc: วงโคจรคล้ายพลูโตแต่อยู่ฝั่งตรงข้ามเสมอ จึงมีฉายาว่า "แอนติ-พลูโต"
   sources:
@@ -841,7 +843,7 @@
   rotation: 11.3
   tail: { ion: 0.7, dust: 0.4, coma: 800000, onset: 7 }
   color: '#bfe4ff'
-  desc: ดาวหางใหญ่ปี 1997 เห็นได้ด้วยตาเปล่านานถึง 18 เดือน วงโคจรราว 2,400 ปี
+  desc: ดาวหางใหญ่ปี 1997 เห็นได้ด้วยตาเปล่านานถึง 18 เดือน วงโคจรราว 2,500 ปี
   sources:
     - { title: "NASA Science: Hale-Bopp", url: "https://science.nasa.gov/solar-system/comets/c-1995-o1-hale-bopp/" }
     - { title: "NASA Science: Hale-Bopp", url: "https://science.nasa.gov/solar-system/comets/c-1995-o1-hale-bopp/" }
@@ -870,7 +872,7 @@
   rotation: 7.6
   tail: { ion: 0.15, dust: 0.1, coma: 60000 }
   color: '#bfe4ff'
-  desc: ดาวหางสว่างกลางปี 2020 จะกลับมาอีกในราว 6,700 ปี
+  desc: ดาวหางสว่างกลางปี 2020 จะกลับมาอีกในราว 6,800 ปี
   sources:
     - { title: "JPL Small-Body Database: C/2020 F3 (NEOWISE)", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=C/2020%20F3" }
     - { title: "NASA Earth Observatory: Comet NEOWISE (2020)", url: "https://science.nasa.gov/earth/earth-observatory/on-this-day-in-2020-comet-neowise-151536/" }
@@ -921,7 +923,7 @@
     และด้านหนึ่งยาวกว่าอีกด้านหลายเท่า
     รูปร่างในแอปนี้เป็นภาพจำลองทรงจานแบนขนาดราว 115 × 111 × 19 เมตร
     ซึ่งงานวิเคราะห์ของ Mashchenko (2019) พบว่าเข้ากับข้อมูลความสว่างได้ดีที่สุด
-    อีกแบบที่ยังเป็นไปได้คือทรงซิการ์ยาวราว 6 เท่าของความกว้าง ซึ่งเป็นแบบที่ใช้ในภาพวาดของศิลปินที่เห็นตามข่าว
+    อีกแบบที่ยังเป็นไปได้คือทรงซิการ์ยาวราว 8 เท่าของความกว้าง ซึ่งเป็นแบบที่ใช้ในภาพวาดของศิลปินที่เห็นตามข่าว
 
     นอกจากนี้มันยังถูกผลักออกจากดวงอาทิตย์แรงกว่าที่แรงโน้มถ่วงอย่างเดียวจะอธิบายได้ โดยไม่มีหางหรือก๊าซให้เห็น
     สาเหตุของเรื่องนี้ยังไม่มีข้อสรุป
@@ -1051,7 +1053,7 @@
   radius: 0.055
   color: '#9ef0c0'
   desc: >-
-    ห้องทดลองที่มีคนอยู่ประจำตั้งแต่ปี 2000 โครงยาว 109 เมตร โคจรรอบโลกรอบละราว 93 นาที
+    ห้องทดลองที่มีคนอยู่ประจำตั้งแต่ปี 2000 แผงโซลาร์กว้าง 109 เมตร โคจรรอบโลกรอบละราว 93 นาที
     เริ่มประกอบจากโมดูลซาร์ยาในปี 1998 และมีแผนนำลงสู่มหาสมุทรแปซิฟิกช่วงปลายปี 2030 ถึงต้นปี 2031
     ระนาบวงโคจรและความสูงในแอปเป็นค่าจริงเมื่อ พ.ย. 2026 แต่ตำแหน่งบนวงโคจรเป็นค่าประมาณ
     เพราะสถานีถูกดันวงโคจรเป็นระยะและความคลาดสะสมทุกรอบ ยิ่งห่างจากวันนั้นยิ่งคลาด
@@ -1068,7 +1070,7 @@
   parent: earth
   orbit: leo
   leo: { alt: 469, inc: 28.472, node: 96.08, u: 0.09, epoch: '2026-11-19T18:00:08Z' }
-  launch: '1990-04-25'
+  launch: '1990-04-24'
   end: '2033-12-31'
   model: hubble
   radius: 0.0075
