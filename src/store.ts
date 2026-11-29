@@ -31,6 +31,7 @@ interface Events {
   myr: number;
   cosmic: boolean;
   gyr: number;
+  leo: boolean;
 }
 
 type Handler<T> = (v: T) => void;
@@ -55,6 +56,9 @@ export const clockSpeeds = (kind: HoleClock['kind']): readonly number[] =>
 
 /** Days per second of playback. */
 export const SPEEDS = [1 / 86400, 15 / 1440, 30 / 1440, 1 / 24, 1, 7, 30.44, 365.25, 3652.5] as const;
+/** Days per second while centred on something in low Earth orbit, round the Earth every hour and a half:
+ * real time, and 1, 5, 10 and 15 minutes a second. */
+export const LEO_SPEEDS = [1 / 86400, 1 / 1440, 5 / 1440, 10 / 1440, 15 / 1440] as const;
 /** Millions of years per second, on the Galaxy's own timeline. */
 export const DEEP_SPEEDS = [0.1, 1, 10] as const;
 /** That timeline runs this many million years either side of now, about one turn of the Sun round the Galaxy. */
@@ -129,6 +133,9 @@ export class Store {
   /** Billions of years from now on that timeline, never ahead of now. */
   gyr = 0;
   cosmicSpeedIndex = 1;
+  /** Centred on something in low Earth orbit, where the timeline runs at most 15 minutes a second. */
+  leo = false;
+  leoSpeedIndex = 2;
   /** Whether time means anything for what the camera is on: the Solar System, or the Galaxy and beyond. */
   timeline = true;
   hole: HoleClock = { shown: false, day: 0, playing: false, speedIndex: 1, id: '', kind: 'hole' };
@@ -172,7 +179,7 @@ export class Store {
   }
 
   get speed() {
-    return SPEEDS[this.speedIndex] * (this.reverse ? -1 : 1);
+    return (this.leo ? LEO_SPEEDS[this.leoSpeedIndex] : SPEEDS[this.speedIndex]) * (this.reverse ? -1 : 1);
   }
 
   get deepSpeed() {
@@ -190,7 +197,19 @@ export class Store {
 
   /** The chosen speed's index in whichever list the timeline shows. */
   get modeSpeedIndex() {
-    return this.cosmic ? this.cosmicSpeedIndex : this.deep ? this.deepSpeedIndex : this.speedIndex;
+    return this.cosmic
+      ? this.cosmicSpeedIndex
+      : this.deep
+        ? this.deepSpeedIndex
+        : this.leo
+          ? this.leoSpeedIndex
+          : this.speedIndex;
+  }
+
+  setLeo(on: boolean) {
+    this.leo = on;
+    this.emit('leo', on);
+    this.emit('speed', this.modeSpeed);
   }
 
   setDeep(on: boolean) {
@@ -263,6 +282,8 @@ export class Store {
       this.cosmicSpeedIndex = Math.max(0, Math.min(COSMIC_SPEEDS.length - 1, index));
     } else if (this.deep) {
       this.deepSpeedIndex = Math.max(0, Math.min(DEEP_SPEEDS.length - 1, index));
+    } else if (this.leo) {
+      this.leoSpeedIndex = Math.max(0, Math.min(LEO_SPEEDS.length - 1, index));
     } else {
       this.speedIndex = Math.max(0, Math.min(SPEEDS.length - 1, index));
     }

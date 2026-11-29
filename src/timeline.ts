@@ -2,7 +2,7 @@ import { dateOf, dayOf } from './astro/ephemeris';
 import type { SpaceEvent } from './data/schema';
 import { esc } from './format';
 import { t } from './i18n';
-import { COSMIC_AGE, COSMIC_RANGE, DEEP_RANGE, SPEEDS, type Store, scaleFactor } from './store';
+import { COSMIC_AGE, COSMIC_RANGE, DEEP_RANGE, type Store, scaleFactor } from './store';
 
 const SLIDER_MAX = 10000;
 const IMPORTANCE_COLOR = { 1: 'var(--event-1)', 2: 'var(--nebula)', 3: 'var(--accent)' } as const;
@@ -176,7 +176,13 @@ export function setupTimeline(store: Store, goToEvent: (e: SpaceEvent) => void) 
   });
 
   const renderSpeeds = () => {
-    const labels = store.cosmic ? t.cosmicSpeeds : store.deep ? t.deepSpeeds : t.speeds;
+    const labels = store.cosmic
+      ? t.cosmicSpeeds
+      : store.deep
+        ? t.deepSpeeds
+        : store.leo
+          ? t.leoSpeeds
+          : t.speeds;
     speeds.innerHTML = labels.map((l, i) => `<button type="button" data-s="${i}">${l}</button>`).join('');
   };
   renderSpeeds();
@@ -199,6 +205,7 @@ export function setupTimeline(store: Store, goToEvent: (e: SpaceEvent) => void) 
     panel.hidden = !on;
   });
   store.on('cosmic', modeChanged);
+  store.on('leo', modeChanged);
   speeds.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-s]');
     if (b) {
@@ -292,7 +299,7 @@ export function setupTimeline(store: Store, goToEvent: (e: SpaceEvent) => void) 
     shown = minute;
     dMain.textContent = t.date(d);
     // the clock only means something when time moves slowly enough to read it
-    const slow = !store.playing || SPEEDS[store.speedIndex] <= 1;
+    const slow = !store.playing || Math.abs(store.speed) <= 1;
     dAlt.textContent = [t.dateAlt(d), slow ? t.clock(d) : ''].filter(Boolean).join(' · ');
     if (document.activeElement !== slider) {
       slider.value = String(Math.round(scale.toPos(day) * SLIDER_MAX));

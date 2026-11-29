@@ -76,6 +76,7 @@ export const en: Dict = {
     '1 yr/s',
     '10 yr/s',
   ],
+  leoSpeeds: ['Real time', '1 min/s', '5 min/s', '10 min/s', '15 min/s'],
   deepSpeeds: ['100,000 yr/s', '1 Myr/s', '10 Myr/s'],
   myr: (m: number) =>
     Math.abs(m) < 0.05

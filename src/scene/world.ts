@@ -624,6 +624,11 @@ export class World {
     if (shown !== store.timeline) {
       store.setTimeline(shown);
     }
+    // round something in low Earth orbit a day a second is a blur of 16 laps; its timeline stops at 15 min/s
+    const leo = !store.deep && !!store.bodyById.get(this.rig.focusId)?.leo;
+    if (leo !== store.leo) {
+      store.setLeo(leo);
+    }
     const sunLy = Math.hypot(...this.camPos) / AU_PER_LY;
     if (store.deep ? (store.cosmic ? sunLy < COSMIC_OUT : sunLy > COSMIC_IN) : store.cosmic) {
       store.setCosmic(!store.cosmic);
