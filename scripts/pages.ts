@@ -43,6 +43,25 @@ const clip = (s: string, max = 160) => {
   return `${(sp > max * 0.6 ? cut.slice(0, sp) : cut).replace(/[\s,.;:·]+$/, '')}…`;
 };
 
+// Facebook shows no picture on a link's first share unless it is told the size up front
+function imageSize(file: string): [number, number] {
+  const b = readFileSync(file);
+  if (b.readUInt32BE(0) === 0x89504e47) {
+    return [b.readUInt32BE(16), b.readUInt32BE(20)];
+  }
+  // JPEG: walk the segments to the start-of-frame
+  let i = 2;
+  while (i < b.length) {
+    const marker = b[i + 1];
+    const len = b.readUInt16BE(i + 2);
+    if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
+      return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)];
+    }
+    i += 2 + len;
+  }
+  throw new Error(`no image size in ${file}`);
+}
+
 interface Page {
   id: string | null;
   name?: string;
@@ -77,7 +96,9 @@ function render(lang: Lang, p: Page, all: Page[], extraHead = '') {
   const title = p.name ? `${p.name} · ${t.title}` : t.metaTitle;
   const desc = clip(p.desc || t.metaDesc);
   const url = SITE + routeUrl(lang, p.id);
-  const image = p.image ? `${SITE}/photos/${p.image}` : `${SITE}/og.png`;
+  const imagePath = p.image ? `photos/${p.image}` : 'og.png';
+  const image = `${SITE}/${imagePath}`;
+  const [iw, ih] = imageSize(join(dist, imagePath));
   const head = [
     `<meta name="description" content="${esc(desc)}">`,
     `<link rel="canonical" href="${url}">`,
@@ -90,6 +111,10 @@ function render(lang: Lang, p: Page, all: Page[], extraHead = '') {
     `<meta property="og:description" content="${esc(desc)}">`,
     `<meta property="og:url" content="${url}">`,
     `<meta property="og:image" content="${image}">`,
+    `<meta property="og:image:type" content="${imagePath.endsWith('.png') ? 'image/png' : 'image/jpeg'}">`,
+    `<meta property="og:image:width" content="${iw}">`,
+    `<meta property="og:image:height" content="${ih}">`,
+    `<meta property="og:image:alt" content="${esc(p.name ?? t.metaTitle)}">`,
     `<meta property="og:locale" content="${lang === 'en' ? 'en_US' : 'th_TH'}">`,
     `<meta name="twitter:card" content="summary_large_image">`,
     p.id
