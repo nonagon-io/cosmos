@@ -239,7 +239,12 @@ async function start() {
       return [[0, 1, 2].map((c) => Math.cos(a) * d[c] + (Math.sin(a) * side[c]) / sl) as Vec, 0];
     }
     return [
-      at && (at.type === 'blackhole' || at.type === 'quasar' || at.type === 'nebula' || M31_SYSTEM.has(id))
+      at &&
+      (at.type === 'blackhole' ||
+        at.type === 'quasar' ||
+        at.type === 'pulsar' ||
+        at.type === 'nebula' ||
+        M31_SYSTEM.has(id))
         ? eclipticDir(at.ra, at.dec)
         : undefined,
       0,

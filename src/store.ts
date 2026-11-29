@@ -41,12 +41,17 @@ export interface HoleClock {
   day: number;
   playing: boolean;
   speedIndex: number;
-  // the region it belongs to
+  // the region it belongs to, and whether that is a black hole or a pulsar, which turns far faster
   id: string;
+  kind: 'hole' | 'pulsar';
 }
 
 /** Days per second for that clock: real time, a minute, an hour, a day, a year and ten years a second. */
 export const HOLE_SPEEDS = [1 / 86400, 1 / 1440, 1 / 24, 1, 365.25, 3652.5] as const;
+// and a pulsar's: a thousandth, a hundredth and a tenth of real time, and real time
+export const PULSAR_SPEEDS = [1 / 86400000, 1 / 8640000, 1 / 864000, 1 / 86400] as const;
+export const clockSpeeds = (kind: HoleClock['kind']): readonly number[] =>
+  kind === 'pulsar' ? PULSAR_SPEEDS : HOLE_SPEEDS;
 
 /** Days per second of playback. */
 export const SPEEDS = [1 / 86400, 15 / 1440, 30 / 1440, 1 / 24, 1, 7, 30.44, 365.25, 3652.5] as const;
@@ -126,7 +131,7 @@ export class Store {
   cosmicSpeedIndex = 1;
   /** Whether time means anything for what the camera is on: the Solar System, or the Galaxy and beyond. */
   timeline = true;
-  hole: HoleClock = { shown: false, day: 0, playing: false, speedIndex: 1, id: '' };
+  hole: HoleClock = { shown: false, day: 0, playing: false, speedIndex: 1, id: '', kind: 'hole' };
   stopAtEvents = false;
   selection: Selection = null;
   layers: Layers = {
@@ -207,7 +212,7 @@ export class Store {
   setHole(h: Partial<HoleClock>) {
     const next = { ...this.hole, ...h };
     // it starts from the Solar System's date and runs at once, at a minute a second, where the disk visibly turns
-    if (h.shown && !this.hole.shown) {
+    if (h.shown && (!this.hole.shown || h.id !== this.hole.id)) {
       next.day = this.day;
       next.playing = true;
       next.speedIndex = h.speedIndex ?? 1;

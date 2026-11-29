@@ -22,7 +22,7 @@ import { type Ephemeris, J2000, leoPeriod, type OrbitData, type Path } from '../
 import { type PeriElements, periodDays, type Vec } from '../astro/kepler';
 import type { Body, Kind } from '../data/schema';
 import { t } from '../i18n';
-import { COSMIC_AGE, HOLE_SPEEDS, type Store, scaleFactor } from '../store';
+import { COSMIC_AGE, clockSpeeds, type Store, scaleFactor } from '../store';
 import { BodyVisual } from './bodies';
 import { CameraRig } from './camera';
 import { Cmb } from './cmb';
@@ -39,6 +39,7 @@ import { LowResPass } from './lowres';
 import { type IrPhoto, Nebulae } from './nebulae';
 import { ellipseHead, ellipseLoop, OrbitLine, pathLine, sampleLoop } from './orbits';
 import { type ElementSets, OORT_GONE, OortCloud, SmallBodies } from './particles';
+import { Pulsar } from './pulsar';
 import { QUASARS, Quasar } from './quasar';
 import { SgrA } from './sgra';
 import { AU_PER_LY, eclipticDir, type StarData, type StarField, Stars3D, skyStars } from './stars';
@@ -187,6 +188,7 @@ export class World {
   private frameMs = 1000 / 60;
   private readonly sgr: SgrA | null = null;
   private readonly holes: Hole[] = [];
+  private readonly pulsars: Pulsar[] = [];
   // the nearest of them, the only one that can be close
   private hole: Hole | null = null;
   private readonly skyMat: ShaderMaterial;
@@ -354,6 +356,9 @@ export class World {
       if (r.at?.type === 'quasar' && p && QUASARS[r.id]) {
         this.holes.push(new Quasar(r.id, this.world, p, r.at.ra, r.at.dec));
       }
+      if (r.at?.type === 'pulsar' && p) {
+        this.pulsars.push(new Pulsar(r.id, this.world, p, r.at.ra, r.at.dec));
+      }
     }
     for (const o of this.holes.flatMap((h) => h.split)) {
       o.layers.enable(FRONT_LAYER);
@@ -415,7 +420,9 @@ export class World {
     if (!b) {
       const r = id.startsWith('region:') ? this.store.regionById.get(id.slice(7))?.at : undefined;
       // stop short of the ring around a black hole
-      return r?.type === 'blackhole' || r?.type === 'quasar' ? r.radius * AU_PER_LY * 1.5 : 1e-6;
+      return r?.type === 'blackhole' || r?.type === 'quasar' || r?.type === 'pulsar'
+        ? r.radius * AU_PER_LY * 1.5
+        : 1e-6;
     }
     return b.kind === 'spacecraft' && !b.model ? CRAFT_RADIUS_AU : (this.visuals.get(id)?.radiusAu ?? 1e-6);
   }
@@ -758,6 +765,43 @@ export class World {
     for (const s of this.surveys) {
       s.update(Math.hypot(cx, cy, cz), pr, dt, this.frameMs, layers[s.name]);
     }
+    // a black hole or pulsar the camera is close to runs on its own clock, since the timeline is gone there.
+    // From the focus, so a pulsar 6,500 light years out is placed to the kilometre
+    const rel = (g: Vector3): Vec => [
+      focus[0] - g.x + camOffset[0],
+      focus[1] - g.y + camOffset[1],
+      focus[2] - g.z + camOffset[2],
+    ];
+    const clocked = [...this.holes, ...this.pulsars].find(
+      (o) => Math.hypot(...rel(o.group.position)) < o.clockReach,
+    );
+    if ((store.hole.shown ? store.hole.id : '') !== (clocked?.id ?? '')) {
+      store.setHole(
+        clocked
+          ? {
+              shown: true,
+              id: clocked.id,
+              kind: clocked instanceof Pulsar ? 'pulsar' : 'hole',
+              speedIndex: clocked.clockSpeed,
+            }
+          : { shown: false },
+      );
+    }
+    if (store.hole.playing) {
+      store.setHole({ day: store.hole.day + clockSpeeds(store.hole.kind)[store.hole.speedIndex] * dt });
+    }
+    for (const p of this.pulsars) {
+      const toCam = rel(p.group.position);
+      p.update(
+        clocked === p ? store.hole.day : day,
+        toCam,
+        this.rig.pxPerAu(Math.hypot(...toCam), this.height),
+        pr,
+      );
+      if (onVoid) {
+        p.group.visible = false;
+      }
+    }
     let hole: Hole | null = null;
     let holeDist = Number.POSITIVE_INFINITY;
     for (const h of this.holes) {
@@ -789,14 +833,7 @@ export class World {
       const g = hole.group.position;
       const toCam: Vec = [cx - g.x, cy - g.y, cz - g.z];
       const ppa = this.rig.pxPerAu(Math.hypot(...toCam), this.height);
-      // close in, a black hole runs on its own clock, since the timeline is gone there
-      const near = Math.hypot(...toCam) < hole.clockReach;
-      if (near !== store.hole.shown) {
-        store.setHole(near ? { shown: true, id: hole.id, speedIndex: hole.clockSpeed } : { shown: false });
-      }
-      if (store.hole.playing) {
-        store.setHole({ day: store.hole.day + HOLE_SPEEDS[store.hole.speedIndex] * dt });
-      }
+      const near = clocked === hole;
       hole.update(near ? store.hole.day : day, toCam, ppa, trueSize, layers.orbits, pr);
       const disk = hole.disk;
       const side = disk.quadPx(ppa) * pr;
@@ -1091,14 +1128,23 @@ export class World {
             ? 1e9
             : reg.at?.type === 'quasar'
               ? Number.POSITIVE_INFINITY
-              : // a nebula on screen can be named from however far it is drawn
-                reg.at?.type === 'nebula' && this.nebulae.shown.has(reg.id)
-                ? Number.POSITIVE_INFINITY
-                : // the label goes with the cloud's outer shell
-                  reg.id === 'oort-cloud'
-                  ? OORT_GONE
-                  : reg.view * 6;
-      if (d < (reg.at?.type === 'blackhole' || reg.at?.type === 'quasar' ? 0 : reg.view / 9) || d > far) {
+              : // inside its nebula only, whose label it would sit on from further
+                reg.at?.type === 'pulsar'
+                ? 2e5
+                : // a nebula on screen can be named from however far it is drawn
+                  reg.at?.type === 'nebula' && this.nebulae.shown.has(reg.id)
+                  ? Number.POSITIVE_INFINITY
+                  : // the label goes with the cloud's outer shell
+                    reg.id === 'oort-cloud'
+                    ? OORT_GONE
+                    : reg.view * 6;
+      if (
+        d <
+          (reg.at?.type === 'blackhole' || reg.at?.type === 'quasar' || reg.at?.type === 'pulsar'
+            ? 0
+            : reg.view / 9) ||
+        d > far
+      ) {
         continue;
       }
       // out on a void the Galaxy is a speck; what lies inside it is not labelled

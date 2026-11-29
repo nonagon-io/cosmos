@@ -197,6 +197,27 @@
   focus: 3c-273
   distance: 150000000000
   ladder: 3c-273
+# the Crab Pulsar: the star, its field, the wind round it, and the nebula
+- id: pulsar-star
+  name: ดาวนิวตรอน
+  focus: crab-pulsar
+  distance: 0.0000003
+  ladder: crab-pulsar
+- id: pulsar-field
+  name: สนามแม่เหล็กและลำแสง
+  focus: crab-pulsar
+  distance: 0.000012
+  ladder: crab-pulsar
+- id: pulsar-wind
+  name: วงแหวนของลมพัลซาร์
+  focus: crab-pulsar
+  distance: 120000
+  ladder: crab-pulsar
+- id: pulsar-nebula
+  name: เนบิวลาปู
+  focus: crab-pulsar
+  distance: 2800000
+  ladder: crab-pulsar
 - id: bootes-inside
   name: กลางช่องว่าง
   focus: bootes-void

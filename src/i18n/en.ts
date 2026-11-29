@@ -55,6 +55,7 @@ export const en: Dict = {
   holeClock: 'Time at the Galactic Centre',
   quasarClock: (name: string) => `${name} as seen from Earth`,
   holeSpeeds: ['Real time', '1 min/s', '1 hr/s', '1 day/s', '1 yr/s', '10 yr/s'],
+  pulsarSpeeds: ['1/1000×', '1/100×', '1/10×', 'Real time'],
   play: 'Play',
   pause: 'Pause',
   reverse: 'Reverse',
@@ -138,6 +139,7 @@ export const en: Dict = {
     galaxy: 'Galaxy',
     blackhole: 'Supermassive black hole',
     quasar: 'Quasar',
+    pulsar: 'Pulsar',
     void: 'Cosmic void',
   },
   arms: new Map([
@@ -149,6 +151,8 @@ export const en: Dict = {
   ]),
   blackholeModel:
     'A film-style simulation: the disk is traced with light bending around the black hole, so its far side shows above and below the shadow. The shadow is the real size the EHT measured, and the disk is tilted so that from Earth it looks roughly like the EHT image, brighter where the gas moves toward us. The real Sgr A* is fed so little gas that it has no bright disk like this. The gas turns at its real speed with the timeline: the inner edge laps every 33 minutes or so, so play at 1 hour/s to see it move; faster than that it smears into an even glow, like a long exposure. The S-star orbits are the measured ones, though the depth along our line of sight is less certain than the rest.',
+  pulsarModel:
+    "A model, not a picture. The star is its real size, about 20 km across, and turns at its real rate, 29.6 times a second. Its clock runs from a thousandth of real time up, since in real time on a screen showing 60 frames a second it can seem to stand still or turn backward, like a wheel in a film. The spin axis is turned the way the rings and jets round it show (Ng & Romani 2004). The magnetic axis is set 60 degrees off it, a middling value, since estimates run from 45 to 70. The field is drawn as a plain dipole out to the light cylinder (the green rings), some 1,600 km out, where turning with the star would take the speed of light; lines reaching further are open and cut there. The beams are cones from the magnetic poles, the textbook lighthouse; in the Crab the pulses are thought to come from further out, near the light cylinder. When a beam sweeps past the camera the point of light flashes. The ring, torus and jets of its wind are placed and sized after Chandra's X-ray pictures and drawn as a faint glow; their detail is made up.",
   quasarModels: {
     'ton-618':
       'A model, not a picture: no telescope can make out anything round TON 618, which shows only as a point of light. The shadow is the size its mass gives it, 66 billion suns from the width of its hydrogen lines (Shemmer et al. 2004; other estimates are nearer 40 billion). The disk is traced with light bending round the hole as at Sgr A*, but coloured by its temperature, about 20,000 K at the inner edge and cooler outward, bluer where the gas comes toward us. Nobody knows how the disk is turned; it is tipped 20 degrees off our line of sight, since a quasar with broad lines is seen down the opening of its dust. The pink clouds are the broad-line region, at the 2.4 light years the radius-luminosity relation gives for its brightness, going round at the speed the mass sets; the ring of dust starts at about 26 light years, where the light no longer boils dust away. Their shapes and each cloud are made up. Its light left about 10.8 billion years ago, so this is the quasar as it was then, placed where it would be now. As we see it its time runs 3.2 times slow, stretched by the expansion like its light: the inner edge laps in about 3 years, so play at 1 year/s. Light from behind is bent only as far as it is on screen, as at Sgr A*. Its galaxy is not drawn.',

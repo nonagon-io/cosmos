@@ -29,6 +29,10 @@ c273-disk: { name: The disk }
 c273-blr: { name: The broad-line region }
 c273-torus: { name: The ring of dust }
 c273-jet: { name: The jet }
+pulsar-star: { name: The neutron star }
+pulsar-field: { name: Field and beams }
+pulsar-wind: { name: Rings of the pulsar wind }
+pulsar-nebula: { name: The Crab Nebula }
 ton-shadow: { name: Shadow of the black hole }
 ton-disk: { name: The disk }
 ton-blr: { name: The broad-line region }

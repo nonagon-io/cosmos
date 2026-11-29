@@ -35,7 +35,7 @@ export function setupBrowse(store: Store, choose: (h: Hit) => void) {
     { key: 'craft', groups: [{ hits: body(['spacecraft']) }] },
     { key: 'zones', groups: [{ hits: region((r) => !r.at) }] },
     { key: 'clusters', groups: [{ hits: region((r) => r.at?.type === 'cluster') }] },
-    { key: 'nebulae', groups: [{ hits: region((r) => r.at?.type === 'nebula') }] },
+    { key: 'nebulae', groups: [{ hits: region((r) => r.at?.type === 'nebula' || r.at?.type === 'pulsar') }] },
     {
       key: 'galaxies',
       groups: [

@@ -1,11 +1,11 @@
 import { dateOf, dayOf } from './astro/ephemeris';
 import { t } from './i18n';
-import { HOLE_SPEEDS, type Store } from './store';
+import { clockSpeeds, type Store } from './store';
 
 const PLAY = '<path d="M2 1l9 5-9 5z" fill="currentColor"/>';
 const PAUSE = '<path d="M2 1h3v10H2zM7 1h3v10H7z" fill="currentColor"/>';
 
-/** The play control for a black hole, which runs its disk and what goes round it on a clock of their own. */
+/** The play control for a black hole or a pulsar, which runs what is round it on a clock of its own. */
 export function setupHoleClock(store: Store) {
   const panel = document.getElementById('hole-clock') as HTMLElement;
   const play = panel.querySelector<HTMLButtonElement>('.btn') as HTMLButtonElement;
@@ -14,7 +14,7 @@ export function setupHoleClock(store: Store) {
   const alt = panel.querySelector<HTMLElement>('.date span') as HTMLElement;
   const title = panel.querySelector<HTMLElement>('.hole-title') as HTMLElement;
 
-  speeds.innerHTML = t.holeSpeeds.map((s, i) => `<button type="button" data-s="${i}">${s}</button>`).join('');
+  let kind = '';
   speeds.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button');
     if (b) {
@@ -34,17 +34,24 @@ export function setupHoleClock(store: Store) {
       return;
     }
     const d = dateOf(h.day);
-    const speed = HOLE_SPEEDS[h.speedIndex];
+    if (h.kind !== kind) {
+      kind = h.kind;
+      const names = h.kind === 'pulsar' ? t.pulsarSpeeds : t.holeSpeeds;
+      speeds.innerHTML = names.map((s, i) => `<button type="button" data-s="${i}">${s}</button>`).join('');
+    }
+    const speed = clockSpeeds(h.kind)[h.speedIndex];
     // a year a second or faster the day and month only flicker past; the year is all that can be read
     const date = speed >= 365 ? t.yearOnly(d.getUTCFullYear()) : t.date(d);
     const slow = !h.playing || speed <= 1;
-    const text = `${h.id}${h.playing}${h.speedIndex}${date}${slow ? t.clock(d) : ''}`;
+    // a pulsar turns in hundredths of a second, so its clock runs to the millisecond
+    const time = h.kind === 'pulsar' ? `${d.toISOString().slice(11, 23)} UTC` : t.clock(d);
+    const text = `${h.id}${h.playing}${h.speedIndex}${date}${slow || h.kind === 'pulsar' ? time : ''}`;
     if (text === last) {
       return;
     }
     last = text;
     const r = store.regionById.get(h.id);
-    const name = r?.at?.type === 'quasar' ? t.quasarClock(r.name) : t.holeClock;
+    const name = r?.at?.type === 'quasar' || r?.at?.type === 'pulsar' ? t.quasarClock(r.name) : t.holeClock;
     title.textContent = name;
     panel.setAttribute('aria-label', name);
     play.innerHTML = `<svg viewBox="0 0 12 12" aria-hidden="true">${h.playing ? PAUSE : PLAY}</svg><span>${h.playing ? t.pause : t.play}</span>`;
@@ -52,7 +59,7 @@ export function setupHoleClock(store: Store) {
       b.setAttribute('aria-pressed', String(Number(b.dataset.s) === h.speedIndex));
     }
     main.textContent = date;
-    alt.textContent = slow ? t.clock(d) : '';
+    alt.textContent = slow || h.kind === 'pulsar' ? time : '';
   };
   store.on('hole', render);
   render();
