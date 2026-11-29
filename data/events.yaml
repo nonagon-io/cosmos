@@ -262,6 +262,21 @@
     - { title: "NASA Science: New Horizons", url: https://science.nasa.gov/mission/new-horizons/ }
     - { title: "Nature News: Pluto ice mountains (July 2015)", url: https://www.nature.com/articles/nature.2015.17986 }
 
+- id: vela-glitch-2016
+  date: '2016-12-12'
+  time: '11:36'
+  title: พัลซาร์เวลาเกิด glitch ขณะกล้องเฝ้าดูอยู่
+  desc: >-
+    กล้องวิทยุในแทสเมเนียจับ glitch ได้ขณะเกิดเป็นครั้งแรกแบบทีละพัลส์ พัลซาร์หมุนเร็วขึ้นราว 1.4 ในล้านส่วน
+    ในชั่วพริบตา และช่วงนั้นพัลส์ก็เปลี่ยนรูปไป แสดงว่าสนามแม่เหล็กรอบดาวถูกกระทบด้วย
+    ในแอปดาวยังหมุนด้วยอัตราคงที่ ไม่ได้จำลอง glitch
+  focus: vela-pulsar
+  distance: 0.000032
+  importance: 1
+  sources:
+    - { title: "Palfreyman et al. 2018 (Nature)", url: "https://doi.org/10.1038/s41586-018-0001-x" }
+    - { title: "Jodrell Bank Glitch Catalogue", url: "https://www.jb.man.ac.uk/pulsar/glitches/gTable.html" }
+
 - id: oumuamua-found
   date: '2017-10-19'
   title: พบโอมูอามูอา

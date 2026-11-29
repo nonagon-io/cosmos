@@ -228,6 +228,27 @@
   focus: crab-pulsar
   distance: 2800000
   ladder: crab-pulsar
+# the Vela Pulsar: the star, its field, and the rings and jets of its wind
+- id: vela-star
+  name: ดาวนิวตรอน
+  focus: vela-pulsar
+  distance: 0.0000003
+  ladder: vela-pulsar
+- id: vela-field
+  name: สนามแม่เหล็กและลำแสง
+  focus: vela-pulsar
+  distance: 0.000032
+  ladder: vela-pulsar
+- id: vela-wind
+  name: วงแหวนคู่ของลมพัลซาร์
+  focus: vela-pulsar
+  distance: 30000
+  ladder: vela-pulsar
+- id: vela-jets
+  name: เจ็ต
+  focus: vela-pulsar
+  distance: 110000
+  ladder: vela-pulsar
 - id: bootes-inside
   name: กลางช่องว่าง
   focus: bootes-void

@@ -292,6 +292,30 @@
     - { title: "Weisskopf et al. 2000 (ApJL)", url: "https://arxiv.org/abs/astro-ph/0003216" }
     - { title: "ATNF Pulsar Catalogue: B0531+21", url: "https://www.atnf.csiro.au/research/pulsar/psrcat/proc_form.php?version=2.6.1&F0=F0&F1=F1&startUserDefined=true&pulsar_names=B0531%2B21&ephemeris=short&submit_ephemeris=Get+Ephemeris&style=Long+with+last+digit+error&state=query" }
     - { title: "Cocke, Disney & Taylor 1969 (Nature)", url: "https://doi.org/10.1038/221525a0" }
+# The neutron star in the Vela supernova remnant, at its measured place; everything round it is a model.
+- id: vela-pulsar
+  name: พัลซาร์เวลา
+  en: Vela Pulsar
+  at: { type: pulsar, ra: 128.83588, dec: -45.17635, ly: 936, radius: 1.057e-12 }
+  view: 0.000032
+  desc: >-
+    ดาวนิวตรอนกลางซากซูเปอร์โนวาเวลาในกลุ่มดาวใบเรือ ห่างราว 940 ปีแสง ซึ่งวัดด้วยพารัลแลกซ์จากกล้องวิทยุ
+    เกิดจากดาวที่ระเบิดเมื่อราว 11,000–16,000 ปีก่อน ซากที่เหลือกว้างบนฟ้าราว 7 องศา หรือ 14 เท่าของดวงจันทร์เต็มดวง
+    หมุน 11.2 รอบต่อวินาที และช้าลงราว 11 นาโนวินาทีทุกวัน เป็นพัลซาร์ที่สว่างที่สุดในคลื่นวิทยุ
+    และเป็นดวงแรกที่พบว่าบางครั้งก็หมุนเร็วขึ้นกะทันหัน เรียกว่า glitch ในปี 1969 ตั้งแต่นั้นเกิดครั้งใหญ่ราวทุก 3 ปี
+    เชื่อกันว่าเกิดจากของไหลยวดยิ่งในเนื้อดาวที่หมุนเร็วกว่าเปลือกค่อยๆ ถ่ายแรงหมุนให้เปลือกในทีเดียว
+    รอบตัวมีวงแหวนรังสีเอกซ์สองวงขนานกันขนาบเส้นศูนย์สูตร และเจ็ตตามแกนหมุน มันพุ่งไปในอวกาศราว 60 กม./วินาที
+    เกือบตามแนวแกนหมุนของตัวเอง ในแสงที่ตาเห็นจางมาก ราวแมกนิจูด 23.6 ต้องใช้กล้องโทรทรรศน์ใหญ่ถึงจะเห็น
+  sources:
+    - { title: "Dodson et al. 2003 (ApJ), VLBI parallax", url: "https://arxiv.org/abs/astro-ph/0302374" }
+    - { title: "Ng & Romani 2004 (ApJ)", url: "https://arxiv.org/abs/astro-ph/0310155" }
+    - { title: "Ng & Romani 2008 (ApJ)", url: "https://arxiv.org/abs/0710.4168" }
+    - { title: "Pavlov et al. 2003 (ApJ), the variable jet", url: "https://arxiv.org/abs/astro-ph/0305510" }
+    - { title: "Cha, Sembach & Danks 1999 (ApJL), the remnant", url: "https://arxiv.org/abs/astro-ph/9902230" }
+    - { title: "Mignani, Zharikov & Caraveo 2007 (A&A), optical", url: "https://arxiv.org/abs/0707.2036" }
+    - { title: "Jodrell Bank Glitch Catalogue", url: "https://www.jb.man.ac.uk/pulsar/glitches/gTable.html" }
+    - { title: "ATNF Pulsar Catalogue: J0835-4510", url: "https://www.atnf.csiro.au/research/pulsar/psrcat/proc_form.php?version=2.6.1&F0=F0&F1=F1&startUserDefined=true&pulsar_names=J0835-4510&ephemeris=short&submit_ephemeris=Get+Ephemeris&style=Long+with+last+digit+error&state=query" }
+    - { title: "Large, Vaughan & Mills 1968 (Nature)", url: "https://doi.org/10.1038/220340a0" }
 - id: carina-nebula
   name: เนบิวลากระดูกงูเรือ
   en: Carina Nebula

@@ -76,6 +76,12 @@ jwst-launch:
     An Ariane 5 lifts off from French Guiana and the telescope separates about half an hour later. It takes about a
     month to get out to L2, unfolding its sunshield and mirror on the way, and fires its engine into its loop
     round L2 on 24 January 2022. The path here is from NASA/JPL Horizons.
+vela-glitch-2016:
+  title: The Vela Pulsar glitches while being watched
+  desc: >-
+    A radio telescope in Tasmania caught a glitch pulse by pulse for the first time: the pulsar sped up by about
+    1.4 parts in a million in an instant, and its pulses changed shape meanwhile, a sign the field round the star
+    was shaken too. In the app the star keeps turning at a steady rate; the glitch is not modelled.
 tsuchinshan-2024: { title: Comet Tsuchinshan–ATLAS passes Earth }
 atlas3i-found: { title: Third interstellar object discovered }
 voyager-1-light-day:

@@ -33,6 +33,10 @@ pulsar-star: { name: The neutron star }
 pulsar-field: { name: Field and beams }
 pulsar-wind: { name: Rings of the pulsar wind }
 pulsar-nebula: { name: The Crab Nebula }
+vela-star: { name: The neutron star }
+vela-field: { name: Field and beams }
+vela-wind: { name: Twin rings of the pulsar wind }
+vela-jets: { name: The jets }
 c273-host: { name: Its galaxy }
 ton-nebula: { name: The hydrogen nebula round it }
 ton-shadow: { name: Shadow of the black hole }

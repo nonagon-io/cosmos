@@ -39,7 +39,7 @@ import { LowResPass } from './lowres';
 import { type IrPhoto, Nebulae } from './nebulae';
 import { ellipseHead, ellipseLoop, OrbitLine, pathLine, sampleLoop } from './orbits';
 import { type ElementSets, OORT_GONE, OortCloud, SmallBodies } from './particles';
-import { Pulsar } from './pulsar';
+import { PULSARS, Pulsar } from './pulsar';
 import { QUASARS, Quasar } from './quasar';
 import { SgrA } from './sgra';
 import { AU_PER_LY, eclipticDir, type StarData, type StarField, Stars3D, skyStars } from './stars';
@@ -362,7 +362,7 @@ export class World {
       if (r.at?.type === 'quasar' && p && QUASARS[r.id]) {
         this.holes.push(new Quasar(r.id, this.world, p, r.at.ra, r.at.dec));
       }
-      if (r.at?.type === 'pulsar' && p) {
+      if (r.at?.type === 'pulsar' && p && PULSARS[r.id]) {
         this.pulsars.push(new Pulsar(r.id, this.world, p, r.at.ra, r.at.dec));
       }
     }

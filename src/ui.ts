@@ -334,7 +334,7 @@ export function setupUI(store: Store, act: Actions) {
       ${r.stars ? `<p class="note">${esc(t.starField)}</p>` : ''}
       ${r.galaxies ? `<p class="note">${esc(t.galaxyField)}</p>` : ''}
       ${at?.home ? `<p class="note">${esc(t.galaxyModel)}</p>` : ''}
-      ${at?.type === 'blackhole' ? `<p class="note">${esc(t.blackholeModel)}</p>` : at?.type === 'pulsar' ? `<p class="note">${esc(t.pulsarModel)}</p>` : at?.type === 'quasar' && t.quasarModels[r.id] ? `<p class="note">${esc(t.quasarModels[r.id])}</p>` : ''}
+      ${at?.type === 'blackhole' ? `<p class="note">${esc(t.blackholeModel)}</p>` : at?.type === 'pulsar' && t.pulsarModels[r.id] ? `<p class="note">${esc(t.pulsarModels[r.id])}</p>` : at?.type === 'quasar' && t.quasarModels[r.id] ? `<p class="note">${esc(t.quasarModels[r.id])}</p>` : ''}
       ${at?.type === 'void' ? `<p class="note">${esc(t.voidNote)}</p>` : ''}
       ${M31_SYSTEM.has(r.id) ? `<p class="note">${esc(t.spiralModel)}</p>` : ''}
       ${at?.glow ? `<p class="note">${esc(t.nebulaGlow)}</p>` : ''}
