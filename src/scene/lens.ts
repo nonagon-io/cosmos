@@ -121,7 +121,14 @@ void main() {
   if (w.a < 0.001 && onFrame > 0.999 && length((uv - vUv) / texel) < 0.25) discard;
   vec3 c = texture2D(map, clamp(uv, texel * 0.5, 1.0 - texel * 0.5)).rgb;
   // bent off the frame or round behind the camera: read the sky drawn all round the camera instead
-  vec3 around = hasSky > 0.5 ? textureCube(sky, toWorld * v).rgb : vec3(0.008, 0.012, 0.031);
+  // The cube is coarse, so each star in it covers far more sky than it should and, bent and spread out, they
+  // crowded the gap round the shadow; only the brighter few are kept, and dimmed
+  vec3 base = vec3(0.008, 0.012, 0.031);
+  vec3 around = base;
+  if (hasSky > 0.5) {
+    vec3 c = textureCube(sky, toWorld * v).rgb;
+    around = base + max(c - 0.22, 0.0) * 0.5;
+  }
   c = mix(around, c, onFrame);
   gl_FragColor = vec4(c * (1.0 - clamp(w.a, 0.0, 1.0)), 1.0);
 }
