@@ -1,8 +1,10 @@
 import {
   FramebufferTexture,
+  HalfFloatType,
   LinearFilter,
   MathUtils,
   Mesh,
+  NearestFilter,
   OrthographicCamera,
   type PerspectiveCamera,
   PlaneGeometry,
@@ -11,6 +13,7 @@ import {
   Vector2,
   Vector3,
   type WebGLRenderer,
+  WebGLRenderTarget,
 } from 'three';
 
 const size = new Vector2();
@@ -20,7 +23,6 @@ const size = new Vector2();
 // further out, and for the legs before and after the stepped part, the bend of a straight line past a mass
 // is added up in closed form: (Rs / b)(s1 / r1 - s0 / r0) between points s0 and s1 along it.
 const frag = /* glsl */ `
-uniform sampler2D map;
 uniform vec3 center;
 uniform float rs;
 // tan of half the field of view, across and up: the camera's near and far planes are too far apart for its
@@ -52,7 +54,7 @@ void main() {
     for (int i = 0; i < 260; i++) {
       float r = length(p);
       if (r < 1.0) {
-        gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0);
+        gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0); // falls in: alpha flags black
         return;
       }
       if (r > 24.0 && dot(p, v) > 0.0) break;
@@ -71,16 +73,43 @@ void main() {
   }
   // bent round behind the camera: nothing on screen to show there
   if (v.z > -1e-4) {
-    gl_FragColor = vec4(0.008, 0.012, 0.031, 1.0);
+    gl_FragColor = vec4(0.0, 0.0, 1.0, 0.0);
     return;
   }
   vec2 uv = v.xy / -v.z / halfTan * 0.5 + 0.5;
-  if (length((uv - vUv) / texel) < 0.25) discard;
   // past the edge of the frame there is nothing to read either; fade to the sky's colour
   vec2 out2 = max(max(-uv, uv - 1.0), 0.0);
   float edge = smoothstep(0.0, 0.04, max(out2.x, out2.y));
+  // the shift, kept small where it is small so half floats hold it to well under a pixel
+  gl_FragColor = vec4(uv - vUv, edge, 0.0);
+}
+`;
+
+// The bend changes slowly across the screen, so it is worked out at half resolution (the stepped rays are what
+// cost) and only the shift is spread over the full frame, which is then read sharp. Interpolated by hand: not
+// every GPU filters half floats.
+const apply = /* glsl */ `
+uniform sampler2D map;
+uniform sampler2D warp;
+uniform vec2 warpSize;
+uniform vec2 texel;
+varying vec2 vUv;
+void main() {
+  vec2 st = vUv * warpSize - 0.5;
+  vec2 i = floor(st);
+  vec2 f = st - i;
+  vec2 px = 1.0 / warpSize;
+  vec2 o = (i + 0.5) * px;
+  vec4 w = mix(
+    mix(texture2D(warp, o), texture2D(warp, o + vec2(px.x, 0.0)), f.x),
+    mix(texture2D(warp, o + vec2(0.0, px.y)), texture2D(warp, o + px), f.x),
+    f.y);
+  // w.a is 1 where the ray falls into the hole; w.b fades to the sky off the frame or behind the camera
+  if (w.a < 0.001 && w.b < 0.001 && length(w.xy / texel) < 0.25) discard;
+  vec2 uv = vUv + w.xy;
   vec3 c = texture2D(map, clamp(uv, texel * 0.5, 1.0 - texel * 0.5)).rgb;
-  gl_FragColor = vec4(mix(c, vec3(0.008, 0.012, 0.031), edge), 1.0);
+  c = mix(c, vec3(0.008, 0.012, 0.031), clamp(w.b, 0.0, 1.0));
+  gl_FragColor = vec4(c * (1.0 - clamp(w.a, 0.0, 1.0)), 1.0);
 }
 `;
 
@@ -91,25 +120,43 @@ void main() {
  */
 export class LensPass {
   private tex = new FramebufferTexture(1, 1);
-  private readonly mat: ShaderMaterial;
-  private readonly overlay = new Scene();
+  private readonly warp = new WebGLRenderTarget(1, 1, { type: HalfFloatType, depthBuffer: false });
+  private readonly warpMat: ShaderMaterial;
+  private readonly applyMat: ShaderMaterial;
+  private readonly warpScene = new Scene();
+  private readonly applyScene = new Scene();
   private readonly cam = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
   constructor() {
-    this.mat = new ShaderMaterial({
+    const vert = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+    this.warp.texture.minFilter = NearestFilter;
+    this.warp.texture.magFilter = NearestFilter;
+    this.warpMat = new ShaderMaterial({
       uniforms: {
-        map: { value: this.tex },
         center: { value: new Vector3() },
         rs: { value: 1 },
         halfTan: { value: new Vector2() },
         texel: { value: new Vector2() },
       },
-      vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+      vertexShader: vert,
       fragmentShader: frag,
       depthTest: false,
       depthWrite: false,
     });
-    this.overlay.add(new Mesh(new PlaneGeometry(2, 2), this.mat));
+    this.applyMat = new ShaderMaterial({
+      uniforms: {
+        map: { value: this.tex },
+        warp: { value: this.warp.texture },
+        warpSize: { value: new Vector2(1, 1) },
+        texel: { value: new Vector2() },
+      },
+      vertexShader: vert,
+      fragmentShader: apply,
+      depthTest: false,
+      depthWrite: false,
+    });
+    this.warpScene.add(new Mesh(new PlaneGeometry(2, 2), this.warpMat));
+    this.applyScene.add(new Mesh(new PlaneGeometry(2, 2), this.applyMat));
   }
 
   /** `center` is the hole in view space, in the same units as `rs`. */
@@ -122,15 +169,25 @@ export class LensPass {
       this.tex = new FramebufferTexture(w, h);
       this.tex.minFilter = LinearFilter;
       this.tex.magFilter = LinearFilter;
-      this.mat.uniforms.map.value = this.tex;
+      this.applyMat.uniforms.map.value = this.tex;
+    }
+    const ww = Math.max(1, Math.ceil(w / 2));
+    const wh = Math.max(1, Math.ceil(h / 2));
+    if (this.warp.width !== ww || this.warp.height !== wh) {
+      this.warp.setSize(ww, wh);
     }
     renderer.copyFramebufferToTexture(this.tex);
-    const u = this.mat.uniforms;
+    const u = this.warpMat.uniforms;
     u.center.value.copy(center);
     u.rs.value = rs;
     const tan = Math.tan(MathUtils.degToRad(camera.fov / 2)) / camera.zoom;
     u.halfTan.value.set(tan * camera.aspect, tan);
     u.texel.value.set(1 / w, 1 / h);
-    renderer.render(this.overlay, this.cam);
+    renderer.setRenderTarget(this.warp);
+    renderer.render(this.warpScene, this.cam);
+    renderer.setRenderTarget(null);
+    this.applyMat.uniforms.warpSize.value.set(ww, wh);
+    this.applyMat.uniforms.texel.value.set(1 / w, 1 / h);
+    renderer.render(this.applyScene, this.cam);
   }
 }
