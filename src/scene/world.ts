@@ -185,6 +185,11 @@ export class World {
   // on a void, out among the galaxies: everything is true to size and nothing of the Milky Way's own shows
   private onVoid = false;
   private holeBudget = HOLE_BUDGET;
+  // A slow frame isn't always the disk's doing (the lensing pass, say). Each cut in its budget is a trial: if a
+  // second later frames are no faster, the budget goes back and the frame time is taken as what the rest costs.
+  private holeTrial: { budget: number; ms: number; frames: number } | null = null;
+  private restMs = 0;
+  private restUntil = 0;
   private frameMs = 1000 / 60;
   private readonly sgr: SgrA | null = null;
   private readonly holes: Hole[] = [];
@@ -843,9 +848,30 @@ export class World {
       }
       // only blame the disk for slow frames while it is big enough to be the cause
       if (hole.close && area > HOLE_SLOW_AREA) {
-        if (this.frameMs > 22) {
-          this.holeBudget = Math.max(HOLE_BUDGET / 3, this.holeBudget * 0.95);
-        } else if (this.frameMs < 18) {
+        const now = performance.now();
+        if (now > this.restUntil) {
+          this.restMs = 0;
+        }
+        const floor = HOLE_BUDGET / 3;
+        if (this.holeTrial) {
+          if (++this.holeTrial.frames >= 40) {
+            if (this.frameMs > this.holeTrial.ms * 0.92) {
+              this.holeBudget = this.holeTrial.budget;
+              this.restMs = this.holeTrial.ms;
+              this.restUntil = now + 20000;
+            }
+            this.holeTrial = null;
+          }
+        } else if (this.frameMs > Math.max(22, this.restMs * 1.2)) {
+          if (this.holeBudget > floor) {
+            this.holeTrial = { budget: this.holeBudget, ms: this.frameMs, frames: 0 };
+            this.holeBudget = Math.max(floor, this.holeBudget * 0.6);
+          } else {
+            // as low as it goes and still slow: whatever is slow, it isn't the disk
+            this.restMs = this.frameMs;
+            this.restUntil = now + 20000;
+          }
+        } else if (this.frameMs < Math.max(18, this.restMs * 1.08)) {
           this.holeBudget = Math.min(area * 1.1, this.holeBudget * 1.02);
         }
       }
