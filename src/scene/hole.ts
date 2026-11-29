@@ -137,8 +137,11 @@ void main() {
     }
     if (r > ${f1(outer + 10)} && dot(p, v) > 0.0) break;
     float dt = clamp(0.07 * r, 0.03, 1.2);
+    // a leapfrog step. v is left to change length: h2 is fixed from the start, and scaling v back to 1 each step
+    // pulled the light in too hard, so rays out to b = 3.7 fell in and the shadow drew 40% too big
     vec3 a = -1.5 * h2 * p / pow(r, 5.0);
-    vec3 q = p + (v + a * dt) * dt;
+    vec3 vh = v + a * (0.5 * dt);
+    vec3 q = p + vh * dt;
     float s0 = dot(p, vN);
     float s1 = dot(q, vN);
     if (s0 * s1 < 0.0) {
@@ -173,7 +176,7 @@ ${
         if (alpha > 0.98) break;
       }
     }
-    v = normalize(v + a * dt);
+    v = vh - 1.5 * h2 * q / pow(length(q), 5.0) * (0.5 * dt);
     p = q;
   }
   // light that skimmed the photon sphere at 1.5 before escaping piles up into a thin bright ring

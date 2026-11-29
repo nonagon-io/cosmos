@@ -59,10 +59,12 @@ void main() {
       }
       if (r > 24.0 && dot(p, v) > 0.0) break;
       float dt = clamp(0.07 * r, 0.03, 1.2);
-      vec3 a = -1.5 * h2 * p / pow(r, 5.0);
-      p += (v + a * dt) * dt;
-      v = normalize(v + a * dt);
+      // leapfrog, v left to change length (see the disk shader in hole.ts)
+      vec3 vh = v - 1.5 * h2 * p / pow(r, 5.0) * (0.5 * dt);
+      p += vh * dt;
+      v = vh - 1.5 * h2 * p / pow(length(p), 5.0) * (0.5 * dt);
     }
+    v = normalize(v);
     v = bend(p, v, dot(p, v), 1e9);
   } else {
     // b from the camera's own leg on, plus the next order of the full bend, so there is no seam at b = 20
