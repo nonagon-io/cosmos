@@ -632,8 +632,12 @@ export class Quasar implements Hole {
     this.close = camDist < Math.max(this.clockReach * 10, this.reach * 4);
     // nothing of it is a pixel across from further out; the label is all there is. Not held back till the
     // camera is close, or it all switched on at once part way in
-    this.group.visible = 2 * this.reach * pxPerAu * pr > 1;
+    const span = 2 * this.reach * pxPerAu * pr;
+    this.group.visible = span > 1;
     this.disk.quad.visible = this.group.visible && this.close;
+    // A hundred thousand particles each held to at least 1.5 px, piled on the few pixels a far quasar covers,
+    // made every frame (Sgr A* included) twice as slow; till they can spread out the glow stands in for them
+    const spread = span > 24;
     // the point of light grows with the ring of dust on screen, from a dot to a haze, and gives way to the disk
     // by the size the shadow would be on screen, not the disk grown to stay visible
     const ring = 2 * this.m.torusOutLy * AU_PER_LY * pxPerAu * pr;
@@ -643,6 +647,7 @@ export class Quasar implements Hole {
       MathUtils.smoothstep(ring, 0.3, 3) * (1 - MathUtils.smoothstep(5.2 * this.rs * pxPerAu, 3, 20));
     const year = day / 365.25;
     for (const pts of this.split) {
+      pts.visible = spread;
       const u = (pts.material as ShaderMaterial).uniforms;
       u.year.value = year;
       // pixels across of one AU one AU away, for the size of a cloud on screen
