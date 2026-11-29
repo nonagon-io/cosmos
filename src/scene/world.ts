@@ -899,6 +899,12 @@ export class World {
     const starsGone = MathUtils.smoothstep(Math.log10(sunDist / AU_PER_LY), 4.3, 4.9);
     this.stars3d.update(1, sunDist, camDist, onVoid ? 0 : (1 - 0.75 * galaxy) * (1 - starsGone));
 
+    // the quasar's point of light, bent with what lies behind, drew a bright Einstein ring round its own disk
+    for (const h of this.holes) {
+      for (const o of h.unbent ?? []) {
+        o.layers.set(h === this.hole && this.lensing ? FRONT_LAYER : 0);
+      }
+    }
     this.renderer.clear();
     this.skyCamera.quaternion.copy(cam.quaternion);
     this.skyCamera.fov = cam.fov;

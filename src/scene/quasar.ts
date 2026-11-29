@@ -6,6 +6,7 @@ import {
   CustomBlending,
   Group,
   MathUtils,
+  type Object3D,
   OneFactor,
   OneMinusSrcAlphaFactor,
   Plane,
@@ -217,6 +218,7 @@ export class Quasar implements Hole {
   close = false;
   private readonly clouds: Points;
   private readonly glow: Points;
+  readonly unbent: Object3D[];
   private readonly dust: Points;
   private readonly jet: Points | null = null;
   private readonly host: Points | null = null;
@@ -290,6 +292,7 @@ export class Quasar implements Hole {
     this.glow.frustumCulled = false;
     this.glow.renderOrder = 999;
     this.group.add(this.glow);
+    this.unbent = [this.glow];
   }
 
   /** Whether anything of it is drawn this frame. */

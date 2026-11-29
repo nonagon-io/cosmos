@@ -385,6 +385,8 @@ export interface Hole {
   /** What `cut` splits while it bends light, and the plane that splits it. */
   readonly split: Object3D[];
   readonly cut: Plane;
+  /** Drawn whole after the bend, as it stands for the disk itself, which is at the hole and not behind it. */
+  readonly unbent?: Object3D[];
   update(day: number, toCam: Vec, pxPerAu: number, trueSize: boolean, orbits: boolean, pr: number): void;
   cutAt(cam: Vector3 | null, front?: boolean): void;
 }
