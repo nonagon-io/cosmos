@@ -38,7 +38,9 @@ export function setupBrowse(store: Store, choose: (h: Hit) => void) {
     { key: 'nebulae', groups: [{ hits: region((r) => r.at?.type === 'nebula') }] },
     {
       key: 'galaxies',
-      groups: [{ hits: region((r) => !!r.at && ['galaxy', 'blackhole', 'void'].includes(r.at.type)) }],
+      groups: [
+        { hits: region((r) => !!r.at && ['galaxy', 'blackhole', 'quasar', 'void'].includes(r.at.type)) },
+      ],
     },
     {
       key: 'events',

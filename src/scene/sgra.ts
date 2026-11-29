@@ -7,10 +7,7 @@ import {
   LineBasicMaterial,
   LineLoop,
   MathUtils,
-  Mesh,
-  NormalBlending,
   Plane,
-  PlaneGeometry,
   Points,
   PointsMaterial,
   ShaderMaterial,
@@ -19,6 +16,7 @@ import {
 } from 'three';
 import { orient, solveKepler, type Vec } from '../astro/kepler';
 import { LOGDEPTH_FRAG, LOGDEPTH_FRAG_PARS, LOGDEPTH_VERT, LOGDEPTH_VERT_PARS } from './glsl';
+import { cutAcross, type Hole, HoleDisk, skyAxes } from './hole';
 import { rng } from './particles';
 import { dot } from './textures';
 
@@ -44,158 +42,10 @@ const OBLIQUITY = 23.4392911 * MathUtils.DEG2RAD;
 // Sgr A*: 4.3 million suns, so a Schwarzschild radius of 0.085 AU. Its shadow is about 5.2 of those across,
 // which matches the 51.8 µas ring the EHT measured.
 const RS = 0.0848;
-// how far out the quad the disk is traced on reaches, in Schwarzschild radii
-const QUAD_RS = 16;
-// on-screen size the shadow is held at, like the marker dots on planets
-const HOLE_MIN_PX = 5;
-// seconds each copy of the gas pattern lives for (about one orbit of the inner edge), and that edge's
-// angular speed in rad/s
-const SHEAR_PERIOD = 2000;
-const INNER_OMEGA = 0.0167 * 3 ** -1.5;
 // The disk's tilt to our line of sight and the position angle its near side leans to. Chosen so that from
 // Earth it looks like the EHT image: seen fairly face on, brightest toward the top right.
 const DISK_INCLINATION = 30;
 const DISK_TILT_PA = 240;
-
-const vert = /* glsl */ `
-${LOGDEPTH_VERT_PARS}
-uniform float size;
-uniform vec3 diskN;
-uniform vec3 diskT;
-varying vec3 vView;
-varying vec3 vCenter;
-varying vec3 vN;
-varying vec3 vT;
-void main() {
-  // a billboard: the quad always faces the camera
-  vec4 c = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0);
-  vCenter = c.xyz;
-  vView = c.xyz + vec3(position.xy * size, 0.0);
-  vN = normalize((modelViewMatrix * vec4(diskN, 0.0)).xyz);
-  vT = normalize((modelViewMatrix * vec4(diskT, 0.0)).xyz);
-  gl_Position = projectionMatrix * vec4(vView, 1.0);
-  ${LOGDEPTH_VERT}
-}
-`;
-
-// Traces each pixel's ray back past the hole, bending it as light bends around a non-spinning black hole,
-// and shades the disk where the ray crosses it. Lengths are in Schwarzschild radii.
-const frag = /* glsl */ `
-${LOGDEPTH_FRAG_PARS}
-uniform float rs;
-varying vec3 vView;
-varying vec3 vCenter;
-varying vec3 vN;
-varying vec3 vT;
-
-float hash(vec3 p) {
-  p = fract(p * 0.3183099 + 0.1);
-  p *= 17.0;
-  return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
-}
-float noise(vec3 x) {
-  vec3 i = floor(x);
-  vec3 f = fract(x);
-  f = f * f * (3.0 - 2.0 * f);
-  return mix(
-    mix(mix(hash(i), hash(i + vec3(1, 0, 0)), f.x), mix(hash(i + vec3(0, 1, 0)), hash(i + vec3(1, 1, 0)), f.x), f.y),
-    mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x), mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y),
-    f.z);
-}
-float fbm(vec3 x) {
-  float s = 0.0;
-  float a = 0.5;
-  for (int i = 0; i < 4; i++) {
-    s += a * noise(x);
-    x *= 2.03;
-    a *= 0.5;
-  }
-  return s;
-}
-
-// Clumps of gas carried round at the real orbital speed: Ω = (c / Rs) / sqrt(2 r³), so once round the inner
-// edge in about 33 minutes. That shear winds any pattern into plain rings, so two copies take turns; the
-// timing for both comes from JS (see SgrA.update), where doubles hold the date without rounding.
-uniform vec2 clock;
-uniform vec2 seeds;
-uniform float fade;
-uniform float blur;
-float clumps(vec3 hp, float hr, vec3 B, float t, float seed) {
-  float ang = atan(dot(hp, B), dot(hp, vT)) - 0.0167 * pow(hr, -1.5) * t;
-  vec3 q = vec3(cos(ang) * hr, sin(ang) * hr, seed);
-  // stretched along the orbit, so the clumps read as streaks of gas
-  vec3 s = vec3(cos(ang) * 2.2, sin(ang) * 2.2, hr * 1.6 + seed);
-  return 0.55 * fbm(q * 0.9) + 0.6 * fbm(s * 2.0);
-}
-float gas(vec3 hp, float hr, vec3 B) {
-  float g = mix(clumps(hp, hr, B, clock.x, seeds.x), clumps(hp, hr, B, clock.y, seeds.y), fade);
-  // played fast, the inner gas laps many times a frame and smears into an even glow, as a long exposure would
-  return mix(g, 0.62, clamp(blur * pow(3.0 / hr, 1.5), 0.0, 1.0));
-}
-
-void main() {
-  ${LOGDEPTH_FRAG}
-  vec3 ro = -vCenter / rs;
-  vec3 rd = normalize(vView);
-  float tc = dot(-ro, rd);
-  if (length(ro + rd * tc) > 15.5 && tc > 0.0) discard;
-  vec3 p = ro + rd * max(tc - 22.0, 0.0);
-  vec3 v = rd;
-  vec3 B = cross(vN, vT);
-  vec3 l = cross(p, v);
-  float h2 = dot(l, l);
-  vec3 col = vec3(0.0);
-  float alpha = 0.0;
-  float minR = 1e9;
-  for (int i = 0; i < 220; i++) {
-    float r = length(p);
-    minR = min(minR, r);
-    if (r < 1.0) {
-      alpha = 1.0;
-      break;
-    }
-    if (r > 24.0 && dot(p, v) > 0.0) break;
-    float dt = clamp(0.07 * r, 0.03, 1.2);
-    vec3 a = -1.5 * h2 * p / pow(r, 5.0);
-    vec3 q = p + (v + a * dt) * dt;
-    float s0 = dot(p, vN);
-    float s1 = dot(q, vN);
-    if (s0 * s1 < 0.0) {
-      vec3 hp = mix(p, q, s0 / (s0 - s1));
-      float hr = length(hp);
-      if (hr > 2.9 && hr < 14.0) {
-        float d = smoothstep(0.32, 0.9, gas(hp, hr, B)) * 1.2 + 0.08;
-        float profile = pow(3.0 / hr, 2.0) * smoothstep(2.9, 3.6, hr) * (1.0 - smoothstep(9.0, 14.0, hr));
-        // the gas moving toward us is boosted and bluer, the gas moving away dimmed and redder
-        float beta = min(sqrt(0.5 / (hr - 1.0)), 0.7);
-        float gam = 1.0 / sqrt(1.0 - beta * beta);
-        float cosT = dot(normalize(cross(vN, hp)), -normalize(v));
-        float g = sqrt(1.0 - 1.0 / hr) / (gam * (1.0 - beta * cosT));
-        float I = profile * pow(d, 1.4) * min(pow(g, 3.0), 5.0) * 4.0;
-        vec3 c = mix(vec3(1.0, 0.3, 0.04), vec3(1.0, 0.8, 0.5), clamp(I * 0.6, 0.0, 1.0));
-        c = mix(c, vec3(0.85, 0.9, 1.0), clamp((g - 1.2) * 0.8, 0.0, 0.6));
-        float ah = clamp(profile * d * 1.4, 0.0, 0.95);
-        col += (1.0 - alpha) * c * I;
-        alpha += (1.0 - alpha) * ah;
-        if (alpha > 0.98) break;
-      }
-    }
-    v = normalize(v + a * dt);
-    p = q;
-  }
-  // light that skimmed the photon sphere at 1.5 before escaping piles up into a thin bright ring
-  if (alpha < 1.0) {
-    float ring = exp(-pow((minR - 1.55) / 0.12, 2.0));
-    col += (1.0 - alpha) * vec3(1.0, 0.7, 0.4) * ring * 1.5;
-    alpha += (1.0 - alpha) * ring * 0.8;
-  }
-  // soft tone curve, so the hot inner disk goes white instead of clipping
-  col = 1.0 - exp(-col * 1.3);
-  col *= alpha > 0.0 ? 1.0 : 0.0;
-  gl_FragColor = vec4(col, alpha);
-  #include <colorspace_fragment>
-}
-`;
 
 // The stars round it, drawn on circular orbits at the speed its mass gives them
 const clusterVert = /* glsl */ `
@@ -325,14 +175,13 @@ const FULL_BULGE = 2500 * 63241;
  * lensing, and the S-stars on their measured orbits. Everything sits in a group at Sgr A*'s position, so the
  * vertices stay small numbers that 32-bit floats hold exactly.
  */
-const hole = new Vector3();
-
-export class SgrA {
+export class SgrA implements Hole {
+  readonly id: string;
   readonly group = new Group();
   readonly stars = S_STARS.map((s) => s.id);
-  private readonly disk: ShaderMaterial;
-  /** The billboard the disk is traced on. */
-  readonly quad: Mesh;
+  readonly disk: HoleDisk;
+  readonly clockReach = 2e5;
+  readonly clockSpeed = 1;
   private readonly loops: LineLoop[] = [];
   /**
    * Splits the orbits and stars at the hole, across the line of sight, while it bends light: the part behind
@@ -350,71 +199,26 @@ export class SgrA {
   private clusterCount = 0;
   /** Close enough for the disk, the S-stars and their orbits to show. */
   close = false;
-  /** Drawn bigger than it is, to stay visible from far off. */
-  grown = false;
   private readonly starPos: Float32Array;
   // unit vectors of the sky at Sgr A* in ecliptic coordinates: north, east, and away from us
   private readonly axes: [Vec, Vec, Vec];
   private readonly auPerArcsec: number;
-  private lastDay = Number.NaN;
   readonly local: Vec[] = S_STARS.map(() => [0, 0, 0]);
 
-  constructor(parent: Group, pos: Vec, ra: number, dec: number, pc: number) {
+  constructor(id: string, parent: Group, pos: Vec, ra: number, dec: number, pc: number) {
+    this.id = id;
     this.group.position.set(...pos);
     parent.add(this.group);
     this.auPerArcsec = pc;
-    const a = ra * MathUtils.DEG2RAD;
-    const d = dec * MathUtils.DEG2RAD;
-    const ecl = (v: Vec): Vec => [
-      v[0],
-      v[1] * Math.cos(OBLIQUITY) + v[2] * Math.sin(OBLIQUITY),
-      -v[1] * Math.sin(OBLIQUITY) + v[2] * Math.cos(OBLIQUITY),
-    ];
-    this.axes = [
-      ecl([-Math.sin(d) * Math.cos(a), -Math.sin(d) * Math.sin(a), Math.cos(d)]),
-      ecl([-Math.sin(a), Math.cos(a), 0]),
-      ecl([Math.cos(d) * Math.cos(a), Math.cos(d) * Math.sin(a), Math.sin(d)]),
-    ];
-
-    // the disk's axis: tipped from our line of sight toward DISK_TILT_PA on the sky
-    const [north, east, away] = this.axes;
-    const pa = DISK_TILT_PA * MathUtils.DEG2RAD;
-    const inc = DISK_INCLINATION * MathUtils.DEG2RAD;
-    const n = [0, 1, 2].map(
-      (c) => -Math.cos(inc) * away[c] + Math.sin(inc) * (Math.cos(pa) * north[c] + Math.sin(pa) * east[c]),
-    ) as Vec;
-    const t = [
-      n[1] * away[2] - n[2] * away[1],
-      n[2] * away[0] - n[0] * away[2],
-      n[0] * away[1] - n[1] * away[0],
-    ];
-    const tl = Math.hypot(...t);
-
-    this.disk = new ShaderMaterial({
-      vertexShader: vert,
-      fragmentShader: frag,
-      uniforms: {
-        size: { value: 1 },
-        rs: { value: RS },
-        clock: { value: new Vector2() },
-        seeds: { value: new Vector2() },
-        fade: { value: 0 },
-        blur: { value: 0 },
-        diskN: { value: n },
-        diskT: { value: t.map((x) => x / tl) },
-      },
-      transparent: true,
-      depthWrite: false,
-      blending: NormalBlending,
-      premultipliedAlpha: true,
+    this.axes = skyAxes(ra, dec);
+    this.disk = new HoleDisk({
+      rs: RS,
+      outer: 14,
+      inclination: DISK_INCLINATION,
+      tiltPa: DISK_TILT_PA,
+      axes: this.axes,
     });
-    const half = QUAD_RS * RS;
-    this.quad = new Mesh(new PlaneGeometry(half * 2, half * 2), this.disk);
-    this.quad.frustumCulled = false;
-    // the shadow is black and opaque: drawn after everything else, so nothing behind it shows through. Only
-    // the camera could be nearer to it than the stars and the Galaxy are.
-    this.quad.renderOrder = 1000;
-    this.group.add(this.quad);
+    this.group.add(this.disk.quad);
 
     for (const s of S_STARS) {
       const n = 512;
@@ -655,25 +459,7 @@ export class SgrA {
    */
   update(day: number, toCam: Vec, pxPerAu: number, trueSize: boolean, orbits: boolean, pr = 1) {
     const camDist = Math.hypot(...toCam);
-    // grow the hole, rays and all, so it stays visible from far off unless true size is on
-    const px = 5.2 * RS * pxPerAu;
-    const grow = trueSize || px >= HOLE_MIN_PX ? 1 : HOLE_MIN_PX / Math.max(px, 1e-9);
-    this.grown = grow > 1;
-    this.disk.uniforms.size.value = grow;
-    this.disk.uniforms.rs.value = RS * grow;
-    // the gas turns with the timeline, so it stands still while paused. Each of the two copies lives one
-    // SHEAR_PERIOD and is shown most in the middle of its life, when it is half wound.
-    const sec = day * 86400;
-    const u = this.disk.uniforms;
-    const t1 = sec / SHEAR_PERIOD;
-    const t2 = t1 + 0.5;
-    u.clock.value.set((t1 - Math.floor(t1) - 0.5) * SHEAR_PERIOD, (t2 - Math.floor(t2) - 0.5) * SHEAR_PERIOD);
-    u.seeds.value.set((Math.floor(t1) % 97) * 7.3, (Math.floor(t2) % 97) * 7.3 + 3.1);
-    u.fade.value = Math.abs(1 - 2 * (t1 - Math.floor(t1)));
-    // how far the inner edge turns between frames
-    const step = Number.isNaN(this.lastDay) ? 0 : Math.abs(day - this.lastDay) * 86400 * INNER_OMEGA;
-    this.lastDay = day;
-    u.blur.value = MathUtils.lerp(u.blur.value, MathUtils.smoothstep(step, 0.15, 1.2), 0.1);
+    this.disk.update(day, pxPerAu, trueSize);
     const year = 2000 + day / 365.25;
     for (const [k, s] of S_STARS.entries()) {
       const m = ((year - s.tp) / s.p) * Math.PI * 2;
@@ -691,7 +477,7 @@ export class SgrA {
     }
     (this.points.material as PointsMaterial).opacity = near;
     this.points.visible = this.close;
-    this.quad.visible = this.close;
+    this.disk.quad.visible = this.close;
     const cu = (this.cluster.material as ShaderMaterial).uniforms;
     cu.year.value = day / 365.25;
     cu.dist.value = camDist;
@@ -715,77 +501,11 @@ export class SgrA {
 
   /** Keeps the side of `cut` away from the camera, or toward it, or (null) all of it. */
   cutAt(cam: Vector3 | null, front = false) {
-    if (!cam) {
-      this.cut.set(this.cut.normal.set(0, 0, 0), 1);
-      return;
-    }
-    this.group.getWorldPosition(hole);
-    this.cut.setFromNormalAndCoplanarPoint(this.cut.normal.subVectors(hole, cam).normalize(), hole);
-    if (front) {
-      this.cut.negate();
-    }
-  }
-
-  /**
-   * The way to look at the hole to see its disk nearly edge on, as in the film pictures: the camera a little
-   * above the plane, the disk rising to the right on screen, and the gas coming toward us, which is brightest,
-   * on the right. Returns the look direction and the turn of the picture about it that does that.
-   */
-  diskLook(): { look: Vec; roll: number } {
-    const n = this.disk.uniforms.diskN.value as Vec;
-    const cross = (x: Vec, y: Vec): Vec => [
-      x[1] * y[2] - x[2] * y[1],
-      x[2] * y[0] - x[0] * y[2],
-      x[0] * y[1] - x[1] * y[0],
-    ];
-    const norm = (v: Vec): Vec => {
-      const l = Math.hypot(...v);
-      return [v[0] / l, v[1] / l, v[2] / l];
-    };
-    const dotp = (x: Vec, y: Vec) => x[0] * y[0] + x[1] * y[1] + x[2] * y[2];
-    const p = norm(cross(n, Math.abs(n[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0]));
-    const q = cross(n, p);
-    const up = 9 * MathUtils.DEG2RAD;
-    const want = -24 * MathUtils.DEG2RAD;
-    let best = { look: [-n[0], -n[1], -n[2]] as Vec, roll: 0 };
-    let cost = Number.POSITIVE_INFINITY;
-    // which side of the disk the camera is on decides which way the gas goes round as seen; only one side puts
-    // the gas coming toward us on the right
-    for (const side of [1, -1]) {
-      const m: Vec = [n[0] * side, n[1] * side, n[2] * side];
-      for (let deg = 0; deg < 360; deg += 2) {
-        const f = deg * MathUtils.DEG2RAD;
-        const c = [0, 1, 2].map(
-          (k) => Math.cos(up) * (Math.cos(f) * p[k] + Math.sin(f) * q[k]) + Math.sin(up) * m[k],
-        ) as Vec;
-        const look: Vec = [-c[0], -c[1], -c[2]];
-        const right = norm(cross(look, [0, 0, 1]));
-        const screenUp = cross(right, look);
-        // the axis on the camera's side, on screen, as an angle from up toward right; a turn of the camera by
-        // `roll` adds to it
-        const tilt = Math.atan2(dotp(m, right), dotp(m, screenUp));
-        const roll = Math.atan2(Math.sin(want - tilt), Math.cos(want - tilt));
-        const r2 = [0, 1, 2].map((k) => right[k] * Math.cos(roll) + screenUp[k] * Math.sin(roll)) as Vec;
-        // gas on the right of the hole moves along n × right; toward the camera is along c
-        const toward = dotp(cross(n, r2), c) > 0;
-        // as level a camera as can be, so dragging round from there feels natural
-        const k = Math.abs(look[2]) + Math.abs(roll) * 0.3 + (toward ? 0 : 10);
-        if (k < cost) {
-          cost = k;
-          best = { look, roll };
-        }
-      }
-    }
-    return best;
+    cutAcross(this.cut, this.group, cam, front);
   }
 
   /** The Schwarzschild radius in AU, for bending the light of what is behind the hole. */
   static readonly RS = RS;
-
-  /** Width on screen of the quad the disk is traced on, given the scale at Sgr A*. */
-  quadPx(pxPerAu: number) {
-    return 2 * QUAD_RS * this.disk.uniforms.rs.value * pxPerAu;
-  }
 
   /** Ecliptic position of star `k` in the scene, for labels. */
   positionOf(k: number): Vec {

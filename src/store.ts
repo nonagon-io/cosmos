@@ -41,6 +41,8 @@ export interface HoleClock {
   day: number;
   playing: boolean;
   speedIndex: number;
+  // the region it belongs to
+  id: string;
 }
 
 /** Days per second for that clock: real time, a minute, an hour, a day, a year and ten years a second. */
@@ -124,7 +126,7 @@ export class Store {
   cosmicSpeedIndex = 1;
   /** Whether time means anything for what the camera is on: the Solar System, or the Galaxy and beyond. */
   timeline = true;
-  hole: HoleClock = { shown: false, day: 0, playing: false, speedIndex: 1 };
+  hole: HoleClock = { shown: false, day: 0, playing: false, speedIndex: 1, id: '' };
   stopAtEvents = false;
   selection: Selection = null;
   layers: Layers = {
@@ -208,7 +210,7 @@ export class Store {
     if (h.shown && !this.hole.shown) {
       next.day = this.day;
       next.playing = true;
-      next.speedIndex = 1;
+      next.speedIndex = h.speedIndex ?? 1;
     }
     if (!next.shown) {
       next.playing = false;

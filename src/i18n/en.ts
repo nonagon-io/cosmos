@@ -53,6 +53,7 @@ export const en: Dict = {
 
   timeline: 'Timeline',
   holeClock: 'Time at the Galactic Centre',
+  quasarClock: (name: string) => `${name} as seen from Earth`,
   holeSpeeds: ['Real time', '1 min/s', '1 hr/s', '1 day/s', '1 yr/s', '10 yr/s'],
   play: 'Play',
   pause: 'Pause',
@@ -136,6 +137,7 @@ export const en: Dict = {
     nebula: 'Nebula',
     galaxy: 'Galaxy',
     blackhole: 'Supermassive black hole',
+    quasar: 'Quasar',
     void: 'Cosmic void',
   },
   arms: new Map([
@@ -147,6 +149,8 @@ export const en: Dict = {
   ]),
   blackholeModel:
     'A film-style simulation: the disk is traced with light bending around the black hole, so its far side shows above and below the shadow. The shadow is the real size the EHT measured, and the disk is tilted so that from Earth it looks roughly like the EHT image, brighter where the gas moves toward us. The real Sgr A* is fed so little gas that it has no bright disk like this. The gas turns at its real speed with the timeline: the inner edge laps every 33 minutes or so, so play at 1 hour/s to see it move; faster than that it smears into an even glow, like a long exposure. The S-star orbits are the measured ones, though the depth along our line of sight is less certain than the rest.',
+  quasarModel:
+    'A model, not a picture: no telescope can make out anything round TON 618, which shows only as a point of light. The shadow is the size its mass gives it, 66 billion suns from the width of its hydrogen lines (Shemmer et al. 2004; other estimates are nearer 40 billion). The disk is traced with light bending round the hole as at Sgr A*, but coloured by its temperature, about 20,000 K at the inner edge and cooler outward, bluer where the gas comes toward us. Nobody knows how the disk is turned; it is tipped 20 degrees off our line of sight, since a quasar with broad lines is seen down the opening of its dust. The pink clouds are the broad-line region, at the 2.4 light years the radius-luminosity relation gives for its brightness, going round at the speed the mass sets; the ring of dust starts at about 26 light years, where the light no longer boils dust away. Their shapes and each cloud are made up. Its light left about 10.8 billion years ago, so this is the quasar as it was then, placed where it would be now. As we see it its time runs 3.2 times slow, stretched by the expansion like its light: the inner edge laps in about 3 years, so play at 1 year/s. Light from behind is bent only as far as it is on screen, as at Sgr A*. Its galaxy is not drawn.',
   galaxyModel:
     'Simulated: nobody has seen the Milky Way from outside, because we are in it. This is a model built from points, like the other galaxies here, with the Sun the measured 26,700 light years from the centre. The arms on our side follow maser distances; the far side, hidden behind dust, carries the same arms on. Whether the Galaxy has two major arms or four is still argued. The points are not real stars. Zoomed out to the Galaxy, the timeline counts millions of years: the Sun goes round the centre about once in 220 million years and bobs through the plane every 70 million or so. The spiral pattern is a wave that turns slower than the Sun (how much slower is still argued), so it turns as a whole rather than faster inside like the stars themselves. Orbits hundreds of millions of years back are estimates, nobody knows what the arms looked like then, and the Magellanic Clouds are held still though they move too.',
   clusters: {

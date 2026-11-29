@@ -150,6 +150,27 @@
   distance: 22000
   ladder: sgr-a
 # the Boötes Void, from its edge to the middle, where the sky is dark
+# TON 618: from the shadow out to the dust round it
+- id: ton-shadow
+  name: เงาหลุมดำ
+  focus: ton-618
+  distance: 25000
+  ladder: ton-618
+- id: ton-disk
+  name: จานก๊าซ
+  focus: ton-618
+  distance: 150000
+  ladder: ton-618
+- id: ton-blr
+  name: เมฆก๊าซรอบหลุมดำ
+  focus: ton-618
+  distance: 1500000
+  ladder: ton-618
+- id: ton-torus
+  name: วงฝุ่น
+  focus: ton-618
+  distance: 20000000
+  ladder: ton-618
 - id: bootes-inside
   name: กลางช่องว่าง
   focus: bootes-void

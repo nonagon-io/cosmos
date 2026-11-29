@@ -218,8 +218,13 @@ async function start() {
     const at = store.regionById.get(id)?.at;
     // close in on the hole itself, and on arriving there, the disk is shown nearly edge on instead, turned the
     // way the film pictures show it; the S-star views further out keep our line of sight
-    if (at?.type === 'blackhole' && (distance < 100 || distance === store.regionById.get(id)?.view)) {
-      const h = world.holeLook();
+    // about 100 AU for Sgr A*
+    const holeIn = world.minDistance(`region:${id}`) * 320;
+    if (
+      (at?.type === 'blackhole' || at?.type === 'quasar') &&
+      (distance < holeIn || distance === store.regionById.get(id)?.view)
+    ) {
+      const h = world.holeLook(id);
       if (h) {
         return [h.look, h.roll];
       }
@@ -234,7 +239,7 @@ async function start() {
       return [[0, 1, 2].map((c) => Math.cos(a) * d[c] + (Math.sin(a) * side[c]) / sl) as Vec, 0];
     }
     return [
-      at && (at.type === 'blackhole' || at.type === 'nebula' || M31_SYSTEM.has(id))
+      at && (at.type === 'blackhole' || at.type === 'quasar' || at.type === 'nebula' || M31_SYSTEM.has(id))
         ? eclipticDir(at.ra, at.dec)
         : undefined,
       0,
@@ -350,10 +355,14 @@ async function start() {
         return [...own, ...all.filter((v) => !v.ladder)];
       }
       const top = Math.max(...own.map((v) => v.distance)) * 1.5;
+      // the stops from the Milky Way out to the Virgo Cluster are named after them; from a quasar billions of
+      // light years off only the views of the whole universe make sense
+      const remote = store.regionById.get(rid)?.at?.type === 'quasar';
       const shared = all.filter(
         (v) =>
           !v.ladder &&
           v.distance > top &&
+          (!remote || v.distance >= 1e14) &&
           // a pair framed together only when the region is one of them, or inside the Galaxy
           (!v.also || kind !== 'region' || v.focus === rid || v.also === rid),
       );

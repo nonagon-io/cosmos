@@ -30,6 +30,7 @@ import { Cosmicflows, SEEN, WEB_LAYER } from './cosmicflows';
 import { CraftScene, type Frame } from './craft';
 import { ARMS, armBeta, Galaxy, galactic } from './galaxy';
 import { Heliosphere } from './heliosphere';
+import type { Hole } from './hole';
 import { type LabelEntry, Labels } from './labels';
 import { LensPass } from './lens';
 import { LocalGroup, type LocalGroupRow, M31_SYSTEM } from './localgroup';
@@ -43,6 +44,7 @@ import { AU_PER_LY, eclipticDir, type StarData, type StarField, Stars3D, skyStar
 import { Survey, type SurveyManifest, type SurveyName } from './survey';
 import { CometTails } from './tails';
 import { haze } from './textures';
+import { Ton618 } from './ton618';
 
 const LY_PER_PC = 3.26156;
 // star names shown at once out among the stars
@@ -52,8 +54,6 @@ const STAR_LABELS = 24;
 // doesn't flicker between the two
 // past the Oort cloud, in AU, the Solar System's timeline goes
 const SOLAR_OUT = 4e5;
-// within this many AU of Sgr A* its own clock shows
-const HOLE_CLOCK_AU = 2e5;
 const DEEP_IN = 6000;
 const DEEP_OUT = 4500;
 // and out at billions of light years from the Sun it counts billions of years of the universe's expansion
@@ -186,7 +186,9 @@ export class World {
   private holeBudget = HOLE_BUDGET;
   private frameMs = 1000 / 60;
   private readonly sgr: SgrA | null = null;
-  private sgrId = '';
+  private readonly holes: Hole[] = [];
+  // the nearest of them, the only one that can be close
+  private hole: Hole | null = null;
   private readonly skyMat: ShaderMaterial;
   private readonly labels: Labels;
   private width = 1;
@@ -316,7 +318,7 @@ export class World {
         pos,
         base: [...pos],
         galactic: r.at.type === 'galaxy' || r.at.type === 'blackhole',
-        expands: r.at.type === 'void',
+        expands: r.at.type === 'void' || r.at.type === 'quasar',
         radius: r.at.radius * AU_PER_LY,
         glow,
       });
@@ -344,11 +346,17 @@ export class World {
     const hole = store.data.regions.find((r) => r.at?.type === 'blackhole');
     const holePos = hole && this.deepSky.find((o) => o.id === `region:${hole.id}`)?.pos;
     if (hole?.at && holePos) {
-      this.sgrId = hole.id;
-      this.sgr = new SgrA(this.world, holePos, hole.at.ra, hole.at.dec, hole.at.ly / LY_PER_PC);
-      for (const o of this.sgr.split) {
-        o.layers.enable(FRONT_LAYER);
+      this.sgr = new SgrA(hole.id, this.world, holePos, hole.at.ra, hole.at.dec, hole.at.ly / LY_PER_PC);
+      this.holes.push(this.sgr);
+    }
+    for (const r of store.data.regions) {
+      const p = this.deepSky.find((o) => o.id === `region:${r.id}`)?.pos;
+      if (r.at?.type === 'quasar' && p) {
+        this.holes.push(new Ton618(r.id, this.world, p, r.at.ra, r.at.dec));
       }
+    }
+    for (const o of this.holes.flatMap((h) => h.split)) {
+      o.layers.enable(FRONT_LAYER);
     }
 
     const { focus, distance } = store.data.timeline.initialView;
@@ -389,9 +397,9 @@ export class World {
     return false;
   }
 
-  /** Where to look from to see Sgr A*'s disk nearly edge on, if there is one. */
-  holeLook(): { look: Vec; roll: number } | undefined {
-    return this.sgr?.diskLook();
+  /** Where to look from to see a black hole's disk nearly edge on, if there is one. */
+  holeLook(id: string): { look: Vec; roll: number } | undefined {
+    return this.holes.find((h) => h.id === id)?.disk.diskLook();
   }
 
   infraredFromPhoto(id: string): IrPhoto | undefined {
@@ -407,7 +415,7 @@ export class World {
     if (!b) {
       const r = id.startsWith('region:') ? this.store.regionById.get(id.slice(7))?.at : undefined;
       // stop short of the ring around a black hole
-      return r?.type === 'blackhole' ? r.radius * AU_PER_LY * 1.5 : 1e-6;
+      return r?.type === 'blackhole' || r?.type === 'quasar' ? r.radius * AU_PER_LY * 1.5 : 1e-6;
     }
     return b.kind === 'spacecraft' && !b.model ? CRAFT_RADIUS_AU : (this.visuals.get(id)?.radiusAu ?? 1e-6);
   }
@@ -559,7 +567,9 @@ export class World {
       }
       this.positions.set(o.id, o.pos);
     }
-    this.sgr?.group.position.set(...(this.positions.get(`region:${this.sgrId}`) ?? [0, 0, 0]));
+    for (const h of this.holes) {
+      h.group.position.set(...(this.positions.get(`region:${h.id}`) ?? [0, 0, 0]));
+    }
     for (const b of this.order) {
       if (!this.eph.exists(b.id, day)) {
         continue;
@@ -748,26 +758,54 @@ export class World {
     for (const s of this.surveys) {
       s.update(Math.hypot(cx, cy, cz), pr, dt, this.frameMs, layers[s.name]);
     }
-    if (this.sgr) {
-      const g = this.sgr.group.position;
+    let hole: Hole | null = null;
+    let holeDist = Number.POSITIVE_INFINITY;
+    for (const h of this.holes) {
+      const g = h.group.position;
+      const d = Math.hypot(cx - g.x, cy - g.y, cz - g.z);
+      if (d < holeDist) {
+        hole = h;
+        holeDist = d;
+      }
+    }
+    this.hole = hole;
+    for (const h of this.holes) {
+      if (h !== hole) {
+        const g = h.group.position;
+        const toCam: Vec = [cx - g.x, cy - g.y, cz - g.z];
+        h.update(
+          day,
+          toCam,
+          this.rig.pxPerAu(Math.hypot(...toCam), this.height),
+          trueSize,
+          layers.orbits,
+          pr,
+        );
+        h.disk.quad.layers.set(0);
+      }
+    }
+    this.lensing = false;
+    if (hole) {
+      const g = hole.group.position;
       const toCam: Vec = [cx - g.x, cy - g.y, cz - g.z];
       const ppa = this.rig.pxPerAu(Math.hypot(...toCam), this.height);
-      // close in, the centre runs on its own clock, since the timeline is gone there
-      const near = Math.hypot(...toCam) < HOLE_CLOCK_AU;
+      // close in, a black hole runs on its own clock, since the timeline is gone there
+      const near = Math.hypot(...toCam) < hole.clockReach;
       if (near !== store.hole.shown) {
-        store.setHole({ shown: near });
+        store.setHole(near ? { shown: true, id: hole.id, speedIndex: hole.clockSpeed } : { shown: false });
       }
       if (store.hole.playing) {
         store.setHole({ day: store.hole.day + HOLE_SPEEDS[store.hole.speedIndex] * dt });
       }
-      this.sgr.update(near ? store.hole.day : day, toCam, ppa, trueSize, layers.orbits, pr);
-      const side = this.sgr.quadPx(ppa) * pr;
+      hole.update(near ? store.hole.day : day, toCam, ppa, trueSize, layers.orbits, pr);
+      const disk = hole.disk;
+      const side = disk.quadPx(ppa) * pr;
       const area = Math.min(side * side, this.width * this.height * pr * pr);
       if (dt > 0) {
         this.frameMs += (dt * 1000 - this.frameMs) * 0.1;
       }
       // only blame the disk for slow frames while it is big enough to be the cause
-      if (this.sgr.close && area > HOLE_SLOW_AREA) {
+      if (hole.close && area > HOLE_SLOW_AREA) {
         if (this.frameMs > 22) {
           this.holeBudget = Math.max(HOLE_BUDGET / 8, this.holeBudget * 0.95);
         } else if (this.frameMs < 18) {
@@ -779,14 +817,11 @@ export class World {
       // only at its real size: a hole grown to stay visible would bend a patch of sky far bigger than it should.
       // Worth it once the Einstein ring, sqrt(2 Rs d) across at distance d, is a few pixels.
       this.lensing =
-        this.sgr.close &&
-        !this.sgr.grown &&
-        !onVoid &&
-        Math.sqrt(2 * SgrA.RS * Math.hypot(...toCam)) * ppa * pr > 3;
+        hole.close && !disk.grown && !onVoid && Math.sqrt(2 * disk.rs * Math.hypot(...toCam)) * ppa * pr > 3;
       // while lensing, the disk is drawn after the frame is bent, so it isn't bent a second time
-      this.sgr.quad.layers.set(this.sgr.close && (this.holeScale < 0.95 || this.lensing) ? HOLE_LAYER : 0);
+      disk.quad.layers.set(hole.close && (this.holeScale < 0.95 || this.lensing) ? HOLE_LAYER : 0);
       if (onVoid) {
-        this.sgr.group.visible = false;
+        hole.group.visible = false;
       }
     }
     // from far out the catalogued stars are a small clump around the Sun; let the Galaxy model take over
@@ -803,7 +838,9 @@ export class World {
     this.renderer.render(this.sky, this.skyCamera);
     this.renderer.clearDepth();
     // only what is behind the hole is bent: the rest of the orbits and stars round it are drawn afterwards
-    this.sgr?.cutAt(this.lensing ? cam.position : null);
+    for (const h of this.holes) {
+      h.cutAt(h === this.hole && this.lensing ? cam.position : null);
+    }
     this.renderer.render(this.scene, cam);
     if (this.cosmicflows.visible || this.surveys.some((s) => s.visible)) {
       // zoomed in among the galaxies they spread out over the screen, few to a pixel: expose for longer
@@ -811,11 +848,11 @@ export class World {
       this.webPass.gain.value = 4 * MathUtils.clamp((WEB_EXPOSE_LY / zoomLy) ** 0.7, 1, 30);
       this.webPass.render(this.renderer, this.scene, cam, WEB_LAYER, 1);
     }
-    if (this.sgr && this.lensing) {
-      this.sgr.group.getWorldPosition(this.holeView).applyMatrix4(cam.matrixWorldInverse);
-      this.lensPass.render(this.renderer, cam, this.holeView, SgrA.RS);
+    if (this.hole && this.lensing) {
+      this.hole.group.getWorldPosition(this.holeView).applyMatrix4(cam.matrixWorldInverse);
+      this.lensPass.render(this.renderer, cam, this.holeView, this.hole.disk.rs);
     }
-    if (this.sgr?.quad.layers.isEnabled(HOLE_LAYER)) {
+    if (this.hole?.disk.quad.layers.isEnabled(HOLE_LAYER)) {
       if (this.holeScale < 0.95) {
         this.holePass.render(this.renderer, this.scene, cam, HOLE_LAYER, this.holeScale);
       } else {
@@ -825,8 +862,8 @@ export class World {
         cam.layers.mask = mask;
       }
     }
-    if (this.sgr && this.lensing) {
-      this.sgr.cutAt(cam.position, true);
+    if (this.hole && this.lensing) {
+      this.hole.cutAt(cam.position, true);
       const mask = cam.layers.mask;
       cam.layers.set(FRONT_LAYER);
       this.renderer.render(this.scene, cam);
@@ -1052,14 +1089,16 @@ export class World {
             : reg.view * 20
           : reg.at?.type === 'blackhole'
             ? 1e9
-            : // a nebula on screen can be named from however far it is drawn
-              reg.at?.type === 'nebula' && this.nebulae.shown.has(reg.id)
+            : reg.at?.type === 'quasar'
               ? Number.POSITIVE_INFINITY
-              : // the label goes with the cloud's outer shell
-                reg.id === 'oort-cloud'
-                ? OORT_GONE
-                : reg.view * 6;
-      if (d < (reg.at?.type === 'blackhole' ? 0 : reg.view / 9) || d > far) {
+              : // a nebula on screen can be named from however far it is drawn
+                reg.at?.type === 'nebula' && this.nebulae.shown.has(reg.id)
+                ? Number.POSITIVE_INFINITY
+                : // the label goes with the cloud's outer shell
+                  reg.id === 'oort-cloud'
+                  ? OORT_GONE
+                  : reg.view * 6;
+      if (d < (reg.at?.type === 'blackhole' || reg.at?.type === 'quasar' ? 0 : reg.view / 9) || d > far) {
         continue;
       }
       // out on a void the Galaxy is a speck; what lies inside it is not labelled
