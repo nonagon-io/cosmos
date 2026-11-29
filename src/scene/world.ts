@@ -1147,6 +1147,10 @@ export class World {
       ) {
         continue;
       }
+      // a quasar is named near it or out at the scale of the galaxy maps, not over the sky from anywhere else
+      if (reg.at?.type === 'quasar' && d > 1e12 && camDist < 1e13) {
+        continue;
+      }
       // out on a void the Galaxy is a speck; what lies inside it is not labelled
       if (this.onVoid && reg.at?.type !== 'galaxy' && reg.at?.type !== 'void') {
         continue;
