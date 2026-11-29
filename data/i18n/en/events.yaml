@@ -40,7 +40,7 @@ pale-blue-dot:
   desc: Voyager 1 turned its camera back and photographed Earth from 40 AU. Earth is less than a pixel in the image.
 sl9:
   title: Comet Shoemaker–Levy 9 hits Jupiter
-  desc: Over 20 fragments struck over six days, leaving dark scars larger than Earth. The first collision of two Solar System bodies ever seen.
+  desc: Over 20 fragments struck over six days, leaving dark scars about the size of Earth. The first collision of two Solar System bodies ever seen.
 hyakutake-1996: { title: Comet Hyakutake passes close to Earth }
 hale-bopp-1997: { title: Comet Hale–Bopp at perihelion }
 voyager-1-shock:
@@ -54,7 +54,7 @@ pluto-dwarf:
   desc: After the discovery of Eris, the IAU redefines what a planet is, leaving eight.
 voyager-1-heliopause:
   title: Voyager 1 reaches interstellar space
-  desc: The first craft to cross the heliopause, at 121 AU.
+  desc: The first craft to cross the heliopause, at about 122 AU.
 philae: { title: Philae lands on comet 67P }
 new-horizons-pluto:
   title: New Horizons flies past Pluto
@@ -65,7 +65,7 @@ oumuamua-found:
 voyager-2-heliopause: { title: Voyager 2 reaches interstellar space }
 arrokoth-flyby:
   title: New Horizons flies past Arrokoth
-  desc: The most distant object ever explored by a spacecraft, at 44 AU.
+  desc: The most distant object ever explored by a spacecraft, some 6.5 billion km (43 AU) from the Sun.
 neowise-2020: { title: Comet NEOWISE }
 great-conjunction:
   title: Jupiter and Saturn closest in 400 years
@@ -75,7 +75,6 @@ atlas3i-found: { title: Third interstellar object discovered }
 voyager-1-light-day:
   title: Voyager 1 one light-day from Earth
   desc: Its radio signal takes 24 hours to reach Earth.
-  uncertain: Approximate date; it depends on where Earth is in its orbit.
 apophis-2029:
   title: Apophis passes Earth
   desc: About 32,000 km above the surface, closer than geostationary satellites, and visible to the naked eye from Europe and Africa.

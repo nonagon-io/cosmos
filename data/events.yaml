@@ -170,7 +170,7 @@
 - id: sl9
   date: '1994-07-16'
   title: ดาวหางชูเมกเกอร์–เลวี 9 ชนดาวพฤหัสบดี
-  desc: ชิ้นส่วนกว่า 20 ชิ้นพุ่งชนต่อเนื่องหกวัน ทิ้งรอยดำที่ใหญ่กว่าโลก เป็นครั้งแรกที่มนุษย์เห็นวัตถุสองชิ้นในระบบสุริยะชนกัน
+  desc: ชิ้นส่วนกว่า 20 ชิ้นพุ่งชนต่อเนื่องหกวัน ทิ้งรอยดำขนาดราวโลก เป็นครั้งแรกที่มนุษย์เห็นวัตถุสองชิ้นในระบบสุริยะชนกัน
   focus: jupiter
   distance: 0.004
   importance: 2
@@ -234,7 +234,7 @@
 - id: voyager-1-heliopause
   date: '2012-08-25'
   title: วอยเอเจอร์ 1 ออกสู่อวกาศระหว่างดาว
-  desc: ยานลำแรกที่ข้ามเฮลิโอพอส ระยะ 121 AU
+  desc: ยานลำแรกที่ข้ามเฮลิโอพอส ระยะราว 122 AU
   focus: voyager-1
   distance: 250
   importance: 3
@@ -285,11 +285,12 @@
 - id: arrokoth-flyby
   date: '2019-01-01'
   title: นิวฮอไรซันส์บินผ่านอาร์โรคอท
-  desc: วัตถุที่ไกลที่สุดที่ยานอวกาศเคยไปสำรวจ ระยะ 44 AU
+  desc: วัตถุที่ไกลที่สุดที่ยานอวกาศเคยไปสำรวจ ห่างดวงอาทิตย์ราว 6,500 ล้านกม. (43 AU)
   focus: arrokoth
   distance: 0.002
   importance: 2
   sources:
+    - { title: "DLR: Arrokoth, the second destination for New Horizons", url: https://www.dlr.de/en/images/2020/3/arrokoth-the-second-destination-for-new-horizons }
     - { title: "NASA Science: New Horizons reveals entirely new kind of world", url: https://science.nasa.gov/missions/new-horizons/nasas-new-horizons-mission-reveals-entirely-new-kind-of-world/ }
     - { title: "NASA Science: Arrokoth facts", url: https://science.nasa.gov/solar-system/kuiper-belt/arrokoth-2014-mu69/facts/ }
 
@@ -333,13 +334,12 @@
     - { title: "MPC: MPEC 2025-N12, 3I/ATLAS = C/2025 N1", url: https://minorplanetcenter.net/mpec/K25/K25N12.html }
 
 - id: voyager-1-light-day
-  date: '2026-11-15'
+  date: '2026-11-18'
   title: วอยเอเจอร์ 1 ห่างโลกหนึ่งวันแสง
   desc: สัญญาณวิทยุจากยานต้องเดินทาง 24 ชั่วโมงกว่าจะมาถึงโลก
   focus: voyager-1
   distance: 400
   importance: 2
-  uncertain: วันที่โดยประมาณ ขึ้นกับตำแหน่งโลกในวงโคจรตอนนั้น
   sources:
     - { title: "NASA: Voyager 1 makes history reaching one light-day from Earth", url: https://www.nasa.gov/news-release/nasas-voyager-1-makes-history-reaching-one-light-day-from-earth/ }
     - { title: "NASA Science: Voyager 1, what is a light-day", url: https://science.nasa.gov/mission/voyager/voyager-1/voyager-1-what-is-a-light-day/ }
@@ -356,7 +356,7 @@
     - { title: "ESA: Apophis", url: https://www.esa.int/articles/apophis }
 
 - id: bernardinelli-2031
-  date: '2031-01-25'
+  date: '2031-01-24'
   title: ดาวหางยักษ์เบอร์นาร์ดิเนลลี–เบิร์นสไตน์ถึงจุดใกล้สุด
   focus: bernardinelli-bernstein
   distance: 40
