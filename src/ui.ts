@@ -141,8 +141,7 @@ export function setupUI(store: Store, act: Actions) {
     // the Oort cloud and the whole-sky layers all sit around the Sun), so the button goes
     const centreBtn = body.querySelector<HTMLElement>('[data-center]');
     if (centreBtn) {
-      const id = centreTarget();
-      centreBtn.hidden = !id || id === focus;
+      centreBtn.hidden = centreUseless(focus);
     }
     const text = `${t.camera}<strong>${fmtDistance(distance)}</strong>${esc(t.from(name))}`;
     if (text !== lastCam) {
@@ -198,6 +197,12 @@ export function setupUI(store: Store, act: Actions) {
     }
     return store.bodyById.has(s.event.focus) ? s.event.focus : regionTarget(s.event.focus);
   };
+  const centreUseless = (focus = act.camera().focus) => {
+    const id = centreTarget();
+    return !id || id === focus;
+  };
+  // drawn already hidden when it would be, or it shows for a frame each time the card is redrawn
+  const hideCentre = () => (centreUseless() ? ' hidden' : '');
   $('info-x').addEventListener('click', () => store.select(null));
   body.addEventListener('click', (e) => {
     const s = store.selection;
@@ -310,7 +315,7 @@ export function setupUI(store: Store, act: Actions) {
         .map((x) => `<p>${esc(x)}</p>`)
         .join('')}
       <p class="note" data-note hidden></p>
-      <div class="go-row"><button type="button" class="go" data-go>${t.goTo}</button><button type="button" class="go" data-center title="${esc(t.centerTip)}">${t.centerOn}</button></div>`;
+      <div class="go-row"><button type="button" class="go" data-go>${t.goTo}</button><button type="button" class="go" data-center${hideCentre()} title="${esc(t.centerTip)}">${t.centerOn}</button></div>`;
   };
 
   const regionCard = (r: Region) => {
@@ -335,7 +340,7 @@ export function setupUI(store: Store, act: Actions) {
       ${irRow(r)}
       ${photoRow(r)}
       <p>${esc(r.desc)}</p>
-      <div class="go-row"><button type="button" class="go" data-go>${t.goTo}</button><button type="button" class="go" data-center title="${esc(t.centerTipPlace)}">${t.centerOn}</button></div>`;
+      <div class="go-row"><button type="button" class="go" data-go>${t.goTo}</button><button type="button" class="go" data-center${hideCentre()} title="${esc(t.centerTipPlace)}">${t.centerOn}</button></div>`;
   };
 
   const photoRow = (r: Region) => {
@@ -393,7 +398,7 @@ export function setupUI(store: Store, act: Actions) {
       <p class="sub">${target ? esc(target.name) : ''}</p></header>
       ${e.desc ? `<p>${esc(e.desc)}</p>` : ''}
       ${e.uncertain ? `<p class="note">${esc(e.uncertain)}</p>` : ''}
-      <div class="go-row"><button type="button" class="go" data-go>${t.eventGo}</button><button type="button" class="go" data-center title="${esc(t.centerTipPlace)}">${t.centerOn}</button></div>`;
+      <div class="go-row"><button type="button" class="go" data-go>${t.eventGo}</button><button type="button" class="go" data-center${hideCentre()} title="${esc(t.centerTipPlace)}">${t.centerOn}</button></div>`;
   };
 
   // distances and speed change every frame; refresh them a few times a second
