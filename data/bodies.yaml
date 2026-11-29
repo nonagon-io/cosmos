@@ -19,6 +19,9 @@
   texture: sun
   color: '#ffd27a'
   desc: ดาวฤกษ์ประเภท G อายุราว 4,600 ล้านปี มีมวลถึง 99.86% ของมวลทั้งระบบสุริยะ แรงโน้มถ่วงของมันยึดวัตถุไว้ไกลถึงขอบเมฆออร์ต
+  sources:
+    - { title: "NASA Science: Sun facts", url: "https://science.nasa.gov/sun/facts/" }
+    - { title: "NASA Sun fact sheet", url: "https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html" }
 
 - id: mercury
   name: ดาวพุธ
@@ -32,6 +35,9 @@
   texture: mercury
   color: '#a8a39b'
   desc: ดาวเคราะห์ที่เล็กที่สุดและใกล้ดวงอาทิตย์ที่สุด หมุนรอบตัวเอง 3 รอบทุก 2 รอบที่โคจร กลางวันร้อนถึง 430 °C กลางคืนเย็นถึง −180 °C
+  sources:
+    - { title: "NASA Mercury fact sheet", url: "https://nssdc.gsfc.nasa.gov/planetary/factsheet/mercuryfact.html" }
+    - { title: "NASA Science: Mercury facts", url: "https://science.nasa.gov/mercury/facts/" }
 
 - id: venus
   name: ดาวศุกร์
@@ -45,6 +51,9 @@
   texture: venus_atmosphere
   color: '#e8cf9a'
   desc: ขนาดใกล้เคียงโลกแต่มีบรรยากาศคาร์บอนไดออกไซด์หนาจนความดันพื้นผิวสูงกว่าโลก 92 เท่า ร้อนที่สุดในระบบสุริยะ และหมุนรอบตัวเองกลับทิศกับดาวเคราะห์ส่วนใหญ่
+  sources:
+    - { title: "NASA Venus fact sheet", url: "https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html" }
+    - { title: "NASA Science: Venus facts", url: "https://science.nasa.gov/venus/venus-facts/" }
 
 - id: earth
   name: โลก
@@ -59,6 +68,9 @@
   texture: earth_daymap
   color: '#6fa8ff'
   desc: ดาวเคราะห์ดวงเดียวที่รู้ว่ามีสิ่งมีชีวิต แสงจากดวงอาทิตย์ใช้เวลาราว 8 นาที 20 วินาทีเดินทางมาถึง
+  sources:
+    - { title: "NASA Earth fact sheet", url: "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html" }
+    - { title: "NASA Science: Earth facts", url: "https://science.nasa.gov/earth/facts/" }
 
 - id: moon
   name: ดวงจันทร์
@@ -73,6 +85,8 @@
   texture: moon
   color: '#cfcac0'
   desc: บริวารเพียงดวงเดียวของโลก หมุนรอบตัวเองพอดีกับรอบที่โคจรจึงหันด้านเดียวเข้าหาโลกเสมอ และกำลังถอยห่างออกไปปีละราว 3.8 ซม.
+  sources:
+    - { title: "NASA Moon fact sheet", url: "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html" }
 
 - id: mars
   name: ดาวอังคาร
@@ -87,6 +101,10 @@
   texture: mars
   color: '#e07a4f'
   desc: ดาวเคราะห์หินสีแดงจากฝุ่นเหล็กออกไซด์ มีภูเขาไฟโอลิมปัสสูงราว 22 กม. ซึ่งสูงที่สุดในระบบสุริยะ
+  sources:
+    - { title: "NASA Mars fact sheet", url: "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html" }
+    - { title: "NASA Science: Mars facts", url: "https://science.nasa.gov/mars/facts/" }
+    - { title: "NASA Science: Mars facts", url: "https://science.nasa.gov/mars/facts/" }
 
 - id: phobos
   name: โฟบอส
@@ -99,6 +117,10 @@
   rotation: 7.654
   color: '#9b8f84'
   desc: ดวงจันทร์ใหญ่ของดาวอังคาร โคจรต่ำมากจนเร็วกว่าการหมุนของดาวอังคาร และกำลังเข้าใกล้ราว 2 ม. ทุกร้อยปี
+  sources:
+    - { title: "NASA Science: Phobos", url: "https://science.nasa.gov/mars/moons/phobos/" }
+    - { title: "NASA Mars fact sheet", url: "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html" }
+    - { title: "JPL SSD planetary satellite physical parameters", url: "https://ssd.jpl.nasa.gov/sats/phys_par/" }
 
 - id: deimos
   name: ไดมอส
@@ -111,6 +133,10 @@
   rotation: 30.3
   color: '#a89d90'
   desc: ดวงจันทร์ดวงเล็กของดาวอังคาร น่าจะเป็นดาวเคราะห์น้อยที่ถูกจับไว้ หรือเศษจากการชนครั้งใหญ่
+  sources:
+    - { title: "NASA Science: Deimos", url: "https://science.nasa.gov/mars/moons/deimos/" }
+    - { title: "NASA Mars fact sheet", url: "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html" }
+    - { title: "JPL SSD planetary satellite physical parameters", url: "https://ssd.jpl.nasa.gov/sats/phys_par/" }
 
 - id: jupiter
   name: ดาวพฤหัสบดี
@@ -126,6 +152,9 @@
   color: '#d9b38c'
   moons: 97
   desc: ดาวเคราะห์ที่ใหญ่ที่สุด มวลมากกว่าดาวเคราะห์ดวงอื่นรวมกันสองเท่าครึ่ง จุดแดงใหญ่เป็นพายุที่กว้างกว่าโลก
+  sources:
+    - { title: "NASA Jupiter fact sheet", url: "https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html" }
+    - { title: "NASA Science: Jupiter facts", url: "https://science.nasa.gov/jupiter/jupiter-facts/" }
 
 - id: io
   name: ไอโอ
@@ -138,6 +167,9 @@
   rotation: 42.46
   color: '#e8d36a'
   desc: วัตถุที่มีภูเขาไฟคุกรุ่นมากที่สุดในระบบสุริยะ ความร้อนมาจากแรงไทดัลของดาวพฤหัสบดี
+  sources:
+    - { title: "NASA Science: Io", url: "https://science.nasa.gov/jupiter/jupiter-moons/io/" }
+    - { title: "JPL SSD planetary satellite physical parameters", url: "https://ssd.jpl.nasa.gov/sats/phys_par/" }
 
 - id: europa
   name: ยูโรปา
@@ -150,6 +182,9 @@
   rotation: 85.23
   color: '#d8cbb4'
   desc: มีมหาสมุทรน้ำเค็มใต้เปลือกน้ำแข็ง เป็นหนึ่งในที่ที่น่าจะมีสิ่งมีชีวิตมากที่สุดนอกโลก
+  sources:
+    - { title: "NASA Science: Europa", url: "https://science.nasa.gov/jupiter/jupiter-moons/europa/" }
+    - { title: "JPL SSD planetary satellite physical parameters", url: "https://ssd.jpl.nasa.gov/sats/phys_par/" }
 
 - id: ganymede
   name: แกนีมีด
@@ -162,6 +197,9 @@
   rotation: 171.71
   color: '#a99d8e'
   desc: ดวงจันทร์ที่ใหญ่ที่สุดในระบบสุริยะ ใหญ่กว่าดาวพุธ และเป็นดวงจันทร์ดวงเดียวที่มีสนามแม่เหล็กของตัวเอง
+  sources:
+    - { title: "NASA Science: Ganymede", url: "https://science.nasa.gov/jupiter/jupiter-moons/ganymede/" }
+    - { title: "JPL SSD planetary satellite physical parameters", url: "https://ssd.jpl.nasa.gov/sats/phys_par/" }
 
 - id: callisto
   name: คัลลิสโต
@@ -174,6 +212,9 @@
   rotation: 400.54
   color: '#7f7468'
   desc: พื้นผิวเก่าแก่ที่สุดดวงหนึ่ง เต็มไปด้วยหลุมอุกกาบาตซ้อนกันจนแทบไม่มีที่ว่าง
+  sources:
+    - { title: "NASA Science: Callisto", url: "https://science.nasa.gov/jupiter/jupiter-moons/callisto/" }
+    - { title: "JPL SSD planetary satellite physical parameters", url: "https://ssd.jpl.nasa.gov/sats/phys_par/" }
 
 - id: saturn
   name: ดาวเสาร์
@@ -190,6 +231,10 @@
   moons: 274
   rings: { inner: 74500, outer: 140220, texture: saturn_ring_alpha }
   desc: วงแหวนกว้างกว่า 280,000 กม. แต่หนาเพียงราว 10 เมตรถึง 1 กม. ทำจากน้ำแข็งและหิน ความหนาแน่นเฉลี่ยต่ำกว่าน้ำ
+  sources:
+    - { title: "NASA Saturn fact sheet", url: "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html" }
+    - { title: "NASA Science: Saturn facts", url: "https://science.nasa.gov/saturn/facts/" }
+    - { title: "NASA Science: Saturn facts", url: "https://science.nasa.gov/saturn/facts/" }
 
 - id: mimas
   name: ไมมัส
@@ -202,6 +247,9 @@
   rotation: 22.62
   color: '#bdb8b0'
   desc: หลุมเฮอร์เชลกว้างหนึ่งในสามของตัวดวงจันทร์ ทำให้ดูคล้ายดาวมรณะในภาพยนตร์
+  sources:
+    - { title: "NASA Science: Mimas", url: "https://science.nasa.gov/saturn/moons/mimas/" }
+    - { title: "JPL SSD planetary satellite physical parameters", url: "https://ssd.jpl.nasa.gov/sats/phys_par/" }
 
 - id: enceladus
   name: เอนเซลาดัส
@@ -214,6 +262,10 @@
   rotation: 32.89
   color: '#f2f4f6'
   desc: พ่นไอน้ำและน้ำแข็งออกมาจากรอยแยกที่ขั้วใต้ จากมหาสมุทรใต้ผิว และเป็นต้นทางของวงแหวน E
+  sources:
+    - { title: "NASA Science: Enceladus", url: "https://science.nasa.gov/saturn/moons/enceladus/" }
+    - { title: "NASA Science: Enceladus", url: "https://science.nasa.gov/saturn/moons/enceladus/" }
+    - { title: "JPL SSD planetary satellite physical parameters", url: "https://ssd.jpl.nasa.gov/sats/phys_par/" }
 
 - id: tethys
   name: ทีทิส
@@ -226,6 +278,9 @@
   rotation: 45.31
   color: '#d9d6cf'
   desc: แทบทั้งดวงเป็นน้ำแข็ง มีหุบเขาอิทากาคัสมายาวเกือบสามในสี่รอบดวง
+  sources:
+    - { title: "NASA Science: Tethys", url: "https://science.nasa.gov/saturn/moons/tethys/" }
+    - { title: "JPL SSD planetary satellite physical parameters", url: "https://ssd.jpl.nasa.gov/sats/phys_par/" }
 
 - id: dione
   name: ไดโอนี
@@ -238,6 +293,9 @@
   rotation: 65.69
   color: '#cfcbc4'
   desc: ด้านหลังของวงโคจรมีหน้าผาน้ำแข็งสว่างเป็นริ้วยาว
+  sources:
+    - { title: "JPL SSD planetary satellite physical parameters", url: "https://ssd.jpl.nasa.gov/sats/phys_par/" }
+    - { title: "NASA Science: Dione", url: "https://science.nasa.gov/saturn/moons/dione/" }
 
 - id: rhea
   name: รีอา
@@ -250,6 +308,9 @@
   rotation: 108.44
   color: '#c8c3ba'
   desc: ดวงจันทร์ใหญ่อันดับสองของดาวเสาร์ เป็นก้อนน้ำแข็งปนหินที่เย็นจัด
+  sources:
+    - { title: "NASA Science: Rhea", url: "https://science.nasa.gov/saturn/moons/rhea/" }
+    - { title: "JPL SSD planetary satellite physical parameters", url: "https://ssd.jpl.nasa.gov/sats/phys_par/" }
 
 - id: titan
   name: ไททัน
@@ -262,6 +323,9 @@
   rotation: 382.69
   color: '#e0b25c'
   desc: ดวงจันทร์ดวงเดียวที่มีบรรยากาศหนา มีทะเลสาบมีเทนและอีเทนเหลว ยานฮอยเกนส์ลงจอดบนพื้นผิวในปี 2005
+  sources:
+    - { title: "NASA Science: Titan", url: "https://science.nasa.gov/saturn/moons/titan/" }
+    - { title: "JPL SSD planetary satellite physical parameters", url: "https://ssd.jpl.nasa.gov/sats/phys_par/" }
 
 - id: hyperion
   name: ไฮเปอเรียน
@@ -274,6 +338,9 @@
   rotation: 0
   color: '#b5a48e'
   desc: รูปร่างไม่กลม เนื้อพรุนคล้ายฟองน้ำ และหมุนแบบสับสนจนทำนายทิศได้ยาก
+  sources:
+    - { title: "NASA Science: Hyperion", url: "https://science.nasa.gov/saturn/moons/hyperion/" }
+    - { title: "JPL SSD planetary satellite physical parameters", url: "https://ssd.jpl.nasa.gov/sats/phys_par/" }
 
 - id: iapetus
   name: ไอแอพิทัส
@@ -286,6 +353,10 @@
   rotation: 1903.94
   color: '#a3988a'
   desc: ซีกหนึ่งดำเหมือนถ่าน อีกซีกขาวเหมือนหิมะ และมีสันเขาตามแนวเส้นศูนย์สูตร
+  sources:
+    - { title: "NASA Science: Iapetus", url: "https://science.nasa.gov/saturn/moons/iapetus/" }
+    - { title: "NASA Science: Iapetus", url: "https://science.nasa.gov/saturn/moons/iapetus/" }
+    - { title: "JPL SSD planetary satellite physical parameters", url: "https://ssd.jpl.nasa.gov/sats/phys_par/" }
 
 - id: phoebe
   name: ฟีบี
@@ -298,6 +369,9 @@
   rotation: 9.27
   color: '#6e655c'
   desc: โคจรไกลและสวนทาง น่าจะเป็นวัตถุจากแถบไคเปอร์ที่ดาวเสาร์จับไว้
+  sources:
+    - { title: "NASA Science: Phoebe", url: "https://science.nasa.gov/saturn/moons/phoebe/" }
+    - { title: "JPL SSD planetary satellite physical parameters", url: "https://ssd.jpl.nasa.gov/sats/phys_par/" }
 
 - id: uranus
   name: ดาวยูเรนัส
@@ -313,6 +387,9 @@
   color: '#9fe3e8'
   moons: 29
   desc: แกนเอียงถึง 98° จึงกลิ้งไปตามวงโคจร ขั้วแต่ละข้างได้รับแสงอาทิตย์ต่อเนื่อง 42 ปีแล้วมืดอีก 42 ปี
+  sources:
+    - { title: "NASA Uranus fact sheet", url: "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranusfact.html" }
+    - { title: "NASA Science: Uranus facts", url: "https://science.nasa.gov/uranus/facts/" }
 
 - id: miranda
   name: มิแรนดา
@@ -325,6 +402,9 @@
   rotation: 33.92
   color: '#bdbab4'
   desc: มีหน้าผาเวโรนาสูงราว 20 กม. ซึ่งน่าจะสูงที่สุดในระบบสุริยะ
+  sources:
+    - { title: "JPL SSD planetary satellite physical parameters", url: "https://ssd.jpl.nasa.gov/sats/phys_par/" }
+    - { title: "NASA APOD: Verona Rupes", url: "https://science.nasa.gov/image-article/apod-2020-november-29-verona-rupes-tallest-known-cliff-in-the-solar-system/" }
 
 - id: ariel
   name: แอเรียล
@@ -337,6 +417,9 @@
   rotation: 60.49
   color: '#c9c5bf'
   desc: พื้นผิวสว่างและอายุน้อยที่สุดในบรรดาดวงจันทร์ใหญ่ของดาวยูเรนัส
+  sources:
+    - { title: "NASA Science: Ariel", url: "https://science.nasa.gov/uranus/moons/ariel/" }
+    - { title: "JPL SSD planetary satellite physical parameters", url: "https://ssd.jpl.nasa.gov/sats/phys_par/" }
 
 - id: umbriel
   name: อัมเบรียล
@@ -349,6 +432,9 @@
   rotation: 99.46
   color: '#77736e'
   desc: มืดที่สุดในบรรดาดวงจันทร์ใหญ่ของดาวยูเรนัส
+  sources:
+    - { title: "NASA Science: Umbriel", url: "https://science.nasa.gov/uranus/moons/umbriel/" }
+    - { title: "JPL SSD planetary satellite physical parameters", url: "https://ssd.jpl.nasa.gov/sats/phys_par/" }
 
 - id: titania
   name: ไททาเนีย
@@ -361,6 +447,9 @@
   rotation: 208.94
   color: '#b9b2a8'
   desc: ดวงจันทร์ที่ใหญ่ที่สุดของดาวยูเรนัส
+  sources:
+    - { title: "NASA Science: Titania", url: "https://science.nasa.gov/uranus/moons/titania/" }
+    - { title: "JPL SSD planetary satellite physical parameters", url: "https://ssd.jpl.nasa.gov/sats/phys_par/" }
 
 - id: oberon
   name: โอเบอรอน
@@ -373,6 +462,9 @@
   rotation: 323.12
   color: '#a99f95'
   desc: ดวงจันทร์ใหญ่ที่อยู่ไกลที่สุดของดาวยูเรนัส
+  sources:
+    - { title: "JPL SSD planetary satellite physical parameters", url: "https://ssd.jpl.nasa.gov/sats/phys_par/" }
+    - { title: "NASA Uranian satellite fact sheet", url: "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uraniansatfact.html" }
 
 - id: neptune
   name: ดาวเนปจูน
@@ -388,6 +480,11 @@
   color: '#5b7cff'
   moons: 16
   desc: ดาวเคราะห์ดวงแรกที่พบจากการคำนวณก่อนส่องเห็น (1846) ลมแรงที่สุดในระบบสุริยะถึง 2,100 กม./ชม.
+  sources:
+    - { title: "NASA Neptune fact sheet", url: "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html" }
+    - { title: "NASA Science: Neptune facts", url: "https://science.nasa.gov/neptune/neptune-facts/" }
+    - { title: "NASA Science: Neptune moons", url: "https://science.nasa.gov/neptune/moons/" }
+    - { title: "NASA Science: Neptune facts", url: "https://science.nasa.gov/neptune/neptune-facts/" }
 
 - id: triton
   name: ไทรทัน
@@ -400,6 +497,9 @@
   rotation: 141.04
   color: '#d6c6bf'
   desc: โคจรสวนทางการหมุนของดาวเนปจูน จึงน่าจะเป็นวัตถุแถบไคเปอร์ที่ถูกจับไว้ มีน้ำพุไนโตรเจน
+  sources:
+    - { title: "NASA Science: Triton", url: "https://science.nasa.gov/neptune/moons/triton/" }
+    - { title: "JPL SSD planetary satellite physical parameters", url: "https://ssd.jpl.nasa.gov/sats/phys_par/" }
 
 - id: nereid
   name: เนรีด
@@ -412,6 +512,10 @@
   rotation: 11.6
   color: '#9d968e'
   desc: วงโคจรรีมากที่สุดดวงหนึ่ง ระยะห่างจากดาวเนปจูนต่างกันถึงเจ็ดเท่า
+  sources:
+    - { title: "NASA Science: Nereid", url: "https://science.nasa.gov/neptune/moons/nereid/" }
+    - { title: "JPL SSD planetary satellite physical parameters", url: "https://ssd.jpl.nasa.gov/sats/phys_par/" }
+    - { title: "NASA Neptunian satellite fact sheet", url: "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptuniansatfact.html" }
 
 - id: pluto
   name: ดาวพลูโต
@@ -429,6 +533,9 @@
   color: '#d9b99b'
   moons: 5
   desc: ดาวเคราะห์แคระในแถบไคเปอร์ ยานนิวฮอไรซันส์บินผ่านในปี 2015 และพบที่ราบน้ำแข็งไนโตรเจนรูปหัวใจ
+  sources:
+    - { title: "NASA Pluto fact sheet", url: "https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html" }
+    - { title: "NASA Science: Pluto", url: "https://science.nasa.gov/dwarf-planets/pluto/" }
 
 - id: charon
   name: แครอน
@@ -444,6 +551,10 @@
   texture: charon_newhorizons
   unmapped: '#969696'
   desc: ใหญ่ราวครึ่งหนึ่งของพลูโต ทั้งสองต่างหันด้านเดียวเข้าหากัน
+  sources:
+    - { title: "NASA Science: Charon", url: "https://science.nasa.gov/dwarf-planets/pluto/moons/charon/" }
+    - { title: "NASA Pluto fact sheet (Charon)", url: "https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html" }
+    - { title: "NASA Photojournal PIA19866 (Charon global map)", url: "https://science.nasa.gov/photojournal/global-map-of-plutos-moon-charon/" }
 
 - id: ceres
   name: ซีรีส
@@ -456,6 +567,10 @@
   illustrated: true
   color: '#b0aca5'
   desc: วัตถุใหญ่ที่สุดในแถบดาวเคราะห์น้อย และเป็นดาวเคราะห์แคระดวงเดียวในระบบสุริยะชั้นใน
+  sources:
+    - { title: "NASA Science: Ceres", url: "https://science.nasa.gov/dwarf-planets/ceres/" }
+    - { title: "Solar System Scope textures", url: "https://www.solarsystemscope.com/textures/" }
+    - { title: "JPL Small-Body Database: 1 Ceres", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=1" }
 
 - id: vesta
   name: เวสตา
@@ -466,6 +581,9 @@
   rotation: 5.342
   color: '#c4bba8'
   desc: ดาวเคราะห์น้อยที่สว่างที่สุด บางครั้งเห็นได้ด้วยตาเปล่า อุกกาบาตหลายก้อนบนโลกมาจากที่นี่
+  sources:
+    - { title: "NASA Science: Vesta", url: "https://science.nasa.gov/solar-system/asteroids/4-vesta/" }
+    - { title: "JPL Small-Body Database: 4 Vesta", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=4" }
 
 - id: pallas
   name: พัลลัส
@@ -476,6 +594,8 @@
   rotation: 7.813
   color: '#a9a49c'
   desc: ดาวเคราะห์น้อยดวงใหญ่ที่โคจรเอียงถึง 35° จากระนาบแถบหลัก
+  sources:
+    - { title: "JPL Small-Body Database: 2 Pallas", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=2" }
 
 - id: eros
   name: อีรอส
@@ -486,6 +606,9 @@
   rotation: 5.27
   color: '#b59b7c'
   desc: ดาวเคราะห์น้อยใกล้โลกดวงแรกที่ยานอวกาศ (NEAR Shoemaker) ลงจอด ในปี 2001
+  sources:
+    - { title: "NASA Science: NEAR Shoemaker", url: "https://science.nasa.gov/mission/near-shoemaker/" }
+    - { title: "JPL Small-Body Database: 433 Eros", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=433" }
 
 - id: apophis
   name: อะโพฟิส
@@ -496,6 +619,9 @@
   rotation: 30.56
   color: '#b8a088'
   desc: จะผ่านใกล้โลกในวันที่ 13 เมษายน 2029 ต่ำกว่าวงโคจรดาวเทียมค้างฟ้า และเห็นได้ด้วยตาเปล่า
+  sources:
+    - { title: "NASA Science: Apophis", url: "https://science.nasa.gov/solar-system/asteroids/apophis/" }
+    - { title: "JPL Small-Body Database: 99942 Apophis", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=99942" }
 
 - id: bennu
   name: เบนนู
@@ -506,6 +632,9 @@
   rotation: 4.296
   color: '#5f5a55'
   desc: ยาน OSIRIS-REx เก็บตัวอย่างหินกลับมาถึงโลกในปี 2023
+  sources:
+    - { title: "NASA Science: Bennu", url: "https://science.nasa.gov/solar-system/asteroids/101955-bennu/" }
+    - { title: "JPL Small-Body Database: 101955 Bennu", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=101955" }
 
 - id: eris
   name: อีรีส
@@ -518,6 +647,11 @@
   illustrated: true
   color: '#e9e6e1'
   desc: มวลมากกว่าพลูโตเล็กน้อย การค้นพบในปี 2005 ทำให้ IAU ต้องนิยามคำว่าดาวเคราะห์ใหม่
+  sources:
+    - { title: "NASA Science: Eris", url: "https://science.nasa.gov/dwarf-planets/eris/" }
+    - { title: "NASA Science: Eris", url: "https://science.nasa.gov/dwarf-planets/eris/" }
+    - { title: "Solar System Scope textures", url: "https://www.solarsystemscope.com/textures/" }
+    - { title: "Szakáts et al. 2023 (Eris rotation)", url: "https://arxiv.org/abs/2211.07987" }
 
 - id: haumea
   name: เฮาเมอา
@@ -530,6 +664,11 @@
   illustrated: true
   color: '#dcd7cf'
   desc: หมุนรอบตัวเองทุก 4 ชั่วโมงจนรูปร่างยืดเป็นรีคล้ายลูกรักบี้ และมีวงแหวน
+  sources:
+    - { title: "NASA Science: Haumea", url: "https://science.nasa.gov/dwarf-planets/haumea/" }
+    - { title: "Ortiz et al. 2017 (Haumea ring)", url: "https://doi.org/10.1038/nature24051" }
+    - { title: "Solar System Scope textures", url: "https://www.solarsystemscope.com/textures/" }
+    - { title: "JPL Small-Body Database: 136108 Haumea", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=136108" }
 
 - id: makemake
   name: มาคีมาคี
@@ -542,6 +681,10 @@
   illustrated: true
   color: '#d4a28a'
   desc: ดาวเคราะห์แคระสีน้ำตาลแดงในแถบไคเปอร์ ผิวมีมีเทนแข็ง
+  sources:
+    - { title: "NASA Science: Makemake", url: "https://science.nasa.gov/dwarf-planets/makemake/" }
+    - { title: "Solar System Scope textures", url: "https://www.solarsystemscope.com/textures/" }
+    - { title: "JPL Small-Body Database: 136472 Makemake", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=136472" }
 
 - id: gonggong
   name: กงกง
@@ -552,6 +695,9 @@
   rotation: 22.4
   color: '#c07d64'
   desc: วัตถุทรานส์เนปจูนสีแดง โคจรรีและเอียง ห่างดวงอาทิตย์ระหว่าง 33 ถึง 101 AU
+  sources:
+    - { title: "JPL Small-Body Database: 225088 Gonggong", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=225088" }
+    - { title: "Kiss et al. 2019 (Gonggong mass and size)", url: "https://arxiv.org/abs/1903.05439" }
 
 - id: quaoar
   name: ควาอัวร์
@@ -562,6 +708,8 @@
   rotation: 17.68
   color: '#b88a70'
   desc: มีวงแหวนอยู่ไกลเกินกว่าขีดจำกัดโรช ซึ่งทฤษฎีบอกว่าน่าจะรวมตัวเป็นดวงจันทร์ไปแล้ว
+  sources:
+    - { title: "Morgado et al. 2023 (Quaoar ring)", url: "https://doi.org/10.1038/s41586-022-05629-6" }
 
 - id: orcus
   name: ออร์คัส
@@ -572,6 +720,8 @@
   rotation: 10.47
   color: '#9ea3a8'
   desc: วงโคจรคล้ายพลูโตแต่อยู่ฝั่งตรงข้ามเสมอ จึงมีฉายาว่า "แอนติ-พลูโต"
+  sources:
+    - { title: "JPL Small-Body Database: 90482 Orcus", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=90482" }
 
 - id: sedna
   name: เซดนา
@@ -582,6 +732,9 @@
   rotation: 10.27
   color: '#c2594a'
   desc: วงโคจรยาวราว 11,000 ปี จุดไกลสุดเกือบ 1,000 AU ไม่เคยเข้าใกล้ดาวเนปจูนเลย จึงอาจเป็นวัตถุชิ้นแรกของเมฆออร์ตชั้นใน
+  sources:
+    - { title: "Brown, Trujillo & Rabinowitz 2004 (Sedna discovery)", url: "https://arxiv.org/abs/astro-ph/0404456" }
+    - { title: "JPL Small-Body Database: 90377 Sedna", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=90377" }
 
 - id: vp113
   name: 2012 VP113
@@ -592,6 +745,9 @@
   rotation: 0
   color: '#c9806c'
   desc: วัตถุแบบเซดนาดวงที่สอง จุดใกล้สุด 80 AU ซึ่งไกลกว่าดาวเนปจูนเกือบสามเท่า
+  sources:
+    - { title: "JPL Small-Body Database: 2012 VP113", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=2012%20VP113" }
+    - { title: "Trujillo & Sheppard 2014 (2012 VP113)", url: "https://doi.org/10.1038/nature13156" }
 
 - id: leleakuhonua
   name: เลเลอาคูโฮนัว
@@ -602,6 +758,9 @@
   rotation: 0
   color: '#c48d74'
   desc: วงโคจรยาวกว่า 30,000 ปี ห่างไปได้ถึงราว 2,000 AU ช่วยให้นักดาราศาสตร์ตามหาดาวเคราะห์ดวงที่เก้าที่ยังเป็นสมมติฐาน
+  sources:
+    - { title: "Sheppard et al. 2019 (2015 TG387)", url: "https://doi.org/10.3847/1538-3881/ab0895" }
+    - { title: "JPL Small-Body Database: 541132 Leleakuhonua", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=541132" }
 
 - id: farfarout
   name: ฟาร์ฟาร์เอาต์
@@ -612,6 +771,10 @@
   rotation: 0
   color: '#b98a78'
   desc: วัตถุที่ไกลที่สุดเท่าที่เคยสังเกตในระบบสุริยะ ตอนค้นพบอยู่ห่าง 132 AU
+  sources:
+    - { title: "Carnegie Science: Farfarout confirmed", url: "https://www.carnegiescience.edu/news/solar-systems-most-distant-known-member-confirmed" }
+    - { title: "NOIRLab: Farfarout confirmed", url: "https://noirlab.edu/public/news/noirlab2108/" }
+    - { title: "JPL Small-Body Database: 2018 AG37 (Farfarout)", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=2018%20AG37" }
 
 - id: arrokoth
   name: อาร์โรคอท
@@ -622,6 +785,9 @@
   rotation: 15.92
   color: '#b0644c'
   desc: ก้อนสองก้อนเชื่อมกันคล้ายตุ๊กตาหิมะ เป็นวัตถุที่ไกลที่สุดที่ยานอวกาศเคยบินผ่าน (นิวฮอไรซันส์ 2019)
+  sources:
+    - { title: "NASA Science: Arrokoth facts", url: "https://science.nasa.gov/solar-system/kuiper-belt/arrokoth-2014-mu69/facts/" }
+    - { title: "JPL Small-Body Database: 486958 Arrokoth", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=486958" }
 
 - id: halley
   name: ดาวหางฮัลเลย์
@@ -633,6 +799,9 @@
   tail: { ion: 0.25, dust: 0.1, coma: 100000 }
   color: '#bfe4ff'
   desc: ดาวหางคาบสั้นที่ดังที่สุด กลับมาทุก 75–79 ปี ครั้งล่าสุดปี 1986 ครั้งหน้าราวกรกฎาคม 2061
+  sources:
+    - { title: "NASA Science: 1P/Halley", url: "https://science.nasa.gov/solar-system/comets/1p-halley/" }
+    - { title: "JPL Small-Body Database: 1P/Halley", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=1P" }
 
 - id: encke
   name: ดาวหางเองเคอ
@@ -644,6 +813,10 @@
   tail: { ion: 0.03, dust: 0.01, coma: 10000 }
   color: '#bfe4ff'
   desc: คาบสั้นที่สุดในบรรดาดาวหางที่เห็นได้ คือ 3.3 ปี และเป็นต้นทางของฝนดาวตกทอริดส์
+  sources:
+    - { title: "NASA Science: 2P/Encke", url: "https://science.nasa.gov/solar-system/comets/2p-encke/" }
+    - { title: "NASA Science: 2P/Encke", url: "https://science.nasa.gov/solar-system/comets/2p-encke/" }
+    - { title: "JPL Small-Body Database: 2P/Encke", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=2P" }
 
 - id: churyumov-gerasimenko
   name: ดาวหาง 67P
@@ -655,6 +828,9 @@
   tail: { ion: 0.005, dust: 0.005, coma: 5000 }
   color: '#bfe4ff'
   desc: ยานโรเซตตาโคจรรอบและส่งยานฟิเลลงจอดในปี 2014 เป็นครั้งแรกที่ยานลงบนดาวหาง
+  sources:
+    - { title: "ESA: Rosetta's Philae probe lands on comet", url: "https://www.esa.int/Science_Exploration/Space_Science/Rosetta/Touchdown!_Rosetta_s_Philae_probe_lands_on_comet" }
+    - { title: "JPL Small-Body Database: 67P/Churyumov-Gerasimenko", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=67P" }
 
 - id: hale-bopp
   name: ดาวหางเฮล–บอปป์
@@ -666,6 +842,10 @@
   tail: { ion: 0.7, dust: 0.4, coma: 800000, onset: 7 }
   color: '#bfe4ff'
   desc: ดาวหางใหญ่ปี 1997 เห็นได้ด้วยตาเปล่านานถึง 18 เดือน วงโคจรราว 2,400 ปี
+  sources:
+    - { title: "NASA Science: Hale-Bopp", url: "https://science.nasa.gov/solar-system/comets/c-1995-o1-hale-bopp/" }
+    - { title: "NASA Science: Hale-Bopp", url: "https://science.nasa.gov/solar-system/comets/c-1995-o1-hale-bopp/" }
+    - { title: "JPL Small-Body Database: C/1995 O1 (Hale-Bopp)", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=C/1995%20O1" }
 
 - id: hyakutake
   name: ดาวหางเฮียะกุตะเกะ
@@ -677,6 +857,9 @@
   tail: { ion: 3.8, dust: 0.12, coma: 200000 }
   color: '#bfe4ff'
   desc: ผ่านใกล้โลกในปี 1996 หางยาวที่สุดเท่าที่วัดได้ ยาวกว่า 3.8 AU
+  sources:
+    - { title: "Jones et al. 2000 (Hyakutake ion tail)", url: "https://doi.org/10.1038/35007011" }
+    - { title: "JPL Small-Body Database: C/1996 B2 (Hyakutake)", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=C/1996%20B2" }
 
 - id: neowise
   name: ดาวหางนีโอไวส์
@@ -688,6 +871,9 @@
   tail: { ion: 0.15, dust: 0.1, coma: 60000 }
   color: '#bfe4ff'
   desc: ดาวหางสว่างกลางปี 2020 จะกลับมาอีกในราว 6,700 ปี
+  sources:
+    - { title: "JPL Small-Body Database: C/2020 F3 (NEOWISE)", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=C/2020%20F3" }
+    - { title: "NASA Earth Observatory: Comet NEOWISE (2020)", url: "https://science.nasa.gov/earth/earth-observatory/on-this-day-in-2020-comet-neowise-151536/" }
 
 - id: tsuchinshan-atlas
   name: ดาวหางจื่อจินซาน–แอตลัส
@@ -699,6 +885,8 @@
   tail: { ion: 0.2, dust: 0.25, coma: 100000 }
   color: '#bfe4ff'
   desc: ดาวหางสว่างเดือนตุลาคม 2024 มาจากเมฆออร์ต
+  sources:
+    - { title: "NASA: Ancient Oort Cloud comet (Oct 2024)", url: "https://www.nasa.gov/blogs/watch-the-skies/2024/10/02/ancient-oort-cloud-comet-to-make-first-documented-pass-by-earth-in-mid-october/" }
 
 - id: bernardinelli-bernstein
   name: ดาวหางเบอร์นาร์ดิเนลลี–เบิร์นสไตน์
@@ -710,6 +898,10 @@
   tail: { ion: 0, dust: 0.01, coma: 50000, onset: 25 }
   color: '#bfe4ff'
   desc: นิวเคลียสใหญ่ที่สุดเท่าที่รู้จัก กว้างราว 120 กม. กำลังเดินทางจากเมฆออร์ตเข้ามาถึงจุดใกล้สุดในปี 2031 ใกล้วงโคจรดาวเสาร์
+  sources:
+    - { title: "JPL Small-Body Database: C/2014 UN271 (Bernardinelli-Bernstein)", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=C/2014%20UN271" }
+    - { title: "Hui et al. 2022 (Hubble nucleus of C/2014 UN271)", url: "https://doi.org/10.3847/2041-8213/ac626a" }
+    - { title: "NASA: Hubble confirms largest comet nucleus", url: "https://science.nasa.gov/missions/hubble/hubble-confirms-largest-comet-nucleus-ever-seen/" }
 
 - id: oumuamua
   name: โอมูอามูอา
@@ -733,6 +925,11 @@
 
     นอกจากนี้มันยังถูกผลักออกจากดวงอาทิตย์แรงกว่าที่แรงโน้มถ่วงอย่างเดียวจะอธิบายได้ โดยไม่มีหางหรือก๊าซให้เห็น
     สาเหตุของเรื่องนี้ยังไม่มีข้อสรุป
+  sources:
+    - { title: "NASA Science: ʻOumuamua", url: "https://science.nasa.gov/solar-system/comets/oumuamua/" }
+    - { title: "Micheli et al. 2018 (non-gravitational acceleration)", url: "https://doi.org/10.1038/s41586-018-0254-4" }
+    - { title: "JPL Small-Body Database: 1I/ʻOumuamua", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=1I" }
+    - { title: "Mashchenko 2019 (ʻOumuamua light-curve model)", url: "https://arxiv.org/abs/1906.03696" }
 
 - id: borisov
   name: ดาวหางบอริซอฟ
@@ -744,6 +941,9 @@
   tail: { ion: 0, dust: 0.001, coma: 15000, onset: 8 }
   color: '#e7b9a0'
   desc: ดาวหางจากนอกระบบสุริยะดวงแรก พบโดยนักดาราศาสตร์สมัครเล่นในปี 2019
+  sources:
+    - { title: "NASA Science: 2I/Borisov", url: "https://science.nasa.gov/solar-system/comets/2i-borisov/" }
+    - { title: "JPL Small-Body Database: 2I/Borisov", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=2I" }
 
 - id: atlas3i
   name: 3I/ATLAS
@@ -761,6 +961,11 @@
     ต่างจากโอมูอามูอา มันเป็นดาวหางที่มีฝ้าก๊าซและฝุ่นห่อตัวตั้งแต่ตอนค้นพบ เข้าใกล้ดวงอาทิตย์ที่สุดปลายเดือน ต.ค. 2025
     ที่ราว 1.4 AU กล้องหลายตัวรวมถึง Hubble และ JWST ศึกษามันละเอียดที่สุดเท่าที่เคยทำกับวัตถุจากระบบดาวอื่น
     แต่ทุกภาพเห็นแค่ฝ้า ส่วนแกนกลางเล็กเกินกว่าจะแยกเห็นได้
+  sources:
+    - { title: "NASA Science: 3I/ATLAS", url: "https://science.nasa.gov/solar-system/comets/3i-atlas/" }
+    - { title: "NASA Science: 3I/ATLAS", url: "https://science.nasa.gov/solar-system/comets/3i-atlas/" }
+    - { title: "JPL Small-Body Database: 3I/ATLAS", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=3I" }
+    - { title: "Jewitt et al. 2025 (Hubble observations of 3I/ATLAS)", url: "https://arxiv.org/abs/2508.02934" }
 
 - id: pioneer-10
   name: ไพโอเนียร์ 10
@@ -772,6 +977,10 @@
   launch: '1972-03-03'
   color: '#9ef0c0'
   desc: ยานลำแรกที่ข้ามแถบดาวเคราะห์น้อยและบินผ่านดาวพฤหัสบดี (1973) ติดแผ่นโลหะสลักข้อความถึงผู้ที่อาจพบ ติดต่อได้ครั้งสุดท้ายปี 2003
+  sources:
+    - { title: "NASA Science: Pioneer 10", url: "https://science.nasa.gov/mission/pioneer-10/" }
+    - { title: "NASA Science: Pioneer 10", url: "https://science.nasa.gov/mission/pioneer-10/" }
+    - { title: "NASA 3D Resources (model source)", url: "https://github.com/nasa/NASA-3D-Resources" }
 
 - id: pioneer-11
   name: ไพโอเนียร์ 11
@@ -783,6 +992,9 @@
   launch: '1973-04-06'
   color: '#9ef0c0'
   desc: ยานลำแรกที่บินผ่านดาวเสาร์ (1979) ติดต่อได้ครั้งสุดท้ายปี 1995
+  sources:
+    - { title: "NASA Science: Pioneer 11", url: "https://science.nasa.gov/mission/pioneer-11/" }
+    - { title: "NASA 3D Resources (model source)", url: "https://github.com/nasa/NASA-3D-Resources" }
 
 - id: voyager-1
   name: วอยเอเจอร์ 1
@@ -794,6 +1006,9 @@
   launch: '1977-09-05'
   color: '#9ef0c0'
   desc: วัตถุฝีมือมนุษย์ที่ไกลที่สุด ออกพ้นเฮลิโอพอสสู่อวกาศระหว่างดาวในปี 2012 และยังส่งสัญญาณกลับมา
+  sources:
+    - { title: "NASA Science: Voyager 1", url: "https://science.nasa.gov/mission/voyager/voyager-1/" }
+    - { title: "NASA 3D Resources (model source)", url: "https://github.com/nasa/NASA-3D-Resources" }
 
 - id: voyager-2
   name: วอยเอเจอร์ 2
@@ -805,6 +1020,9 @@
   launch: '1977-08-20'
   color: '#9ef0c0'
   desc: ยานลำเดียวที่บินผ่านดาวยูเรนัส (1986) และดาวเนปจูน (1989) พ้นเฮลิโอพอสในปี 2018
+  sources:
+    - { title: "NASA Science: Voyager 2", url: "https://science.nasa.gov/mission/voyager/voyager-2/" }
+    - { title: "NASA 3D Resources (model source)", url: "https://github.com/nasa/NASA-3D-Resources" }
 
 - id: new-horizons
   name: นิวฮอไรซันส์
@@ -816,6 +1034,9 @@
   launch: '2006-01-19'
   color: '#9ef0c0'
   desc: บินผ่านดาวพลูโตในปี 2015 และอาร์โรคอทในปี 2019 กำลังมุ่งออกจากระบบสุริยะ
+  sources:
+    - { title: "NASA Science: New Horizons", url: "https://science.nasa.gov/mission/new-horizons/" }
+    - { title: "NASA 3D Resources (model source)", url: "https://github.com/nasa/NASA-3D-Resources" }
 
 - id: iss
   name: สถานีอวกาศนานาชาติ (ISS)
@@ -835,6 +1056,10 @@
     ระนาบวงโคจรและความสูงในแอปเป็นค่าจริงเมื่อ พ.ย. 2026 แต่ตำแหน่งบนวงโคจรเป็นค่าประมาณ
     เพราะสถานีถูกดันวงโคจรเป็นระยะและความคลาดสะสมทุกรอบ ยิ่งห่างจากวันนั้นยิ่งคลาด
     ส่วนความสูงช่วงแรกๆ ต่ำกว่านี้ราว 40–70 กม.
+  sources:
+    - { title: "NASA: Space station facts and figures", url: "https://www.nasa.gov/international-space-station/space-station-facts-and-figures/" }
+    - { title: "NASA 3D Resources (model source)", url: "https://github.com/nasa/NASA-3D-Resources" }
+    - { title: "NASA selects ISS US Deorbit Vehicle", url: "https://www.nasa.gov/news-release/nasa-selects-international-space-station-us-deorbit-vehicle/" }
 
 - id: hubble
   name: กล้องโทรทรรศน์อวกาศฮับเบิล
@@ -854,6 +1079,11 @@
     คาดว่าจะตกกลับสู่ชั้นบรรยากาศช่วงราวปี 2029–2040 แอปแสดงไว้ถึงสิ้นปี 2033 ซึ่งเป็นค่ากลางของการประมาณ
     ระนาบวงโคจรและความสูงเป็นค่าจริงเมื่อ พ.ย. 2026 แต่ตำแหน่งบนวงโคจรเป็นค่าประมาณ
     ช่วงแรกกล้องอยู่สูงกว่านี้ราว 150 กม. ทิศที่กล้องหันในแอปก็เป็นแค่ท่าหนึ่งที่ทำได้จริง คือชี้ไปทางขั้ววงโคจรข้างที่ห่างดวงอาทิตย์ ซึ่งโลกไม่เคยบังและไม่เข้าใกล้ดวงอาทิตย์
+  sources:
+    - { title: "NASA Science: Hubble", url: "https://science.nasa.gov/mission/hubble/" }
+    - { title: "NASA Science: Hubble observatory", url: "https://science.nasa.gov/mission/hubble/observatory/" }
+    - { title: "NASA 3D Resources (model source)", url: "https://github.com/nasa/NASA-3D-Resources" }
+    - { title: "NASA Science: Missions to Hubble", url: "https://science.nasa.gov/mission/hubble/observatory/missions-to-hubble/" }
 
 - id: jwst
   name: กล้องโทรทรรศน์อวกาศเจมส์ เว็บบ์ (JWST)
@@ -876,3 +1106,8 @@
     เรียกว่าวงโคจรแบบ halo ไม่ให้เงาโลกบังแผงโซลาร์ เส้นวงโคจรวาดในกรอบที่หมุนตามโลกรอบดวงอาทิตย์
     ถ้าวาดจากกรอบที่อยู่นิ่ง ห่วงจะถูกลากยาวไปตามวงโคจรโลกทั้งปี เส้นประจากโลกคือการเดินทางเดือนแรกหลังปล่อย
     ก่อนเข้าวงรอบ L2 วันที่ 24 ม.ค. 2022 ส่วนทิศที่กล้องหันเป็นแค่ท่าหนึ่งที่ทำได้จริง
+  sources:
+    - { title: "NASA Science: Webb fact sheet", url: "https://science.nasa.gov/mission/webb/fact-sheet/" }
+    - { title: "NASA Science: Webb orbit", url: "https://science.nasa.gov/mission/webb/orbit/" }
+    - { title: "NASA Science: Webb", url: "https://science.nasa.gov/mission/webb/" }
+    - { title: "JPL Horizons", url: "https://ssd.jpl.nasa.gov/horizons/" }
