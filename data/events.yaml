@@ -7,6 +7,9 @@
   focus: halley
   distance: 2.5
   importance: 2
+  sources:
+    - { title: "Science History Institute: The comet panic of 1910 revisited", url: https://www.sciencehistory.org/stories/magazine/the-comet-panic-of-1910-revisited/ }
+    - { title: "Science History Institute: The comet panic of 1910 revisited", url: https://www.sciencehistory.org/stories/magazine/the-comet-panic-of-1910-revisited/ }
 
 - id: pluto-found
   date: '1930-02-18'
@@ -15,6 +18,9 @@
   focus: pluto
   distance: 0.4
   importance: 2
+  sources:
+    - { title: "Lowell Observatory: Pluto Discovery Telescope", url: https://lowell.edu/campus/pluto-discovery-telescope/ }
+    - { title: "APS News: Clyde Tombaugh discovers Pluto (1930)", url: https://www.aps.org/apsnews/2009/03/tombaugh-discovery-pluto-1930 }
 
 - id: sputnik
   date: '1957-10-04'
@@ -23,6 +29,8 @@
   focus: earth
   distance: 0.0004
   importance: 2
+  sources:
+    - { title: "NASA History: The Dawn of the Space Age", url: https://www.nasa.gov/history/dawn-of-the-space-age/ }
 
 - id: apollo-11
   date: '1969-07-20'
@@ -31,6 +39,8 @@
   focus: moon
   distance: 0.00012
   importance: 3
+  sources:
+    - { title: "NASA: Apollo 11 mission overview", url: https://www.nasa.gov/history/apollo-11-mission-overview/ }
 
 - id: pioneer-10-launch
   date: '1972-03-03'
@@ -38,6 +48,8 @@
   focus: pioneer-10
   distance: 0.05
   importance: 1
+  sources:
+    - { title: "NASA NSSDCA: Pioneer 10 spacecraft details", url: https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1972-012A }
 
 - id: pioneer-10-jupiter
   date: '1973-12-04'
@@ -46,6 +58,9 @@
   focus: jupiter
   distance: 0.04
   importance: 2
+  sources:
+    - { title: "NASA Science: Pioneer 10", url: https://science.nasa.gov/mission/pioneer-10/ }
+    - { title: "NASA Science: Pioneer 10", url: https://science.nasa.gov/mission/pioneer-10/ }
 
 - id: voyager-2-launch
   date: '1977-08-20'
@@ -54,6 +69,9 @@
   focus: voyager-2
   distance: 0.05
   importance: 1
+  sources:
+    - { title: "NASA Science: Voyager 2", url: https://science.nasa.gov/mission/voyager/voyager-2/ }
+    - { title: "NASA Science: Voyager planetary voyage", url: https://science.nasa.gov/mission/voyager/planetary-voyage/ }
 
 - id: voyager-1-launch
   date: '1977-09-05'
@@ -61,6 +79,8 @@
   focus: voyager-1
   distance: 0.05
   importance: 2
+  sources:
+    - { title: "NASA Science: Voyager 1", url: https://science.nasa.gov/mission/voyager/voyager-1/ }
 
 - id: voyager-1-jupiter
   date: '1979-03-05'
@@ -69,6 +89,9 @@
   focus: jupiter
   distance: 0.03
   importance: 3
+  sources:
+    - { title: "NASA Science: Voyager 1", url: https://science.nasa.gov/mission/voyager/voyager-1/ }
+    - { title: "NASA Science: Voyager planetary voyage", url: https://science.nasa.gov/mission/voyager/planetary-voyage/ }
 
 - id: pioneer-11-saturn
   date: '1979-09-01'
@@ -76,6 +99,8 @@
   focus: saturn
   distance: 0.03
   importance: 1
+  sources:
+    - { title: "NASA Science: Pioneer 11", url: https://science.nasa.gov/mission/pioneer-11/ }
 
 - id: voyager-1-saturn
   date: '1980-11-12'
@@ -84,6 +109,9 @@
   focus: saturn
   distance: 0.03
   importance: 3
+  sources:
+    - { title: "NASA Science: Voyager 1", url: https://science.nasa.gov/mission/voyager/voyager-1/ }
+    - { title: "NASA Science: Voyager planetary voyage", url: https://science.nasa.gov/mission/voyager/planetary-voyage/ }
 
 - id: voyager-2-saturn
   date: '1981-08-25'
@@ -91,6 +119,8 @@
   focus: saturn
   distance: 0.03
   importance: 2
+  sources:
+    - { title: "NASA Science: Voyager 2", url: https://science.nasa.gov/mission/voyager/voyager-2/ }
 
 - id: voyager-2-uranus
   date: '1986-01-24'
@@ -99,6 +129,9 @@
   focus: uranus
   distance: 0.012
   importance: 3
+  sources:
+    - { title: "NASA Science: Voyager 2", url: https://science.nasa.gov/mission/voyager/voyager-2/ }
+    - { title: "NASA Science: Voyager 2", url: https://science.nasa.gov/mission/voyager/voyager-2/ }
 
 - id: halley-1986
   date: '1986-02-09'
@@ -107,6 +140,10 @@
   focus: halley
   distance: 2.5
   importance: 2
+  sources:
+    - { title: "NASA Science: Comet 1P/Halley", url: https://science.nasa.gov/solar-system/comets/1p-halley/ }
+    - { title: "ESA: Giotto overview", url: https://www.esa.int/missions/about-us/directorates/science/giotto-overview }
+    - { title: "ESA: Giotto overview", url: https://www.esa.int/missions/about-us/directorates/science/giotto-overview }
 
 - id: voyager-2-neptune
   date: '1989-08-25'
@@ -115,6 +152,9 @@
   focus: neptune
   distance: 0.012
   importance: 3
+  sources:
+    - { title: "NASA Science: Voyager planetary voyage", url: https://science.nasa.gov/mission/voyager/planetary-voyage/ }
+    - { title: "NASA: 30 years ago, Voyager 2's historic Neptune flyby", url: https://www.nasa.gov/solar-system/30-years-ago-voyager-2s-historic-neptune-flyby/ }
 
 - id: pale-blue-dot
   date: '1990-02-14'
@@ -123,6 +163,9 @@
   focus: voyager-1
   distance: 45
   importance: 3
+  sources:
+    - { title: "NASA Science: 10 things about the Pale Blue Dot", url: https://science.nasa.gov/earth/10-things-you-might-not-know-about-voyagers-famous-pale-blue-dot-photo/ }
+    - { title: "NASA Science: 10 things about the Pale Blue Dot", url: https://science.nasa.gov/earth/10-things-you-might-not-know-about-voyagers-famous-pale-blue-dot-photo/ }
 
 - id: sl9
   date: '1994-07-16'
@@ -131,6 +174,10 @@
   focus: jupiter
   distance: 0.004
   importance: 2
+  sources:
+    - { title: "NASA NSSDCA: Shoemaker-Levy 9 collision with Jupiter", url: https://nssdc.gsfc.nasa.gov/planetary/comet.html }
+    - { title: "NASA Science: The lasting impacts of Comet Shoemaker-Levy 9", url: https://science.nasa.gov/science-research/planetary-science/the-lasting-impacts-comet-shoemaker-levy-9/ }
+    - { title: "NASA Science: Hubble image of SL9 impact sites on Jupiter", url: https://science.nasa.gov/asset/hubble/comet-shoemaker-levy-9-impact-sites-on-jupiter/ }
 
 - id: hyakutake-1996
   date: '1996-03-25'
@@ -138,6 +185,9 @@
   focus: hyakutake
   distance: 0.4
   importance: 1
+  sources:
+    - { title: "NASA NSSDCA: Comet Hyakutake", url: https://nssdc.gsfc.nasa.gov/planetary/hyakutake.html }
+    - { title: "ESO: Comet Hyakutake press release (eso9613)", url: https://www.eso.org/public/news/eso9613/ }
 
 - id: hale-bopp-1997
   date: '1997-04-01'
@@ -145,6 +195,8 @@
   focus: hale-bopp
   distance: 4
   importance: 2
+  sources:
+    - { title: "NASA Science: Comet Hale-Bopp", url: https://science.nasa.gov/solar-system/comets/c-1995-o1-hale-bopp/ }
 
 - id: voyager-1-shock
   date: '2004-12-16'
@@ -153,6 +205,9 @@
   focus: voyager-1
   distance: 160
   importance: 1
+  sources:
+    - { title: "NASA Science: Voyager 1", url: https://science.nasa.gov/mission/voyager/voyager-1/ }
+    - { title: "NASA Science: Voyager interstellar mission", url: https://science.nasa.gov/mission/voyager/interstellar-mission/ }
 
 - id: huygens
   date: '2005-01-14'
@@ -161,6 +216,9 @@
   focus: titan
   distance: 0.0002
   importance: 2
+  sources:
+    - { title: "ESA: Fifth anniversary of Huygens' Titan touchdown", url: https://www.esa.int/articles/about-us/directorates/science/cassini-huygens/celebrating-the-fifth-anniversary-of-huygens-titan-touchdown }
+    - { title: "NASA Science: Huygens probe", url: https://science.nasa.gov/mission/cassini/spacecraft/huygens-probe/ }
 
 - id: pluto-dwarf
   date: '2006-08-24'
@@ -169,6 +227,9 @@
   focus: pluto
   distance: 0.5
   importance: 2
+  sources:
+    - { title: "IAU: Result of the 2006 General Assembly resolution votes", url: https://www.iau.org/IAU/Iau/News/PR2006/iau-2006-general-assembly-resolution-votes.aspx }
+    - { title: "IAU: Result of the 2006 General Assembly resolution votes", url: https://www.iau.org/IAU/Iau/News/PR2006/iau-2006-general-assembly-resolution-votes.aspx }
 
 - id: voyager-1-heliopause
   date: '2012-08-25'
@@ -177,6 +238,9 @@
   focus: voyager-1
   distance: 250
   importance: 3
+  sources:
+    - { title: "NASA Science: Voyager 1", url: https://science.nasa.gov/mission/voyager/voyager-1/ }
+    - { title: "JHU APL: Voyager 1 reaches interstellar space", url: https://www.jhuapl.edu/news/news-releases/130912-voyager-1-reaches-interstellar-space }
 
 - id: philae
   date: '2014-11-12'
@@ -184,6 +248,8 @@
   focus: churyumov-gerasimenko
   distance: 0.0001
   importance: 2
+  sources:
+    - { title: "ESA: Touchdown! Rosetta's Philae probe lands on comet", url: https://www.esa.int/articles/about-us/directorates/science/rosetta/touchdown-rosetta-s-philae-probe-lands-on-comet }
 
 - id: new-horizons-pluto
   date: '2015-07-14'
@@ -192,6 +258,9 @@
   focus: pluto
   distance: 0.0004
   importance: 3
+  sources:
+    - { title: "NASA Science: New Horizons", url: https://science.nasa.gov/mission/new-horizons/ }
+    - { title: "Nature News: Pluto ice mountains (July 2015)", url: https://www.nature.com/articles/nature.2015.17986 }
 
 - id: oumuamua-found
   date: '2017-10-19'
@@ -200,6 +269,9 @@
   focus: oumuamua
   distance: 1.6
   importance: 2
+  sources:
+    - { title: "NASA: Small asteroid or comet visits from beyond the solar system", url: https://www.nasa.gov/solar-system/small-asteroid-or-comet-visits-from-beyond-the-solar-system/ }
+    - { title: "NASA: Small asteroid or comet visits from beyond the solar system", url: https://www.nasa.gov/solar-system/small-asteroid-or-comet-visits-from-beyond-the-solar-system/ }
 
 - id: voyager-2-heliopause
   date: '2018-11-05'
@@ -207,6 +279,8 @@
   focus: voyager-2
   distance: 250
   importance: 1
+  sources:
+    - { title: "NASA Science: Voyager interstellar mission", url: https://science.nasa.gov/mission/voyager/interstellar-mission/ }
 
 - id: arrokoth-flyby
   date: '2019-01-01'
@@ -215,6 +289,9 @@
   focus: arrokoth
   distance: 0.002
   importance: 2
+  sources:
+    - { title: "NASA Science: New Horizons reveals entirely new kind of world", url: https://science.nasa.gov/missions/new-horizons/nasas-new-horizons-mission-reveals-entirely-new-kind-of-world/ }
+    - { title: "NASA Science: Arrokoth facts", url: https://science.nasa.gov/solar-system/kuiper-belt/arrokoth-2014-mu69/facts/ }
 
 - id: neowise-2020
   date: '2020-07-03'
@@ -222,6 +299,8 @@
   focus: neowise
   distance: 1.5
   importance: 1
+  sources:
+    - { title: "NASA/JPL: Comet NEOWISE sizzles as it slides by the Sun", url: https://www.nasa.gov/centers-and-facilities/jpl/comet-neowise-sizzles-as-it-slides-by-the-sun-providing-a-treat-for-observers/ }
 
 - id: great-conjunction
   date: '2020-12-21'
@@ -230,6 +309,9 @@
   focus: earth
   distance: 12
   importance: 1
+  sources:
+    - { title: "NASA: The great conjunction of Jupiter and Saturn", url: https://www.nasa.gov/solar-system/the-great-conjunction-of-jupiter-and-saturn/ }
+    - { title: "NASA: The great conjunction of Jupiter and Saturn", url: https://www.nasa.gov/solar-system/the-great-conjunction-of-jupiter-and-saturn/ }
 
 - id: tsuchinshan-2024
   date: '2024-10-12'
@@ -237,6 +319,8 @@
   focus: tsuchinshan-atlas
   distance: 1.2
   importance: 1
+  sources:
+    - { title: "NASA Watch the Skies: Tsuchinshan-ATLAS passes Earth in mid-October", url: https://www.nasa.gov/blogs/watch-the-skies/2024/10/02/ancient-oort-cloud-comet-to-make-first-documented-pass-by-earth-in-mid-october/ }
 
 - id: atlas3i-found
   date: '2025-07-01'
@@ -244,6 +328,9 @@
   focus: atlas3i
   distance: 6
   importance: 2
+  sources:
+    - { title: "NASA Science: Comet 3I/ATLAS", url: https://science.nasa.gov/solar-system/comets/3i-atlas/ }
+    - { title: "MPC: MPEC 2025-N12, 3I/ATLAS = C/2025 N1", url: https://minorplanetcenter.net/mpec/K25/K25N12.html }
 
 - id: voyager-1-light-day
   date: '2026-11-15'
@@ -253,6 +340,9 @@
   distance: 400
   importance: 2
   uncertain: วันที่โดยประมาณ ขึ้นกับตำแหน่งโลกในวงโคจรตอนนั้น
+  sources:
+    - { title: "NASA: Voyager 1 makes history reaching one light-day from Earth", url: https://www.nasa.gov/news-release/nasas-voyager-1-makes-history-reaching-one-light-day-from-earth/ }
+    - { title: "NASA Science: Voyager 1, what is a light-day", url: https://science.nasa.gov/mission/voyager/voyager-1/voyager-1-what-is-a-light-day/ }
 
 - id: apophis-2029
   date: '2029-04-13'
@@ -261,6 +351,9 @@
   focus: earth
   distance: 0.0012
   importance: 3
+  sources:
+    - { title: "NASA Science: Asteroid Apophis", url: https://science.nasa.gov/solar-system/asteroids/apophis/ }
+    - { title: "ESA: Apophis", url: https://www.esa.int/articles/apophis }
 
 - id: bernardinelli-2031
   date: '2031-01-25'
@@ -268,6 +361,9 @@
   focus: bernardinelli-bernstein
   distance: 40
   importance: 1
+  sources:
+    - { title: "NASA Science: Hubble confirms largest comet nucleus ever seen", url: https://science.nasa.gov/missions/hubble/hubble-confirms-largest-comet-nucleus-ever-seen/ }
+    - { title: "Bernardinelli et al. 2021, ApJL (arXiv:2109.09852)", url: https://arxiv.org/abs/2109.09852 }
 
 - id: halley-2061
   date: '2061-07-28'
@@ -275,6 +371,8 @@
   focus: halley
   distance: 2.5
   importance: 3
+  sources:
+    - { title: "NASA Science: Comet 1P/Halley", url: https://science.nasa.gov/solar-system/comets/1p-halley/ }
 
 - id: s2-pericentre-2018
   date: '2018-05-19'
@@ -283,6 +381,9 @@
   focus: sgr-a
   distance: 800
   importance: 2
+  sources:
+    - { title: "ESO: First successful test of general relativity near a black hole (eso1825)", url: https://www.eso.org/public/news/eso1825/ }
+    - { title: "GRAVITY Collaboration 2018, A&A 615 L15 (arXiv:1807.09409)", url: https://arxiv.org/abs/1807.09409 }
 
 - id: s2-pericentre-2034
   date: '2034-06-05'
@@ -291,3 +392,5 @@
   focus: sgr-a
   distance: 800
   importance: 1
+  sources:
+    - { title: "GRAVITY Collaboration 2018, A&A 615 L15 (arXiv:1807.09409)", url: https://arxiv.org/abs/1807.09409 }
