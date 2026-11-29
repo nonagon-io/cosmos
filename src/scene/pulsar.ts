@@ -3,6 +3,8 @@ import {
   BufferAttribute,
   BufferGeometry,
   Color,
+  ConeGeometry,
+  DoubleSide,
   Group,
   LineBasicMaterial,
   LineDashedMaterial,
@@ -100,6 +102,35 @@ void main() {
 }
 `;
 
+// a beam: a smooth cone of light, not a spray of points. Seen through its middle the light runs through the most
+// of it, so the faces bright where they face the camera and fade at the edges; it dims away from the star
+const beamVert = /* glsl */ `
+${LOGDEPTH_VERT_PARS}
+uniform float len;
+varying float vAlong;
+varying float vFacing;
+void main() {
+  vAlong = -position.y / len;
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  vec3 n = normalize(normalMatrix * normal);
+  vFacing = abs(dot(n, normalize(-mv.xyz)));
+  gl_Position = projectionMatrix * mv;
+  ${LOGDEPTH_VERT}
+}
+`;
+const beamFrag = /* glsl */ `
+${LOGDEPTH_FRAG_PARS}
+uniform float opacity;
+varying float vAlong;
+varying float vFacing;
+void main() {
+  ${LOGDEPTH_FRAG}
+  float a = opacity * pow(vFacing, 3.0) * pow(1.0 - clamp(vAlong, 0.0, 1.0), 2.0) * smoothstep(0.0, 0.04, vAlong);
+  gl_FragColor = vec4(vec3(0.75, 0.85, 1.0) * a, 1.0);
+  #include <colorspace_fragment>
+}
+`;
+
 const v3 = new Vector3();
 const q = new Quaternion();
 
@@ -120,6 +151,7 @@ export class Pulsar {
   private readonly pole: Vector3;
   private readonly fieldMat: LineBasicMaterial;
   private readonly cylMat: LineDashedMaterial;
+  private readonly beamMat: ShaderMaterial;
   private readonly windMat: ShaderMaterial;
   private readonly mark: Points;
   private readonly near: Group;
@@ -205,7 +237,16 @@ export class Pulsar {
       blending: AdditiveBlending,
     });
     this.group.add(this.makeWind(side, u));
-    this.rotor.add(this.makeBeams(side));
+    this.beamMat = new ShaderMaterial({
+      vertexShader: beamVert,
+      fragmentShader: beamFrag,
+      uniforms: { len: { value: LIGHT_CYLINDER * 4 }, opacity: { value: 0.15 } },
+      transparent: true,
+      depthWrite: false,
+      side: DoubleSide,
+      blending: AdditiveBlending,
+    });
+    this.rotor.add(this.makeBeams());
 
     // a point of light while the star is too small to see, flashing as a beam sweeps past the camera
     this.mark = new Points(
@@ -274,37 +315,22 @@ export class Pulsar {
    * The beams: a glow filling a cone from each magnetic pole, brightest along its axis and near the star, out
    * to a few times the light cylinder.
    */
-  private makeBeams(side: Vector3) {
-    const rand = rng(29);
-    const pos: number[] = [];
-    const size: number[] = [];
-    const alpha: number[] = [];
-    const m = this.pole;
-    const a = new Vector3().crossVectors(m, side).normalize();
-    const b = new Vector3().crossVectors(m, a);
+  private makeBeams() {
     const len = LIGHT_CYLINDER * 4;
-    const tan = Math.tan(BEAM * MathUtils.DEG2RAD);
+    const out = new Group();
     for (const sign of [1, -1]) {
-      for (let i = 0; i < 4000; i++) {
-        const t = rand() ** 1.5;
-        const r = Math.sqrt(rand());
-        const f = rand() * Math.PI * 2;
-        v3.copy(m)
-          .multiplyScalar(sign * t * len)
-          .addScaledVector(a, Math.cos(f) * r * t * len * tan)
-          .addScaledVector(b, Math.sin(f) * r * t * len * tan);
-        pos.push(v3.x, v3.y, v3.z);
-        size.push(Math.max(t * len * tan * 0.6, RADIUS));
-        alpha.push(0.02 * (1 - t) ** 2 * (1 - r * r));
-      }
+      // apex at the star, opening along -y, then turned onto the magnetic axis
+      const g = new ConeGeometry(len * Math.tan(BEAM * MathUtils.DEG2RAD), len, 64, 24, true).translate(
+        0,
+        -len / 2,
+        0,
+      );
+      const cone = new Mesh(g, this.beamMat);
+      cone.quaternion.setFromUnitVectors(new Vector3(0, -1, 0), v3.copy(this.pole).multiplyScalar(sign));
+      cone.frustumCulled = false;
+      out.add(cone);
     }
-    const g = new BufferGeometry();
-    g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
-    g.setAttribute('aSize', new BufferAttribute(new Float32Array(size), 1));
-    g.setAttribute('aAlpha', new BufferAttribute(new Float32Array(alpha), 1));
-    const pts = new Points(g, this.windMat);
-    pts.frustumCulled = false;
-    return pts;
+    return out;
   }
 
   /**
@@ -373,6 +399,7 @@ export class Pulsar {
     this.near.visible = cylPx > 2;
     this.fieldMat.opacity = 0.18 * MathUtils.smoothstep(cylPx, 20, 120);
     this.cylMat.opacity = 0.15 * MathUtils.smoothstep(cylPx, 20, 120);
+    this.beamMat.uniforms.opacity.value = 0.15 * MathUtils.smoothstep(cylPx, 20, 120);
     this.windMat.uniforms.scale.value = pxPerAu * camDist * pr;
     // the whole wind nebula under a few pixels: the Crab Nebula model is all there is to see
     this.group.visible = 2.4 * AU_PER_LY * pxPerAu * pr > 4;
