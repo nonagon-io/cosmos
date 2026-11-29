@@ -1466,6 +1466,21 @@ select:focus-visible {
   }
 }
 
+/* centred, the tag would run into the open card's close button; it starts just right of the card instead */
+@media (min-width: 681px) and (max-width: 1180px) and (min-height: 521px) {
+  body:has(#info:not([hidden])) .center-now {
+    left: calc(var(--gl) + 342px);
+    transform: none;
+    max-width: calc(100% - var(--gl) - 342px - var(--gr) - 248px);
+  }
+}
+
+@media (min-width: 681px) and (max-width: 980px) and (min-height: 521px) {
+  body:has(#info:not([hidden])) .center-now {
+    max-width: calc(100% - var(--gl) - 342px - var(--gr));
+  }
+}
+
 @media (max-width: 680px), (max-height: 520px) {
   .center-now {
     top: calc(64px + var(--top));
