@@ -707,10 +707,12 @@
   kind: dwarf
   orbit: named
   radius: 545
-  rotation: 8.84
+  # double-peaked light curve (Ortiz et al. 2003), as Pereira et al. 2023 use for its rings; SBDB has half of it
+  rotation: 17.68
   color: '#b88a70'
   desc: มีวงแหวนอยู่ไกลเกินกว่าขีดจำกัดโรช ซึ่งทฤษฎีบอกว่าน่าจะรวมตัวเป็นดวงจันทร์ไปแล้ว
   sources:
+    - { title: "Pereira et al. 2023 (Quaoar's two rings, rotation 17.68 h)", url: "https://arxiv.org/abs/2304.09237" }
     - { title: "Morgado et al. 2023 (Quaoar ring)", url: "https://doi.org/10.1038/s41586-022-05629-6" }
 
 - id: orcus
@@ -719,10 +721,12 @@
   kind: dwarf
   orbit: named
   radius: 455
-  rotation: 13.188
+  # Thirouin et al. 2010, as Fornasier et al. 2013 adopt; SBDB has Rabinowitz et al. 2007's older 13.188 h
+  rotation: 10.47
   color: '#9ea3a8'
   desc: วงโคจรคล้ายพลูโตแต่อยู่ฝั่งตรงข้ามเสมอ จึงมีฉายาว่า "แอนติ-พลูโต"
   sources:
+    - { title: "Fornasier et al. 2013 (Herschel, Orcus rotation 10.47 h)", url: "https://arxiv.org/abs/1305.0449" }
     - { title: "JPL Small-Body Database: 90482 Orcus", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=90482" }
 
 - id: sedna
