@@ -287,7 +287,7 @@ export const en: Dict = {
   showOnTimeline: 'See event',
   eventGo: 'Go to event',
 
-  km: (x: number) => `${n(x)} km`,
+  km: (x: number) => (x < 1 ? `${n(x * 1000)} m` : `${n(x)} km`),
   m: (x: number) => `${n(x)} m`,
   au: (x: number, digits: number) => `${n(x, digits)} AU`,
   ly: (x: number, digits: number) => `${n(x, digits)} light years`,

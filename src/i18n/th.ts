@@ -300,7 +300,7 @@ export const th = {
   showOnTimeline: 'ดูเหตุการณ์',
   eventGo: 'ไปที่เหตุการณ์',
 
-  km: (x: number) => `${n(x)} กม.`,
+  km: (x: number) => (x < 1 ? `${n(x * 1000)} ม.` : `${n(x)} กม.`),
   m: (x: number) => `${n(x)} ม.`,
   au: (x: number, digits: number) => `${n(x, digits)} AU`,
   ly: (x: number, digits: number) => `${n(x, digits)} ปีแสง`,
