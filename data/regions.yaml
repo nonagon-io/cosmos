@@ -8,6 +8,9 @@
   view: 9
   catalog: true
   desc: ดาวเคราะห์น้อยหลายล้านดวงระหว่างดาวอังคารกับดาวพฤหัสบดี มวลรวมกันแค่ราว 3% ของดวงจันทร์ ที่แสดงอยู่คือดวงที่มีขนาดใหญ่กว่าราว 5 กม. ตามวงโคจรจริงจากฐานข้อมูล JPL แต่ละจุดสว่างและใหญ่ตามขนาดของดาวดวงนั้น ดวงใหญ่อย่างซีรีสและเวสตาจึงเด่น ส่วนดวงเล็กหลายหมื่นดวงเป็นฝ้าจางๆ ความต่างนี้ถูกบีบลงมาก ของจริงสว่างต่างกันได้หลายหมื่นเท่า ถ้าเปิดขนาดจริง ดาวเคราะห์น้อยทุกดวงเล็กเกินกว่าจะเห็น ฝ้าที่เหลือแค่บอกว่าพวกมันอยู่ตรงไหน และจางหายไปเมื่อซูมออกเลยดาวพฤหัสบดี ช่องว่างเคิร์กวูดเกิดจากแรงสั่นพ้องกับดาวพฤหัสบดี
+  sources:
+    - { title: "Pitjeva & Pitjev 2018 (Astronomy Letters)", url: "https://arxiv.org/abs/1811.05191" }
+    - { title: "NASA: Asteroid facts", url: "https://science.nasa.gov/solar-system/asteroids/facts/" }
 
 - id: trojans
   name: ดาวเคราะห์น้อยทรอย
@@ -17,6 +20,8 @@
   view: 16
   catalog: true
   desc: สองกลุ่มที่โคจรนำหน้าและตามหลังดาวพฤหัสบดี 60° ที่จุดลากรานจ์ L4 และ L5 ยานลูซีกำลังเดินทางไปสำรวจ
+  sources:
+    - { title: "NASA: Lucy mission", url: "https://science.nasa.gov/mission/lucy/" }
 
 - id: kuiper-belt
   name: แถบไคเปอร์
@@ -26,6 +31,9 @@
   view: 160
   catalog: true
   desc: แถบวัตถุน้ำแข็งพ้นวงโคจรดาวเนปจูน มีพลูโต เฮาเมอา และมาคีมาคี วัตถุกลุ่มใหญ่ที่ 39.4 AU โคจรสั่นพ้อง 2:3 กับดาวเนปจูนเหมือนพลูโต จุดทั้งหมดที่เห็นเป็นวัตถุที่ค้นพบแล้วจริง
+  sources:
+    - { title: "Pitjeva & Pitjev 2018 (Astronomy Letters)", url: "https://arxiv.org/abs/1811.05191" }
+    - { title: "NASA: Kuiper Belt facts", url: "https://science.nasa.gov/solar-system/kuiper-belt/facts/" }
 
 - id: heliosphere
   name: เฮลิโอสเฟียร์
@@ -34,6 +42,9 @@
   outer: 121
   view: 420
   desc: ฟองลมสุริยะที่ห่อหุ้มระบบสุริยะ วอยเอเจอร์ 1 ข้ามคลื่นกระแทกปลายทาง (termination shock) ที่ 94 AU ในปี 2004 และเฮลิโอพอสที่ 121 AU ในปี 2012 ตรงนั้นลมสุริยะหยุดและเริ่มเป็นอวกาศระหว่างดาว รูปร่างจริงยืดออกไปทางท้ายคล้ายดาวหาง ที่วาดนี้เป็นทรงกลมโดยประมาณ
+  sources:
+    - { title: "Stone et al. 2005 (Science)", url: "https://doi.org/10.1126/science.1117684" }
+    - { title: "NASA: Voyager 1", url: "https://science.nasa.gov/mission/voyager/voyager-1/" }
 
 - id: oort-cloud
   name: เมฆออร์ต
@@ -43,6 +54,9 @@
   view: 300000
   model: true
   desc: เปลือกทรงกลมของวัตถุน้ำแข็งนับล้านล้านชิ้น ต้นทางของดาวหางคาบยาว ยังไม่เคยมีใครสังเกตวัตถุในเมฆออร์ตได้โดยตรง สิ่งที่วาดอยู่จึงเป็นแบบจำลองตามทฤษฎี ความสว่างของแต่ละจุดสุ่มจากการกระจายขนาดของนิวเคลียสดาวหางที่วัดได้ ชิ้นใหญ่ไม่กี่ชิ้นจึงเด่นและชิ้นเล็กจำนวนมากเป็นฝ้า แต่จุดที่เด่นก็ไม่ใช่วัตถุที่รู้จักจริง ถ้าเปิดขนาดจริง ทุกชิ้นเล็กเกินกว่าจะเห็น ฝ้าที่เหลือแค่บอกรูปทรง เมื่อซูมออก ชั้นในจะสว่างที่สุดที่ราว 11,000 AU ชั้นนอกที่ราว 4 ปีแสง จากนั้นค่อยๆ จางหาย เพราะจากไกลขนาดนั้นไม่มีทางเห็นได้ ส่วนในเป็นรูปจานหนาราว 2,000–20,000 AU ส่วนนอกเป็นทรงกลมไปถึงราว 100,000 AU หรือ 1.6 ปีแสง ซึ่งเกือบครึ่งทางไปดาวฤกษ์ดวงอื่น ถ้ายานวอยเอเจอร์ 1 เดินทางต่อไปก็ต้องใช้เวลาราว 300 ปีกว่าจะถึงขอบด้านใน
+  sources:
+    - { title: "NASA: Oort Cloud facts", url: "https://science.nasa.gov/solar-system/oort-cloud/facts/" }
+    - { title: "Snodgrass et al. 2011 (MNRAS)", url: "https://arxiv.org/abs/1101.4228" }
 
 # Out among the stars. `at` places a cluster or nebula by RA/Dec (degrees) and distance (light years);
 # `view` is still the camera distance in AU.
@@ -54,6 +68,8 @@
   view: 60000000
   stars: true
   desc: ดาวราว 108,000 ดวงที่วัดระยะได้ภายในราว 3,000 ปีแสง วางตามตำแหน่งจริงทั้งหมด จากในระบบสุริยะดาวเหล่านี้คือท้องฟ้ากลางคืนที่เราเห็น พอบินออกมาจะเห็นว่ากลุ่มดาวที่ดูอยู่ใกล้กันบนท้องฟ้าจริงๆ แล้วอยู่ห่างกันคนละระยะ ทั้งหมดนี้เป็นแค่มุมเล็กๆ ของทางช้างเผือกที่กว้างราว 100,000 ปีแสง
+  sources:
+    - { title: "HYG database (Astronomy Nexus)", url: "https://www.astronexus.com/projects/hyg" }
 
 - id: hyades
   name: กระจุกดาวไฮยาดีส
@@ -61,6 +77,9 @@
   at: { type: cluster, ra: 66.75, dec: 15.87, ly: 153, radius: 9 }
   view: 4400000
   desc: กระจุกดาวเปิดที่ใกล้โลกที่สุด ห่างราว 153 ปีแสง เป็นรูปตัว V ที่หัวของกลุ่มดาววัว อายุราว 600–700 ล้านปี ดาวอัลเดบารันที่ดูเหมือนอยู่กลางกระจุกจริงๆ อยู่ใกล้กว่ามาก (65 ปีแสง) แค่บังเอิญอยู่ในทิศเดียวกัน ลองบินไปดูจากด้านข้างจะเห็นชัด
+  sources:
+    - { title: "Gaia Collaboration 2018, DR2 HR diagrams (A&A)", url: "https://arxiv.org/abs/1804.09378" }
+    - { title: "Perryman et al. 1998 (A&A)", url: "https://arxiv.org/abs/astro-ph/9707253" }
 
 - id: coma-cluster
   name: กระจุกดาวผมเบเรนิซ
@@ -68,6 +87,8 @@
   at: { type: cluster, ra: 186.0, dec: 26.0, ly: 280, radius: 7 }
   view: 3800000
   desc: กระจุกดาวเปิด Melotte 111 ในกลุ่มดาวผมเบเรนิซ ห่างราว 280 ปีแสง ใกล้เป็นอันดับสองรองจากไฮยาดีส มองด้วยตาเปล่าเป็นกลุ่มดาวจางๆ กว้างหลายองศา
+  sources:
+    - { title: "Gaia Collaboration 2018, DR2 HR diagrams (A&A)", url: "https://arxiv.org/abs/1804.09378" }
 
 - id: pleiades
   name: กระจุกดาวลูกไก่
@@ -75,6 +96,10 @@
   at: { type: cluster, ra: 56.75, dec: 24.12, ly: 444, radius: 6, glow: '#9fbaff' }
   view: 3200000
   desc: กระจุกดาวเปิด M45 ห่างราว 444 ปีแสง อายุราว 100 ล้านปี ซึ่งยังเด็กมากเทียบกับดวงอาทิตย์ (4,600 ล้านปี) เห็นด้วยตาเปล่าราว 6–7 ดวง แต่มีสมาชิกกว่าพันดวง ฝ้าสีฟ้ารอบๆ เป็นฝุ่นที่สะท้อนแสงดาว ซึ่งกระจุกบังเอิญเคลื่อนผ่าน ไม่ใช่ซากเมฆที่ให้กำเนิดมัน
+  sources:
+    - { title: "Gaia Collaboration 2018, DR2 HR diagrams (A&A)", url: "https://arxiv.org/abs/1804.09378" }
+    - { title: "NASA Hubble: Messier 45", url: "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-45/" }
+    - { title: "Stauffer et al. 1998 (ApJL)", url: "https://arxiv.org/abs/astro-ph/9804005" }
 
 - id: ic2391
   name: กระจุกดาวโอไมครอนเวลอรัม
@@ -82,6 +107,9 @@
   at: { type: cluster, ra: 130.1, dec: -53.0, ly: 490, radius: 3 }
   view: 1900000
   desc: กระจุกดาวเปิด IC 2391 ในซีกฟ้าใต้ ห่างราว 490 ปีแสง อายุราว 50 ล้านปี เห็นด้วยตาเปล่าได้จากประเทศไทยตอนดึกช่วงต้นปี ต่ำทางทิศใต้
+  sources:
+    - { title: "Gaia Collaboration 2018, DR2 HR diagrams (A&A)", url: "https://arxiv.org/abs/1804.09378" }
+    - { title: "Barrado y Navascues et al. 1999 (ApJL)", url: "https://arxiv.org/abs/astro-ph/9907007" }
 
 - id: alpha-persei
   name: กระจุกดาวแอลฟาเพอร์ซิอัส
@@ -89,6 +117,8 @@
   at: { type: cluster, ra: 51.7, dec: 49.0, ly: 570, radius: 10 }
   view: 5000000
   desc: กระจุกดาวเปิด Melotte 20 รอบดาวมีร์ฟักในกลุ่มดาวเปอร์ซิอัส ห่างราว 570 ปีแสง อายุราว 50–70 ล้านปี
+  sources:
+    - { title: "Gaia Collaboration 2018, DR2 HR diagrams (A&A)", url: "https://arxiv.org/abs/1804.09378" }
 
 - id: praesepe
   name: กระจุกดาวรังผึ้ง
@@ -96,6 +126,9 @@
   at: { type: cluster, ra: 130.1, dec: 19.67, ly: 577, radius: 6 }
   view: 3200000
   desc: กระจุกดาวเปิด M44 (Praesepe) ในกลุ่มดาวปู ห่างราว 577 ปีแสง อายุราว 600–700 ล้านปี ใกล้เคียงกับไฮยาดีสและเคลื่อนที่ไปทางเดียวกัน จึงอาจเกิดจากเมฆก้อนเดียวกัน กาลิเลโอเป็นคนแรกที่ส่องกล้องเห็นว่ามันเป็นดาวหลายสิบดวง
+  sources:
+    - { title: "Gaia Collaboration 2018, DR2 HR diagrams (A&A)", url: "https://arxiv.org/abs/1804.09378" }
+    - { title: "NASA Hubble: Messier 44", url: "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-44/" }
 
 - id: helix-nebula
   name: เนบิวลาเกลียว
@@ -106,6 +139,8 @@
     - { file: helix-nebula-visible.jpg, kind: visible, by: "Hubble", year: 2004, credit: "NASA, ESA, C.R. O'Dell (Vanderbilt University), and M. Meixner, P. McCullough, and G. Bacon (Space Telescope Science Institute)", url: "https://esahubble.org/images/opo0432d/" }
     - { file: helix-nebula-infrared.jpg, kind: infrared, by: "Webb", year: 2026, credit: "NASA, ESA, CSA, STScI, A. Pagan (STScI)", url: "https://esawebb.org/images/weic2601a/", part: ring }
   desc: เนบิวลาดาวเคราะห์ NGC 7293 หนึ่งในที่ใกล้โลกที่สุด ห่างราว 650 ปีแสง เป็นเปลือกก๊าซที่ดาวคล้ายดวงอาทิตย์พ่นออกมาตอนใกล้สิ้นอายุ เหลือแกนกลางเป็นดาวแคระขาว ดวงอาทิตย์เองก็จะเป็นแบบนี้ในอีกราว 5 พันล้านปี ด้านในเรืองสีเขียวอมฟ้าจากออกซิเจน ขอบนอกสีแดงจากไฮโดรเจนและไนโตรเจน รูปทรงสามมิติที่เห็นเป็นแบบจำลอง เพราะเราเห็นเนบิวลาจากด้านเดียว ตำแหน่ง ระยะ และขนาดอิงค่าที่วัดได้จริง ส่วนทิศที่หันบนฟ้าเป็นค่าประมาณ สีเป็นสีของแสงที่แก๊สแต่ละชนิดเปล่งออกมาจริง แต่สีไหนอยู่ตรงไหน สว่างแค่ไหน รวมถึงแถบฝุ่น วาดด้วยมือเลียนแบบภาพถ่าย ภาพในแอปสว่างและสีจัดแบบภาพถ่ายเปิดรับแสงนาน ตาเปล่าไม่เห็น กล้องสองตาในที่มืดมากเห็นเป็นฝ้ากลมจางๆ
+  sources:
+    - { title: "Chornay & Walton 2021 (A&A), Gaia EDR3 PN distances", url: "https://arxiv.org/abs/2102.13654" }
 
 - id: orion-nebula
   name: เนบิวลานายพราน
@@ -116,6 +151,9 @@
     - { file: orion-nebula-visible.jpg, kind: visible, by: "Hubble", year: 2006, credit: "NASA, ESA, M. Robberto (Space Telescope Science Institute/ESA) and the Hubble Space Telescope Orion Treasury Project Team", url: "https://esahubble.org/images/heic0601a/" }
     - { file: orion-nebula-infrared.jpg, kind: infrared, by: "Webb", year: 2023, credit: "ESA/Webb, NASA, CSA, M. Zamani (ESA/Webb), the PDRs4All ERS Team", url: "https://esawebb.org/images/weic2315b/", part: bar }
   desc: แหล่งกำเนิดดาวที่ใกล้โลกที่สุดที่มีดาวมวลมาก ห่างราว 1,344 ปีแสง เห็นด้วยตาเปล่าเป็นดาวฝ้าๆ ตรงดาบของนายพราน ก๊าซเรืองแสงเพราะได้รับแสงจากดาวร้อนจัดกลุ่มทราพีเซียมตรงกลาง ข้างในมีดาวเกิดใหม่และจานก่อกำเนิดดาวเคราะห์หลายร้อยแห่ง ตัวเนบิวลาเป็นเหมือนแผลพุพองบนผิวหน้าของเมฆมืดก้อนใหญ่ที่อยู่ด้านหลัง ถ้าบินอ้อมไปดูจากอีกฝั่งจะเห็นแต่ฝุ่นมืด รูปทรงสามมิติที่เห็นเป็นแบบจำลอง เพราะเราเห็นเนบิวลาจากด้านเดียว ตำแหน่ง ระยะ และขนาดอิงค่าที่วัดได้จริง ส่วนทิศที่หันบนฟ้าเป็นค่าประมาณ สีเป็นสีของแสงที่แก๊สแต่ละชนิดเปล่งออกมาจริง แต่สีไหนอยู่ตรงไหน สว่างแค่ไหน รวมถึงแถบฝุ่น วาดด้วยมือเลียนแบบภาพถ่าย ภาพในแอปสว่างและสีจัดแบบภาพถ่ายเปิดรับแสงนาน ตาเปล่าเห็นเป็นฝ้าสีเทาอมเขียว ไม่ใช่สีแดง
+  sources:
+    - { title: "Menten et al. 2007 (A&A)", url: "https://arxiv.org/abs/0709.0485" }
+    - { title: "Kuhn et al. 2019 (ApJ), Gaia DR2 young clusters", url: "https://arxiv.org/abs/1807.02115" }
 
 - id: horsehead-nebula
   name: เนบิวลาหัวม้า
@@ -126,6 +164,9 @@
     - { file: horsehead-nebula-visible.jpg, kind: visible, by: "ESO VLT", year: 2002, credit: "ESO", url: "https://www.eso.org/public/images/eso0202a/" }
     - { file: horsehead-nebula-infrared.jpg, kind: infrared, by: "Hubble", year: 2013, credit: "NASA, ESA, and the Hubble Heritage Team (AURA/STScI)", url: "https://esahubble.org/images/heic1307a/" }
   desc: ก้อนฝุ่นมืด Barnard 33 สูงราว 3.5 ปีแสง ยื่นขึ้นมาจากเมฆมืดด้านล่าง เห็นเป็นเงาดำรูปหัวม้าเพราะอยู่หน้าแผ่นก๊าซไฮโดรเจนเรืองแสงสีแดง IC 434 ซึ่งได้รับแสงจากดาวซิกมานายพราน ห่างราว 1,375 ปีแสง ใกล้ๆ กับเนบิวลานายพราน ฝ้าสีฟ้าด้านล่างซ้ายคือ NGC 2023 ฝุ่นที่สะท้อนแสงดาวเกิดใหม่ รูปทรงสามมิติที่เห็นเป็นแบบจำลอง เพราะเราเห็นเนบิวลาจากด้านเดียว ตำแหน่ง ระยะ และขนาดอิงค่าที่วัดได้จริง ส่วนทิศที่หันบนฟ้าเป็นค่าประมาณ สีเป็นสีของแสงที่แก๊สแต่ละชนิดเปล่งออกมาจริง แต่สีไหนอยู่ตรงไหน สว่างแค่ไหน รวมถึงแถบฝุ่น วาดด้วยมือเลียนแบบภาพถ่าย ภาพในแอปสว่างและสีจัดแบบภาพถ่ายเปิดรับแสงนาน ตาเปล่าไม่เห็น แม้ในกล้องโทรทรรศน์ก็เห็นยากถ้าไม่มีฟิลเตอร์
+  sources:
+    - { title: "ESA/Webb weic2411: Horsehead Nebula", url: "https://esawebb.org/news/weic2411/" }
+    - { title: "Kounkel et al. 2017 (ApJ), GOBELINS II", url: "https://arxiv.org/abs/1609.04041" }
 
 - id: dumbbell-nebula
   name: เนบิวลาดัมเบลล์
@@ -136,6 +177,8 @@
     - { file: dumbbell-nebula-visible.jpg, kind: visible, by: "ESO VLT", year: 1998, credit: "ESO/I. Appenzeller, W. Seifert, O. Stahl, M. Zamani", url: "https://www.eso.org/public/images/eso9846a/" }
     - { file: dumbbell-nebula-infrared.jpg, kind: infrared, by: "Spitzer", year: 2011, credit: "NASA/JPL-Caltech/Harvard-Smithsonian CfA", url: "https://photojournal.jpl.nasa.gov/catalog/PIA14417" }
   desc: เนบิวลาดาวเคราะห์ M27 เนบิวลาดาวเคราะห์ดวงแรกที่ถูกค้นพบ (ปี 1764) ห่างราว 1,360 ปีแสง ส่วนสว่างตรงกลางรูปแกนแอปเปิลที่ถูกกัดสองข้างเรืองสีเขียวจากออกซิเจน รอบนอกสีแดงจากไฮโดรเจน ดาวแคระขาวตรงกลางร้อนราว 85,000 องศา รูปทรงสามมิติที่เห็นเป็นแบบจำลอง เพราะเราเห็นเนบิวลาจากด้านเดียว ตำแหน่ง ระยะ และขนาดอิงค่าที่วัดได้จริง ส่วนทิศที่หันบนฟ้าเป็นค่าประมาณ สีเป็นสีของแสงที่แก๊สแต่ละชนิดเปล่งออกมาจริง แต่สีไหนอยู่ตรงไหน สว่างแค่ไหน รวมถึงแถบฝุ่น วาดด้วยมือเลียนแบบภาพถ่าย ภาพในแอปสว่างและสีจัดแบบภาพถ่ายเปิดรับแสงนาน ตาเปล่าไม่เห็น กล้องสองตาเห็นเป็นก้อนฝ้าเล็กๆ
+  sources:
+    - { title: "NASA Hubble: Messier 27", url: "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-27/" }
 
 - id: veil-nebula
   name: เนบิวลาม่าน
@@ -145,6 +188,9 @@
   photos:
     - { file: veil-nebula-visible.jpg, kind: visible, by: "Taavi Niittee", year: 2023, credit: "Taavi Niittee", license: "CC0", url: "https://commons.wikimedia.org/wiki/File:Cygnus_loop.jpg" }
   desc: ซากซูเปอร์โนวาในกลุ่มดาวหงส์ (Cygnus Loop) ดาวที่หนักราว 20 เท่าดวงอาทิตย์ระเบิดไปเมื่อราว 10,000–20,000 ปีก่อน ห่างราว 2,400 ปีแสง เปลือกก๊าซกว้างกว่า 120 ปีแสงยังขยายตัวอยู่ เส้นใยที่เห็นคือส่วนของเปลือกที่เรามองเลียบขอบ จึงสว่างกว่าส่วนที่หันหน้าเข้าหาเรา เส้นสีแดงจากไฮโดรเจนและเส้นสีเขียวอมฟ้าจากออกซิเจนพันกันอยู่ รูปทรงสามมิติที่เห็นเป็นแบบจำลอง เพราะเราเห็นเนบิวลาจากด้านเดียว ตำแหน่ง ระยะ และขนาดอิงค่าที่วัดได้จริง ส่วนทิศที่หันบนฟ้าเป็นค่าประมาณ สีเป็นสีของแสงที่แก๊สแต่ละชนิดเปล่งออกมาจริง แต่สีไหนอยู่ตรงไหน สว่างแค่ไหน รวมถึงแถบฝุ่น วาดด้วยมือเลียนแบบภาพถ่าย ภาพในแอปสว่างและสีจัดแบบภาพถ่ายเปิดรับแสงนาน ตาเปล่าไม่เห็น ต้องใช้กล้องโทรทรรศน์กับฟิลเตอร์ OIII
+  sources:
+    - { title: "Fesen et al. 2021 (MNRAS)", url: "https://arxiv.org/abs/2109.05368" }
+    - { title: "NASA Hubble: Veil Nebula supernova remnant", url: "https://science.nasa.gov/missions/hubble/veil-nebula-supernova-remnant/" }
 
 - id: ring-nebula
   name: เนบิวลาวงแหวน
@@ -155,6 +201,9 @@
     - { file: ring-nebula-visible.jpg, kind: visible, by: "Kitt Peak", year: 2014, credit: "KPNO/NOIRLab/NSF/AURA/Adam Block", url: "https://noirlab.edu/public/images/noao-m57largeblock/" }
     - { file: ring-nebula-infrared.jpg, kind: infrared, by: "Webb", year: 2023, credit: "ESA/Webb, NASA, CSA, M. Barlow, N. Cox, R. Wesson", url: "https://esawebb.org/images/weic2320b/" }
   desc: เนบิวลาดาวเคราะห์ M57 ในกลุ่มดาวพิณ ห่างราว 2,570 ปีแสง ภาพจากกล้องเว็บบ์และฮับเบิลบอกว่าจริงๆ แล้วมันเป็นทรงกระบอกกลวงที่เราบังเอิญมองตามแกนเกือบตรงๆ จึงเห็นเป็นวงแหวน ข้างในเรืองสีเขียวอมฟ้าจากออกซิเจน ขอบนอกสีแดงจากไฮโดรเจนและไนโตรเจน รูปทรงสามมิติที่เห็นเป็นแบบจำลอง เพราะเราเห็นเนบิวลาจากด้านเดียว ตำแหน่ง ระยะ และขนาดอิงค่าที่วัดได้จริง ส่วนทิศที่หันบนฟ้าเป็นค่าประมาณ สีเป็นสีของแสงที่แก๊สแต่ละชนิดเปล่งออกมาจริง แต่สีไหนอยู่ตรงไหน สว่างแค่ไหน รวมถึงแถบฝุ่น วาดด้วยมือเลียนแบบภาพถ่าย ภาพในแอปสว่างและสีจัดแบบภาพถ่ายเปิดรับแสงนาน ต้องใช้กล้องโทรทรรศน์ เห็นเป็นวงแหวนสีเทาเล็กๆ
+  sources:
+    - { title: "Chornay & Walton 2021 (A&A), Gaia EDR3 PN distances", url: "https://arxiv.org/abs/2102.13654" }
+    - { title: "Wesson et al. 2024 (MNRAS), JWST Ring Nebula I", url: "https://arxiv.org/abs/2308.09027" }
 
 - id: cats-eye-nebula
   name: เนบิวลาตาแมว
@@ -164,6 +213,8 @@
   photos:
     - { file: cats-eye-nebula-visible.jpg, kind: visible, by: "Hubble", year: 2004, credit: "ESA, NASA, HEIC and The Hubble Heritage Team (STScI/AURA)", url: "https://esahubble.org/images/heic0414a/" }
   desc: เนบิวลาดาวเคราะห์ NGC 6543 ห่างราว 3,300 ปีแสง แกนกลางกว้างเพียงราว 0.2 ปีแสงแต่ซับซ้อนมาก มีฟองก๊าซหลายฟองซ้อนไขว้กัน และมีปมก๊าซสีแดงที่ปลาย รอบนอกเป็นวงแหวนจางๆ หลายวง จากก๊าซที่ดาวพ่นออกมาเป็นระยะทุกราว 1,500 ปี รูปทรงสามมิติที่เห็นเป็นแบบจำลอง เพราะเราเห็นเนบิวลาจากด้านเดียว ตำแหน่ง ระยะ และขนาดอิงค่าที่วัดได้จริง ส่วนทิศที่หันบนฟ้าเป็นค่าประมาณ สีเป็นสีของแสงที่แก๊สแต่ละชนิดเปล่งออกมาจริง แต่สีไหนอยู่ตรงไหน สว่างแค่ไหน รวมถึงแถบฝุ่น วาดด้วยมือเลียนแบบภาพถ่าย ภาพในแอปสว่างและสีจัดแบบภาพถ่ายเปิดรับแสงนาน ต้องใช้กล้องโทรทรรศน์ เห็นเป็นจุดฝ้าสีฟ้าอมเขียวเล็กๆ
+  sources:
+    - { title: "Reed et al. 1999 (AJ)", url: "https://arxiv.org/abs/astro-ph/9907313" }
 
 - id: lagoon-nebula
   name: เนบิวลาทะเลสาบ
@@ -174,6 +225,8 @@
     - { file: lagoon-nebula-visible.jpg, kind: visible, by: "ESO VST", year: 2014, credit: "ESO/VPHAS+ team", url: "https://www.eso.org/public/images/eso1403a/" }
     - { file: lagoon-nebula-infrared.jpg, kind: infrared, by: "ESO VISTA", year: 2011, credit: "ESO/VVV Acknowledgment: Cambridge Astronomical Survey Unit", url: "https://www.eso.org/public/images/eso1101a/" }
   desc: แหล่งกำเนิดดาว M8 ในกลุ่มดาวคนยิงธนู ห่างราว 4,100 ปีแสง กว้างราว 110 ปีแสง มองด้วยตาเปล่าเห็นเป็นฝ้าในทางช้างเผือกได้ ชื่อมาจากแถบฝุ่นมืดที่พาดผ่านกลาง ใกล้ใจกลางมีบริเวณสว่างรูปนาฬิกาทราย ที่ดาวร้อนจัดกำลังเป่าก๊าซออก รูปทรงสามมิติที่เห็นเป็นแบบจำลอง เพราะเราเห็นเนบิวลาจากด้านเดียว ตำแหน่ง ระยะ และขนาดอิงค่าที่วัดได้จริง ส่วนทิศที่หันบนฟ้าเป็นค่าประมาณ สีเป็นสีของแสงที่แก๊สแต่ละชนิดเปล่งออกมาจริง แต่สีไหนอยู่ตรงไหน สว่างแค่ไหน รวมถึงแถบฝุ่น วาดด้วยมือเลียนแบบภาพถ่าย ภาพในแอปสว่างและสีจัดแบบภาพถ่ายเปิดรับแสงนาน ในที่มืดตาเปล่าเห็นเป็นฝ้าสีเทาจางๆ ในทางช้างเผือก
+  sources:
+    - { title: "Kuhn et al. 2019 (ApJ), Gaia DR2 young clusters", url: "https://arxiv.org/abs/1807.02115" }
 
 - id: trifid-nebula
   name: เนบิวลาไตรฟิด
@@ -184,6 +237,8 @@
     - { file: trifid-nebula-visible.jpg, kind: visible, by: "ESO 2.2 m", year: 2009, credit: "ESO", url: "https://www.eso.org/public/images/eso0930a/" }
     - { file: trifid-nebula-infrared.jpg, kind: infrared, by: "ESO VISTA", year: 2015, credit: "ESO/VVV consortium/D. Minniti", url: "https://www.eso.org/public/images/eso1504a/" }
   desc: M20 ในกลุ่มดาวคนยิงธนู ใกล้เนบิวลาทะเลสาบ ห่างราว 4,000–5,000 ปีแสง (ยังวัดได้ไม่แน่นอน) มีสามแบบในที่เดียว ด้านใต้เป็นก๊าซไฮโดรเจนเรืองแสงสีแดง ด้านเหนือเป็นฝุ่นที่สะท้อนแสงดาวเป็นสีฟ้า และมีแถบฝุ่นมืดสามแถบผ่าส่วนสีแดงออกเป็นสามแฉก จึงได้ชื่อว่าไตรฟิด รูปทรงสามมิติที่เห็นเป็นแบบจำลอง เพราะเราเห็นเนบิวลาจากด้านเดียว ตำแหน่ง ระยะ และขนาดอิงค่าที่วัดได้จริง ส่วนทิศที่หันบนฟ้าเป็นค่าประมาณ สีเป็นสีของแสงที่แก๊สแต่ละชนิดเปล่งออกมาจริง แต่สีไหนอยู่ตรงไหน สว่างแค่ไหน รวมถึงแถบฝุ่น วาดด้วยมือเลียนแบบภาพถ่าย ภาพในแอปสว่างและสีจัดแบบภาพถ่ายเปิดรับแสงนาน ตาเปล่าแทบไม่เห็น กล้องสองตาเห็นเป็นฝ้าจางๆ ข้างเนบิวลาทะเลสาบ
+  sources:
+    - { title: "NASA Hubble: Messier 20", url: "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-20/" }
 
 - id: rosette-nebula
   name: เนบิวลากุหลาบ
@@ -194,6 +249,8 @@
     - { file: rosette-nebula-visible.jpg, kind: visible, by: "Kitt Peak", year: 2014, credit: "KPNO/NOIRLab/NSF/AURA/Walter Mulligan/Flynn Haase", url: "https://noirlab.edu/public/images/noao-rosette_mulligan/" }
     - { file: rosette-nebula-infrared.jpg, kind: infrared, by: "Spitzer", year: 2007, credit: "NASA/JPL-Caltech/Univ. of Ariz.", url: "https://photojournal.jpl.nasa.gov/catalog/PIA09267", part: centre }
   desc: แหล่งกำเนิดดาวในกลุ่มดาวม้ายูนิคอร์น ห่างราว 5,200 ปีแสง กว้างราว 130 ปีแสง ตรงกลางกลวงเพราะลมและแสงจากกระจุกดาวเกิดใหม่ NGC 2244 ที่อยู่ข้างในเป่าก๊าซออกไป เหลือเป็นเปลือกก๊าซไฮโดรเจนสีแดงคล้ายดอกกุหลาบ มีก้อนฝุ่นมืดเล็กๆ กระจายอยู่ รูปทรงสามมิติที่เห็นเป็นแบบจำลอง เพราะเราเห็นเนบิวลาจากด้านเดียว ตำแหน่ง ระยะ และขนาดอิงค่าที่วัดได้จริง ส่วนทิศที่หันบนฟ้าเป็นค่าประมาณ สีเป็นสีของแสงที่แก๊สแต่ละชนิดเปล่งออกมาจริง แต่สีไหนอยู่ตรงไหน สว่างแค่ไหน รวมถึงแถบฝุ่น วาดด้วยมือเลียนแบบภาพถ่าย ภาพในแอปสว่างและสีจัดแบบภาพถ่ายเปิดรับแสงนาน ตาเปล่าเห็นแค่กระจุกดาวตรงกลางในที่มืด ส่วนก๊าซแทบไม่เห็น ต้องใช้ภาพถ่ายหรือฟิลเตอร์
+  sources:
+    - { title: "Kuhn et al. 2019 (ApJ), Gaia DR2 young clusters", url: "https://arxiv.org/abs/1807.02115" }
 
 - id: eagle-nebula
   name: เนบิวลานกอินทรี
@@ -204,6 +261,9 @@
     - { file: eagle-nebula-visible.jpg, kind: visible, by: "ESO 2.2 m", year: 2009, credit: "ESO", url: "https://www.eso.org/public/images/eso0926a/" }
     - { file: eagle-nebula-infrared.jpg, kind: infrared, by: "ESO VLT", year: 2001, part: core, credit: "ESO/M. McCaughrean & M. Andersen (AIP)", url: "https://www.eso.org/public/images/eso0142a/" }
   desc: M16 ในกลุ่มดาวงู ห่างราว 5,700 ปีแสง เป็นบ้านของ "เสาแห่งการก่อกำเนิด" ที่ฮับเบิลถ่ายไว้ในปี 1995 เสาฝุ่นสูงราว 4 ปีแสงที่ถูกแสงจากกระจุกดาว NGC 6611 กัดกร่อน ขอบด้านที่หันเข้าหาดาวจึงเรืองแสง ข้างในเสามีดาวกำลังเกิด เสาเล็กมากเมื่อเทียบกับทั้งเนบิวลา จึงแยกเป็นอีกรายการ ค้นหา "เสาแห่งการก่อกำเนิด" เพื่อบินไปดูใกล้ๆ รูปทรงสามมิติที่เห็นเป็นแบบจำลอง เพราะเราเห็นเนบิวลาจากด้านเดียว ตำแหน่ง ระยะ และขนาดอิงค่าที่วัดได้จริง ส่วนทิศที่หันบนฟ้าเป็นค่าประมาณ สีเป็นสีของแสงที่แก๊สแต่ละชนิดเปล่งออกมาจริง แต่สีไหนอยู่ตรงไหน สว่างแค่ไหน รวมถึงแถบฝุ่น วาดด้วยมือเลียนแบบภาพถ่าย ภาพในแอปสว่างและสีจัดแบบภาพถ่ายเปิดรับแสงนาน กล้องสองตาเห็นกระจุกดาวกับฝ้าจางๆ ส่วนเสาฝุ่นเห็นได้ในภาพถ่ายเท่านั้น
+  sources:
+    - { title: "Kuhn et al. 2019 (ApJ), Gaia DR2 young clusters", url: "https://arxiv.org/abs/1807.02115" }
+    - { title: "McLeod et al. 2015 (MNRAS)", url: "https://arxiv.org/abs/1504.03323" }
 
 - id: crab-nebula
   name: เนบิวลาปู
@@ -214,6 +274,8 @@
     - { file: crab-nebula-visible.jpg, kind: visible, by: "ESO 2.2 m", year: 2015, credit: "ESO/Manu Mejias", url: "https://www.eso.org/public/images/potw1523a/" }
     - { file: crab-nebula-infrared.jpg, kind: infrared, by: "Webb", year: 2023, credit: "NASA, ESA, CSA, STScI, T. Temim (Princeton University)", url: "https://esawebb.org/images/weic2326a/" }
   desc: ซากซูเปอร์โนวา M1 ห่างราว 6,500 ปีแสง จากดาวที่นักดาราศาสตร์จีนบันทึกว่าระเบิดในปี ค.ศ. 1054 สว่างจนเห็นได้ตอนกลางวันนานกว่าสามสัปดาห์ ตรงกลางเหลือพัลซาร์ที่หมุน 30 รอบต่อวินาที อนุภาคจากพัลซาร์ทำให้ด้านในเรืองแสงสีขาวอมฟ้า ล้อมด้วยเส้นใยก๊าซสีแดงและเหลือง ทั้งก้อนกว้างราว 11 ปีแสงและยังขยายตัวราว 1,500 กม./วินาที รูปทรงสามมิติที่เห็นเป็นแบบจำลอง เพราะเราเห็นเนบิวลาจากด้านเดียว ตำแหน่ง ระยะ และขนาดอิงค่าที่วัดได้จริง ส่วนทิศที่หันบนฟ้าเป็นค่าประมาณ สีเป็นสีของแสงที่แก๊สแต่ละชนิดเปล่งออกมาจริง แต่สีไหนอยู่ตรงไหน สว่างแค่ไหน รวมถึงแถบฝุ่น วาดด้วยมือเลียนแบบภาพถ่าย ภาพในแอปสว่างและสีจัดแบบภาพถ่ายเปิดรับแสงนาน ต้องใช้กล้องโทรทรรศน์ เห็นเป็นก้อนฝ้าสีเทา
+  sources:
+    - { title: "NASA Hubble: Messier 1", url: "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-1/" }
 
 
 # The neutron star in the Crab Nebula, at its measured place; everything round it is a model (src/scene/pulsar.ts).
@@ -223,6 +285,11 @@
   at: { type: pulsar, ra: 83.63322, dec: 22.01446, ly: 6500, radius: 1.057e-12 }
   view: 0.000012
   desc: ดาวนิวตรอนที่เหลือจากซูเปอร์โนวาปี ค.ศ. 1054 อยู่กลางเนบิวลาปู ห่างราว 6,500 ปีแสง มวลราว 1.4 เท่าดวงอาทิตย์อัดอยู่ในลูกกลมกว้างแค่ราว 20 กม. เนื้อดาวหนึ่งช้อนชาหนักหลายพันล้านตัน มันหมุน 29.6 รอบต่อวินาที และช้าลงราว 36 นาโนวินาทีทุกวัน พลังงานที่เสียไปจากการหมุนที่ช้าลงนี้คือสิ่งที่ทำให้ทั้งเนบิวลาเรืองแสง สนามแม่เหล็กของมันแรงกว่าของโลกหลายล้านล้านเท่า ลำแสงจากแถบขั้วแม่เหล็กกวาดผ่านโลกทุกรอบ เราจึงเห็นมันกะพริบเป็นพัลส์ทั้งในคลื่นวิทยุ แสงที่ตาเห็น และรังสีเอกซ์ พบในปี 1968 และเป็นหลักฐานชิ้นแรกที่บอกว่าพัลซาร์เกิดจากซูเปอร์โนวา ปีต่อมาก็เป็นพัลซาร์ดวงแรกที่จับพัลส์ในแสงที่ตาเห็นได้ ในกล้องโทรทรรศน์เห็นเป็นดาวจางๆ ราวแมกนิจูด 16 ซึ่งกะพริบเร็วเกินกว่าตาจะแยกได้
+  sources:
+    - { title: "Ng & Romani 2004 (ApJ)", url: "https://arxiv.org/abs/astro-ph/0310155" }
+    - { title: "Weisskopf et al. 2000 (ApJL)", url: "https://arxiv.org/abs/astro-ph/0003216" }
+    - { title: "ATNF Pulsar Catalogue: B0531+21", url: "https://www.atnf.csiro.au/research/pulsar/psrcat/proc_form.php?version=2.6.1&F0=F0&F1=F1&startUserDefined=true&pulsar_names=B0531%2B21&ephemeris=short&submit_ephemeris=Get+Ephemeris&style=Long+with+last+digit+error&state=query" }
+    - { title: "Cocke, Disney & Taylor 1969 (Nature)", url: "https://doi.org/10.1038/221525a0" }
 - id: carina-nebula
   name: เนบิวลากระดูกงูเรือ
   en: Carina Nebula
@@ -232,6 +299,8 @@
     - { file: carina-nebula-visible.jpg, kind: visible, by: "ESO VST", year: 2012, credit: "ESO. Acknowledgement: VPHAS+ Consortium/Cambridge Astronomical Survey Unit", url: "https://www.eso.org/public/images/eso1250a/" }
     - { file: carina-nebula-infrared.jpg, kind: infrared, by: "Webb", year: 2022, credit: "NASA, ESA, CSA, and STScI", url: "https://esawebb.org/images/weic2205a/", part: cliffs }
   desc: แหล่งกำเนิดดาวขนาดใหญ่ในซีกฟ้าใต้ ห่างราว 7,500 ปีแสง กว้างราว 230–300 ปีแสง ใหญ่กว่าเนบิวลานายพรานหลายเท่า มีดาวมวลมากหลายสิบดวง รวมทั้งเอตากระดูกงูเรือที่หนักราว 100 เท่าดวงอาทิตย์และอาจระเบิดเป็นซูเปอร์โนวาในอนาคต มีแถบฝุ่นมืดรูปตัว V พาดกลาง รูปทรงสามมิติที่เห็นเป็นแบบจำลอง เพราะเราเห็นเนบิวลาจากด้านเดียว ตำแหน่ง ระยะ และขนาดอิงค่าที่วัดได้จริง ส่วนทิศที่หันบนฟ้าเป็นค่าประมาณ สีเป็นสีของแสงที่แก๊สแต่ละชนิดเปล่งออกมาจริง แต่สีไหนอยู่ตรงไหน สว่างแค่ไหน รวมถึงแถบฝุ่น วาดด้วยมือเลียนแบบภาพถ่าย ภาพในแอปสว่างและสีจัดแบบภาพถ่ายเปิดรับแสงนาน ตาเปล่าเห็นชัดเป็นก้อนสว่างในทางช้างเผือกซีกใต้ แต่เป็นสีเทาขาว ไม่ใช่สีแดง
+  sources:
+    - { title: "Smith & Brooks 2008 (Handbook of Star Forming Regions)", url: "https://arxiv.org/abs/0809.5081" }
 
 - id: coalsack
   name: เนบิวลาถุงถ่านหิน
@@ -241,6 +310,8 @@
   photos:
     - { file: coalsack-visible.jpg, kind: visible, by: "ESO 2.2 m", year: 2015, credit: "ESO", url: "https://www.eso.org/public/images/eso1539a/", part: part }
   desc: เนบิวลามืดที่เห็นด้วยตาเปล่าชัดที่สุด เป็นแอ่งดำในทางช้างเผือกข้างกลุ่มดาวกางเขนใต้ ห่างราว 600 ปีแสง ไม่มีดาวในตัวให้แสง เป็นแค่ฝุ่นที่บังแสงดาวด้านหลัง ในแอปจึงเห็นได้ชัดเมื่อมองผ่านมันไปยังดาวหรือทางช้างเผือก รูปทรงสามมิติเป็นแบบจำลอง เพราะเราเห็นจากด้านเดียว ตำแหน่ง ระยะ และขนาดอิงค่าที่วัดได้จริง ส่วนทิศที่หันบนฟ้าเป็นค่าประมาณ และก้อนฝุ่นข้างในวางเอาเอง
+  sources:
+    - { title: "Dharmawardena et al. 2023 (MNRAS), 3D cloud structure", url: "https://arxiv.org/abs/2210.03615" }
 
 - id: southern-ring-nebula
   name: เนบิวลาวงแหวนใต้
@@ -251,6 +322,9 @@
     - { file: southern-ring-nebula-visible.jpg, kind: visible, by: "ESO", year: 2009, credit: "ESO", url: "https://www.eso.org/public/images/ngc3132-cc/" }
     - { file: southern-ring-nebula-infrared.jpg, kind: infrared, by: "Webb", year: 2022, credit: "NASA, ESA, CSA, STScI, and the Webb ERO Production Team", url: "https://esawebb.org/images/weic2207b/" }
   desc: เนบิวลาดาวเคราะห์ NGC 3132 ในกลุ่มดาวใบเรือ ห่างราว 2,000–2,500 ปีแสง กว้างราว 0.7 ปีแสง เป็นภาพแรกๆ ที่กล้องเว็บบ์เผยแพร่ในปี 2022 ข้างในเรืองสีฟ้าจากออกซิเจน ขอบนอกสีแดงอมชมพูจากไฮโดรเจนและไนโตรเจน รอบนอกมีวงก๊าซจางๆ ซ้อนกันหลายชั้นจากที่ดาวพ่นออกมาเป็นระยะ ตรงกลางเป็นดาวคู่ รูปทรงสามมิติที่เห็นเป็นแบบจำลอง เพราะเราเห็นเนบิวลาจากด้านเดียว ตำแหน่ง ระยะ และขนาดอิงค่าที่วัดได้จริง ส่วนทิศที่หันบนฟ้าเป็นค่าประมาณ สีเป็นสีของแสงที่แก๊สแต่ละชนิดเปล่งออกมาจริง แต่สีไหนอยู่ตรงไหน สว่างแค่ไหน รวมถึงแถบฝุ่น วาดด้วยมือเลียนแบบภาพถ่าย ภาพในแอปสว่างและสีจัดแบบภาพถ่ายเปิดรับแสงนาน ต้องใช้กล้องโทรทรรศน์ เห็นเป็นวงรีสีเทาเล็กๆ
+  sources:
+    - { title: "Chornay & Walton 2021 (A&A), Gaia EDR3 PN distances", url: "https://arxiv.org/abs/2102.13654" }
+    - { title: "De Marco et al. 2022 (Nature Astronomy)", url: "https://arxiv.org/abs/2301.02775" }
 
 - id: eskimo-nebula
   name: เนบิวลาเอสกิโม
@@ -261,6 +335,8 @@
     - { file: eskimo-nebula-visible.jpg, kind: visible, by: "Mount Lemmon SkyCenter", year: 2015, credit: "Adam Block/Mount Lemmon SkyCenter/University of Arizona", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:NGC2392_Eskimo_Planetary_Nebula_from_the_Mount_Lemmon_SkyCenter_Schulman_Telescope_courtesy_Adam_Block.jpg" }
     - { file: eskimo-nebula-infrared.jpg, kind: infrared, by: "Webb", year: 2026, credit: "NASA, ESA, CSA, STScI. Image Processing: A. Pagan (STScI).", url: "https://esawebb.org/images/weic2616a/" }
   desc: เนบิวลาดาวเคราะห์ NGC 2392 ในกลุ่มดาวคนคู่ ห่างราว 6,500 ปีแสงตามค่าจากดาวเทียมไกอา (ค่าเก่าราว 3,000–4,000 ปีแสง) กว้างราว 1.5 ปีแสง ในกล้องเล็กดูเหมือนหน้าคนใส่ฮู้ดขนสัตว์ ฟองก๊าซด้านในสว่างสีชมพูอมม่วง รอบนอกเป็นหมอกสีฟ้าอมเขียว มีเส้นสีแดงคล้ายหางดาวหางพุ่งออกไปรอบทิศ รูปทรงสามมิติที่เห็นเป็นแบบจำลอง เพราะเราเห็นเนบิวลาจากด้านเดียว ตำแหน่ง ระยะ และขนาดอิงค่าที่วัดได้จริง ส่วนทิศที่หันบนฟ้าเป็นค่าประมาณ สีเป็นสีของแสงที่แก๊สแต่ละชนิดเปล่งออกมาจริง แต่สีไหนอยู่ตรงไหน สว่างแค่ไหน รวมถึงแถบฝุ่น วาดด้วยมือเลียนแบบภาพถ่าย ภาพในแอปสว่างและสีจัดแบบภาพถ่ายเปิดรับแสงนาน ต้องใช้กล้องโทรทรรศน์ เห็นเป็นจุดฝ้าสีฟ้าอมเขียวเล็กๆ
+  sources:
+    - { title: "Chornay & Walton 2021 (A&A), Gaia EDR3 PN distances", url: "https://arxiv.org/abs/2102.13654" }
 
 - id: butterfly-nebula
   name: เนบิวลาผีเสื้อ
@@ -271,6 +347,9 @@
     - { file: butterfly-nebula-visible.jpg, kind: visible, by: "Gemini South", year: 2025, credit: "International Gemini Observatory/NOIRLab/NSF/AURA. Image processing: J. Miller & M. Rodriguez (International Gemini Observatory/NSF NOIRLab), T.A. Rector (University of Alaska Anchorage/NSF NOIRLab), M. Zamani (NSF NOIRLab)", url: "https://noirlab.edu/public/images/noirlab2530a/" }
     - { file: butterfly-nebula-infrared.jpg, kind: infrared, by: "Webb", year: 2025, credit: "ESA/Webb, NASA & CSA, M. Matsuura, ALMA (ESO/NAOJ/NRAO), N. Hirano, M. Zamani (ESA/Webb)", url: "https://esawebb.org/images/weic2517b/", part: core }
   desc: เนบิวลาดาวเคราะห์ NGC 6302 ในกลุ่มดาวแมงป่อง ห่างราว 3,000–3,800 ปีแสง ปีกสองข้างยาวรวมกว่า 3 ปีแสง ดาวที่อยู่ตรงกลางเป็นหนึ่งในดาวที่ร้อนที่สุดที่รู้จัก ราว 220,000 องศา แต่เรามองไม่เห็นเพราะถูกวงแหวนฝุ่นหนาที่รัดเอวไว้บัง ฝุ่นวงนี้เองที่บีบให้ก๊าซพุ่งออกไปเป็นสองปีก รูปทรงสามมิติที่เห็นเป็นแบบจำลอง เพราะเราเห็นเนบิวลาจากด้านเดียว ตำแหน่ง ระยะ และขนาดอิงค่าที่วัดได้จริง ส่วนทิศที่หันบนฟ้าเป็นค่าประมาณ สีเป็นสีของแสงที่แก๊สแต่ละชนิดเปล่งออกมาจริง แต่สีไหนอยู่ตรงไหน สว่างแค่ไหน รวมถึงแถบฝุ่น วาดด้วยมือเลียนแบบภาพถ่าย ภาพในแอปสว่างและสีจัดแบบภาพถ่ายเปิดรับแสงนาน ต้องใช้กล้องโทรทรรศน์ เห็นเป็นฝ้ายาวเล็กๆ
+  sources:
+    - { title: "Wright et al. 2011 (MNRAS)", url: "https://arxiv.org/abs/1107.4554" }
+    - { title: "Szyszka et al. 2009 (ApJL)", url: "https://arxiv.org/abs/0909.5143" }
 
 - id: owl-nebula
   name: เนบิวลานกฮูก
@@ -280,6 +359,9 @@
   photos:
     - { file: owl-nebula-visible.jpg, kind: visible, by: "KPNO 0.9 m", year: 2020, credit: "NOIRLab/NSF/AURA", url: "https://noirlab.edu/public/images/noao-m97/" }
   desc: เนบิวลาดาวเคราะห์ M97 ในกลุ่มดาวหมีใหญ่ ห่างราว 2,000–2,900 ปีแสง กว้างราว 2.6 ปีแสง เกือบกลม เรืองสีเขียวอมฟ้าจากออกซิเจน มีจุดมืดสองจุดเหมือนตานกฮูก น่าจะเพราะข้างในเป็นโพรงทรงกระบอกที่วางเอียงกับแนวสายตาเรา รูปทรงสามมิติที่เห็นเป็นแบบจำลอง เพราะเราเห็นเนบิวลาจากด้านเดียว ตำแหน่ง ระยะ และขนาดอิงค่าที่วัดได้จริง ส่วนทิศที่หันบนฟ้าเป็นค่าประมาณ สีเป็นสีของแสงที่แก๊สแต่ละชนิดเปล่งออกมาจริง แต่สีไหนอยู่ตรงไหน สว่างแค่ไหน รวมถึงแถบฝุ่น วาดด้วยมือเลียนแบบภาพถ่าย ภาพในแอปสว่างและสีจัดแบบภาพถ่ายเปิดรับแสงนาน ต้องใช้กล้องโทรทรรศน์ เห็นเป็นฝ้ากลมจางๆ
+  sources:
+    - { title: "Chornay & Walton 2021 (A&A), Gaia EDR3 PN distances", url: "https://arxiv.org/abs/2102.13654" }
+    - { title: "Guerrero et al. 2003 (AJ)", url: "https://arxiv.org/abs/astro-ph/0303056" }
 
 - id: cone-nebula
   name: เนบิวลากรวย
@@ -289,6 +371,8 @@
   photos:
     - { file: cone-nebula-visible.jpg, kind: visible, by: "ESO 2.2 m", year: 2008, credit: "ESO", url: "https://www.eso.org/public/images/eso0848a/" }
   desc: บริเวณ NGC 2264 ในกลุ่มดาวม้ายูนิคอร์น ห่างราว 2,350–2,700 ปีแสง ก๊าซไฮโดรเจนเรืองแสงสีแดงจากกระจุกดาวเกิดใหม่รอบดาว S Monocerotis ทางทิศเหนือ (กระจุกดาวต้นคริสต์มาส) ทางใต้เป็นเนบิวลากรวย เสาฝุ่นมืดยาวราว 7 ปีแสง ซึ่งเชื่อกันว่าปลายชี้ไปทางดาวที่กัดเซาะมัน รูปทรงสามมิติที่เห็นเป็นแบบจำลอง เพราะเราเห็นเนบิวลาจากด้านเดียว ตำแหน่ง ระยะ และขนาดอิงค่าที่วัดได้จริง ส่วนทิศที่หันบนฟ้าเป็นค่าประมาณ สีเป็นสีของแสงที่แก๊สแต่ละชนิดเปล่งออกมาจริง แต่สีไหนอยู่ตรงไหน สว่างแค่ไหน รวมถึงแถบฝุ่น วาดด้วยมือเลียนแบบภาพถ่าย ภาพในแอปสว่างและสีจัดแบบภาพถ่ายเปิดรับแสงนาน ตาเปล่าไม่เห็น กล้องสองตาเห็นแค่กระจุกดาวต้นคริสต์มาส ส่วนเสาฝุ่นเห็นได้ในภาพถ่ายเท่านั้น
+  sources:
+    - { title: "Kuhn et al. 2019 (ApJ), Gaia DR2 young clusters", url: "https://arxiv.org/abs/1807.02115" }
 
 - id: north-america-nebula
   name: เนบิวลาอเมริกาเหนือ
@@ -299,6 +383,8 @@
     - { file: north-america-nebula-visible.jpg, kind: visible, by: "Kitt Peak", year: 2014, credit: "KPNO/NOIRLab/NSF/AURA/Adam Block", url: "https://noirlab.edu/public/images/noao-n7000mosblock/" }
     - { file: north-america-nebula-infrared.jpg, kind: infrared, by: "Spitzer", year: 2011, credit: "NASA/JPL-Caltech", url: "https://photojournal.jpl.nasa.gov/catalog/PIA13843" }
   desc: เนบิวลา NGC 7000 และเนบิวลานกกระทุง (IC 5070) ในกลุ่มดาวหงส์ ใกล้ดาวเดเนบ ห่างราว 2,600 ปีแสง กว้างรวมราว 130 ปีแสง ที่จริงเป็นก๊าซเรืองแสงก้อนเดียวกัน แต่มีเมฆฝุ่นมืด L935 อยู่ข้างหน้าบังตรงกลาง จึงเห็นเป็นรูปทวีปอเมริกาเหนือกับนกกระทุงแยกกัน ขอบด้านใต้ที่สว่างเรียกว่ากำแพงหงส์ (Cygnus Wall) รูปทรงสามมิติที่เห็นเป็นแบบจำลอง เพราะเราเห็นเนบิวลาจากด้านเดียว ตำแหน่ง ระยะ และขนาดอิงค่าที่วัดได้จริง ส่วนทิศที่หันบนฟ้าเป็นค่าประมาณ สีเป็นสีของแสงที่แก๊สแต่ละชนิดเปล่งออกมาจริง แต่สีไหนอยู่ตรงไหน สว่างแค่ไหน รวมถึงแถบฝุ่น วาดด้วยมือเลียนแบบภาพถ่าย สีในแอปเทียบตามภาพจาก Kitt Peak ที่ถ่ายผ่านฟิลเตอร์สีแบบกว้าง ใกล้กับสีที่ตาเห็น ภาพในแอปสว่างและสีจัดแบบภาพถ่ายเปิดรับแสงนาน ในที่มืดมากตาเปล่าเห็นเป็นส่วนที่สว่างกว่าของทางช้างเผือกข้างดาวเดเนบ ไม่ใช่สีแดง
+  sources:
+    - { title: "Kuhn et al. 2020 (ApJ)", url: "https://arxiv.org/abs/2006.08622" }
 
 - id: heart-nebula
   name: เนบิวลาหัวใจ
@@ -327,6 +413,8 @@
     - { file: pacman-nebula-visible.jpg, kind: visible, by: "Göran Nilsson", year: 2016, credit: "Göran Nilsson, Hole Observatory", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:NGC_281_The_Pacman_Nebula.jpg" }
     - { file: pacman-nebula-infrared.jpg, kind: infrared, by: "Spitzer + Chandra", year: 2011, credit: "X-ray: NASA/CXC/CfA/S.Wolk; IR: NASA/JPL/CfA/S.Wolk", url: "https://photojournal.jpl.nasa.gov/catalog/PIA14731", part: xray }
   desc: NGC 281 ในกลุ่มดาวแคสซิโอเปีย ห่างราว 9,200 ปีแสง (วัดด้วยพารัลแลกซ์คลื่นวิทยุ) กว้างราว 90 ปีแสง ก๊าซไฮโดรเจนสีชมพูแดงที่ได้รับแสงจากกระจุกดาว IC 1590 ตรงกลาง แถบฝุ่นมืดพาดเป็นปากของแพคแมน ข้างในมีก้อนฝุ่นทึบเล็กๆ ที่อาจกำลังก่อตัวเป็นดาว รูปทรงสามมิติที่เห็นเป็นแบบจำลอง เพราะเราเห็นเนบิวลาจากด้านเดียว ตำแหน่ง ระยะ และขนาดอิงค่าที่วัดได้จริง ส่วนทิศที่หันบนฟ้าเป็นค่าประมาณ สีเป็นสีของแสงที่แก๊สแต่ละชนิดเปล่งออกมาจริง แต่สีไหนอยู่ตรงไหน สว่างแค่ไหน รวมถึงแถบฝุ่น วาดด้วยมือเลียนแบบภาพถ่าย ภาพในแอปสว่างและสีจัดแบบภาพถ่ายเปิดรับแสงนาน ตาเปล่าไม่เห็น ต้องใช้กล้องโทรทรรศน์กับฟิลเตอร์
+  sources:
+    - { title: "Sato et al. 2008 (PASJ)", url: "https://arxiv.org/abs/0806.4635" }
 
 - id: bubble-nebula
   name: เนบิวลาฟองสบู่
@@ -336,6 +424,8 @@
   photos:
     - { file: bubble-nebula-visible.jpg, kind: visible, by: "Kitt Peak", year: 2014, credit: "KPNO/NOIRLab/NSF/AURA/Brad Ehrhorn/Adam Block", url: "https://noirlab.edu/public/images/noao-n7635ehrhorn/" }
   desc: NGC 7635 ในกลุ่มดาวแคสซิโอเปีย ห่างราว 8,800–9,800 ปีแสง ฟองกว้างราว 8 ปีแสง ถูกเป่าโดยลมจากดาวร้อนจัดดวงเดียว BD+60 2522 ซึ่งหนักราว 45 เท่าดวงอาทิตย์ ดาวไม่ได้อยู่กลางฟองพอดี เพราะด้านหนึ่งของฟองชนเข้ากับเมฆก๊าซที่หนาแน่นกว่า รูปทรงสามมิติที่เห็นเป็นแบบจำลอง เพราะเราเห็นเนบิวลาจากด้านเดียว ตำแหน่ง ระยะ และขนาดอิงค่าที่วัดได้จริง ส่วนทิศที่หันบนฟ้าเป็นค่าประมาณ สีเป็นสีของแสงที่แก๊สแต่ละชนิดเปล่งออกมาจริง แต่สีไหนอยู่ตรงไหน สว่างแค่ไหน รวมถึงแถบฝุ่น วาดด้วยมือเลียนแบบภาพถ่าย ภาพในแอปสว่างและสีจัดแบบภาพถ่ายเปิดรับแสงนาน ตาเปล่าไม่เห็น แม้ในกล้องโทรทรรศน์ก็จางมาก
+  sources:
+    - { title: "NASA Hubble: Hubble Sees a Star Inflating a Giant Bubble", url: "https://science.nasa.gov/missions/hubble/hubble-sees-a-star-inflating-a-giant-bubble/" }
 
 - id: witch-head-nebula
   name: เนบิวลาหัวแม่มด
@@ -343,6 +433,8 @@
   at: { type: nebula, ra: 76.23, dec: -7.25, ly: 950, radius: 25 }
   view: 12650000
   desc: IC 2118 ในกลุ่มดาวแม่น้ำ ห่างราว 900–1,000 ปีแสง ยาวราว 50 ปีแสง เป็นฝุ่นที่สะท้อนแสงดาวไรเจลซึ่งอยู่ห่างออกไปบนฟ้าราว 2.5 องศา จึงเป็นสีฟ้าด้วยเหตุผลเดียวกับที่ท้องฟ้าเป็นสีฟ้า จางมาก ต้องถ่ายภาพนานจึงเห็น รูปทรงสามมิติที่เห็นเป็นแบบจำลอง เพราะเราเห็นเนบิวลาจากด้านเดียว ตำแหน่ง ระยะ และขนาดอิงค่าที่วัดได้จริง ส่วนทิศที่หันบนฟ้าเป็นค่าประมาณ สีเป็นสีของแสงที่แก๊สแต่ละชนิดเปล่งออกมาจริง แต่สีไหนอยู่ตรงไหน สว่างแค่ไหน รวมถึงแถบฝุ่น วาดด้วยมือเลียนแบบภาพถ่าย ภาพในแอปสว่างและสีจัดแบบภาพถ่ายเปิดรับแสงนาน ตาเปล่าไม่เห็น จางมากจนเห็นได้ในภาพถ่ายเท่านั้น
+  sources:
+    - { title: "Guieu et al. 2010 (ApJ), Spitzer IC 2118", url: "https://arxiv.org/abs/1007.0241" }
 
 - id: rho-ophiuchi
   name: กลุ่มเมฆโรโอฟิวคัส
@@ -353,6 +445,8 @@
     - { file: rho-ophiuchi-visible.jpg, kind: visible, by: "DSS2", year: 2016, credit: "ESO/Digitized Sky Survey 2 Acknowledgement: Davide De Martin", url: "https://www.eso.org/public/images/eso1604d/" }
     - { file: rho-ophiuchi-infrared.jpg, kind: infrared, by: "Webb", year: 2023, credit: "NASA, ESA, CSA, STScI, K. Pontoppidan (STScI), A. Pagan (STScI)", url: "https://esawebb.org/images/weic2316a/", part: part }
   desc: กลุ่มเมฆก๊าซและฝุ่นที่ใกล้โลกที่สุดแห่งหนึ่งที่กำลังสร้างดาว ห่างราว 450 ปีแสง กว้างราว 35–50 ปีแสง เป็นภาพที่มีสีมากที่สุดภาพหนึ่งบนท้องฟ้า เพราะดาวสามดวงส่องฝุ่นชุดเดียวกันเป็นสามสี ฝุ่นรอบโรโอฟิวคัสทางเหนือสะท้อนแสงเป็นสีฟ้า ฝุ่นรอบแอนทาเรสทางใต้เป็นสีเหลืองส้มตามสีดาว (แอนทาเรสอยู่ไกลกว่าราว 100 ปีแสง) และก๊าซรอบซิกมาแมงป่องทางตะวันตกเรืองสีแดง มีแถบฝุ่นมืดลากไปทางตะวันออก รูปทรงสามมิติที่เห็นเป็นแบบจำลอง เพราะเราเห็นเนบิวลาจากด้านเดียว ตำแหน่ง ระยะ และขนาดอิงค่าที่วัดได้จริง ส่วนทิศที่หันบนฟ้าเป็นค่าประมาณ สีเป็นสีของแสงที่แก๊สแต่ละชนิดเปล่งออกมาจริง แต่สีไหนอยู่ตรงไหน สว่างแค่ไหน รวมถึงแถบฝุ่น วาดด้วยมือเลียนแบบภาพถ่าย ภาพในแอปสว่างและสีจัดแบบภาพถ่ายเปิดรับแสงนาน ตาเปล่าเห็นแค่ดาวแอนทาเรสกับแถบฝุ่นมืด ส่วนสีสันเห็นได้ในภาพถ่ายเท่านั้น
+  sources:
+    - { title: "Ortiz-Leon et al. 2017 (ApJ), GOBELINS I", url: "https://arxiv.org/abs/1611.06466" }
 
 - id: cassiopeia-a
   name: แคสซิโอเปีย เอ
@@ -363,6 +457,9 @@
     - { file: cassiopeia-a-visible.jpg, kind: visible, by: "Hubble", year: 2006, credit: "NASA, ESA, and the Hubble Heritage (STScI/AURA)-ESA/Hubble Collaboration. Acknowledgement: Robert A. Fesen (Dartmouth College, USA) and James Long (ESA/Hubble)", url: "https://esahubble.org/images/heic0609a/", mapped: ["z", "i", "r"] }
     - { file: cassiopeia-a-infrared.jpg, kind: infrared, by: "Webb", year: 2023, credit: "NASA, ESA, CSA, STScI, D. Milisavljevic (Purdue University), T. Temim (Princeton University), I. De Looze (University of Gent)", url: "https://esawebb.org/images/weic2330a/" }
   desc: ซากซูเปอร์โนวาที่อายุน้อยที่สุดที่รู้จักในกาแล็กซีเรา ห่างราว 11,000 ปีแสง กว้างราว 16 ปีแสง แสงจากการระเบิดน่าจะมาถึงโลกราวปี ค.ศ. 1680 แต่แทบไม่มีใครบันทึกไว้ เพราะฝุ่นในแนวสายตาบังไว้มาก ในแสงที่ตามองเห็นเป็นเปลือกที่แตกเป็นเส้นใยก๊าซออกซิเจน กำมะถัน และไฮโดรเจนที่ยังพุ่งออกด้วยความเร็วหลายพันกิโลเมตรต่อวินาที รูปทรงสามมิติที่เห็นเป็นแบบจำลอง เพราะเราเห็นเนบิวลาจากด้านเดียว ตำแหน่ง ระยะ และขนาดอิงค่าที่วัดได้จริง ส่วนทิศที่หันบนฟ้าเป็นค่าประมาณ สีเป็นสีของแสงที่แก๊สแต่ละชนิดเปล่งออกมาจริง แต่สีไหนอยู่ตรงไหน สว่างแค่ไหน รวมถึงแถบฝุ่น วาดด้วยมือเลียนแบบภาพถ่าย ภาพในแอปสว่างและสีจัดแบบภาพถ่ายเปิดรับแสงนาน ตาเปล่าไม่เห็น ในแสงที่ตาเห็นจางมากแม้ในกล้องโทรทรรศน์ใหญ่
+  sources:
+    - { title: "Fesen et al. 2006 (ApJ)", url: "https://arxiv.org/abs/astro-ph/0603371" }
+    - { title: "Chandra: Cassiopeia A (2009)", url: "https://chandra.harvard.edu/photo/2009/casa/" }
 
 - id: tarantula-nebula
   name: เนบิวลาทารันทูลา
@@ -373,6 +470,9 @@
     - { file: tarantula-nebula-visible.jpg, kind: visible, by: "Hubble", year: 2014, credit: "NASA, ESA, E. Sabbi (STScI)", url: "https://esahubble.org/images/heic1402b/" }
     - { file: tarantula-nebula-infrared.jpg, kind: infrared, by: "Webb", year: 2022, credit: "NASA, ESA, CSA, and STScI", url: "https://esawebb.org/images/weic2212a/" }
   desc: 30 Doradus ในเมฆแมเจลแลนใหญ่ ห่างราว 162,000 ปีแสง กว้างกว่า 1,800 ปีแสง เป็นแหล่งกำเนิดดาวที่ใหญ่และสว่างที่สุดในกลุ่มกาแล็กซีท้องถิ่น ถ้าอยู่ไกลเท่าเนบิวลานายพรานจะสว่างจนทอดเงาได้ ตรงกลางคือกระจุกดาว R136 ที่มีดาวหนักที่สุดเท่าที่รู้จัก R136a1 ราว 200 เท่าดวงอาทิตย์ รูปทรงสามมิติที่เห็นเป็นแบบจำลอง เพราะเราเห็นเนบิวลาจากด้านเดียว ตำแหน่ง ระยะ และขนาดอิงค่าที่วัดได้จริง ส่วนทิศที่หันบนฟ้าเป็นค่าประมาณ สีเป็นสีของแสงที่แก๊สแต่ละชนิดเปล่งออกมาจริง แต่สีไหนอยู่ตรงไหน สว่างแค่ไหน รวมถึงแถบฝุ่น วาดด้วยมือเลียนแบบภาพถ่าย ภาพในแอปสว่างและสีจัดแบบภาพถ่ายเปิดรับแสงนาน ในที่มืดตาเปล่าเห็นเป็นดาวฝ้าๆ ในเมฆแมเจลลันใหญ่
+  sources:
+    - { title: "Pietrzynski et al. 2019 (Nature)", url: "https://arxiv.org/abs/1903.08096" }
+    - { title: "Kalari et al. 2022 (ApJ)", url: "https://arxiv.org/abs/2207.13078" }
 
 - id: thors-helmet
   name: เนบิวลาหมวกธอร์
@@ -382,6 +482,8 @@
   photos:
     - { file: thors-helmet-visible.jpg, kind: visible, by: "ESO VLT", year: 2012, credit: "ESO/B. Bailleul", url: "https://www.eso.org/public/images/eso1238a/" }
   desc: NGC 2359 ในกลุ่มดาวสุนัขใหญ่ ห่างราว 12,000–16,000 ปีแสง (ค่าล่าสุดจากไกอาราว 15,700) กว้างราว 30–40 ปีแสง เป็นฟองที่ถูกเป่าโดยลมแรงจัดของดาววูลฟ์-ราเยต์ WR 7 ดาวมวลมากที่ใกล้สิ้นอายุ ฟองเรืองสีฟ้าอมเขียวจากออกซิเจน ด้านข้างมีส่วนยื่นสีแดงเหมือนปีกหมวก รูปทรงสามมิติที่เห็นเป็นแบบจำลอง เพราะเราเห็นเนบิวลาจากด้านเดียว ตำแหน่ง ระยะ และขนาดอิงค่าที่วัดได้จริง ส่วนทิศที่หันบนฟ้าเป็นค่าประมาณ สีเป็นสีของแสงที่แก๊สแต่ละชนิดเปล่งออกมาจริง แต่สีไหนอยู่ตรงไหน สว่างแค่ไหน รวมถึงแถบฝุ่น วาดด้วยมือเลียนแบบภาพถ่าย ภาพในแอปสว่างและสีจัดแบบภาพถ่ายเปิดรับแสงนาน ตาเปล่าไม่เห็น ต้องใช้กล้องโทรทรรศน์กับฟิลเตอร์ OIII
+  sources:
+    - { title: "Rate & Crowther 2020 (MNRAS), Gaia DR2 Wolf-Rayet distances", url: "https://arxiv.org/abs/1912.10125" }
 
 - id: iris-nebula
   name: เนบิวลาไอริส
@@ -392,6 +494,8 @@
     - { file: iris-nebula-visible.jpg, kind: visible, by: "KPNO Mayall", year: 2009, credit: "T.A. Rector/University of Alaska Anchorage, H. Schweiker/WIYN and NOIRLab/NSF/AURA", url: "https://noirlab.edu/public/images/noao-ngc7023/" }
     - { file: iris-nebula-infrared.jpg, kind: infrared, by: "Spitzer", year: 2013, credit: "NASA/JPL-Caltech", url: "https://photojournal.jpl.nasa.gov/catalog/PIA17015" }
   desc: NGC 7023 ในกลุ่มดาวซีฟิอัส ห่างราว 1,100–1,300 ปีแสง กว้างราว 6 ปีแสง เป็นฝุ่นที่สะท้อนแสงดาวมวลมาก HD 200775 ตรงกลางเป็นสีฟ้า คล้ายกลีบดอกไม้ มีเส้นสีแดงจางๆ ใกล้ดาว และอยู่ในเมฆฝุ่นมืดที่ใหญ่กว่า รูปทรงสามมิติที่เห็นเป็นแบบจำลอง เพราะเราเห็นเนบิวลาจากด้านเดียว ตำแหน่ง ระยะ และขนาดอิงค่าที่วัดได้จริง ส่วนทิศที่หันบนฟ้าเป็นค่าประมาณ สีเป็นสีของแสงที่แก๊สแต่ละชนิดเปล่งออกมาจริง แต่สีไหนอยู่ตรงไหน สว่างแค่ไหน รวมถึงแถบฝุ่น วาดด้วยมือเลียนแบบภาพถ่าย ภาพในแอปสว่างและสีจัดแบบภาพถ่ายเปิดรับแสงนาน ตาเปล่าไม่เห็น กล้องโทรทรรศน์เห็นเป็นฝ้าสีฟ้าจางๆ รอบดาว
+  sources:
+    - { title: "Saha et al. 2020 (MNRAS)", url: "https://arxiv.org/abs/2005.00519" }
 
 - id: flame-nebula
   name: เนบิวลาเปลวไฟ
@@ -402,6 +506,8 @@
     - { file: flame-nebula-visible.jpg, kind: visible, by: "Danish 1.54 m", year: 2009, credit: "ESO/IDA/Danish 1.5 m/R. Gendler, J.-E. Ovaldsen, C. Thöne and C. Féron", url: "https://www.eso.org/public/images/eso-flame/" }
     - { file: flame-nebula-infrared.jpg, kind: infrared, by: "ESO VISTA", year: 2009, credit: "ESO/J. Emerson/VISTA. Acknowledgment: Cambridge Astronomical Survey Unit", url: "https://www.eso.org/public/images/eso0949a/" }
   desc: NGC 2024 ในกลุ่มดาวนายพราน ข้างดาวอัลนิทัก ใกล้เนบิวลาหัวม้า ห่างราว 1,350 ปีแสง กว้างราว 12 ปีแสง ก๊าซที่เรืองแสงจากกระจุกดาวเกิดใหม่ที่ซ่อนอยู่หลังฝุ่น สีส้มเหลืองเพราะฝุ่นกรองแสงสีฟ้าออกไป มีแถบฝุ่นมืดเป็นลำต้นและกิ่งพาดผ่านด้านหน้า รูปทรงสามมิติที่เห็นเป็นแบบจำลอง เพราะเราเห็นเนบิวลาจากด้านเดียว ตำแหน่ง ระยะ และขนาดอิงค่าที่วัดได้จริง ส่วนทิศที่หันบนฟ้าเป็นค่าประมาณ สีเป็นสีของแสงที่แก๊สแต่ละชนิดเปล่งออกมาจริง แต่สีไหนอยู่ตรงไหน สว่างแค่ไหน รวมถึงแถบฝุ่น วาดด้วยมือเลียนแบบภาพถ่าย ภาพในแอปสว่างและสีจัดแบบภาพถ่ายเปิดรับแสงนาน ตาเปล่าไม่เห็น ในกล้องโทรทรรศน์ก็เห็นยากเพราะแสงจ้าของดาว Alnitak ข้างๆ
+  sources:
+    - { title: "Kounkel et al. 2017 (ApJ), GOBELINS II", url: "https://arxiv.org/abs/1609.04041" }
 
 - id: pillars-of-creation
   name: เสาแห่งการก่อกำเนิด
@@ -412,6 +518,9 @@
     - { file: pillars-of-creation-visible.jpg, kind: visible, by: "Kitt Peak", year: 2014, credit: "KPNO/NOIRLab/NSF/AURA/Bill Lofquist/Adam Block", url: "https://noirlab.edu/public/images/noao-m16lofquist/" }
     - { file: pillars-of-creation-infrared.jpg, kind: infrared, by: "Webb", year: 2022, credit: "NASA, ESA, CSA, STScI; J. DePasquale, A. Koekemoer, A. Pagan (STScI).", url: "https://esawebb.org/images/weic2216e/" }
   desc: เสาฝุ่นสามต้นในเนบิวลานกอินทรี (M16) ห่างราว 5,700 ปีแสง ต้นที่สูงที่สุดยาวราว 3.5–4 ปีแสง ฮับเบิลถ่ายไว้ในปี 1995 และเว็บบ์ถ่ายอีกครั้งในปี 2022 แสงและลมจากกระจุกดาว NGC 6611 ทางตะวันตกเฉียงเหนือกัดกร่อนเสา ปลายเสาจึงชี้เข้าหาดาวและเรืองแสง ข้างในเสามีดาวกำลังเกิด รูปทรงสามมิติที่เห็นเป็นแบบจำลอง เพราะเราเห็นเนบิวลาจากด้านเดียว ตำแหน่ง ระยะ และขนาดอิงค่าที่วัดได้จริง ส่วนทิศที่หันบนฟ้าเป็นค่าประมาณ ดูได้สองแบบ คือสีที่ตาเห็นตามภาพจากหอดูดาว Kitt Peak กับสีตามภาพอินฟราเรดของกล้องเว็บบ์ ทั้งสองแบบเป็นแบบจำลองที่วาดด้วยมือ ภาพในแอปสว่างและสีจัดแบบภาพถ่ายเปิดรับแสงนาน ตาเปล่าไม่เห็น แม้ในกล้องโทรทรรศน์ก็แทบไม่เห็นเสา
+  sources:
+    - { title: "McLeod et al. 2015 (MNRAS)", url: "https://arxiv.org/abs/1504.03323" }
+    - { title: "Kuhn et al. 2019 (ApJ), Gaia DR2 young clusters", url: "https://arxiv.org/abs/1807.02115" }
 
 # The Galaxy. Its centre and the Magellanic Clouds are placed by their measured RA/Dec and distance; the disk and
 # arms around them are a model (src/scene/galaxy.ts).
@@ -421,6 +530,10 @@
   at: { type: galaxy, ra: 266.41683, dec: -29.00781, ly: 26670, radius: 50000, home: true }
   view: 12000000000
   desc: กาแล็กซีกังหันมีคานที่ระบบสุริยะอยู่ มีดาวราว 1–4 แสนล้านดวง จานกว้างราว 100,000 ปีแสงแต่หนาแค่ราวพันปีแสง ดวงอาทิตย์อยู่ห่างใจกลางราว 26,700 ปีแสงบนแขนนายพราน และโคจรรอบใจกลางรอบละราว 230 ล้านปี ตั้งแต่เกิดมาโคจรไปได้แค่ราว 20 รอบ แถบฝ้าขาวพาดฟ้าที่เราเห็นตอนกลางคืนคือจานนี้เมื่อมองจากข้างใน
+  sources:
+    - { title: "GRAVITY Collaboration 2019 (A&A)", url: "https://arxiv.org/abs/1904.05721" }
+    - { title: "Reid et al. 2014 (ApJ)", url: "https://arxiv.org/abs/1401.5377" }
+    - { title: "Bland-Hawthorn & Gerhard 2016 (ARA&A)", url: "https://arxiv.org/abs/1602.07702" }
 
 - id: sgr-a
   name: ใจกลางทางช้างเผือก (Sgr A*)
@@ -428,6 +541,12 @@
   at: { type: blackhole, ra: 266.41683, dec: -29.00781, ly: 26670, radius: 0.0000033 }
   view: 9
   desc: หลุมดำมวลยวดยิ่งที่ใจกลางกาแล็กซี มวลราว 4.3 ล้านเท่าดวงอาทิตย์ ห่างราว 26,700 ปีแสงในทิศกลุ่มดาวคนยิงธนู มองด้วยแสงที่ตาเห็นไม่ได้เพราะฝุ่นบังหมด นักดาราศาสตร์พิสูจน์ว่ามันมีอยู่จากวงโคจรของดาว S ที่วิ่งรอบมัน (รางวัลโนเบลฟิสิกส์ 2020) ดาว S2 โคจรรอบละ 16 ปี และเฉียดเข้าไปใกล้ราว 120 AU ด้วยความเร็วเกือบ 3% ของความเร็วแสง ดาว S ที่มีชื่อกำกับเดินตามวงโคจรที่วัดได้จริง ส่วนดาวอีกหลายหมื่นดวงรอบๆ เป็นแบบจำลองของกระจุกดาวใจกลาง วางให้หนาแน่นตามที่วัดได้และโคจรเป็นวงกลมด้วยความเร็วที่มวลหลุมดำกำหนด แต่ไม่ใช่ตำแหน่งจริงของดาวแต่ละดวง ดาวสีฟ้าคือดาวอายุน้อยที่โคจรอยู่ในจานเดียวกัน เอียงตามที่วัดได้ ไกลออกไปเป็นป่องดาวรูปคานยาวราว 1.5 กิโลพาร์เซก วางตามรูปทรงและมุมที่วัดได้ แต่ทำให้สว่างกว่าจริงราว 5 เท่า ไม่งั้นมองจากระบบสุริยะแทบไม่เห็น ระหว่างเรากับดาวทุกดวงมีชั้นฝุ่นจำลองตามระนาบกาแล็กซี ดาวที่แสงต้องผ่านฝุ่นมากจะจางลงและแดงขึ้น มองจากระบบสุริยะจึงเห็นแถบฝุ่นมืดพาดกลาง และป่องดาวเรืองอยู่สองข้างเหมือนในภาพถ่าย ความหนาของฝุ่นอิงค่าที่วัดได้โดยประมาณ แต่รูปร่างกลุ่มฝุ่นเป็นลายสุ่ม ไม่ใช่แผนที่ฝุ่นจริง จึงไม่ตรงกับแนวฝุ่นที่เห็นในภาพถ่าย เช่น Great Rift แสงจากสิ่งที่อยู่ด้านหลังหลุมดำก็โค้งรอบมันด้วย เข้าไปใกล้จะเห็นดาวยืดเป็นเส้นโค้งล้อมเงา บางดวงเห็นสองภาพคนละฝั่ง การโค้งคำนวณจริง แต่ทำโดยวาดภาพบนจอใหม่ตามทางที่แสงโค้ง จึงแสดงได้เฉพาะสิ่งที่อยู่ในจอ ดาวและวงโคจรรอบหลุมดำถูกแบ่งตรงหลุมดำ ส่วนที่อยู่ด้านหลังถูกโค้ง ส่วนที่อยู่ด้านหน้าไม่ถูกโค้ง แต่ดาวไกลออกไปในทางช้างเผือกที่อยู่ระหว่างเรากับหลุมดำยังถูกโค้งไปด้วยทั้งที่จริงไม่ควร และจะเห็นผลนี้เฉพาะตอนหลุมดำไม่ได้ถูกขยายให้มองเห็นจากไกล ตรงนี้มีปุ่มเวลาของตัวเองด้านล่าง ลองเร่งเป็น 1 ปีต่อวินาทีดู กล้อง Event Horizon Telescope ถ่ายภาพวงแหวนรอบเงาของมันได้ในปี 2022 วงแหวนกว้างราว 0.4 AU เล็กกว่าวงโคจรดาวพุธ
+  sources:
+    - { title: "GRAVITY Collaboration 2022 (A&A)", url: "https://arxiv.org/abs/2112.07478" }
+    - { title: "Event Horizon Telescope Collaboration 2022 (ApJL), Sgr A* paper I", url: "https://arxiv.org/abs/2311.08680" }
+    - { title: "GRAVITY Collaboration 2018 (A&A)", url: "https://arxiv.org/abs/1807.09409" }
+    - { title: "Gillessen et al. 2017 (ApJ)", url: "https://arxiv.org/abs/1611.09144" }
+    - { title: "Nobel Prize in Physics 2020, press release", url: "https://www.nobelprize.org/prizes/physics/2020/press-release/" }
 
 - id: lmc
   name: เมฆแมเจลลันใหญ่
@@ -435,6 +554,8 @@
   at: { type: galaxy, ra: 80.894, dec: -69.756, ly: 163000, radius: 7000, glow: '#cdd6ff' }
   view: 3800000000
   desc: กาแล็กซีบริวารที่ใหญ่ที่สุดของทางช้างเผือก ห่างราว 163,000 ปีแสง เห็นด้วยตาเปล่าเป็นฝ้าในซีกฟ้าใต้ ซูเปอร์โนวา 1987A ที่สว่างที่สุดในยุคใหม่ระเบิดในนี้
+  sources:
+    - { title: "Pietrzynski et al. 2019 (Nature)", url: "https://arxiv.org/abs/1903.08096" }
 
 - id: smc
   name: เมฆแมเจลลันเล็ก
@@ -442,6 +563,8 @@
   at: { type: galaxy, ra: 13.187, dec: -72.829, ly: 200000, radius: 3500, glow: '#cdd6ff' }
   view: 2000000000
   desc: กาแล็กซีแคระบริวารของทางช้างเผือก ห่างราว 200,000 ปีแสง ถูกแรงโน้มถ่วงของทางช้างเผือกและเมฆแมเจลลันใหญ่ฉีกจนเสียรูป
+  sources:
+    - { title: "Graczyk et al. 2020 (ApJ)", url: "https://arxiv.org/abs/2010.08754" }
 
 - id: andromeda
   name: กาแล็กซีแอนดรอเมดา (M31)
@@ -449,6 +572,11 @@
   at: { type: galaxy, ra: 10.68471, dec: 41.26875, ly: 2550000, radius: 76000 }
   view: 14000000000
   desc: กาแล็กซีกังหันขนาดใหญ่ที่สุดในกลุ่มกาแล็กซีท้องถิ่น ห่างราว 2.5 ล้านปีแสง เป็นสิ่งที่ไกลที่สุดที่มองเห็นด้วยตาเปล่าได้ง่าย เป็นฝ้ารีๆ ในกลุ่มดาวแอนดรอเมดา มีดาวราวหนึ่งล้านล้านดวง มากกว่าทางช้างเผือกหลายเท่า และกำลังพุ่งเข้าหาเรา แสงที่เห็นคืนนี้ออกจากมันตั้งแต่ก่อนมีมนุษย์
+  sources:
+    - { title: "NASA Hubble: Messier 31", url: "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-31/" }
+    - { title: "McConnachie 2012 (AJ)", url: "https://arxiv.org/abs/1204.1562" }
+    - { title: "van der Marel et al. 2012 (ApJ)", url: "https://arxiv.org/abs/1205.6864" }
+    - { title: "Local Volume Database (Pace 2024)", url: "https://arxiv.org/abs/2411.07424" }
 
 - id: triangulum
   name: กาแล็กซีสามเหลี่ยม (M33)
@@ -456,6 +584,11 @@
   at: { type: galaxy, ra: 23.46208, dec: 30.66017, ly: 2640000, radius: 30000 }
   view: 6000000000
   desc: กาแล็กซีกังหันใหญ่อันดับสามของกลุ่มกาแล็กซีท้องถิ่น รองจากแอนดรอเมดาและทางช้างเผือก ห่างราว 2.7 ล้านปีแสง น่าจะเป็นบริวารของแอนดรอเมดา แขนกังหันหลวมๆ เต็มไปด้วยแหล่งก่อตัวดาวสีชมพู บนฟ้ามืดสนิทบางคนมองเห็นได้ด้วยตาเปล่า
+  sources:
+    - { title: "McConnachie 2012 (AJ)", url: "https://arxiv.org/abs/1204.1562" }
+    - { title: "NASA Hubble: Messier 33", url: "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-33/" }
+    - { title: "van der Marel et al. 2012 (ApJ)", url: "https://arxiv.org/abs/1205.6864" }
+    - { title: "Local Volume Database (Pace 2024)", url: "https://arxiv.org/abs/2411.07424" }
 
 - id: galaxy-field
   name: กาแล็กซีที่วัดระยะได้
@@ -465,6 +598,13 @@
   view: 120000000000000
   galaxies: true
   desc: กาแล็กซีราว 55,000 แห่งที่วัดระยะได้จากแค็ตตาล็อก Cosmicflows-4 (Tully และคณะ 2023) ไกลสุดราว 2,600 ล้านปีแสง กับอีกราว 31,000 แห่งจากการสำรวจ 2MRS (Huchra และคณะ 2012) ซึ่งเก็บกาแล็กซีที่สว่างพอได้ครบเกือบทั้งท้องฟ้าในรัศมีราว 1,000 ล้านปีแสง อีกราว 99,000 แห่งจากการสำรวจ 6dFGS (Jones และคณะ 2009) ซึ่งเติมท้องฟ้าซีกใต้ไกลถึงราว 2,500 ล้านปีแสง และอีกราว 2.4 ล้านแห่งจาก SDSS (Sloan Digital Sky Survey) ไกลสุดราว 8,500 ล้านปีแสง และกาแล็กซีกับเควซาร์อีก 2.4 ล้านแห่งจาก DESI (Dark Energy Spectroscopic Instrument) ไกลสุดราว 20,000 ล้านปีแสง และเควซาร์อีกราว 1.2 ล้านแห่งทั่วทั้งท้องฟ้าจาก Quaia (Storey-Fisher และคณะ 2024) แต่ละจุดคือกาแล็กซีหนึ่งแห่งที่มีดาวหลายพันล้านดวง กาแล็กซีไม่ได้กระจายสม่ำเสมอ แต่จับกลุ่มเป็นกระจุก แผ่น และเส้นใยยาวหลายร้อยล้านปีแสง โดยมีที่ว่างใหญ่คั่นอยู่ ทางช้างเผือกอยู่ชายขอบของซูเปอร์คลัสเตอร์หญิงสาว
+  sources:
+    - { title: "Cosmicflows-4 (Tully et al. 2023)", url: "https://arxiv.org/abs/2209.11238" }
+    - { title: "2MASS Redshift Survey (Huchra et al. 2012)", url: "https://arxiv.org/abs/1108.0669" }
+    - { title: "6dF Galaxy Survey DR3 (Jones et al. 2009)", url: "https://arxiv.org/abs/0903.5451" }
+    - { title: "SDSS DR17 (Abdurro'uf et al. 2022)", url: "https://arxiv.org/abs/2112.02026" }
+    - { title: "DESI DR1 (DESI Collaboration 2025)", url: "https://arxiv.org/abs/2503.14745" }
+    - { title: "Quaia (Storey-Fisher et al. 2024)", url: "https://arxiv.org/abs/2306.17749" }
 
 - id: bootes-void
   name: ช่องว่างคนเลี้ยงสัตว์ (Boötes Void)
@@ -472,6 +612,8 @@
   at: { type: void, ra: 218, dec: 46, ly: 670000000, radius: 165000000 }
   view: 25000000000000
   desc: บริเวณที่แทบไม่มีกาแล็กซีกว้างราว 330 ล้านปีแสง ห่างจากเราราว 700 ล้านปีแสงในทิศกลุ่มดาวคนเลี้ยงสัตว์ ค้นพบในปี 1981 และมักถูกเรียกว่า The Great Void เป็นหนึ่งในช่องว่างใหญ่ที่สุดที่รู้จัก ถ้าทางช้างเผือกอยู่ใจกลางมัน เราคงไม่รู้ว่ามีกาแล็กซีอื่นจนถึงยุค 1960 จักรวาลส่วนใหญ่เป็นช่องว่างแบบนี้ คั่นด้วยผนังและเส้นใยของกาแล็กซี
+  sources:
+    - { title: "Pandey et al. 2021 (ApJ)", url: "https://arxiv.org/abs/2107.01774" }
 
 # A quasar, placed by its RA/Dec and its redshift turned into a distance the way the survey points are
 # (scripts/fetch-data.ts); what is round the hole is a model (src/scene/ton618.ts).
@@ -481,6 +623,13 @@
   at: { type: quasar, ra: 187.10404, dec: 31.47714, ly: 16700000000, radius: 0.054 }
   view: 150000
   desc: เควซาร์ที่สว่างที่สุดตัวหนึ่งที่รู้จัก อยู่ในทิศกลุ่มดาวสุนัขล่าเนื้อ เควซาร์คือใจกลางกาแล็กซีที่หลุมดำมวลยวดยิ่งกำลังกลืนก๊าซจำนวนมหาศาล ก๊าซที่วนเข้าไปร้อนจนสว่างกว่าดาวทั้งกาแล็กซีรวมกัน TON 618 ส่องแสงมากกว่า 100 ล้านล้านเท่าดวงอาทิตย์ หรือหลายพันเท่าของทางช้างเผือกทั้งกาแล็กซี หลุมดำของมันหนักราว 40,000–66,000 ล้านเท่าดวงอาทิตย์ เป็นหนึ่งในหลุมดำที่หนักที่สุดที่เคยวัดได้ หนักกว่า Sgr A* ราวหมื่นเท่า รัศมีชวาร์ซชิลด์ราว 1,300 AU ใหญ่กว่าวงโคจรดาวเนปจูนหลายสิบเท่า ค่า redshift 2.219 แปลว่าแสงที่เราเห็นเดินทางมาราว 10,800 ล้านปี ออกมาตอนเอกภพอายุราว 3,000 ล้านปี เราจึงเห็นมันในสภาพตอนนั้น ระหว่างทางเอกภพขยายตัว ตอนนี้มันจึงอยู่ห่างราว 16,700 ล้านปีแสง ตามวิธีคิดระยะเดียวกับจุดเควซาร์ในแอป ถ้าใช้ค่าจากดาวเทียม Planck จะได้ราว 18,000 ล้านปีแสง ถูกบันทึกครั้งแรกในปี 1957 ในการสำรวจดาวสีฟ้าจางของหอดูดาว Tonantzintla ในเม็กซิโก ชื่อ TON มาจากที่นี่ ต่อมาจึงรู้ว่าเป็นเควซาร์ ผ่านกล้องโทรทรรศน์เห็นเป็นจุดคล้ายดาวจางๆ ราวแมกนิจูด 16
+  sources:
+    - { title: "Shemmer et al. 2004 (ApJ)", url: "https://arxiv.org/abs/astro-ph/0406559" }
+    - { title: "Bentz et al. 2013 (ApJ)", url: "https://arxiv.org/abs/1303.1742" }
+    - { title: "Hönig 2019 (ApJ)", url: "https://arxiv.org/abs/1909.08639" }
+    - { title: "Cai et al. 2019 (ApJS), KCWI Lyα nebulae at z~2", url: "https://arxiv.org/abs/1909.11098" }
+    - { title: "Li et al. 2021 (ApJL)", url: "https://arxiv.org/abs/2111.06409" }
+    - { title: "Li et al. 2023 (ApJ), SUPERCOLD-CGM I", url: "https://arxiv.org/abs/2304.02041" }
 
 - id: 3c-273
   name: เควซาร์ 3C 273
@@ -490,6 +639,13 @@
   photos:
     - { file: 3c-273-visible.jpg, kind: visible, by: "Hubble", year: 2013, credit: "ESA/Hubble & NASA", url: "https://esahubble.org/images/potw1346a/" }
   desc: เควซาร์ตัวแรกที่ถูกระบุว่าเป็นเควซาร์ และเป็นเควซาร์ที่สว่างที่สุดบนฟ้า อยู่ในทิศกลุ่มดาวหญิงสาว ปี 1963 Maarten Schmidt พบว่าเส้นสเปกตรัมไฮโดรเจนของมันเลื่อนไปทางแดง 16% แปลว่ามันอยู่ไกลมาก ทั้งที่ดูเหมือนดาวธรรมดาดวงหนึ่ง จึงต้องสว่างจนไม่น่าเชื่อ ทุกวันนี้รู้แล้วว่ามันคือใจกลางกาแล็กซีที่หลุมดำมวลราว 260 ล้านเท่าดวงอาทิตย์กำลังกลืนก๊าซ ส่องแสงราว 4 ล้านล้านเท่าดวงอาทิตย์ หรือราวร้อยเท่าของทางช้างเผือกทั้งกาแล็กซี แสงที่เห็นออกมาเมื่อราว 2,000 ล้านปีก่อน ตอนนี้มันอยู่ห่างราว 1,985 ล้านปีแสง ตามวิธีคิดระยะเดียวกับจุดเควซาร์ในแอป ด้วยค่าจากดาวเทียม Planck จะได้ราว 2,200 ล้าน มีความสว่างราวแมกนิจูด 12.9 จึงมองเห็นได้ด้วยกล้องโทรทรรศน์สมัครเล่นขนาดกลาง เป็นวัตถุที่ไกลที่สุดที่คนทั่วไปส่องเห็นด้วยตัวเองได้ มีเจ็ตพุ่งออกมาทางตะวันตกเฉียงใต้ ในภาพถ่ายยาวราว 200,000 ปีแสง ปี 2018 ทีม GRAVITY ใช้กล้อง VLT สี่ตัวต่อกันแยกภาพกลุ่มเมฆก๊าซที่วิ่งรอบหลุมดำได้เป็นครั้งแรก และชั่งมวลหลุมดำจากการหมุนของมัน
+  sources:
+    - { title: "GRAVITY Collaboration 2018 (Nature)", url: "https://arxiv.org/abs/1811.11195" }
+    - { title: "Schmidt 1963 (Nature)", url: "https://doi.org/10.1038/1971040a0" }
+    - { title: "Ren et al. 2024 (ApJL)", url: "https://arxiv.org/abs/2402.09505" }
+    - { title: "Martel et al. 2003 (AJ)", url: "https://doi.org/10.1086/375205" }
+    - { title: "Bahcall et al. 1997 (ApJ)", url: "https://arxiv.org/abs/astro-ph/9611163" }
+    - { title: "Hönig 2019 (ApJ)", url: "https://arxiv.org/abs/1909.08639" }
 
 - id: cmb
   name: รังสีไมโครเวฟพื้นหลัง
@@ -498,3 +654,8 @@
   outer: 2620000000000000
   view: 7500000000000000
   desc: แสงที่เก่าที่สุดที่มองเห็นได้ ออกเดินทางตอนเอกภพอายุราว 380,000 ปี เมื่อเอกภพเย็นลงจนแสงผ่านได้เป็นครั้งแรก เดินทางมาราว 13,800 ล้านปี ระหว่างทางเอกภพขยายจนแสงยืดเป็นคลื่นไมโครเวฟ และที่ที่แสงออกมานั้นตอนนี้อยู่ห่างราว 41,000 ล้านปีแสง ตัวเลขที่มักได้ยินคือ 46,000 ล้านปีแสง ที่ต่างกันเพราะระยะขึ้นกับว่าเอกภพขยายตัวเร็วแค่ไหน (ค่าคงที่ฮับเบิล H0) ฉากนี้วางกาแล็กซีทั้งหมดด้วย H0 = 75 กม./วิ/เมกะพาร์เซก ส่วนตัวเลข 46,000 ใช้ค่าของ Planck ราว 67.7 ค่าที่วัดจากกาแล็กซีใกล้ๆ ได้ราว 73 ส่วนค่าจาก Planck ได้ราว 67–68 และยังหาคำอธิบายไม่ได้ว่าทำไมสองวิธีไม่ตรงกัน ระยะทุกอย่างในฉากที่ไกลระดับนี้จึงสั้นกว่าตัวเลขของ Planck ราว 10% ทั้งชุด ทรงกลมนี้จึงอยู่ที่เดิมเมื่อเทียบกับกาแล็กซี ก่อนหน้านั้นเอกภพเป็นก๊าซร้อนทึบแสง จึงมองทะลุไปไม่ได้ ทรงกลมนี้จึงเป็นขอบของสิ่งที่สังเกตได้ แผนที่มาจากดาวเทียม Planck (2018) สีแดงคือส่วนที่อุ่นกว่าเฉลี่ย สีน้ำเงินคือส่วนที่เย็นกว่า ต่างกันแค่ราวหนึ่งในแสนของอุณหภูมิ 2.7 เคลวิน ความต่างเล็กๆ นี้คือเมล็ดพันธุ์ที่ต่อมาโตเป็นกาแล็กซีและโครงข่ายใยจักรวาล ระหว่างกาแล็กซีที่ไกลที่สุดในฉากกับทรงกลมนี้เป็นส่วนที่ยังไม่มีแผนที่ ไม่ใช่ที่ว่าง แถบตามระนาบทางช้างเผือกถูกเติมด้วยการประมาณ เพราะฝุ่นในกาแล็กซีเราบังไว้
+  sources:
+    - { title: "ESA: Planck and the cosmic microwave background", url: "https://www.esa.int/Science_Exploration/Space_Science/Planck/Planck_and_the_cosmic_microwave_background" }
+    - { title: "Planck 2018 results VI (A&A)", url: "https://arxiv.org/abs/1807.06209" }
+    - { title: "Planck 2018 results IV (A&A)", url: "https://arxiv.org/abs/1807.06208" }
+    - { title: "Riess et al. 2022 (ApJL), SH0ES", url: "https://arxiv.org/abs/2112.04510" }
