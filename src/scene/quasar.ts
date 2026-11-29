@@ -80,7 +80,7 @@ export const QUASARS: Record<string, QuasarModel> = {
     clockSpeed: 4,
     seed: 618,
   },
-  // GRAVITY (2018) resolved its broad-line region: a thick disk about 145 light days across, turning at the
+  // GRAVITY (2018) resolved its broad-line region: a thick disk about 145 light days in radius, turning at the
   // speed 260 million suns give, seen 12 degrees off its axis, the axis along the jet (position angle 222).
   // A smaller hole runs hotter; the disk's middle is far past 40,000 K, which is as blue as colour gets.
   // The jet is drawn along the same axis, as long as it would have to be to reach the 22 arcseconds it shows
