@@ -5,6 +5,7 @@ import {
   Color,
   Group,
   LineBasicMaterial,
+  LineDashedMaterial,
   LineLoop,
   LineSegments,
   MathUtils,
@@ -118,7 +119,7 @@ export class Pulsar {
   private readonly spin: Vector3;
   private readonly pole: Vector3;
   private readonly fieldMat: LineBasicMaterial;
-  private readonly cylMat: LineBasicMaterial;
+  private readonly cylMat: LineDashedMaterial;
   private readonly windMat: ShaderMaterial;
   private readonly mark: Points;
   private readonly near: Group;
@@ -158,21 +159,24 @@ export class Pulsar {
     );
     this.rotor.add(star);
 
+    // the field lines and the light cylinder are guides: nothing glows along them
     this.fieldMat = new LineBasicMaterial({
       color: '#8f9cff',
       transparent: true,
-      opacity: 0.35,
+      opacity: 0.18,
       depthWrite: false,
       blending: AdditiveBlending,
     });
     this.rotor.add(this.makeField());
 
     // the light cylinder, as three rings round the spin axis
-    this.cylMat = new LineBasicMaterial({
+    this.cylMat = new LineDashedMaterial({
       color: '#c4de54',
       transparent: true,
-      opacity: 0.25,
+      opacity: 0.15,
       depthWrite: false,
+      dashSize: LIGHT_CYLINDER * 0.08,
+      gapSize: LIGHT_CYLINDER * 0.07,
     });
     const u = new Vector3().crossVectors(this.spin, side).normalize();
     for (const h of [-0.6, 0, 0.6]) {
@@ -187,6 +191,7 @@ export class Pulsar {
       }
       const g = new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array(pts), 3));
       const loop = new LineLoop(g, this.cylMat);
+      loop.computeLineDistances();
       loop.frustumCulled = false;
       this.near.add(loop);
     }
@@ -329,11 +334,12 @@ export class Pulsar {
         add(v3, r * 0.05, a * (0.6 + 0.4 * rand()));
       }
     };
-    ring(0.45 * AU_PER_LY, 0.04, 0.02, 3000, 0.25);
-    ring(1.2 * AU_PER_LY, 0.18, 0.12, 6000, 0.12);
+    // shaped after X-ray pictures but kept faint: in visible light only faint wisps show
+    ring(0.45 * AU_PER_LY, 0.04, 0.02, 3000, 0.01);
+    ring(1.2 * AU_PER_LY, 0.18, 0.12, 6000, 0.006);
     for (const [sign, len, a] of [
-      [1, 0.8, 0.3],
-      [-1, 0.4, 0.1],
+      [1, 0.8, 0.015],
+      [-1, 0.4, 0.005],
     ]) {
       for (let i = 0; i < 1500; i++) {
         const t = rand() ** 0.7 * len * AU_PER_LY;
@@ -363,8 +369,8 @@ export class Pulsar {
     const starPx = 2 * RADIUS * pxPerAu * pr;
     const cylPx = 2 * LIGHT_CYLINDER * pxPerAu * pr;
     this.near.visible = cylPx > 2;
-    this.fieldMat.opacity = 0.35 * MathUtils.smoothstep(cylPx, 20, 120);
-    this.cylMat.opacity = 0.25 * MathUtils.smoothstep(cylPx, 20, 120);
+    this.fieldMat.opacity = 0.18 * MathUtils.smoothstep(cylPx, 20, 120);
+    this.cylMat.opacity = 0.15 * MathUtils.smoothstep(cylPx, 20, 120);
     this.windMat.uniforms.scale.value = pxPerAu * camDist * pr;
     // the whole wind nebula under a few pixels: the Crab Nebula model is all there is to see
     this.group.visible = 2.4 * AU_PER_LY * pxPerAu * pr > 4;
