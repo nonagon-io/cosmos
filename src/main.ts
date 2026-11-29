@@ -366,7 +366,7 @@ async function start() {
      * those above the last of the region's kept on the region.
      */
     ladder(): View[] {
-      const f = rig.focusId;
+      const f = store.regionFocus(rig.focusId);
       const rid = f.startsWith('region:') && f !== 'region:milky-way' ? f.slice(7) : '';
       const all = store.data.views;
       const craft = store.bodyById.get(f);
@@ -442,7 +442,8 @@ async function start() {
         rig.flyTo(v.focus, v.distance, undefined, craftLook(v.focus));
         return;
       }
-      const id = v.also ? `view:${v.id}` : store.regionById.has(v.focus) ? `region:${v.focus}` : v.focus;
+      const id =
+        v.also || v.on ? `view:${v.id}` : store.regionById.has(v.focus) ? `region:${v.focus}` : v.focus;
       rig.flyTo(
         id,
         v.distance,

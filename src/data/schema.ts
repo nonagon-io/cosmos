@@ -145,6 +145,9 @@ const View = z.object({
   tilt: z.number().optional(),
   // a second thing to frame along with focus; the camera centres halfway between them
   also: id.optional(),
+  // on a pulsar with something in orbit, follow the pulsar or its first companion rather than the centre of
+  // mass they go round
+  on: z.enum(['pulsar', 'companion']).optional(),
   // a stop for whatever body the camera is on (focus is the fallback): filling the view, or with its moons
   // or framing whatever region the camera is on, under that region's own name
   relative: z.enum(['body', 'system', 'region']).optional(),

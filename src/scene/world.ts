@@ -613,6 +613,12 @@ export class World {
       if (a && b) {
         this.positions.set(`view:${v.id}`, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]);
       }
+      const p = v.on && a ? this.pulsars.find((q) => q.id === v.focus) : undefined;
+      if (p && v.on && a) {
+        const clocked = this.store.hole.shown && this.store.hole.id === p.id;
+        const o = p.offset(v.on, clocked ? this.store.hole.day : day);
+        this.positions.set(`view:${v.id}`, [a[0] + o.x, a[1] + o.y, a[2] + o.z]);
+      }
     }
   }
 
@@ -637,6 +643,10 @@ export class World {
     const sunLy = Math.hypot(...this.camPos) / AU_PER_LY;
     if (store.deep ? (store.cosmic ? sunLy < COSMIC_OUT : sunLy > COSMIC_IN) : store.cosmic) {
       store.setCosmic(!store.cosmic);
+    }
+    // ahead of the positions, so a view kept on a pulsar is where the pulsar is drawn
+    if (store.hole.playing) {
+      store.setHole({ day: store.hole.day + clockSpeeds(store.hole.kind)[store.hole.speedIndex] * dt });
     }
     const day = store.day;
     const time = MakeTime(day);
@@ -803,17 +813,9 @@ export class World {
           : { shown: false },
       );
     }
-    if (store.hole.playing) {
-      store.setHole({ day: store.hole.day + clockSpeeds(store.hole.kind)[store.hole.speedIndex] * dt });
-    }
     for (const p of this.pulsars) {
       const toCam = rel(p.group.position);
-      p.update(
-        clocked === p ? store.hole.day : day,
-        toCam,
-        this.rig.pxPerAu(Math.hypot(...toCam), this.height),
-        pr,
-      );
+      p.update(clocked === p ? store.hole.day : day, toCam, (d) => this.rig.pxPerAu(d, this.height), pr);
       if (onVoid) {
         p.group.visible = false;
       }

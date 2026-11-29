@@ -129,6 +129,7 @@ export function setupUI(store: Store, act: Actions) {
   const renderCamera = () => {
     const { focus, distance } = act.camera();
     const name =
+      store.onName(focus) ??
       store.bodyById.get(focus)?.name ??
       (focus.startsWith('region:') ? store.regionById.get(focus.slice(7))?.name : undefined) ??
       (focus.startsWith('view:')
@@ -172,7 +173,7 @@ export function setupUI(store: Store, act: Actions) {
     let bestD = 0.35;
     for (const [i, v] of wheel.views.entries()) {
       const d = Math.abs(Math.log10(distance / v.distance));
-      const at = v.also ? `view:${v.id}` : v.focus;
+      const at = v.also || v.on ? `view:${v.id}` : v.focus;
       if (d < bestD && (at === focus || `region:${at}` === focus || v.focus === 'sun')) {
         best = i;
         bestD = d;
@@ -202,7 +203,7 @@ export function setupUI(store: Store, act: Actions) {
   };
   const centreUseless = (focus = act.camera().focus) => {
     const id = centreTarget();
-    return !id || id === focus;
+    return !id || id === focus || id === store.regionFocus(focus);
   };
   // drawn already hidden when it would be, or it shows for a frame each time the card is redrawn
   const hideCentre = () => (centreUseless() ? ' hidden' : '');

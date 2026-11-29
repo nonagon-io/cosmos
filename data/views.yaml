@@ -266,15 +266,29 @@
   distance: 1.3
   ladder: psr-b1257-12
 # the double pulsar
-- id: double-star
+- id: double-a-star
   name: พัลซาร์ A
   focus: double-pulsar
+  on: pulsar
   distance: 0.0000003
   ladder: double-pulsar
-- id: double-field
+- id: double-b-star
+  name: พัลซาร์ B
+  focus: double-pulsar
+  on: companion
+  distance: 0.0000004
+  ladder: double-pulsar
+- id: double-a-field
   name: สนามแม่เหล็กและลำแสงของ A
   focus: double-pulsar
+  on: pulsar
   distance: 0.000008
+  ladder: double-pulsar
+- id: double-b-field
+  name: สนามแม่เหล็กและลำแสงของ B
+  focus: double-pulsar
+  on: companion
+  distance: 0.0026
   ladder: double-pulsar
 - id: double-orbit
   name: วงโคจรของคู่พัลซาร์
@@ -283,11 +297,13 @@
   ladder: double-pulsar
 # J0437-4715
 - id: j0437-star
+  on: pulsar
   name: ดาวนิวตรอน
   focus: psr-j0437-4715
   distance: 0.0000003
   ladder: psr-j0437-4715
 - id: j0437-field
+  on: pulsar
   name: สนามแม่เหล็กและลำแสง
   focus: psr-j0437-4715
   distance: 0.000002

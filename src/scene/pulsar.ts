@@ -131,7 +131,7 @@ export const PULSARS: Record<string, PulsarSpec> = {
     rings: [],
     jets: [],
     seed: 1992,
-    clockSpeed: 4,
+    clockSpeed: 6,
     companions: [
       {
         name: 'ดราวเกอร์ (A)',
@@ -187,7 +187,7 @@ export const PULSARS: Record<string, PulsarSpec> = {
     rings: [],
     jets: [],
     seed: 2003,
-    clockSpeed: 2,
+    clockSpeed: 4,
     companions: [
       {
         name: 'พัลซาร์ B',
@@ -216,8 +216,8 @@ export const PULSARS: Record<string, PulsarSpec> = {
     rings: [],
     jets: [],
     seed: 2001,
-    clockSpeed: 3,
-    bowShock: { pa: 124.8, inc: 67, p: 2770, e: 1.06 },
+    clockSpeed: 5,
+    bowShock: { pa: 124.8, inc: 113, p: 2770, e: 1.06 },
     companions: [
       {
         name: 'ดาวแคระขาว',
@@ -878,9 +878,14 @@ export class Pulsar {
   }
 
   /** Turns the star and moves what orbits it to `day`, and fades its parts by how big they are on screen. */
-  update(day: number, toCam: Vec, pxPerAu: number, pr: number) {
-    const camDist = Math.hypot(...toCam);
-    // the pulsar swings opposite each companion by that companion's share of their mass
+  /** Where the pulsar, or its first companion, is from the centre of mass on `day`. */
+  offset(on: 'pulsar' | 'companion', day: number): Vector3 {
+    const { at, rel } = this.placed(day);
+    return on === 'companion' && rel.length ? at.add(rel[0]) : at;
+  }
+
+  // the pulsar swings opposite each companion by that companion's share of their mass
+  private placed(day: number) {
     const at = new Vector3();
     const rel: Vector3[] = [];
     for (const o of this.orbiters) {
@@ -888,9 +893,19 @@ export class Pulsar {
       rel.push(r);
       at.addScaledVector(r, -o.c.share);
     }
+    return { at, rel };
+  }
+
+  /** `pxAt` gives pixels per AU at a distance from the camera: the stars can be far off the centre of mass. */
+  update(day: number, toCam: Vec, pxAt: (d: number) => number, pr: number) {
+    const camDist = Math.hypot(...toCam);
+    const pxPerAu = pxAt(camDist);
+    const { at, rel } = this.placed(day);
     this.star.root.position.copy(at);
-    const flash = this.star.update(day, toCam, pxPerAu, pr);
-    const starPx = 2 * RADIUS * pxPerAu * pr;
+    const toStar: Vec = [toCam[0] - at.x, toCam[1] - at.y, toCam[2] - at.z];
+    const starPxPerAu = pxAt(Math.hypot(...toStar));
+    const flash = this.star.update(day, toStar, starPxPerAu, pr);
+    const starPx = 2 * RADIUS * starPxPerAu * pr;
     this.windMat.uniforms.scale.value = pxPerAu * camDist * pr;
     if (this.shockMat) {
       this.shockMat.uniforms.scale.value = pxPerAu * camDist * pr;
@@ -906,7 +921,6 @@ export class Pulsar {
       this.drawOrbit(o, day);
       const orbitPx = 2 * o.c.a * pxPerAu * pr;
       widest = Math.max(widest, orbitPx);
-      const px = 2 * (o.c.spin ? RADIUS : o.c.radiusKm / AU_KM) * pxPerAu * pr;
       const m = o.mark.material as PointsMaterial;
       // seen from far off, the planets crowd onto the pulsar; they show once their orbits open out
       const open = MathUtils.smoothstep(orbitPx, 8, 30);
@@ -915,7 +929,9 @@ export class Pulsar {
         toCam[1] - o.body.position.y,
         toCam[2] - o.body.position.z,
       ];
-      const f = o.star ? o.star.update(day, toBody, pxPerAu, pr) : 0;
+      const bodyPxPerAu = pxAt(Math.hypot(...toBody));
+      const px = 2 * (o.c.spin ? RADIUS : o.c.radiusKm / AU_KM) * bodyPxPerAu * pr;
+      const f = o.star ? o.star.update(day, toBody, bodyPxPerAu, pr) : 0;
       m.opacity = open * (0.7 + 0.3 * f) * (1 - MathUtils.smoothstep(px, 2, 6));
       m.size = 6 + 6 * f;
     }

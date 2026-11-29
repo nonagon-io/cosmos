@@ -53,7 +53,16 @@ export const HOLE_SPEEDS = [1 / 86400, 1 / 1440, 1 / 24, 1, 365.25, 3652.5] as c
 export const PULSAR_SPEEDS = [1 / 86400000, 1 / 8640000, 1 / 864000, 1 / 86400] as const;
 // and one with something in orbit, round in hours to months: a thousandth of real time to see it spin, real
 // time, then a minute, an hour, a day and a week a second
-export const BINARY_SPEEDS = [1 / 86400000, 1 / 86400, 1 / 1440, 1 / 24, 1, 7] as const;
+export const BINARY_SPEEDS = [
+  1 / 86400000,
+  1 / 8640000,
+  1 / 864000,
+  1 / 86400,
+  1 / 1440,
+  1 / 24,
+  1,
+  7,
+] as const;
 export const clockSpeeds = (kind: HoleClock['kind']): readonly number[] =>
   kind === 'pulsar' ? PULSAR_SPEEDS : kind === 'binary' ? BINARY_SPEEDS : HOLE_SPEEDS;
 
@@ -156,6 +165,22 @@ export class Store {
     quaia: true,
   };
   private readonly handlers: { [K in keyof Events]?: Handler<Events[K]>[] } = {};
+
+  /** A view kept on a pulsar or its companion stands for the pulsar's region; anything else for itself. */
+  regionFocus(focus: string): string {
+    const v = focus.startsWith('view:') ? this.data.views.find((x) => `view:${x.id}` === focus) : undefined;
+    return v?.on ? `region:${v.focus}` : focus;
+  }
+
+  /** What a view kept on a pulsar or its companion is called: the name of the closest view on it. */
+  onName(focus: string): string | undefined {
+    const v = focus.startsWith('view:') ? this.data.views.find((x) => `view:${x.id}` === focus) : undefined;
+    if (!v?.on) {
+      return undefined;
+    }
+    const same = this.data.views.filter((x) => x.focus === v.focus && x.on === v.on);
+    return same.reduce((a, b) => (b.distance < a.distance ? b : a)).name;
+  }
 
   constructor(readonly data: Dataset) {
     for (const b of data.bodies) {
