@@ -32,13 +32,38 @@ const RADIUS = 10 / AU_KM;
 // half-width of each beam, in degrees
 const BEAM = 10;
 
+/** Something in orbit round a pulsar, with its orbit as timing gives it. */
+export interface Companion {
+  name: string;
+  en: string;
+  /** Days an orbit, its semi-major axis in AU (the companion's from the pulsar), and eccentricity. */
+  period: number;
+  a: number;
+  e: number;
+  /** The pulsar's argument of periastron in degrees (the companion's is opposite), how fast it moves on in
+   * degrees a year, and a time of periastron as MJD. */
+  omega: number;
+  omegaDot?: number;
+  t0: number;
+  /** The orbit's tilt to the sky and the position angle of its ascending node, in degrees. */
+  i: number;
+  node: number;
+  /** The companion's share of the pair's mass, which sets how far the pulsar swings the other way. */
+  share: number;
+  radiusKm: number;
+  color: string;
+  /** A pulsar itself: seconds a turn, its spin axis's tilt off the orbit's and its magnetic tilt, degrees. */
+  spin?: { period: number; misalign: number; magneticTilt: number };
+}
+
 export interface PulsarSpec {
   /** Seconds a turn. */
   period: number;
   /** The spin axis on the sky, from the rings and jets of its wind: position angle and tilt off our line of
-   * sight, in degrees. */
-  spinPa: number;
-  spinInclination: number;
+   * sight, in degrees. Left out, it is the axis of the first companion's orbit, the way a pulsar spun up by a
+   * companion turns. */
+  spinPa?: number;
+  spinInclination?: number;
   /** Degrees between the magnetic axis and the spin axis. */
   magneticTilt: number;
   /** The wind's rings round the spin axis: radius in light years, spread and thickness as fractions of it, how
@@ -47,6 +72,12 @@ export interface PulsarSpec {
   /** Its jets along the spin axis, +1 toward us: from and to in light years, and how bright. */
   jets: [sign: number, from: number, to: number, alpha: number][];
   seed: number;
+  companions?: Companion[];
+  /** A bow shock ahead of it: its axis's position angle and tilt off our line of sight in degrees, and the
+   * shape r = p / (1 + e cos θ), p in AU. */
+  bowShock?: { pa: number; inc: number; p: number; e: number };
+  /** Which of the clock's speeds it starts at. */
+  clockSpeed?: number;
 }
 
 export const PULSARS: Record<string, PulsarSpec> = {
@@ -89,6 +120,122 @@ export const PULSARS: Record<string, PulsarSpec> = {
     ],
     seed: 1968,
   },
+  // The planets from Konacki & Wolszczan 2003, with the inclinations that put them near one plane (53 and 47
+  // degrees; 127 and 133 fit as well); A's is assumed to match. Which way the orbits turn on the sky is not
+  // known, only that C's node is about 3 degrees from B's. Their sizes are guesses from their masses. The
+  // pulsar's spin, set by the companion that once spun it up, is put along the orbits' axis; its magnetic tilt
+  // is not known.
+  'psr-b1257-12': {
+    period: 0.00621853194840048,
+    magneticTilt: 45,
+    rings: [],
+    jets: [],
+    seed: 1992,
+    clockSpeed: 4,
+    companions: [
+      {
+        name: 'ดราวเกอร์ (A)',
+        en: 'Draugr (A)',
+        period: 25.262,
+        a: 0.19,
+        e: 0,
+        omega: 0,
+        t0: 49765.1,
+        i: 50,
+        node: 0,
+        share: 0,
+        radiusKm: 1800,
+        color: '#b9ab98',
+      },
+      {
+        name: 'โพลเทอร์ไกสต์ (B)',
+        en: 'Poltergeist (B)',
+        period: 66.5419,
+        a: 0.36,
+        e: 0.0186,
+        omega: 250.4,
+        t0: 49768.1,
+        i: 53,
+        node: 0,
+        share: 0,
+        radiusKm: 9400,
+        color: '#c7b49a',
+      },
+      {
+        name: 'โฟเบเตอร์ (C)',
+        en: 'Phobetor (C)',
+        period: 98.2114,
+        a: 0.46,
+        e: 0.0252,
+        omega: 108.3,
+        t0: 49766.5,
+        i: 47,
+        node: 3,
+        share: 0,
+        radiusKm: 9200,
+        color: '#a99c8c',
+      },
+    ],
+  },
+  // Kramer et al. 2021: the orbit, its periastron moving on 16.9 degrees a year, and the masses. Seen nearly
+  // edge on, i = 89.35 (or 90.65); which way the orbit lies on the sky is not known. A's spin is within 3
+  // degrees of the orbit's axis and its magnetic axis near 90 degrees off it (Ferdman et al. 2013); B's spin is
+  // 40.6 degrees off the orbit's axis and its magnetic axis 61.2 off its spin (Lower et al. 2024)
+  'double-pulsar': {
+    period: 0.02269937899,
+    magneticTilt: 90,
+    rings: [],
+    jets: [],
+    seed: 2003,
+    clockSpeed: 2,
+    companions: [
+      {
+        name: 'พัลซาร์ B',
+        en: 'Pulsar B',
+        period: 0.1022515592973,
+        a: 0.0058739,
+        e: 0.087777023,
+        omega: 204.753686,
+        omegaDot: 16.899323,
+        t0: 55700.23301754,
+        i: 89.35,
+        node: 0,
+        share: 0.48274,
+        radiusKm: 10,
+        color: '#dfe8ff',
+        spin: { period: 2.77346077007, misalign: 40.6, magneticTilt: 61.2 },
+      },
+    ],
+  },
+  // Reardon et al. 2024: the white dwarf's orbit, the one pulsar orbit known whole in 3D, with its tilt and
+  // node, and the masses, 1.418 and 0.221 suns. The magnetic tilt is not known. The bow shock in hydrogen's red
+  // light after Reardon et al. 2025, its apex some 1,400 AU ahead, the way the pulsar moves
+  'psr-j0437-4715': {
+    period: 0.005757451941593,
+    magneticTilt: 40,
+    rings: [],
+    jets: [],
+    seed: 2001,
+    clockSpeed: 3,
+    bowShock: { pa: 124.8, inc: 67, p: 2770, e: 1.06 },
+    companions: [
+      {
+        name: 'ดาวแคระขาว',
+        en: 'White dwarf',
+        period: 5.74104635,
+        a: 0.074072,
+        e: 0.0000191805,
+        omega: 1.359,
+        omegaDot: 0.0155,
+        t0: 54530.1722,
+        i: 137.506,
+        node: 208.3,
+        share: 0.13484,
+        radiusKm: 14000,
+        color: '#eef2ff',
+      },
+    ],
+  },
 };
 
 // the star: a little brighter at its magnetic poles, which the particles raining back down heat
@@ -123,6 +270,20 @@ void main() {
 }
 `;
 
+// a planet or white dwarf: plain shading in its colour
+const bodyFrag = /* glsl */ `
+${LOGDEPTH_FRAG_PARS}
+uniform vec3 color;
+varying vec3 vN;
+varying vec3 vView;
+void main() {
+  ${LOGDEPTH_FRAG}
+  float facing = max(dot(normalize(vN), normalize(vView)), 0.0);
+  gl_FragColor = vec4(color * (0.35 + 0.65 * facing), 1.0);
+  #include <colorspace_fragment>
+}
+`;
+
 // the wind nebula's ring, torus and jets: points held at a size on screen, faint blue-white
 const windVert = /* glsl */ `
 ${LOGDEPTH_VERT_PARS}
@@ -142,12 +303,13 @@ void main() {
 `;
 const windFrag = /* glsl */ `
 ${LOGDEPTH_FRAG_PARS}
+uniform vec3 tint;
 varying float vAlpha;
 void main() {
   ${LOGDEPTH_FRAG}
   float d = length(gl_PointCoord - 0.5) * 2.0;
   float a = vAlpha * (1.0 - smoothstep(0.1, 1.0, d));
-  gl_FragColor = vec4(vec3(0.72, 0.8, 1.0) * a, 1.0);
+  gl_FragColor = vec4(tint * a, 1.0);
   #include <colorspace_fragment>
 }
 `;
@@ -183,60 +345,63 @@ void main() {
 
 const v3 = new Vector3();
 const q = new Quaternion();
+const J2000_MJD = 51544.5;
+
+/** Where a companion is from its pulsar at `day` (days since J2000), in the sky frame: north, east, away. */
+function orbitAt(c: Companion, day: number, nu?: number): [number, number, number] {
+  const t = day + J2000_MJD - c.t0;
+  // the pulsar's periastron as timing gives it; the companion's is on the far side
+  const w = (c.omega + 180 + ((c.omegaDot ?? 0) * t) / 365.25) * MathUtils.DEG2RAD;
+  let v = nu;
+  if (v === undefined) {
+    const m = 2 * Math.PI * (t / c.period - Math.floor(t / c.period));
+    let e = m;
+    for (let k = 0; k < 8; k++) {
+      e -= (e - c.e * Math.sin(e) - m) / (1 - c.e * Math.cos(e));
+    }
+    v = 2 * Math.atan2(Math.sqrt(1 + c.e) * Math.sin(e / 2), Math.sqrt(1 - c.e) * Math.cos(e / 2));
+  }
+  const r = (c.a * (1 - c.e * c.e)) / (1 + c.e * Math.cos(v));
+  const u = w + v;
+  const node = c.node * MathUtils.DEG2RAD;
+  const inc = c.i * MathUtils.DEG2RAD;
+  // the ascending node is where the companion moves away from us
+  return [
+    r * (Math.cos(node) * Math.cos(u) - Math.sin(node) * Math.sin(u) * Math.cos(inc)),
+    r * (Math.sin(node) * Math.cos(u) + Math.cos(node) * Math.sin(u) * Math.cos(inc)),
+    r * Math.sin(u) * Math.sin(inc),
+  ];
+}
 
 /**
- * A pulsar up close, as a model: the neutron star, its magnetic field turning with it out to the light
- * cylinder, the beams from its magnetic poles sweeping round like a lighthouse's, and further out the rings and
- * jets of the wind it blows, as Chandra sees them.
+ * A neutron star with its magnetic field turning with it out to the light cylinder, and the beams from its
+ * magnetic poles sweeping round like a lighthouse's.
  */
-export class Pulsar {
-  readonly id: string;
-  readonly group = new Group();
-  readonly clockReach = 0.01;
-  // a hundredth of real time, so it turns about once every three seconds
-  readonly clockSpeed = 1;
+class NeutronStar {
+  /** Placed at the star. */
+  readonly root = new Group();
+  // everything up to the light cylinder: drawn only close in, where it is anything but a point
+  private readonly near = new Group();
   // turns with the star, about the spin axis
   private readonly rotor = new Group();
-  private readonly spin: Vector3;
-  private readonly pole: Vector3;
+  readonly pole: Vector3;
+  // where the field, turning with the star, would have to move at the speed of light: c P / 2π
+  readonly cyl: number;
   private readonly fieldMat: LineBasicMaterial;
   private readonly cylMat: LineDashedMaterial;
   private readonly beamMat: ShaderMaterial;
-  private readonly windMat: ShaderMaterial;
-  private readonly mark: Points;
-  private readonly near: Group;
-  private readonly spec: PulsarSpec;
-  // where the field, turning with the star, would have to move at the speed of light: c P / 2π
-  private readonly cyl: number;
-  // the wind's reach, past which the whole of it is too small to show
-  private readonly reach: number;
 
-  constructor(id: string, parent: Group, pos: Vec, ra: number, dec: number) {
-    this.id = id;
-    this.spec = PULSARS[id];
-    this.cyl = (299792.458 * this.spec.period) / (2 * Math.PI) / AU_KM;
-    this.reach = 2 * Math.max(...this.spec.rings.map((r) => r[0]), ...this.spec.jets.map((j) => j[2]));
-    this.group.position.set(...pos);
-    parent.add(this.group);
-    const [north, east, away] = skyAxes(ra, dec);
-    const pa = this.spec.spinPa * MathUtils.DEG2RAD;
-    const inc = this.spec.spinInclination * MathUtils.DEG2RAD;
-    const s = [0, 1, 2].map(
-      (c) => -Math.cos(inc) * away[c] + Math.sin(inc) * (Math.cos(pa) * north[c] + Math.sin(pa) * east[c]),
-    );
-    this.spin = new Vector3(...s).normalize();
+  constructor(
+    readonly period: number,
+    readonly spin: Vector3,
+    magneticTilt: number,
+  ) {
+    this.cyl = (299792.458 * period) / (2 * Math.PI) / AU_KM;
     // the magnetic axis at the start of a turn: tipped from the spin axis toward something perpendicular to it
-    const side = new Vector3().crossVectors(this.spin, new Vector3(0, 0, 1)).normalize();
-    const tilt = this.spec.magneticTilt * MathUtils.DEG2RAD;
-    this.pole = this.spin
-      .clone()
-      .multiplyScalar(Math.cos(tilt))
-      .addScaledVector(side, Math.sin(tilt))
-      .normalize();
-
-    // everything up to the light cylinder: drawn only close in, where it is anything but a point
-    this.near = new Group();
-    this.group.add(this.near);
+    const side = new Vector3().crossVectors(spin, new Vector3(0, 0, 1)).normalize();
+    const tilt = magneticTilt * MathUtils.DEG2RAD;
+    this.pole = spin.clone().multiplyScalar(Math.cos(tilt)).addScaledVector(side, Math.sin(tilt)).normalize();
+    this.root.add(this.near);
     this.near.add(this.rotor);
 
     const star = new Mesh(
@@ -268,7 +433,7 @@ export class Pulsar {
       dashSize: this.cyl * 0.08,
       gapSize: this.cyl * 0.07,
     });
-    const u = new Vector3().crossVectors(this.spin, side).normalize();
+    const u = new Vector3().crossVectors(spin, side).normalize();
     for (const h of [-0.6, 0, 0.6]) {
       const pts: number[] = [];
       for (let k = 0; k < 128; k++) {
@@ -276,7 +441,7 @@ export class Pulsar {
         v3.copy(side)
           .multiplyScalar(Math.cos(a) * this.cyl)
           .addScaledVector(u, Math.sin(a) * this.cyl)
-          .addScaledVector(this.spin, h * this.cyl);
+          .addScaledVector(spin, h * this.cyl);
         pts.push(v3.x, v3.y, v3.z);
       }
       const g = new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array(pts), 3));
@@ -286,15 +451,6 @@ export class Pulsar {
       this.near.add(loop);
     }
 
-    this.windMat = new ShaderMaterial({
-      vertexShader: windVert,
-      fragmentShader: windFrag,
-      uniforms: { scale: { value: 1 } },
-      transparent: true,
-      depthWrite: false,
-      blending: AdditiveBlending,
-    });
-    this.group.add(this.makeWind(side, u));
     this.beamMat = new ShaderMaterial({
       vertexShader: beamVert,
       fragmentShader: beamFrag,
@@ -305,22 +461,6 @@ export class Pulsar {
       blending: AdditiveBlending,
     });
     this.rotor.add(this.makeBeams());
-
-    // a point of light while the star is too small to see, flashing as a beam sweeps past the camera
-    this.mark = new Points(
-      new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array(3), 3)),
-      new PointsMaterial({
-        color: new Color('#dfe8ff'),
-        map: dot(),
-        size: 7,
-        sizeAttenuation: false,
-        transparent: true,
-        depthWrite: false,
-        blending: AdditiveBlending,
-      }),
-    );
-    this.mark.frustumCulled = false;
-    this.group.add(this.mark);
   }
 
   /**
@@ -391,12 +531,206 @@ export class Pulsar {
     return out;
   }
 
+  /** Turns the star to `day` and fades its parts by size on screen; returns how squarely a beam faces `toCam`. */
+  update(day: number, toCam: Vec, pxPerAu: number, pr: number) {
+    // in doubles: some 2.5e10 turns since 2000 still leave the fraction good to a millionth of one
+    const turns = (day * 86400) / this.period;
+    const phase = (turns - Math.floor(turns)) * Math.PI * 2;
+    this.rotor.quaternion.setFromAxisAngle(this.spin, phase);
+    const cylPx = 2 * this.cyl * pxPerAu * pr;
+    this.near.visible = cylPx > 2;
+    const fade = MathUtils.smoothstep(cylPx, 20, 120);
+    this.fieldMat.opacity = 0.18 * fade;
+    this.cylMat.opacity = 0.15 * fade;
+    this.beamMat.uniforms.opacity.value = 0.15 * fade;
+    q.setFromAxisAngle(this.spin, phase);
+    const m = v3.copy(this.pole).applyQuaternion(q);
+    const camDist = Math.max(Math.hypot(...toCam), 1e-30);
+    const look = Math.abs(m.x * toCam[0] + m.y * toCam[1] + m.z * toCam[2]) / camDist;
+    return MathUtils.smoothstep(look, Math.cos((BEAM * Math.PI) / 180), Math.cos(0.02));
+  }
+}
+
+/** A point of light, held at a size on screen. */
+function marker(color: string) {
+  const m = new Points(
+    new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array(3), 3)),
+    new PointsMaterial({
+      color: new Color(color),
+      map: dot(),
+      size: 7,
+      sizeAttenuation: false,
+      transparent: true,
+      depthWrite: false,
+      blending: AdditiveBlending,
+    }),
+  );
+  m.frustumCulled = false;
+  return m;
+}
+
+interface Orbiter {
+  c: Companion;
+  body: Group;
+  mark: Points;
+  star: NeutronStar | null;
+  line: LineLoop;
+  // the pulsar's own swing the other way, for a companion heavy enough to move it visibly
+  reflex: LineLoop | null;
+  builtOmega: number;
+}
+
+/**
+ * A pulsar up close, as a model: the neutron star, its field and beams, and further out the rings and jets of
+ * the wind it blows as Chandra sees them, or what orbits it.
+ */
+export class Pulsar {
+  readonly id: string;
+  readonly group = new Group();
+  readonly clockReach: number;
+  readonly clockSpeed: number;
+  readonly clockKind: 'pulsar' | 'binary';
+  private readonly star: NeutronStar;
+  private readonly windMat: ShaderMaterial;
+  private shockMat: ShaderMaterial | null = null;
+  private readonly mark: Points;
+  private readonly spec: PulsarSpec;
+  private readonly axes: [Vec, Vec, Vec];
+  private readonly orbiters: Orbiter[] = [];
+  private readonly lineMat = new LineBasicMaterial({
+    color: '#9fb4ff',
+    transparent: true,
+    opacity: 0.3,
+    depthWrite: false,
+  });
+  // in light years: past this the whole of it is too small to show
+  private readonly reach: number;
+  private visibleLabels = false;
+
+  constructor(id: string, parent: Group, pos: Vec, ra: number, dec: number) {
+    this.id = id;
+    this.spec = PULSARS[id];
+    const comps = this.spec.companions ?? [];
+    this.group.position.set(...pos);
+    parent.add(this.group);
+    this.axes = skyAxes(ra, dec);
+    const span = Math.max(0, ...comps.map((c) => c.a * (1 + c.e)));
+    this.clockKind = comps.length ? 'binary' : 'pulsar';
+    this.clockReach = Math.max(0.01, span * 6);
+    this.clockSpeed = this.spec.clockSpeed ?? 1;
+    this.reach =
+      2 *
+      Math.max(
+        ...this.spec.rings.map((r) => r[0]),
+        ...this.spec.jets.map((j) => j[2]),
+        (span * 1.5) / AU_PER_LY,
+        this.spec.bowShock ? (this.spec.bowShock.p * 3) / AU_PER_LY : 0,
+      );
+
+    const spin = this.spinAxis();
+    this.star = new NeutronStar(this.spec.period, spin, this.spec.magneticTilt);
+    this.group.add(this.star.root);
+
+    this.windMat = new ShaderMaterial({
+      vertexShader: windVert,
+      fragmentShader: windFrag,
+      uniforms: { scale: { value: 1 }, tint: { value: new Color(0.72, 0.8, 1.0) } },
+      transparent: true,
+      depthWrite: false,
+      blending: AdditiveBlending,
+    });
+    if (this.spec.bowShock) {
+      this.shockMat = this.windMat.clone();
+      // hydrogen glowing red where the shock heats it
+      this.shockMat.uniforms.tint.value = new Color(1.0, 0.35, 0.4);
+      this.group.add(this.makeShock(this.spec.bowShock, this.shockMat));
+    }
+    if (this.spec.rings.length || this.spec.jets.length) {
+      const side = new Vector3().crossVectors(spin, new Vector3(0, 0, 1)).normalize();
+      this.group.add(this.makeWind(spin, side, new Vector3().crossVectors(spin, side).normalize()));
+    }
+
+    // a point of light while the star is too small to see, flashing as a beam sweeps past the camera
+    this.mark = marker('#dfe8ff');
+    this.star.root.add(this.mark);
+
+    for (const c of comps) {
+      const body = new Group();
+      this.group.add(body);
+      const mark = marker(c.color);
+      body.add(mark);
+      let star: NeutronStar | null = null;
+      if (c.spin) {
+        // tipped off the orbit's axis by its misalignment
+        const n = this.orbitNormal(c);
+        const t = new Vector3().crossVectors(n, new Vector3(0, 0, 1)).normalize();
+        const a = c.spin.misalign * MathUtils.DEG2RAD;
+        const s = n.clone().multiplyScalar(Math.cos(a)).addScaledVector(t, Math.sin(a)).normalize();
+        star = new NeutronStar(c.spin.period, s, c.spin.magneticTilt);
+        body.add(star.root);
+      } else {
+        body.add(
+          new Mesh(
+            new SphereGeometry(c.radiusKm / AU_KM, 32, 16),
+            new ShaderMaterial({
+              vertexShader: starVert,
+              fragmentShader: bodyFrag,
+              uniforms: { color: { value: new Color(c.color) } },
+            }),
+          ),
+        );
+      }
+      const line = new LineLoop(new BufferGeometry(), this.lineMat);
+      line.frustumCulled = false;
+      this.group.add(line);
+      let reflex: LineLoop | null = null;
+      if (c.share > 0.05) {
+        reflex = new LineLoop(new BufferGeometry(), this.lineMat);
+        reflex.frustumCulled = false;
+        this.group.add(reflex);
+      }
+      const o: Orbiter = { c, body, mark, star, line, reflex, builtOmega: Number.NaN };
+      this.orbiters.push(o);
+    }
+  }
+
+  /** Sky-frame north, east, away into ecliptic. */
+  private toEcl(n: number, e: number, a: number) {
+    const [N, E, A] = this.axes;
+    return new Vector3(
+      n * N[0] + e * E[0] + a * A[0],
+      n * N[1] + e * E[1] + a * A[1],
+      n * N[2] + e * E[2] + a * A[2],
+    );
+  }
+
+  /** The way an orbit's angular momentum points. */
+  private orbitNormal(c: Companion) {
+    const p = this.toEcl(...orbitAt(c, 0, 0));
+    const r = this.toEcl(...orbitAt(c, 0, Math.PI / 2));
+    return p.cross(r).normalize();
+  }
+
+  /** Measured from its wind, or, spun up by what orbits it, along that orbit's axis. */
+  private spinAxis() {
+    const s = this.spec;
+    if (s.spinPa === undefined || s.spinInclination === undefined) {
+      return this.orbitNormal((s.companions ?? [])[0]);
+    }
+    const pa = s.spinPa * MathUtils.DEG2RAD;
+    const inc = s.spinInclination * MathUtils.DEG2RAD;
+    const [north, east, away] = this.axes;
+    const v = [0, 1, 2].map(
+      (c) => -Math.cos(inc) * away[c] + Math.sin(inc) * (Math.cos(pa) * north[c] + Math.sin(pa) * east[c]),
+    );
+    return new Vector3(...v).normalize();
+  }
+
   /**
-   * What the wind from the pulsar makes, as Chandra shows it (Weisskopf et al. 2000): an inner ring about half
-   * a light year out where the wind is shocked, a wider torus beyond it in the star's equator, and jets along
-   * the spin axis, the one toward us brighter.
+   * What the wind from the pulsar makes, as Chandra shows it: rings round its equator where the wind is
+   * shocked, and jets along the spin axis, the one toward us brighter.
    */
-  private makeWind(side: Vector3, u: Vector3) {
+  private makeWind(spin: Vector3, side: Vector3, u: Vector3) {
     const rand = rng(this.spec.seed);
     const pos: number[] = [];
     const size: number[] = [];
@@ -414,7 +748,7 @@ export class Pulsar {
         v3.copy(side)
           .multiplyScalar(Math.cos(f) * rr)
           .addScaledVector(u, Math.sin(f) * rr)
-          .addScaledVector(this.spin, along + thick * r * gauss());
+          .addScaledVector(spin, along + thick * r * gauss());
         add(v3, r * 0.05, a * (0.6 + 0.4 * rand()));
       }
     };
@@ -427,7 +761,7 @@ export class Pulsar {
       // ending in blobs a thousand AU wide that swamp the view on the way in
       for (let i = 0; i < 1500; i++) {
         const t = (from + rand() ** 0.7 * (len - from)) * AU_PER_LY;
-        v3.copy(this.spin)
+        v3.copy(spin)
           .multiplyScalar(sign * t)
           .addScaledVector(side, 0.04 * t * gauss())
           .addScaledVector(u, 0.04 * t * gauss());
@@ -443,29 +777,149 @@ export class Pulsar {
     return pts;
   }
 
-  /** Turns the star to `day` and fades its parts by how big they are on screen. */
+  /**
+   * The shell the pulsar's wind pushes up ahead of it as it ploughs through the gas between the stars: a
+   * hyperboloid r = p / (1 + e cos θ) round the axis it points along.
+   */
+  private makeShock(s: NonNullable<PulsarSpec['bowShock']>, mat: ShaderMaterial) {
+    const [north, east, away] = this.axes;
+    const pa = s.pa * MathUtils.DEG2RAD;
+    const inc = s.inc * MathUtils.DEG2RAD;
+    const d = new Vector3(
+      ...[0, 1, 2].map(
+        (c) => -Math.cos(inc) * away[c] + Math.sin(inc) * (Math.cos(pa) * north[c] + Math.sin(pa) * east[c]),
+      ),
+    ).normalize();
+    const s1 = new Vector3().crossVectors(d, new Vector3(0, 0, 1)).normalize();
+    const s2 = new Vector3().crossVectors(d, s1);
+    const rand = rng(this.spec.seed + 1);
+    const pos: number[] = [];
+    const size: number[] = [];
+    const alpha: number[] = [];
+    // out to where the arms have swept back about as far behind the pulsar as the apex is ahead
+    const far = Math.acos(-0.75 / s.e);
+    for (let i = 0; i < 9000; i++) {
+      const th = far * Math.sqrt(rand());
+      const phi = rand() * Math.PI * 2;
+      const r = (s.p / (1 + s.e * Math.cos(th))) * (1 + 0.02 * (rand() - 0.5));
+      v3.copy(d)
+        .multiplyScalar(r * Math.cos(th))
+        .addScaledVector(s1, r * Math.sin(th) * Math.cos(phi))
+        .addScaledVector(s2, r * Math.sin(th) * Math.sin(phi));
+      pos.push(v3.x, v3.y, v3.z);
+      size.push(r * 0.04);
+      // brightest at the apex, fading down the arms
+      alpha.push(0.02 * (1 - th / far) ** 1.5);
+    }
+    const g = new BufferGeometry();
+    g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
+    g.setAttribute('aSize', new BufferAttribute(new Float32Array(size), 1));
+    g.setAttribute('aAlpha', new BufferAttribute(new Float32Array(alpha), 1));
+    const pts = new Points(g, mat);
+    pts.frustumCulled = false;
+    return pts;
+  }
+
+  /** The orbit lines, redrawn as periastron moves on. */
+  private drawOrbit(o: Orbiter, day: number) {
+    const t = day + J2000_MJD - o.c.t0;
+    const omega = o.c.omega + ((o.c.omegaDot ?? 0) * t) / 365.25;
+    if (Math.abs(omega - o.builtOmega) < 0.05) {
+      return;
+    }
+    o.builtOmega = omega;
+    const fixed = { ...o.c, omega, omegaDot: 0, t0: day + J2000_MJD };
+    const own: number[] = [];
+    const swing: number[] = [];
+    for (let k = 0; k < 256; k++) {
+      const p = this.toEcl(...orbitAt(fixed, 0, (k / 256) * Math.PI * 2));
+      own.push(p.x * (1 - o.c.share), p.y * (1 - o.c.share), p.z * (1 - o.c.share));
+      swing.push(-p.x * o.c.share, -p.y * o.c.share, -p.z * o.c.share);
+    }
+    o.line.geometry.setAttribute('position', new BufferAttribute(new Float32Array(own), 3));
+    o.reflex?.geometry.setAttribute('position', new BufferAttribute(new Float32Array(swing), 3));
+  }
+
+  /**
+   * Seen from Earth an orbit near edge on is only a line; looked at from 40 degrees off our line of sight,
+   * toward its axis, it opens out.
+   */
+  look(): Vec | undefined {
+    const c = (this.spec.companions ?? [])[0];
+    if (!c || Math.abs(Math.cos(c.i * MathUtils.DEG2RAD)) > 0.5) {
+      return undefined;
+    }
+    const n = this.orbitNormal(c);
+    const away = new Vector3(...this.axes[2]);
+    // the side of the axis toward us
+    if (n.dot(away) > 0) {
+      n.negate();
+    }
+    const a = 40 * MathUtils.DEG2RAD;
+    const d = away.multiplyScalar(Math.cos(a)).addScaledVector(n, -Math.sin(a)).normalize();
+    return [d.x, d.y, d.z];
+  }
+
+  /** Names for what orbits it, in world coordinates, while they show. */
+  labels(lang: 'th' | 'en'): { id: string; text: string; pos: Vec; color: string }[] {
+    if (!this.visibleLabels) {
+      return [];
+    }
+    return this.orbiters.map((o, i) => {
+      const p = o.body.position;
+      const g = this.group.position;
+      return {
+        id: `${this.id}:${i}`,
+        text: lang === 'en' ? o.c.en : o.c.name,
+        pos: [g.x + p.x, g.y + p.y, g.z + p.z] as Vec,
+        color: o.c.color,
+      };
+    });
+  }
+
+  /** Turns the star and moves what orbits it to `day`, and fades its parts by how big they are on screen. */
   update(day: number, toCam: Vec, pxPerAu: number, pr: number) {
     const camDist = Math.hypot(...toCam);
-    // in doubles: some 2.5e10 turns since 2000 still leave the fraction good to a millionth of one
-    const turns = (day * 86400) / this.spec.period;
-    const phase = (turns - Math.floor(turns)) * Math.PI * 2;
-    this.rotor.quaternion.setFromAxisAngle(this.spin, phase);
+    // the pulsar swings opposite each companion by that companion's share of their mass
+    const at = new Vector3();
+    const rel: Vector3[] = [];
+    for (const o of this.orbiters) {
+      const r = this.toEcl(...orbitAt(o.c, day));
+      rel.push(r);
+      at.addScaledVector(r, -o.c.share);
+    }
+    this.star.root.position.copy(at);
+    const flash = this.star.update(day, toCam, pxPerAu, pr);
     const starPx = 2 * RADIUS * pxPerAu * pr;
-    const cylPx = 2 * this.cyl * pxPerAu * pr;
-    this.near.visible = cylPx > 2;
-    this.fieldMat.opacity = 0.18 * MathUtils.smoothstep(cylPx, 20, 120);
-    this.cylMat.opacity = 0.15 * MathUtils.smoothstep(cylPx, 20, 120);
-    this.beamMat.uniforms.opacity.value = 0.15 * MathUtils.smoothstep(cylPx, 20, 120);
     this.windMat.uniforms.scale.value = pxPerAu * camDist * pr;
-    // the whole wind nebula under a few pixels: the nebula round it, if any, is all there is to see
+    if (this.shockMat) {
+      this.shockMat.uniforms.scale.value = pxPerAu * camDist * pr;
+    }
+    // the whole of it under a few pixels: the nebula round it, if any, is all there is to see
     this.group.visible = this.reach * AU_PER_LY * pxPerAu * pr > 4;
-    // a beam pointing at the camera flashes the point
-    q.setFromAxisAngle(this.spin, phase);
-    const m = v3.copy(this.pole).applyQuaternion(q);
-    const look = Math.abs(m.x * toCam[0] + m.y * toCam[1] + m.z * toCam[2]) / Math.max(camDist, 1e-30);
-    const flash = MathUtils.smoothstep(look, Math.cos((BEAM * Math.PI) / 180), Math.cos(0.02));
     const mat = this.mark.material as PointsMaterial;
     mat.opacity = (0.35 + 0.65 * flash) * (1 - MathUtils.smoothstep(starPx, 2, 6));
     mat.size = 7 + 9 * flash;
+    let widest = 0;
+    for (const [i, o] of this.orbiters.entries()) {
+      o.body.position.copy(at).add(rel[i]);
+      this.drawOrbit(o, day);
+      const orbitPx = 2 * o.c.a * pxPerAu * pr;
+      widest = Math.max(widest, orbitPx);
+      const px = 2 * (o.c.spin ? RADIUS : o.c.radiusKm / AU_KM) * pxPerAu * pr;
+      const m = o.mark.material as PointsMaterial;
+      // seen from far off, the planets crowd onto the pulsar; they show once their orbits open out
+      const open = MathUtils.smoothstep(orbitPx, 8, 30);
+      const toBody: Vec = [
+        toCam[0] - o.body.position.x,
+        toCam[1] - o.body.position.y,
+        toCam[2] - o.body.position.z,
+      ];
+      const f = o.star ? o.star.update(day, toBody, pxPerAu, pr) : 0;
+      m.opacity = open * (0.7 + 0.3 * f) * (1 - MathUtils.smoothstep(px, 2, 6));
+      m.size = 6 + 6 * f;
+    }
+    this.lineMat.opacity = 0.3 * MathUtils.smoothstep(widest, 20, 80);
+    this.visibleLabels = this.group.visible && widest > 40;
   }
 }

@@ -38,16 +38,18 @@ export function setupHoleClock(store: Store) {
     const d = dateOf(h.day);
     if (h.kind !== kind) {
       kind = h.kind;
-      const names = h.kind === 'pulsar' ? t.pulsarSpeeds : t.holeSpeeds;
+      const names =
+        h.kind === 'pulsar' ? t.pulsarSpeeds : h.kind === 'binary' ? t.binarySpeeds : t.holeSpeeds;
       speeds.innerHTML = names.map((s, i) => `<button type="button" data-s="${i}">${s}</button>`).join('');
     }
     const speed = clockSpeeds(h.kind)[h.speedIndex];
     // a year a second or faster the day and month only flicker past; the year is all that can be read
     const date = speed >= 365 ? t.yearOnly(d.getUTCFullYear()) : t.date(d);
     const slow = !h.playing || speed <= 1;
-    // a pulsar turns in hundredths of a second, so its clock runs to the millisecond
-    const time = h.kind === 'pulsar' ? `${d.toISOString().slice(11, 23)} UTC` : t.clock(d);
-    const text = `${h.id}${h.playing}${h.speedIndex}${date}${slow || h.kind === 'pulsar' ? time : ''}`;
+    // a pulsar turns in hundredths of a second, so its clock runs to the millisecond, till its orbit is played fast
+    const ms = h.kind === 'pulsar' || (h.kind === 'binary' && speed <= 1 / 86400);
+    const time = ms ? `${d.toISOString().slice(11, 23)} UTC` : t.clock(d);
+    const text = `${h.id}${h.playing}${h.speedIndex}${date}${slow || ms ? time : ''}`;
     if (text === last) {
       return;
     }
@@ -64,7 +66,7 @@ export function setupHoleClock(store: Store) {
       setAttr(b, 'aria-pressed', String(Number(b.dataset.s) === h.speedIndex));
     }
     setText(main, date);
-    setText(alt, slow || h.kind === 'pulsar' ? time : '');
+    setText(alt, slow || ms ? time : '');
   };
   store.on('hole', render);
   render();

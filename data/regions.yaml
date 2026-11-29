@@ -316,6 +316,63 @@
     - { title: "Jodrell Bank Glitch Catalogue", url: "https://www.jb.man.ac.uk/pulsar/glitches/gTable.html" }
     - { title: "ATNF Pulsar Catalogue: J0835-4510", url: "https://www.atnf.csiro.au/research/pulsar/psrcat/proc_form.php?version=2.6.1&F0=F0&F1=F1&startUserDefined=true&pulsar_names=J0835-4510&ephemeris=short&submit_ephemeris=Get+Ephemeris&style=Long+with+last+digit+error&state=query" }
     - { title: "Large, Vaughan & Mills 1968 (Nature)", url: "https://doi.org/10.1038/220340a0" }
+# Pulsars with something in orbit, at their measured places; the orbits are measured, the rest a model.
+- id: psr-b1257-12
+  name: พัลซาร์ลิช (PSR B1257+12)
+  en: PSR B1257+12 (Lich)
+  at: { type: pulsar, ra: 195.014903, dec: 12.682353, ly: 2316, radius: 1.057e-12 }
+  view: 1.3
+  desc: >-
+    พัลซาร์มิลลิวินาทีในกลุ่มดาวหญิงสาว ห่างราว 2,300 ปีแสง หมุน 161 รอบต่อวินาที มีดาวเคราะห์โคจรรอบ 3 ดวง
+    ซึ่งเป็นดาวเคราะห์นอกระบบสุริยะชุดแรกที่ยืนยันได้ พบในปี 1992 จากจังหวะพัลส์ที่มาเร็วบ้างช้าบ้างไม่เกินราว
+    1.4 มิลลิวินาที ตามที่ดาวเคราะห์ดึงพัลซาร์ให้แกว่งไปมา ดวงในสุด A มวลแค่ราว 0.02 เท่าโลก โคจรทุก 25 วัน
+    อีกสองดวงมวลราว 4 เท่าโลก โคจรทุก 66.5 และ 98 วัน ทั้งหมดอยู่ใกล้กว่าดาวพุธอยู่จากดวงอาทิตย์
+    เชื่อกันว่าก่อตัวขึ้นใหม่จากเศษที่เหลือหลังซูเปอร์โนวา ในปี 2015 IAU ตั้งชื่อพัลซาร์ว่าลิช และดาวเคราะห์ว่า
+    ดราวเกอร์ โพลเทอร์ไกสต์ และโฟเบเตอร์
+  sources:
+    - { title: "Konacki & Wolszczan 2003 (ApJL)", url: "https://arxiv.org/abs/astro-ph/0305536" }
+    - { title: "Wolszczan & Frail 1992 (Nature)", url: "https://doi.org/10.1038/355145a0" }
+    - { title: "Yan et al. 2013, VLBI parallax", url: "https://arxiv.org/abs/1211.0111" }
+    - { title: "ATNF Pulsar Catalogue: B1257+12", url: "https://www.atnf.csiro.au/research/pulsar/psrcat/proc_form.php?version=2.6.1&F0=F0&F1=F1&startUserDefined=true&pulsar_names=B1257%2B12&ephemeris=short&submit_ephemeris=Get+Ephemeris&style=Long+with+last+digit+error&state=query" }
+- id: double-pulsar
+  name: พัลซาร์คู่ (PSR J0737−3039)
+  en: Double Pulsar (PSR J0737−3039)
+  at: { type: pulsar, ra: 114.463534, dec: -30.661307, ly: 2397, radius: 1.057e-12 }
+  view: 0.016
+  desc: >-
+    ระบบเดียวที่รู้จักซึ่งดาวนิวตรอนทั้งสองดวงเป็นพัลซาร์ ในกลุ่มดาวท้ายเรือ ห่างราว 2,400 ปีแสง
+    พัลซาร์ A หมุน 44 รอบต่อวินาที พัลซาร์ B หมุนรอบละ 2.8 วินาที ทั้งคู่หนักราว 1.3 เท่าดวงอาทิตย์
+    โคจรรอบกันทุก 2 ชั่วโมง 27 นาที ห่างกันราว 880,000 กม. ด้วยความเร็วราว 300 กม./วินาทีต่อดวง
+    เราเห็นวงโคจรเกือบตะแคงข้าง ทุกรอบ A จะถูกบังด้วยสนามแม่เหล็กของ B ราว 30 วินาที
+    ทฤษฎีสัมพัทธภาพทั่วไปผ่านการทดสอบที่นี่ได้แม่นที่สุดแห่งหนึ่ง จุดใกล้สุดของวงโคจรหมุนไป 16.9 องศาต่อปี
+    และวงโคจรหดเข้าราว 7 มม. ต่อวันเพราะปล่อยคลื่นความโน้มถ่วงออกไป แกนหมุนของ B ส่ายไปเรื่อยๆ จนลำแสงพ้นโลก
+    เราจึงไม่เห็นพัลส์ของมันตั้งแต่ปี 2008 และอาจกลับมาราวปี 2035 พบ A ในปี 2003 และ B ในปี 2004
+  sources:
+    - { title: "Kramer et al. 2021 (PRX)", url: "https://arxiv.org/abs/2112.06795" }
+    - { title: "Burgay et al. 2003 (Nature)", url: "https://arxiv.org/abs/astro-ph/0312071" }
+    - { title: "Lyne et al. 2004 (Science)", url: "https://arxiv.org/abs/astro-ph/0401086" }
+    - { title: "Breton et al. 2008 (Science)", url: "https://arxiv.org/abs/0807.2644" }
+    - { title: "Ferdman et al. 2013 (ApJ)", url: "https://arxiv.org/abs/1302.2914" }
+    - { title: "Perera et al. 2010 (ApJ)", url: "https://arxiv.org/abs/1008.1097" }
+    - { title: "Lower et al. 2024 (A&A)", url: "https://arxiv.org/abs/2311.06445" }
+- id: psr-j0437-4715
+  name: พัลซาร์ PSR J0437−4715
+  en: PSR J0437−4715
+  at: { type: pulsar, ra: 69.316368, dec: -47.252584, ly: 512, radius: 1.057e-12 }
+  view: 0.2
+  desc: >-
+    พัลซาร์มิลลิวินาทีที่ใกล้และสว่างที่สุด ในกลุ่มดาวขาตั้งภาพ ห่างราว 512 ปีแสง หมุน 174 รอบต่อวินาที
+    มีดาวแคระขาวมวล 0.22 เท่าดวงอาทิตย์โคจรรอบทุก 5.74 วัน ห่างราว 11 ล้านกม. มันอยู่ใกล้พอที่จะวัดทั้งทิศเอียง
+    และทิศที่วงโคจรหันบนฟ้าได้ เป็นวงโคจรพัลซาร์ไม่กี่วงที่รู้รูปทรงสามมิติครบ ตัวพัลซาร์หนัก 1.42 เท่าดวงอาทิตย์
+    และกล้อง NICER บนสถานีอวกาศวัดรัศมีได้ราว 11.4 กม. ทำให้รู้ว่าเนื้อในดาวนิวตรอนอัดแน่นแค่ไหน
+    มันเคลื่อนผ่านแก๊สระหว่างดาวเร็วราว 100 กม./วินาที ดันแก๊สข้างหน้าเป็นคลื่นกระแทกที่เรืองแสงสีแดงของไฮโดรเจน
+    ปลายคลื่นอยู่หน้าพัลซาร์ราว 1,400 AU
+  sources:
+    - { title: "Reardon et al. 2024 (ApJL)", url: "https://arxiv.org/abs/2407.07132" }
+    - { title: "Choudhury et al. 2024 (ApJL), NICER", url: "https://arxiv.org/abs/2407.06789" }
+    - { title: "Reardon et al. 2025, the bow shock", url: "https://arxiv.org/abs/2410.21390" }
+    - { title: "van Straten et al. 2001 (Nature)", url: "https://arxiv.org/abs/astro-ph/0108254" }
+    - { title: "ATNF Pulsar Catalogue: J0437-4715", url: "https://www.atnf.csiro.au/research/pulsar/psrcat/proc_form.php?version=2.6.1&F0=F0&F1=F1&startUserDefined=true&pulsar_names=J0437-4715&ephemeris=short&submit_ephemeris=Get+Ephemeris&style=Long+with+last+digit+error&state=query" }
 - id: carina-nebula
   name: เนบิวลากระดูกงูเรือ
   en: Carina Nebula

@@ -58,6 +58,34 @@ vela-pulsar:
     hand its spin over all at once. Round it are two parallel X-ray rings either side of its equator and jets
     along its spin axis, and it is moving through space at about 60 km/s, close to along that axis. In visible
     light it is very faint, magnitude 23.6, for big telescopes only.
+psr-b1257-12:
+  desc: >-
+    A millisecond pulsar in Virgo, about 2,300 light years away, turning 161 times a second, with three planets
+    round it: the first planets beyond the Solar System ever confirmed, found in 1992 from its pulses arriving up
+    to about 1.4 milliseconds early or late as the planets swing it about. The innermost, A, is only about 0.02
+    Earth masses and goes round every 25 days; the other two are about 4 Earth masses, round every 66.5 and 98
+    days. All three are closer in than Mercury is to the Sun. They are thought to have formed anew from debris
+    left after the supernova. In 2015 the IAU named the pulsar Lich and the planets Draugr, Poltergeist and
+    Phobetor.
+double-pulsar:
+  desc: >-
+    The one known system where both neutron stars are pulsars, in Puppis, about 2,400 light years away. Pulsar A
+    turns 44 times a second, pulsar B once every 2.8 seconds; each is about 1.3 times the Sun's mass. They go
+    round each other every 2 hours 27 minutes, some 880,000 km apart, each at about 300 km/s. We see the orbit
+    nearly edge on, and once every orbit A is hidden for about 30 seconds behind B's magnetic field. General
+    relativity has passed some of its most precise tests here: the orbit's closest point moves on 16.9 degrees a
+    year, and the orbit shrinks by about 7 mm a day as it gives off gravitational waves. B's spin axis wobbles
+    round, and its beam has turned away from Earth: its pulses have not been seen since 2008 and may come back
+    around 2035. A was found in 2003, B in 2004.
+psr-j0437-4715:
+  desc: >-
+    The nearest and brightest millisecond pulsar, in Pictor, about 512 light years away, turning 174 times a
+    second. A white dwarf of 0.22 solar masses goes round it every 5.74 days, some 11 million km out. It is close
+    enough that both the tilt of the orbit and which way it lies on the sky have been measured, one of few pulsar
+    orbits known whole in 3D. The pulsar is 1.42 times the Sun's mass, and NICER on the space station measured
+    its radius at about 11.4 km, which tells how tightly the inside of a neutron star is packed. It moves through
+    the gas between the stars at about 100 km/s, pushing up a shock ahead of it that glows in hydrogen's red
+    light, its tip some 1,400 AU in front of the pulsar.
 carina-nebula:
   desc: "A huge star-forming region in the southern sky, about 7,500 light years away and some 230–300 light years across, several times the size of the Orion Nebula. It holds dozens of very massive stars, among them Eta Carinae, about 100 times the Sun's mass and likely to go supernova some day. A V-shaped lane of dark dust crosses its middle. The 3D shape is a model, since we only ever see it from one side. Its position, distance and size follow what has been measured; which way it faces on the sky is approximate. The colours are those each gas really gives off, but where they fall, how bright they are and the dust lanes are drawn by hand after photographs. In the app it is as bright and colourful as a long exposure. The naked eye sees it plainly as a bright patch in the southern Milky Way, but greyish white, not red."
 coalsack:

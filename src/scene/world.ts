@@ -21,7 +21,7 @@ import {
 import { type Ephemeris, J2000, leoPeriod, type OrbitData, type Path } from '../astro/ephemeris';
 import { type PeriElements, periodDays, type Vec } from '../astro/kepler';
 import type { Body, Kind } from '../data/schema';
-import { t } from '../i18n';
+import { locale, t } from '../i18n';
 import { COSMIC_AGE, clockSpeeds, type Store, scaleFactor } from '../store';
 import { BodyVisual } from './bodies';
 import { CameraRig } from './camera';
@@ -413,6 +413,11 @@ export class World {
     return this.holes.find((h) => h.id === id)?.disk.diskLook();
   }
 
+  /** Where to look at a pulsar from, when our own line of sight would show its orbit edge on. */
+  pulsarLook(id: string): Vec | undefined {
+    return this.pulsars.find((p) => p.id === id)?.look();
+  }
+
   infraredFromPhoto(id: string): IrPhoto | undefined {
     return this.nebulae.infraredFromPhoto(id);
   }
@@ -792,7 +797,7 @@ export class World {
           ? {
               shown: true,
               id: clocked.id,
-              kind: clocked instanceof Pulsar ? 'pulsar' : 'hole',
+              kind: clocked instanceof Pulsar ? clocked.clockKind : 'hole',
               speedIndex: clocked.clockSpeed,
             }
           : { shown: false },
@@ -1255,6 +1260,14 @@ export class World {
           className: 'region',
           offset: -(t.l2.length * 6.6 + 8) / 2,
         });
+      }
+    }
+    for (const p of this.pulsars) {
+      for (const l of p.labels(locale)) {
+        const s = place(l.pos);
+        if (s) {
+          entries.push({ ...l, x: s.x, y: s.y, priority: 40, className: 'region', offset: 8 });
+        }
       }
     }
     const galaxy = Galaxy.presence(Math.hypot(...this.camPos));

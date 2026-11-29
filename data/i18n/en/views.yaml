@@ -34,6 +34,16 @@ pulsar-field: { name: Field and beams }
 pulsar-wind: { name: Rings of the pulsar wind }
 pulsar-nebula: { name: The Crab Nebula }
 vela-star: { name: The neutron star }
+b1257-star: { name: The neutron star }
+b1257-field: { name: Field and beams }
+b1257-planets: { name: The three planets }
+double-star: { name: Pulsar A }
+double-field: { name: A's field and beams }
+double-orbit: { name: The pair's orbit }
+j0437-star: { name: The neutron star }
+j0437-field: { name: Field and beams }
+j0437-orbit: { name: The white dwarf's orbit }
+j0437-shock: { name: The bow shock }
 vela-field: { name: Field and beams }
 vela-wind: { name: Twin rings of the pulsar wind }
 vela-jets: { name: The jets }

@@ -238,6 +238,10 @@ async function start() {
       const a = (35 * Math.PI) / 180;
       return [[0, 1, 2].map((c) => Math.cos(a) * d[c] + (Math.sin(a) * side[c]) / sl) as Vec, 0];
     }
+    const tilted = at?.type === 'pulsar' ? world.pulsarLook(id) : undefined;
+    if (tilted) {
+      return [tilted, 0];
+    }
     return [
       at &&
       (at.type === 'blackhole' ||
