@@ -409,6 +409,14 @@ export function setupUI(store: Store, act: Actions) {
       <div class="go-row"><button type="button" class="go" data-go>${t.eventGo}</button><button type="button" class="go" data-center${hideCentre()} title="${esc(t.centerTipPlace)}">${t.centerOn}</button></div>`;
   };
 
+  // replacing the rows under a resting mouse makes Chrome flick the cursor, so only write what changed
+  const written = new WeakMap<HTMLElement, string>();
+  const setLive = (html: string) => {
+    if (live.el && written.get(live.el) !== html) {
+      live.el.innerHTML = html;
+      written.set(live.el, html);
+    }
+  };
   // distances and speed change every frame; refresh them a few times a second
   const renderLive = () => {
     const s = store.selection;
@@ -420,11 +428,13 @@ export function setupUI(store: Store, act: Actions) {
     const note = body.querySelector<HTMLElement>('[data-note]');
     if (!p) {
       const ended = b.end && new Date(`${b.end}T23:59:59Z`) < dateOf(store.day);
-      live.el.innerHTML = ended
-        ? `<dt>${t.shownUntil}</dt><dd>${t.date(new Date(`${b.end}T00:00:00Z`))}</dd>`
-        : b.launch
-          ? `<dt>${t.launched}</dt><dd>${t.notLaunched}</dd>`
-          : '';
+      setLive(
+        ended
+          ? `<dt>${t.shownUntil}</dt><dd>${t.date(new Date(`${b.end}T00:00:00Z`))}</dd>`
+          : b.launch
+            ? `<dt>${t.launched}</dt><dd>${t.notLaunched}</dd>`
+            : '',
+      );
       return;
     }
     const rows: string[] = [];
@@ -441,7 +451,7 @@ export function setupUI(store: Store, act: Actions) {
       rows.push(
         `<dt>${t.speedEarth}</dt><dd>${t.kmps(Math.sqrt(398600.4418 / (EARTH_RADIUS_KM + b.leo.alt)))}</dd>`,
       );
-      live.el.innerHTML = rows.join('');
+      setLive(rows.join(''));
       return;
     }
     if (earth && b.id !== 'earth') {
@@ -454,7 +464,7 @@ export function setupUI(store: Store, act: Actions) {
     if (v) {
       rows.push(`<dt>${t.speedSun}</dt><dd>${t.kmps((hypot(v) * KM_PER_AU) / 86400)}</dd>`);
     }
-    live.el.innerHTML = rows.join('');
+    setLive(rows.join(''));
     if (note) {
       const coast = act.craftCoastFrom(b.id);
       const n = act.named(b.id);
@@ -465,7 +475,9 @@ export function setupUI(store: Store, act: Actions) {
       } else if (n && (jd < n.pathStart || jd > n.pathEnd)) {
         text = t.twoBody;
       }
-      note.textContent = text;
+      if (note.textContent !== text) {
+        note.textContent = text;
+      }
       note.hidden = !text;
     }
   };
