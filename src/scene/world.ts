@@ -807,12 +807,12 @@ export class World {
       // only blame the disk for slow frames while it is big enough to be the cause
       if (hole.close && area > HOLE_SLOW_AREA) {
         if (this.frameMs > 22) {
-          this.holeBudget = Math.max(HOLE_BUDGET / 8, this.holeBudget * 0.95);
+          this.holeBudget = Math.max(HOLE_BUDGET / 3, this.holeBudget * 0.95);
         } else if (this.frameMs < 18) {
           this.holeBudget = Math.min(area * 1.1, this.holeBudget * 1.02);
         }
       }
-      this.holeBudget = Math.max(this.holeBudget, HOLE_BUDGET / 8);
+      this.holeBudget = Math.max(this.holeBudget, HOLE_BUDGET / 3);
       this.holeScale = Math.min(1, Math.sqrt(this.holeBudget / Math.max(area, 1)));
       // only at its real size: a hole grown to stay visible would bend a patch of sky far bigger than it should.
       // Worth it once the Einstein ring, sqrt(2 Rs d) across at distance d, is a few pixels.

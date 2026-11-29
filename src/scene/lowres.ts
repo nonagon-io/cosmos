@@ -25,7 +25,7 @@ const clear = new Color();
  * For something soft and expensive per pixel, like the ray-traced disk around Sgr A*.
  */
 export class LowResPass {
-  private readonly target = new WebGLRenderTarget(1, 1, { type: HalfFloatType });
+  private readonly target: WebGLRenderTarget;
   private readonly overlay = new Scene();
   private readonly cam = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
@@ -37,6 +37,9 @@ export class LowResPass {
    * for points piled up by the thousand, which would otherwise burn out to flat white.
    */
   constructor(tone = false) {
+    // half floats only where light is added up past 1: some GPUs won't filter them smoothly, and scaled up
+    // without that the black hole's shadow showed hard steps
+    this.target = new WebGLRenderTarget(1, 1, tone ? { type: HalfFloatType } : {});
     if (tone) {
       const mat = new ShaderMaterial({
         uniforms: { map: { value: this.target.texture }, gain: this.gain },

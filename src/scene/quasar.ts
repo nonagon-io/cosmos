@@ -107,7 +107,9 @@ void main() {
   gl_Position = projectionMatrix * mvPosition;
   // each cloud its real size on screen, held at a pixel and a half and fainter for being held
   float px = aSize * scale / max(-mvPosition.z, 1e-6);
-  gl_PointSize = clamp(px, 1.5, 256.0);
+  // held under 64 px too: tens of thousands of big soft points over the screen cost the GPU more than the
+  // disk does, and slow frames make the disk drop its resolution
+  gl_PointSize = clamp(px, 1.5, 64.0);
   float held = min(1.0, px / 1.5);
   vColor = aColor * gain;
   vAlpha = aAlpha * held * held;
@@ -298,7 +300,7 @@ export class Quasar implements Hole {
     const alpha: number[] = [];
     const pink = new Color('#ff8fb4');
     const white = new Color('#ffd8e4');
-    for (let i = 0; i < 9000; i++) {
+    for (let i = 0; i < 5000; i++) {
       const gauss = Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(2 * Math.PI * rand());
       const r = MathUtils.clamp(this.m.blrLy * Math.exp(0.45 * gauss), 0.7, 7) * AU_PER_LY;
       const u = unit(rand);
@@ -314,7 +316,7 @@ export class Quasar implements Hole {
         .multiplyScalar(Math.min(2, (this.m.blrLy * AU_PER_LY) / r) * 0.35);
       col.push(c.r, c.g, c.b);
       size.push(r * (0.008 + rand() * 0.012));
-      alpha.push(0.35);
+      alpha.push(0.5);
     }
     return this.points(pos, axis, omega, col, size, alpha, true);
   }
@@ -335,7 +337,7 @@ export class Quasar implements Hole {
     const q = cross(n, p);
     const hot = new Color('#c4442a');
     const cold = new Color('#3a2418');
-    for (let i = 0; i < 24000; i++) {
+    for (let i = 0; i < 12000; i++) {
       const ly = this.m.torusInLy * (this.m.torusOutLy / this.m.torusInLy) ** (rand() ** 1.6);
       const r = ly * AU_PER_LY;
       const f = rand() * 2 * Math.PI;
@@ -355,7 +357,7 @@ export class Quasar implements Hole {
         .multiplyScalar(0.03 + 0.5 * heat);
       col.push(c.r, c.g, c.b);
       size.push(r * (0.03 + rand() * 0.05));
-      alpha.push(0.12 + rand() * 0.18);
+      alpha.push(0.17 + rand() * 0.25);
     }
     return this.points(pos, axis, omega, col, size, alpha, false);
   }
