@@ -221,6 +221,8 @@ export class Quasar implements Hole {
   private readonly jet: Points | null = null;
   private readonly host: Points | null = null;
   private readonly nebula: Points | null = null;
+  /** Where the galaxies near it are, from the quasar, for their names on screen. */
+  readonly companions: Vec[] = [];
   private readonly m: QuasarModel;
   private readonly rs: number;
   private readonly reach: number;
@@ -290,6 +292,17 @@ export class Quasar implements Hole {
     this.group.add(this.glow);
   }
 
+  /** Whether anything of it is drawn this frame. */
+  get shown() {
+    return this.group.visible;
+  }
+
+  /** A point `at` from the quasar, in the frame the quasar is placed in. */
+  placeOf(at: Vec): Vec {
+    const g = this.group.position;
+    return [g.x + at[0], g.y + at[1], g.z + at[2]];
+  }
+
   get split() {
     return [this.clouds, this.dust, this.jet, this.host, this.nebula].filter((x): x is Points => x !== null);
   }
@@ -338,16 +351,17 @@ export class Quasar implements Hole {
     for (const cmp of companions) {
       const at = onSky(cmp.pa).map((x) => x * cmp.ly * AU_PER_LY);
       const re = 10000 * AU_PER_LY;
-      for (let i = 0; i < 800; i++) {
+      this.companions.push(at as Vec);
+      for (let i = 0; i < 4000; i++) {
         const u = Math.sqrt(rand() * 0.86);
         const r = (re / 1.8153) * (u / (1 - u));
         const d = unit(rand);
         pos.push(at[0] + r * d[0], at[1] + r * d[1], at[2] + r * d[2]);
         axis.push(0, 0, 1);
         omega.push(0);
-        const c = warm.clone().multiplyScalar(0.01 + rand() * 0.008);
+        const c = warm.clone().multiplyScalar(0.0025 + rand() * 0.002);
         col.push(c.r, c.g, c.b);
-        size.push(Math.max(r, re * 0.15) * (0.25 + rand() * 0.2));
+        size.push(Math.max(r, re * 0.25) * (0.35 + rand() * 0.25));
         alpha.push(0.5);
       }
     }

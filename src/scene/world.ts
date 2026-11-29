@@ -1306,6 +1306,27 @@ export class World {
         }
       }
     }
+    // the galaxies found round a quasar, while it is drawn
+    for (const h of this.holes) {
+      if (!(h instanceof Quasar) || !h.shown) {
+        continue;
+      }
+      for (const [i, at] of h.companions.entries()) {
+        const s = place(h.placeOf(at));
+        if (s) {
+          entries.push({
+            id: `qc:${h.id}:${i}`,
+            text: t.companionGalaxy,
+            x: s.x,
+            y: s.y,
+            priority: 30,
+            color: '#e8d9b8',
+            className: 'region',
+            offset: 7,
+          });
+        }
+      }
+    }
     if (Stars3D.presence(camDist) > 0.3 && galaxy < 0.5 && !this.onVoid) {
       const exposure = Stars3D.exposure(Math.hypot(...this.camPos));
       const bright: { i: number; name: string; mag: number; x: number; y: number }[] = [];

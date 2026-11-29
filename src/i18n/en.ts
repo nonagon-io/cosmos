@@ -270,6 +270,7 @@ export const en: Dict = {
   twoBody: 'Outside the JPL data; this position comes from a two-body orbit.',
   goTo: 'Go there',
   sources: 'Sources',
+  companionGalaxy: 'Companion galaxy',
   centerOn: 'Center on it',
   centerNow: 'Centered on',
   l2: 'Lagrange point L2',
