@@ -322,8 +322,10 @@ export class Quasar implements Hole {
   }
 
   /**
-   * The dust round it: a thick ring in the disk's plane, thinning outward. Dust this near the quasar is
-   * heated to some 1,500 K, so its inner edge glows a dull red; further out it only hides what is behind.
+   * The dust round it: a thick ring in the disk's plane, thinning outward, and a fainter wind of dust blown
+   * up along the walls of a cone over each pole, as interferometers see in nearby active galaxies (Hönig 2019).
+   * Dust this near the quasar is heated to some 1,500 K, so its inner edge glows a dull red; further out it
+   * only hides what is behind.
    */
   private makeDust(n: Vec) {
     const rand = rng(this.m.seed + 1000);
@@ -337,7 +339,7 @@ export class Quasar implements Hole {
     const q = cross(n, p);
     const hot = new Color('#c4442a');
     const cold = new Color('#3a2418');
-    for (let i = 0; i < 12000; i++) {
+    for (let i = 0; i < 10000; i++) {
       const ly = this.m.torusInLy * (this.m.torusOutLy / this.m.torusInLy) ** (rand() ** 1.6);
       const r = ly * AU_PER_LY;
       const f = rand() * 2 * Math.PI;
@@ -348,7 +350,10 @@ export class Quasar implements Hole {
         (k) => Math.cos(e) * (Math.cos(f) * p[k] + Math.sin(f) * q[k]) + Math.sin(e) * n[k],
       );
       pos.push(dir[0] * r, dir[1] * r, dir[2] * r);
-      axis.push(...n);
+      // a free orbit goes round the centre, so a clump off the plane is on one tipped through where it is,
+      // going the disk's way, and bobs from one side of the plane to the other
+      const t = [0, 1, 2].map((k) => -Math.sin(f) * p[k] + Math.cos(f) * q[k]) as Vec;
+      axis.push(...norm(cross(dir as Vec, t)));
       omega.push(this.omega(r));
       const heat = (this.m.torusInLy / ly) ** 3;
       const c = cold
@@ -359,13 +364,41 @@ export class Quasar implements Hole {
       size.push(r * (0.03 + rand() * 0.05));
       alpha.push(0.17 + rand() * 0.25);
     }
+    // the polar wind: along cone walls about 40 degrees off the axis, from the inner edge out to a few times it.
+    // Its outflow, some hundreds of km/s, would take thousands of years to show, so it only turns, as at launch
+    const warm = new Color('#8a3a22');
+    for (let i = 0; i < 3000; i++) {
+      const ly = this.m.torusInLy * (0.6 + 3.4 * rand() ** 1.8);
+      const r = ly * AU_PER_LY;
+      const f = rand() * 2 * Math.PI;
+      const gauss = Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(2 * Math.PI * rand());
+      const off = (40 + gauss * 6) * MathUtils.DEG2RAD;
+      const up = rand() < 0.5 ? 1 : -1;
+      const dir = [0, 1, 2].map(
+        (k) => Math.sin(off) * (Math.cos(f) * p[k] + Math.sin(f) * q[k]) + up * Math.cos(off) * n[k],
+      );
+      pos.push(dir[0] * r, dir[1] * r, dir[2] * r);
+      axis.push(...n);
+      const launch = this.m.torusInLy * 0.6 * AU_PER_LY;
+      // keeping the turn it was launched with, slower the further it is from the axis
+      omega.push(this.omega(launch) * (launch / (r * Math.sin(off))) ** 2);
+      const heat = Math.min(1, (this.m.torusInLy / ly) ** 2);
+      const c = cold
+        .clone()
+        .lerp(warm, heat)
+        .multiplyScalar(0.03 + 0.3 * heat);
+      col.push(c.r, c.g, c.b);
+      size.push(r * (0.04 + rand() * 0.05));
+      alpha.push(0.06 + rand() * 0.1);
+    }
     return this.points(pos, axis, omega, col, size, alpha, false);
   }
 
   /**
    * The jet: blue-white with synchrotron light, from close to the hole out to `ly`. The side coming toward us is
-   * boosted by its speed and the one going away dimmed so much it hardly shows, as in 3C 273. Brighter in knots
-   * toward the far end, where the jet shows in visible light.
+   * boosted by its speed and the one going away dimmed so much it hardly shows, as in 3C 273. Faint: in visible
+   * light the core outshines the whole jet some hundreds of times, and only the knots toward the far end show
+   * at all; the inner part is seen in radio.
    */
   private makeJet(n: Vec, ly: number) {
     const rand = rng(this.m.seed + 2000);
