@@ -424,9 +424,9 @@ export class Quasar implements Hole {
       side.push(back ? -1 : 1);
       // the knots: brighter in a few stretches of the outer half
       const t = Math.log(a / near) / Math.log(far / near);
-      const knot = t > 0.8 ? 0.6 + 0.8 * Math.max(0, Math.sin(t * 90)) : 0.35;
+      const knot = t > 0.8 ? 0.6 + 0.8 * Math.max(0, Math.sin(t * 90)) : 0.12;
       col.push(blue.r * knot, blue.g * knot, blue.b * knot);
-      alpha.push(back ? 0.03 : 0.5);
+      alpha.push(back ? 0.01 : 0.18);
     }
     const g = new BufferGeometry();
     // a placeholder: the shader places each particle
@@ -465,11 +465,17 @@ export class Quasar implements Hole {
     const camDist = Math.hypot(...toCam);
     this.disk.update(day, pxPerAu, trueSize);
     this.close = camDist < Math.max(this.clockReach * 10, this.reach * 4);
-    // nothing of it is a pixel across from further out; the label is all there is
-    this.group.visible = this.close && 2 * this.reach * pxPerAu * pr > 1;
-    this.disk.quad.visible = this.group.visible;
+    // nothing of it is a pixel across from further out; the label is all there is. Not held back till the
+    // camera is close, or it all switched on at once part way in
+    this.group.visible = 2 * this.reach * pxPerAu * pr > 1;
+    this.disk.quad.visible = this.group.visible && this.close;
+    // the point of light grows with the ring of dust on screen, from a dot to a haze, and gives way to the disk
     // by the size the shadow would be on screen, not the disk grown to stay visible
-    (this.glow.material as PointsMaterial).opacity = 1 - MathUtils.smoothstep(5.2 * this.rs * pxPerAu, 3, 20);
+    const ring = 2 * this.m.torusOutLy * AU_PER_LY * pxPerAu * pr;
+    const glow = this.glow.material as PointsMaterial;
+    glow.size = MathUtils.clamp(ring, 2, 64);
+    glow.opacity =
+      MathUtils.smoothstep(ring, 0.3, 3) * (1 - MathUtils.smoothstep(5.2 * this.rs * pxPerAu, 3, 20));
     const year = day / 365.25;
     for (const pts of this.split) {
       const u = (pts.material as ShaderMaterial).uniforms;
