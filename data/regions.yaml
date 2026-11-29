@@ -316,6 +316,28 @@
     - { title: "Jodrell Bank Glitch Catalogue", url: "https://www.jb.man.ac.uk/pulsar/glitches/gTable.html" }
     - { title: "ATNF Pulsar Catalogue: J0835-4510", url: "https://www.atnf.csiro.au/research/pulsar/psrcat/proc_form.php?version=2.6.1&F0=F0&F1=F1&startUserDefined=true&pulsar_names=J0835-4510&ephemeris=short&submit_ephemeris=Get+Ephemeris&style=Long+with+last+digit+error&state=query" }
     - { title: "Large, Vaughan & Mills 1968 (Nature)", url: "https://doi.org/10.1038/220340a0" }
+- id: geminga
+  name: เจมินกา (Geminga)
+  en: Geminga
+  at: { type: pulsar, ra: 98.475638, dec: 17.770253, ly: 815, radius: 1.057e-12 }
+  view: 120000
+  desc: >-
+    ดาวนิวตรอนในกลุ่มดาวคนคู่ ห่างราว 815 ปีแสง หนึ่งในต้นกำเนิดรังสีแกมมาที่สว่างที่สุดบนฟ้า ดาวเทียม SAS-2
+    พบรังสีแกมมาจากทางนี้ในปี 1972 แต่หาอะไรที่ตรงกันในแสงอื่นไม่เจออยู่นาน ชื่อจึงมาจาก "แหล่งรังสีแกมมาในคนคู่"
+    และพ้องกับภาษามิลานว่า gh'è minga ที่แปลว่า "ไม่มีอยู่ตรงนั้น" จนปี 1992 ดาวเทียม ROSAT จับรังสีเอกซ์ของมัน
+    ที่กะพริบทุก 0.237 วินาทีได้ จึงรู้ว่าเป็นพัลซาร์ เป็นพัลซาร์แรกที่รู้จักซึ่งแทบไม่ปล่อยคลื่นวิทยุออกมาเลย
+    อายุราว 340,000 ปี มันพุ่งผ่านอวกาศเร็วราว 210 กม./วินาที ลมจากพัลซาร์ถูกลู่ไปด้านหลังเป็นหางรังสีเอกซ์
+    3 เส้นที่กล้อง Chandra เห็น หางด้านข้างสองเส้นยาวราว 0.2 พาร์เซก และหางตรงกลางสั้นกว่า รอบตัวมันยังมีรัศมี
+    รังสีแกมมาพลังงานสูงมากที่แผ่ออกไปราว 24 พาร์เซก ที่กล้อง HAWC เห็นในปี 2017 เป็นอนุภาคที่มันเร่งจนเร็วใกล้แสง
+    และค่อยๆ แพร่ออกไป แพร่ช้าจนดูเหมือนอนุภาคเหล่านี้เดินทางมาไม่ถึงโลก ซึ่งตัดเจมินกาออกจากการเป็นที่มาของ
+    โพซิตรอนส่วนเกินที่วัดได้ใกล้โลก
+  sources:
+    - { title: "Posselt et al. 2017 (ApJ), the tails", url: "https://arxiv.org/abs/1611.03496" }
+    - { title: "Abeysekara et al. 2017 (Science), HAWC", url: "https://arxiv.org/abs/1711.06223" }
+    - { title: "Faherty, Walter & Anderson 2007 (Ap&SS), parallax", url: "https://doi.org/10.1007/s10509-007-9368-0" }
+    - { title: "Halpern & Holt 1992 (Nature)", url: "https://doi.org/10.1038/357222a0" }
+    - { title: "Takata & Chang 2009 (ApJ)", url: "https://arxiv.org/abs/0810.3767" }
+    - { title: "ATNF Pulsar Catalogue: J0633+1746", url: "https://www.atnf.csiro.au/research/pulsar/psrcat/proc_form.php?version=2.6.1&F0=F0&F1=F1&startUserDefined=true&pulsar_names=J0633%2B1746&ephemeris=short&submit_ephemeris=Get+Ephemeris&style=Long+with+last+digit+error&state=query" }
 # Pulsars with something in orbit, at their measured places; the orbits are measured, the rest a model.
 - id: psr-b1257-12
   name: พัลซาร์ลิช (PSR B1257+12)

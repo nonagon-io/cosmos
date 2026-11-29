@@ -34,6 +34,10 @@ pulsar-field: { name: Field and beams }
 pulsar-wind: { name: Rings of the pulsar wind }
 pulsar-nebula: { name: The Crab Nebula }
 vela-star: { name: The neutron star }
+geminga-star: { name: The neutron star }
+geminga-field: { name: Field and beams }
+geminga-tails: { name: The three X-ray tails }
+geminga-halo: { name: The gamma-ray halo }
 b1257-star: { name: The neutron star }
 b1257-field: { name: Field and beams }
 b1257-planets: { name: The three planets }

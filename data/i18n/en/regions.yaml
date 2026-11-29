@@ -58,6 +58,18 @@ vela-pulsar:
     hand its spin over all at once. Round it are two parallel X-ray rings either side of its equator and jets
     along its spin axis, and it is moving through space at about 60 km/s, close to along that axis. In visible
     light it is very faint, magnitude 23.6, for big telescopes only.
+geminga:
+  desc: >-
+    A neutron star in Gemini, about 815 light years away, and one of the brightest sources of gamma rays in the
+    sky. SAS-2 found gamma rays from this direction in 1972, but for years nothing in any other light could be
+    matched to them: its name comes from "Gemini gamma-ray source" and is also Milanese for "it's not there".
+    In 1992 ROSAT caught its X-rays pulsing every 0.237 seconds and showed it to be a pulsar, the first known to
+    give off next to no radio waves. It is some 340,000 years old and moves through space at about 210 km/s,
+    sweeping its wind back into the three X-ray tails Chandra sees: two lateral tails about 0.2 parsecs long and
+    a shorter one down the middle. Round it is a halo of very high energy gamma rays reaching some 24 parsecs out,
+    found by HAWC in 2017: particles it has sped up to near the speed of light, slowly spreading out. They spread
+    so slowly that they seem not to reach Earth, which rules Geminga out as the source of the extra positrons
+    measured near Earth.
 psr-b1257-12:
   desc: >-
     A millisecond pulsar in Virgo, about 2,300 light years away, turning 161 times a second, with three planets

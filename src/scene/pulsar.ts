@@ -76,6 +76,12 @@ export interface PulsarSpec {
   /** A bow shock ahead of it: its axis's position angle and tilt off our line of sight in degrees, and the
    * shape r = p / (1 + e cos θ), p in AU. */
   bowShock?: { pa: number; inc: number; p: number; e: number };
+  /** Tails of its wind on the sky, through points east and north of it in AU: how wide, how many points,
+   * how bright each. Drawn in the plane of the sky. */
+  tails?: { path: [east: number, north: number][]; width: number; n: number; alpha: number }[];
+  /** A halo of particles diffusing out from it, seen in TeV gamma rays: density erfc(r / rd) / r, rd in
+   * light years. */
+  halo?: { rd: number; n: number; alpha: number };
   /** Which of the clock's speeds it starts at. */
   clockSpeed?: number;
 }
@@ -119,6 +125,62 @@ export const PULSARS: Record<string, PulsarSpec> = {
       [1, 0.05, 0.6, 0.0012],
     ],
     seed: 1968,
+  },
+  // Chandra's three tails as traced from Posselt et al. 2017, fig. 1, in the plane of the sky (1' is 15,000 AU at
+  // 250 pc). Their reading of the two lateral tails as polar jets swept back by its motion puts the spin axis
+  // along their footpoints, nearly across our line of sight; the magnetic tilt is the outer gap fit to its
+  // gamma-ray pulses (Takata & Chang 2009). The halo is HAWC's fit, its radius 5.5 degrees at 250 pc
+  geminga: {
+    period: 0.2370994417,
+    spinPa: 355,
+    spinInclination: 90,
+    magneticTilt: 50,
+    rings: [],
+    jets: [],
+    seed: 1972,
+    clockSpeed: 3,
+    tails: [
+      {
+        path: [
+          [0, 0],
+          [-2400, 4500],
+          [-9150, 8100],
+          [-18150, 8100],
+          [-29400, 5100],
+          [-38250, 1350],
+          [-47250, -4500],
+          [-50550, -9900],
+        ],
+        width: 900,
+        n: 2200,
+        alpha: 0.012,
+      },
+      {
+        path: [
+          [0, 0],
+          [0, -4950],
+          [-1350, -11700],
+          [-4650, -18300],
+          [-9150, -25050],
+          [-13650, -31800],
+          [-18150, -37350],
+          [-21450, -41850],
+        ],
+        width: 900,
+        n: 3200,
+        alpha: 0.016,
+      },
+      {
+        path: [
+          [0, 0],
+          [-10350, -5400],
+        ],
+        width: 500,
+        n: 900,
+        alpha: 0.014,
+      },
+    ],
+    halo: { rd: 78, n: 6000, alpha: 0.004 },
   },
   // The planets from Konacki & Wolszczan 2003, with the inclinations that put them near one plane (53 and 47
   // degrees; 127 and 133 fit as well); A's is assumed to match. Which way the orbits turn on the sky is not
@@ -551,6 +613,13 @@ class NeutronStar {
   }
 }
 
+// Abramowitz & Stegun 7.1.26, good to 1.5e-7
+function erfc(x: number) {
+  const t = 1 / (1 + 0.3275911 * x);
+  const y = t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429))));
+  return y * Math.exp(-x * x);
+}
+
 /** A point of light, held at a size on screen. */
 function marker(color: string) {
   const m = new Points(
@@ -593,6 +662,7 @@ export class Pulsar {
   private readonly star: NeutronStar;
   private readonly windMat: ShaderMaterial;
   private shockMat: ShaderMaterial | null = null;
+  private haloMat: ShaderMaterial | null = null;
   private readonly mark: Points;
   private readonly spec: PulsarSpec;
   private readonly axes: [Vec, Vec, Vec];
@@ -625,6 +695,8 @@ export class Pulsar {
         ...this.spec.jets.map((j) => j[2]),
         (span * 1.5) / AU_PER_LY,
         this.spec.bowShock ? (this.spec.bowShock.p * 3) / AU_PER_LY : 0,
+        ...(this.spec.tails ?? []).flatMap((t) => t.path.map(([e, n]) => Math.hypot(e, n) / AU_PER_LY)),
+        this.spec.halo ? this.spec.halo.rd * 2 : 0,
       );
 
     const spin = this.spinAxis();
@@ -644,6 +716,15 @@ export class Pulsar {
       // hydrogen glowing red where the shock heats it
       this.shockMat.uniforms.tint.value = new Color(1.0, 0.35, 0.4);
       this.group.add(this.makeShock(this.spec.bowShock, this.shockMat));
+    }
+    if (this.spec.tails) {
+      this.group.add(this.makeTails(this.spec.tails));
+    }
+    if (this.spec.halo) {
+      this.haloMat = this.windMat.clone();
+      // gamma rays have no colour: this is a stand-in
+      this.haloMat.uniforms.tint.value = new Color(0.75, 0.45, 1.0);
+      this.group.add(this.makeHalo(this.spec.halo, this.haloMat));
     }
     if (this.spec.rings.length || this.spec.jets.length) {
       const side = new Vector3().crossVectors(spin, new Vector3(0, 0, 1)).normalize();
@@ -820,6 +901,71 @@ export class Pulsar {
     return pts;
   }
 
+  private makeTails(tails: NonNullable<PulsarSpec['tails']>) {
+    const [north, east] = this.axes;
+    const rand = rng(this.spec.seed + 2);
+    const gauss = () => Math.sqrt(-2 * Math.log(rand() + 1e-9)) * Math.cos(2 * Math.PI * rand());
+    const pos: number[] = [];
+    const size: number[] = [];
+    const alpha: number[] = [];
+    const away = new Vector3(...this.axes[2]);
+    for (const t of tails) {
+      // spaced along the path by length, so the points sit evenly however the path was traced
+      const lens = t.path.slice(1).map(([e, n], i) => Math.hypot(e - t.path[i][0], n - t.path[i][1]));
+      const total = lens.reduce((a, b) => a + b, 0);
+      for (let k = 0; k < t.n; k++) {
+        let s = rand() * total;
+        let i = 0;
+        while (i < lens.length - 1 && s > lens[i]) {
+          s -= lens[i++];
+        }
+        const f = s / lens[i];
+        const e = t.path[i][0] + (t.path[i + 1][0] - t.path[i][0]) * f + gauss() * t.width;
+        const n = t.path[i][1] + (t.path[i + 1][1] - t.path[i][1]) * f + gauss() * t.width;
+        v3.set(...north)
+          .multiplyScalar(n)
+          .addScaledVector(new Vector3(...east), e)
+          .addScaledVector(away, gauss() * t.width);
+        pos.push(v3.x, v3.y, v3.z);
+        size.push(t.width);
+        alpha.push(t.alpha);
+      }
+    }
+    return this.points(pos, size, alpha, this.windMat);
+  }
+
+  private makeHalo(h: NonNullable<PulsarSpec['halo']>, mat: ShaderMaterial) {
+    const rand = rng(this.spec.seed + 3);
+    const rd = h.rd * AU_PER_LY;
+    const pos: number[] = [];
+    const size: number[] = [];
+    const alpha: number[] = [];
+    // the number in a shell goes as r² erfc(r / rd) / r: drawn by rejection out to 2.5 rd
+    while (pos.length < h.n * 3) {
+      const x = rand() * 2.5;
+      if (rand() * 0.25 > x * erfc(x)) {
+        continue;
+      }
+      const z = rand() * 2 - 1;
+      const phi = rand() * Math.PI * 2;
+      const q = Math.sqrt(1 - z * z);
+      pos.push(rd * x * q * Math.cos(phi), rd * x * q * Math.sin(phi), rd * x * z);
+      size.push(rd * 0.12);
+      alpha.push(h.alpha);
+    }
+    return this.points(pos, size, alpha, mat);
+  }
+
+  private points(pos: number[], size: number[], alpha: number[], mat: ShaderMaterial) {
+    const g = new BufferGeometry();
+    g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
+    g.setAttribute('aSize', new BufferAttribute(new Float32Array(size), 1));
+    g.setAttribute('aAlpha', new BufferAttribute(new Float32Array(alpha), 1));
+    const pts = new Points(g, mat);
+    pts.frustumCulled = false;
+    return pts;
+  }
+
   /** The orbit lines, redrawn as periastron moves on. */
   private drawOrbit(o: Orbiter, day: number) {
     const t = day + J2000_MJD - o.c.t0;
@@ -907,8 +1053,15 @@ export class Pulsar {
     const flash = this.star.update(day, toStar, starPxPerAu, pr);
     const starPx = 2 * RADIUS * starPxPerAu * pr;
     this.windMat.uniforms.scale.value = pxPerAu * camDist * pr;
-    if (this.shockMat) {
-      this.shockMat.uniforms.scale.value = pxPerAu * camDist * pr;
+    for (const m of [this.shockMat, this.haloMat]) {
+      if (m) {
+        m.uniforms.scale.value = pxPerAu * camDist * pr;
+      }
+    }
+    if (this.haloMat && this.spec.halo) {
+      // from inside, it would only be a violet fog over everything: it shows as the camera backs out of it
+      const f = MathUtils.smoothstep(camDist / (this.spec.halo.rd * AU_PER_LY), 0.4, 1.5);
+      this.haloMat.uniforms.tint.value.setRGB(0.75 * f, 0.45 * f, f);
     }
     // the whole of it under a few pixels: the nebula round it, if any, is all there is to see
     this.group.visible = this.reach * AU_PER_LY * pxPerAu * pr > 4;

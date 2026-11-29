@@ -249,6 +249,27 @@
   focus: vela-pulsar
   distance: 110000
   ladder: vela-pulsar
+# Geminga
+- id: geminga-star
+  name: ดาวนิวตรอน
+  focus: geminga
+  distance: 0.0000003
+  ladder: geminga
+- id: geminga-field
+  name: สนามแม่เหล็กและลำแสง
+  focus: geminga
+  distance: 0.00009
+  ladder: geminga
+- id: geminga-tails
+  name: หางรังสีเอกซ์ทั้งสาม
+  focus: geminga
+  distance: 120000
+  ladder: geminga
+- id: geminga-halo
+  name: รัศมีรังสีแกมมา
+  focus: geminga
+  distance: 13000000
+  ladder: geminga
 # the pulsar with planets
 - id: b1257-star
   name: ดาวนิวตรอน
