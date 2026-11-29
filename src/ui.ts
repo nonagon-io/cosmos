@@ -1,6 +1,7 @@
 import { dateOf, KM_PER_AU } from './astro/ephemeris';
 import { periodDays, type Vec } from './astro/kepler';
 import type { Body, Region, SpaceEvent, View } from './data/schema';
+import { setAttr, setHidden } from './dom';
 import { dropdown } from './dropdown';
 import { esc, fmtDistance, fmtLightTime, fmtMass, fmtPeriod } from './format';
 import { t } from './i18n';
@@ -141,7 +142,7 @@ export function setupUI(store: Store, act: Actions) {
     // the Oort cloud and the whole-sky layers all sit around the Sun), so the button goes
     const centreBtn = body.querySelector<HTMLElement>('[data-center]');
     if (centreBtn) {
-      centreBtn.hidden = centreUseless(focus);
+      setHidden(centreBtn, centreUseless(focus));
     }
     const text = `${t.camera}<strong>${fmtDistance(distance)}</strong>${esc(t.from(name))}`;
     if (text !== lastCam) {
@@ -150,19 +151,21 @@ export function setupUI(store: Store, act: Actions) {
     }
     // out among the stars, and again among the galaxies, say up front that the catalogue thins with distance
     const galaxies = distance > GALAXY_NOTE_AU;
-    fieldNote.hidden = !galaxies && (distance < FIELD_NOTE_AU || distance > FIELD_NOTE_END_AU);
+    setHidden(fieldNote, !galaxies && (distance < FIELD_NOTE_AU || distance > FIELD_NOTE_END_AU));
     const note = distance > CMB_NOTE_AU ? 'cmb' : galaxies ? 'galaxy-field' : 'star-field';
     if (noteFor !== note) {
       noteFor = note;
       fieldText.textContent = note === 'cmb' ? t.cmbNote : galaxies ? t.galaxyNote : t.fieldNote;
     }
     const can = act.canChase();
-    chaseBtn.hidden = !can;
-    chaseBtn.disabled = !moving();
+    setHidden(chaseBtn, !can);
+    if (chaseBtn.disabled !== !moving()) {
+      chaseBtn.disabled = !moving();
+    }
     if ((!can || !moving()) && act.chase()) {
       act.chase(false);
     }
-    chaseBtn.setAttribute('aria-pressed', String(act.chase()));
+    setAttr(chaseBtn, 'aria-pressed', String(act.chase()));
     // the stop nearest in log distance is the one we are at
     resolveViews();
     let best = -1;
@@ -176,7 +179,7 @@ export function setupUI(store: Store, act: Actions) {
       }
     }
     for (const b of views.querySelectorAll<HTMLElement>('[data-v]')) {
-      b.setAttribute('aria-current', String(Number(b.dataset.v) === best));
+      setAttr(b, 'aria-current', String(Number(b.dataset.v) === best));
     }
   };
 
@@ -478,7 +481,7 @@ export function setupUI(store: Store, act: Actions) {
       if (note.textContent !== text) {
         note.textContent = text;
       }
-      note.hidden = !text;
+      setHidden(note, !text);
     }
   };
 

@@ -1,3 +1,5 @@
+import { setHidden } from '../dom';
+
 export interface LabelEntry {
   id: string;
   text: string;
@@ -67,14 +69,22 @@ export class Labels {
       if (el.textContent !== e.text) {
         el.textContent = e.text;
       }
-      el.className = `label ${e.className}`;
-      el.style.setProperty('--c', e.color);
-      el.style.transform = `translate(${Math.round(x0)}px, ${Math.round(y0)}px)`;
-      el.hidden = false;
+      const cls = `label ${e.className}`;
+      if (el.className !== cls) {
+        el.className = cls;
+      }
+      if (el.style.getPropertyValue('--c') !== e.color) {
+        el.style.setProperty('--c', e.color);
+      }
+      const tr = `translate(${Math.round(x0)}px, ${Math.round(y0)}px)`;
+      if (el.style.transform !== tr) {
+        el.style.transform = tr;
+      }
+      setHidden(el, false);
     }
     for (const [id, el] of this.els) {
       if (!shown.has(id)) {
-        el.hidden = true;
+        setHidden(el, true);
       }
     }
   }

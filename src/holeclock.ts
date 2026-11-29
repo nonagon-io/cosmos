@@ -1,4 +1,5 @@
 import { dateOf, dayOf } from './astro/ephemeris';
+import { setAttr, setHidden, setText } from './dom';
 import { t } from './i18n';
 import { clockSpeeds, type Store } from './store';
 
@@ -27,9 +28,10 @@ export function setupHoleClock(store: Store) {
     ?.addEventListener('click', () => store.setHole({ day: dayOf(new Date()) }));
 
   let last = '';
+  let playing: boolean | undefined;
   const render = () => {
     const h = store.hole;
-    panel.hidden = !h.shown;
+    setHidden(panel, !h.shown);
     if (!h.shown) {
       return;
     }
@@ -52,14 +54,17 @@ export function setupHoleClock(store: Store) {
     last = text;
     const r = store.regionById.get(h.id);
     const name = r?.at?.type === 'quasar' || r?.at?.type === 'pulsar' ? t.quasarClock(r.name) : t.holeClock;
-    title.textContent = name;
-    panel.setAttribute('aria-label', name);
-    play.innerHTML = `<svg viewBox="0 0 12 12" aria-hidden="true">${h.playing ? PAUSE : PLAY}</svg><span>${h.playing ? t.pause : t.play}</span>`;
-    for (const b of speeds.querySelectorAll<HTMLButtonElement>('button')) {
-      b.setAttribute('aria-pressed', String(Number(b.dataset.s) === h.speedIndex));
+    setText(title, name);
+    setAttr(panel, 'aria-label', name);
+    if (playing !== h.playing) {
+      playing = h.playing;
+      play.innerHTML = `<svg viewBox="0 0 12 12" aria-hidden="true">${h.playing ? PAUSE : PLAY}</svg><span>${h.playing ? t.pause : t.play}</span>`;
     }
-    main.textContent = date;
-    alt.textContent = slow || h.kind === 'pulsar' ? time : '';
+    for (const b of speeds.querySelectorAll<HTMLButtonElement>('button')) {
+      setAttr(b, 'aria-pressed', String(Number(b.dataset.s) === h.speedIndex));
+    }
+    setText(main, date);
+    setText(alt, slow || h.kind === 'pulsar' ? time : '');
   };
   store.on('hole', render);
   render();
