@@ -430,8 +430,9 @@ const CRAFT_FINE_UNTIL: Record<string, string> = {
 // Closest approaches, where the path bends within hours; each gets 10-minute samples for two days either side.
 // A spacecraft's trajectory file carries the planet ephemeris of its day, which for Neptune in 1989 sits some
 // 5,000 km from today's. Measured from its own planet the pass is right, so those windows are fetched relative to
-// the planet and moved onto the planet's current position.
-const FLYBYS: Record<string, [string, string | null][]> = {
+// the planet and moved onto the planet's current position. Arrokoth likewise: New Horizons' file puts it some
+// 26,000 km from where its own orbit solution does, which would miss the pass by that much.
+const FLYBYS: Record<string, [string, string | null, string?][]> = {
   'pioneer-10': [['1973-12-04', '599']],
   'pioneer-11': [
     ['1974-12-03', '599'],
@@ -450,18 +451,19 @@ const FLYBYS: Record<string, [string, string | null][]> = {
   'new-horizons': [
     ['2007-02-28', '599'],
     ['2015-07-14', '999'],
-    ['2019-01-01', null],
+    ['2019-01-01', '2486958', '486958;'],
   ],
 };
 
-async function flyby(craft: string, date: string, planet: string | null) {
+/** `base` is the Horizons command for the body as the app draws it, when that is not `planet`. */
+async function flyby(craft: string, date: string, planet: string | null, base?: string) {
   const [a, b] = [shiftDate(date, -2), shiftDate(date, 2)];
   if (!planet) {
     return vectors(craft, a, b, '10m');
   }
   const rel = await vectors(craft, a, b, '10m', `500@${planet}`);
-  const base = await vectors(planet, a, b, '10m');
-  return rel.map((r, i) => [r[0], ...r.slice(1).map((v, c) => round(v + base[i][c + 1], c < 3 ? 9 : 7))]);
+  const at = await vectors(base ?? planet, a, b, '10m');
+  return rel.map((r, i) => [r[0], ...r.slice(1).map((v, c) => round(v + at[i][c + 1], c < 3 ? 9 : 7))]);
 }
 
 const shiftDate = (date: string, days: number) => {
@@ -487,8 +489,8 @@ async function spacecraft() {
     const fine = await vectors(c.id, c.start, fineUntil, '12h');
     const coarse = await vectorsWithin(c.id, fineUntil, STOP, '20d');
     let path = [...fine, ...coarse.slice(1)];
-    for (const [date, planet] of FLYBYS[name] ?? []) {
-      path = splice(path, await flyby(c.id, date, planet));
+    for (const [date, planet, base] of FLYBYS[name] ?? []) {
+      path = splice(path, await flyby(c.id, date, planet, base));
     }
     const last = path[path.length - 1];
     const stopJd = jdOf(STOP);
