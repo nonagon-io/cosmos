@@ -69,7 +69,7 @@ export const QUASARS: Record<string, QuasarModel> = {
   // A smaller hole runs hotter; the disk's middle is far past 40,000 K, which is as blue as colour gets.
   // The jet is drawn along the same axis, as long as it would have to be to reach the 22 arcseconds it shows
   // in pictures; the angle of its outer part is not known. The inner edge laps in about a day and a half, so
-  // the clock starts at an hour a second.
+  // the clock starts at a day a second, where it goes round about every second and a half.
   '3c-273': {
     mass: 2.6e8,
     z: 0.158,
@@ -81,7 +81,7 @@ export const QUASARS: Record<string, QuasarModel> = {
     inclination: 12,
     tiltPa: 222,
     jetLy: 950000,
-    clockSpeed: 2,
+    clockSpeed: 3,
     seed: 273,
   },
 };
@@ -150,8 +150,17 @@ uniform float year;
 uniform float speed;
 uniform float scale;
 uniform float gain;
+uniform float near;
+uniform float far;
+uniform float earthCos;
 varying vec3 vColor;
 varying float vAlpha;
+// how much brighter or fainter the flow looks for coming toward the camera or going away, relative to how it
+// looks from Earth coming toward us: the Doppler factor to the 2.7 for a jet whose spectrum falls as nu^-0.7
+float beaming(float gamma, float cosT) {
+  float beta = sqrt(1.0 - 1.0 / (gamma * gamma));
+  return pow((1.0 - beta * earthCos) / (1.0 - beta * cosT), 2.7);
+}
 void main() {
   float f = fract(aPhase + year * speed / aBand);
   float s = aBand * (1.0 + f);
@@ -162,8 +171,12 @@ void main() {
   float px = s * 0.03 * scale / max(-mvPosition.z, 1e-6);
   gl_PointSize = clamp(px, 1.5, 128.0);
   float held = min(1.0, px / 1.5);
+  // fast near the hole, slowing outward: a Lorentz factor of 10 at the base, 3 at the far end
+  float gamma = 10.0 * pow(0.3, clamp(log(s / near) / log(far / near), 0.0, 1.0));
+  vec3 vel = normalize((modelViewMatrix * vec4(axis * aSide, 0.0)).xyz);
+  float boost = min(beaming(gamma, dot(vel, normalize(-mvPosition.xyz))), 10.0);
   vColor = aColor * gain;
-  vAlpha = aAlpha * held * held * smoothstep(0.0, 0.25, f) * (1.0 - smoothstep(0.75, 1.0, f));
+  vAlpha = aAlpha * boost * held * held * smoothstep(0.0, 0.25, f) * (1.0 - smoothstep(0.75, 1.0, f));
   ${LOGDEPTH_VERT}
   #include <clipping_planes_vertex>
 }
@@ -395,8 +408,10 @@ export class Quasar implements Hole {
   }
 
   /**
-   * The jet: blue-white with synchrotron light, from close to the hole out to `ly`. The side coming toward us is
-   * boosted by its speed and the one going away dimmed so much it hardly shows, as in 3C 273. Faint: in visible
+   * The jet: blue-white with synchrotron light, from close to the hole out to `ly`, one each way. How bright each
+   * looks goes with the angle the camera sees it at: from Earth the one coming toward us is boosted and the one
+   * going away dimmed some 10^5 times, which is why no counter-jet has been found in 3C 273, and seen from the
+   * side both fade. Faint: in visible
    * light the core outshines the whole jet some hundreds of times, and only the knots toward the far end show
    * at all; the inner part is seen in radio.
    */
@@ -426,7 +441,7 @@ export class Quasar implements Hole {
       const t = Math.log(a / near) / Math.log(far / near);
       const knot = t > 0.8 ? 0.6 + 0.8 * Math.max(0, Math.sin(t * 90)) : 0.12;
       col.push(blue.r * knot, blue.g * knot, blue.b * knot);
-      alpha.push(back ? 0.01 : 0.18);
+      alpha.push(0.18);
     }
     const g = new BufferGeometry();
     // a placeholder: the shader places each particle
@@ -449,6 +464,9 @@ export class Quasar implements Hole {
           speed: { value: (0.98 * AU_PER_LY) / (1 + this.m.z) },
           scale: { value: 1 },
           gain: { value: 1 },
+          near: { value: near },
+          far: { value: far * 2 },
+          earthCos: { value: Math.cos(this.m.inclination * MathUtils.DEG2RAD) },
         },
         transparent: true,
         depthWrite: false,
