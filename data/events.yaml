@@ -53,6 +53,7 @@
 
 - id: pioneer-10-jupiter
   date: '1973-12-04'
+  time: '02:26'
   title: ไพโอเนียร์ 10 บินผ่านดาวพฤหัสบดี
   desc: ภาพระยะใกล้ของดาวพฤหัสบดีชุดแรก
   focus: jupiter
@@ -84,6 +85,7 @@
 
 - id: voyager-1-jupiter
   date: '1979-03-05'
+  time: '12:05'
   title: วอยเอเจอร์ 1 บินผ่านดาวพฤหัสบดี
   desc: พบภูเขาไฟคุกรุ่นบนไอโอ ซึ่งเป็นครั้งแรกที่พบภูเขาไฟนอกโลก และพบวงแหวนบาง ๆ ของดาวพฤหัสบดี
   focus: jupiter
@@ -95,6 +97,7 @@
 
 - id: pioneer-11-saturn
   date: '1979-09-01'
+  time: '16:31'
   title: ไพโอเนียร์ 11 บินผ่านดาวเสาร์
   focus: saturn
   distance: 0.03
@@ -104,6 +107,7 @@
 
 - id: voyager-1-saturn
   date: '1980-11-12'
+  time: '23:46'
   title: วอยเอเจอร์ 1 บินผ่านดาวเสาร์
   desc: เบนเส้นทางไปดูไททันใกล้ ๆ แล้วพุ่งขึ้นออกจากระนาบระบบสุริยะ
   focus: saturn
@@ -114,7 +118,8 @@
     - { title: "NASA Science: Voyager planetary voyage", url: https://science.nasa.gov/mission/voyager/planetary-voyage/ }
 
 - id: voyager-2-saturn
-  date: '1981-08-25'
+  date: '1981-08-26'
+  time: '03:24'
   title: วอยเอเจอร์ 2 บินผ่านดาวเสาร์
   focus: saturn
   distance: 0.03
@@ -124,6 +129,7 @@
 
 - id: voyager-2-uranus
   date: '1986-01-24'
+  time: '17:59'
   title: วอยเอเจอร์ 2 บินผ่านดาวยูเรนัส
   desc: ยานลำเดียวที่เคยไปถึง พบดวงจันทร์ใหม่ 10 ดวง
   focus: uranus
@@ -147,6 +153,7 @@
 
 - id: voyager-2-neptune
   date: '1989-08-25'
+  time: '03:56'
   title: วอยเอเจอร์ 2 บินผ่านดาวเนปจูน
   desc: ผ่านเหนือขั้วเหนือของดาวเนปจูนเพียง 4,950 กม. แล้วไปดูไทรทัน
   focus: neptune
@@ -253,6 +260,7 @@
 
 - id: new-horizons-pluto
   date: '2015-07-14'
+  time: '11:49'
   title: นิวฮอไรซันส์บินผ่านดาวพลูโต
   desc: เห็นพลูโตชัดครั้งแรก พบที่ราบน้ำแข็งรูปหัวใจชื่อทอมบอห์ และภูเขาน้ำแข็งสูง 3 กม.
   focus: pluto
@@ -299,6 +307,7 @@
 
 - id: arrokoth-flyby
   date: '2019-01-01'
+  time: '05:33'
   title: นิวฮอไรซันส์บินผ่านอาร์โรคอท
   desc: วัตถุที่ไกลที่สุดที่ยานอวกาศเคยไปสำรวจ ห่างดวงอาทิตย์ราว 6,500 ล้านกม. (43 AU)
   focus: arrokoth
