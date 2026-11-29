@@ -70,6 +70,12 @@ neowise-2020: { title: Comet NEOWISE }
 great-conjunction:
   title: Jupiter and Saturn closest in 400 years
   desc: Only 0.1° apart in the sky, but more than 700 million km apart in space.
+jwst-launch:
+  title: James Webb Space Telescope launched
+  desc: >-
+    An Ariane 5 lifts off from French Guiana and the telescope separates about half an hour later. It takes about a
+    month to get out to L2, unfolding its sunshield and mirror on the way, and fires its engine into its loop
+    round L2 on 24 January 2022. The path here is from NASA/JPL Horizons.
 tsuchinshan-2024: { title: Comet Tsuchinshan–ATLAS passes Earth }
 atlas3i-found: { title: Third interstellar object discovered }
 voyager-1-light-day:

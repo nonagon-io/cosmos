@@ -291,6 +291,17 @@ export class Store {
     this.emit('speed', this.modeSpeed);
   }
 
+  /** Plays the Solar System's timeline forward at `daysPerSecond`, which must be one of SPEEDS. */
+  playAt(daysPerSecond: number) {
+    const i = SPEEDS.indexOf(daysPerSecond as (typeof SPEEDS)[number]);
+    if (i >= 0) {
+      this.speedIndex = i;
+    }
+    this.reverse = false;
+    this.emit('speed', this.modeSpeed);
+    this.setPlaying(true);
+  }
+
   setPlaying(p: boolean) {
     this.playing = p;
     this.emit('play', p);
@@ -307,6 +318,6 @@ export class Store {
   }
 
   eventDay(e: SpaceEvent) {
-    return dayOf(new Date(`${e.date}T12:00:00Z`));
+    return dayOf(new Date(`${e.date}T${e.time ?? '12:00'}:00Z`));
   }
 }

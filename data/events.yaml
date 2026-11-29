@@ -314,6 +314,24 @@
     - { title: "NASA: The great conjunction of Jupiter and Saturn", url: https://www.nasa.gov/solar-system/the-great-conjunction-of-jupiter-and-saturn/ }
     - { title: "NASA: The great conjunction of Jupiter and Saturn", url: https://www.nasa.gov/solar-system/the-great-conjunction-of-jupiter-and-saturn/ }
 
+- id: jwst-launch
+  date: '2021-12-25'
+  time: '12:20'
+  title: ปล่อยกล้องโทรทรรศน์อวกาศเจมส์ เว็บบ์
+  desc: >-
+    จรวด Ariane 5 ปล่อยจากเฟรนช์เกียนา กล้องแยกตัวจากจรวดราวครึ่งชั่วโมงต่อมา แล้วเดินทางราวหนึ่งเดือน
+    ระหว่างทางค่อยๆ กางแผ่นกันแสงและกระจก ก่อนจุดเครื่องเข้าวงโคจรรอบจุด L2 วันที่ 24 ม.ค. 2022
+    เส้นทางในแอปมาจาก NASA/JPL Horizons
+  focus: earth
+  distance: 0.03
+  importance: 2
+  play: 1
+  look: side
+  sources:
+    - { title: "NASA: Webb launch", url: "https://science.nasa.gov/mission/webb/launch/" }
+    - { title: "NASA Science: Webb orbit", url: "https://science.nasa.gov/mission/webb/orbit/" }
+    - { title: "JPL Horizons", url: "https://ssd.jpl.nasa.gov/horizons/" }
+
 - id: tsuchinshan-2024
   date: '2024-10-12'
   title: ดาวหางจื่อจินซาน–แอตลัสผ่านใกล้โลก

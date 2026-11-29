@@ -161,6 +161,16 @@ const Event = z.object({
   distance: z.number().positive(),
   importance: z.union([z.literal(1), z.literal(2), z.literal(3)]).default(1),
   uncertain: z.string().optional(),
+  // UTC, when noon (the default) is the wrong side of what happened, as for a launch
+  time: z
+    .string()
+    .regex(/^\d{2}:\d{2}$/)
+    .optional(),
+  // days a second to play on at from the event instead of stopping there: a speed the timeline offers
+  play: z.number().positive().optional(),
+  // 'side' looks across the line from the Sun through the focus, a little from above, rather than from
+  // wherever the camera is
+  look: z.literal('side').optional(),
 });
 
 const Timeline = z.object({

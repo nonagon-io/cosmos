@@ -250,6 +250,17 @@ async function start() {
       0,
     ];
   };
+  // across the Sun–body line and 30° above the ecliptic, so what lies along it, like L2, spreads across the screen
+  const sideLook = (id: string, day: number): [Vec | undefined, number] => {
+    const p = eph.position(id, day);
+    if (!p) {
+      return [undefined, 0];
+    }
+    const l = Math.hypot(p[0], p[1]) || 1;
+    const a = (30 * Math.PI) / 180;
+    const eye: Vec = [(-p[1] / l) * Math.cos(a), (p[0] / l) * Math.cos(a), Math.sin(a)];
+    return [[-eye[0], -eye[1], -eye[2]], 0];
+  };
   // a craft seen three quarters on, from the Earth side and a little above, so the dish shows as a dish
   const craftLook = (id: string): Vec | undefined => {
     const p = world.positions.get(id);
@@ -307,14 +318,18 @@ async function start() {
     },
     goToEvent(e: SpaceEvent) {
       store.setPlaying(false);
-      store.setDay(store.eventDay(e));
+      const day = store.eventDay(e);
+      store.setDay(day);
       store.select({ kind: 'event', event: e });
       rig.flyTo(
         store.regionById.has(e.focus) ? `region:${e.focus}` : e.focus,
         e.distance,
         undefined,
-        ...lineOfSight(e.focus, e.distance),
+        ...(e.look === 'side' ? sideLook(e.focus, day) : lineOfSight(e.focus, e.distance)),
       );
+      if (e.play) {
+        store.playAt(e.play);
+      }
     },
     resolveView(v: View): View {
       if (!v.relative) {

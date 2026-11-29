@@ -1243,7 +1243,8 @@ export class World {
           x: s.x,
           // above the ring, centred, as JWST's own name sits to the right and it is usually close by
           y: s.y - 16,
-          priority: 70,
+          // under JWST's, which it would otherwise hide whenever they touch
+          priority: 38,
           color: '#c4de54',
           className: 'region',
           offset: -(t.l2.length * 6.6 + 8) / 2,
