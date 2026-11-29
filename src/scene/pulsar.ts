@@ -341,13 +341,15 @@ export class Pulsar {
       [1, 0.8, 0.015],
       [-1, 0.4, 0.005],
     ]) {
+      // each blob is as wide as the jet where it sits, so the jet narrows smoothly toward the star instead of
+      // ending in blobs a thousand AU wide that swamp the view on the way in; it starts some 0.03 ly out
       for (let i = 0; i < 1500; i++) {
-        const t = rand() ** 0.7 * len * AU_PER_LY;
+        const t = (0.03 + rand() ** 0.7 * (len - 0.03)) * AU_PER_LY;
         v3.copy(this.spin)
           .multiplyScalar(sign * t)
           .addScaledVector(side, 0.04 * t * gauss())
           .addScaledVector(u, 0.04 * t * gauss());
-        add(v3, 0.02 * AU_PER_LY, a);
+        add(v3, 0.03 * t, a);
       }
     }
     const g = new BufferGeometry();
