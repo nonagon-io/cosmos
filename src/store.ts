@@ -135,7 +135,7 @@ export class Store {
   cosmicSpeedIndex = 1;
   /** Centred on something in low Earth orbit, where the timeline runs at most 15 minutes a second. */
   leo = false;
-  leoSpeedIndex = 2;
+  leoSpeedIndex = 1;
   /** Whether time means anything for what the camera is on: the Solar System, or the Galaxy and beyond. */
   timeline = true;
   hole: HoleClock = { shown: false, day: 0, playing: false, speedIndex: 1, id: '', kind: 'hole' };
