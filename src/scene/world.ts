@@ -39,12 +39,12 @@ import { LowResPass } from './lowres';
 import { type IrPhoto, Nebulae } from './nebulae';
 import { ellipseHead, ellipseLoop, OrbitLine, pathLine, sampleLoop } from './orbits';
 import { type ElementSets, OORT_GONE, OortCloud, SmallBodies } from './particles';
+import { QUASARS, Quasar } from './quasar';
 import { SgrA } from './sgra';
 import { AU_PER_LY, eclipticDir, type StarData, type StarField, Stars3D, skyStars } from './stars';
 import { Survey, type SurveyManifest, type SurveyName } from './survey';
 import { CometTails } from './tails';
 import { haze } from './textures';
-import { Ton618 } from './ton618';
 
 const LY_PER_PC = 3.26156;
 // star names shown at once out among the stars
@@ -351,8 +351,8 @@ export class World {
     }
     for (const r of store.data.regions) {
       const p = this.deepSky.find((o) => o.id === `region:${r.id}`)?.pos;
-      if (r.at?.type === 'quasar' && p) {
-        this.holes.push(new Ton618(r.id, this.world, p, r.at.ra, r.at.dec));
+      if (r.at?.type === 'quasar' && p && QUASARS[r.id]) {
+        this.holes.push(new Quasar(r.id, this.world, p, r.at.ra, r.at.dec));
       }
     }
     for (const o of this.holes.flatMap((h) => h.split)) {

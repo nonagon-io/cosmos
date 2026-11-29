@@ -171,6 +171,32 @@
   focus: ton-618
   distance: 20000000
   ladder: ton-618
+# 3C 273: the shadow out to the jet
+- id: c273-shadow
+  name: เงาหลุมดำ
+  focus: 3c-273
+  distance: 100
+  ladder: 3c-273
+- id: c273-disk
+  name: จานก๊าซ
+  focus: 3c-273
+  distance: 600
+  ladder: 3c-273
+- id: c273-blr
+  name: เมฆก๊าซรอบหลุมดำ
+  focus: 3c-273
+  distance: 150000
+  ladder: 3c-273
+- id: c273-torus
+  name: วงฝุ่น
+  focus: 3c-273
+  distance: 4000000
+  ladder: 3c-273
+- id: c273-jet
+  name: เจ็ต
+  focus: 3c-273
+  distance: 150000000000
+  ladder: 3c-273
 - id: bootes-inside
   name: กลางช่องว่าง
   focus: bootes-void
