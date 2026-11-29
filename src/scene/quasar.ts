@@ -38,6 +38,15 @@ interface QuasarModel {
   tiltPa: number;
   /** A jet along the axis toward us, and how long it is in light years. */
   jetLy?: number;
+  /**
+   * Its galaxy, an elliptical: half its light within `reLy`, its outline `axisRatio` as wide across as along,
+   * the long way at position angle `pa` on the sky.
+   */
+  host?: { reLy: number; axisRatio: number; pa: number };
+  /** A nebula of glowing hydrogen round it: how far it reaches, how wide across as along, and which way. */
+  nebula?: { radiusLy: number; axisRatio: number; pa: number };
+  /** Galaxies near it, by how far off on the sky in light years and the position angle they lie at. */
+  companions?: { ly: number; pa: number }[];
   /** The clock's starting speed, as an index into the black-hole speeds. */
   clockSpeed: number;
   seed: number;
@@ -61,6 +70,13 @@ export const QUASARS: Record<string, QuasarModel> = {
     torusOutLy: 90,
     inclination: 20,
     tiltPa: 30,
+    // its galaxy has not been seen in starlight; the quasar outshines it. Keck's KCWI found a nebula of glowing
+    // hydrogen round it (Q1228+3128 in Cai et al. 2019) more than 124 kpc across, running off the edge of the
+    // field, so at least 200,000 light years in radius, 0.52 as wide as long. No angle is given; Li et al.
+    // (2021) find it near perpendicular to the cold gas they see going north-east at about 23 degrees, so 113.
+    // ALMA finds a gas-rich galaxy 169 kpc off at 48 degrees (Li et al. 2023)
+    nebula: { radiusLy: 202000, axisRatio: 0.52, pa: 113 },
+    companions: [{ ly: 551000, pa: 48 }],
     clockSpeed: 4,
     seed: 618,
   },
@@ -81,6 +97,10 @@ export const QUASARS: Record<string, QuasarModel> = {
     inclination: 12,
     tiltPa: 222,
     jetLy: 950000,
+    // an E4 elliptical with half its light within 2.3 arcseconds (Bahcall et al. 1997; Martel et al. 2003 find
+    // 2.3 to 2.6), some 19,000 light years at its distance, and the long way at 56 degrees, the angle Ren et al.
+    // (2024) measure for its core; how deep it is along our line of sight is not known, so as deep as it is long
+    host: { reLy: 19000, axisRatio: 0.6, pa: 56 },
     clockSpeed: 3,
     seed: 273,
   },
@@ -199,6 +219,8 @@ export class Quasar implements Hole {
   private readonly glow: Points;
   private readonly dust: Points;
   private readonly jet: Points | null = null;
+  private readonly host: Points | null = null;
+  private readonly nebula: Points | null = null;
   private readonly m: QuasarModel;
   private readonly rs: number;
   private readonly reach: number;
@@ -208,7 +230,13 @@ export class Quasar implements Hole {
     const m = QUASARS[id];
     this.m = m;
     this.rs = 1.974e-8 * m.mass;
-    this.reach = (m.jetLy ?? m.torusOutLy) * AU_PER_LY;
+    this.reach =
+      Math.max(
+        m.jetLy ?? m.torusOutLy,
+        (m.host?.reLy ?? 0) * 8,
+        m.nebula?.radiusLy ?? 0,
+        ...(m.companions ?? []).map((c) => c.ly),
+      ) * AU_PER_LY;
     this.clockReach = m.torusOutLy * AU_PER_LY * 30;
     this.clockSpeed = m.clockSpeed;
     this.group.position.set(...pos);
@@ -235,6 +263,14 @@ export class Quasar implements Hole {
       this.jet = this.makeJet(n, m.jetLy);
       this.group.add(this.jet);
     }
+    if (m.host) {
+      this.host = this.makeHost(axes, m.host);
+      this.group.add(this.host);
+    }
+    if (m.nebula) {
+      this.nebula = this.makeNebula(axes, m.nebula, m.companions ?? []);
+      this.group.add(this.nebula);
+    }
     // from far off a quasar is a point of light, brighter than anything round it; it gives way to the disk
     // once that is big enough to see
     this.glow = new Points(
@@ -255,7 +291,104 @@ export class Quasar implements Hole {
   }
 
   get split() {
-    return this.jet ? [this.clouds, this.dust, this.jet] : [this.clouds, this.dust];
+    return [this.clouds, this.dust, this.jet, this.host, this.nebula].filter((x): x is Points => x !== null);
+  }
+
+  /**
+   * A nebula of hydrogen lit by the quasar, thinning out exponentially from it, pink as hydrogen's red and blue
+   * lines make it to the eye (it is mapped in Lyman alpha, ultraviolet), and companions as small warm smudges.
+   * How deep it goes along our line of sight is not known, so as deep as it is long.
+   */
+  private makeNebula(
+    axes: [Vec, Vec, Vec],
+    h: NonNullable<QuasarModel['nebula']>,
+    companions: NonNullable<QuasarModel['companions']>,
+  ) {
+    const rand = rng(this.m.seed + 4000);
+    const [north, east, away] = axes;
+    const onSky = (deg: number) => {
+      const a = deg * MathUtils.DEG2RAD;
+      return [0, 1, 2].map((k) => Math.cos(a) * north[k] + Math.sin(a) * east[k]);
+    };
+    const major = onSky(h.pa);
+    const minor = onSky(h.pa + 90);
+    const scale = (h.radiusLy * AU_PER_LY) / 4;
+    const pos: number[] = [];
+    const axis: number[] = [];
+    const omega: number[] = [];
+    const col: number[] = [];
+    const size: number[] = [];
+    const alpha: number[] = [];
+    const pink = new Color('#ff7aa8');
+    for (let i = 0; i < 9000; i++) {
+      // an exponential fall-off, with lumps
+      const r = -scale * Math.log(1 - rand() * 0.98);
+      const d = unit(rand);
+      for (let k = 0; k < 3; k++) {
+        pos.push(r * (d[0] * major[k] + d[1] * h.axisRatio * minor[k] + d[2] * away[k]));
+      }
+      axis.push(0, 0, 1);
+      omega.push(0);
+      const c = pink.clone().multiplyScalar(0.004 + rand() * 0.006);
+      col.push(c.r, c.g, c.b);
+      size.push(Math.max(r, scale * 0.3) * (0.3 + rand() * 0.3));
+      alpha.push(0.5);
+    }
+    const warm = new Color('#ffe2b8');
+    for (const cmp of companions) {
+      const at = onSky(cmp.pa).map((x) => x * cmp.ly * AU_PER_LY);
+      const re = 10000 * AU_PER_LY;
+      for (let i = 0; i < 800; i++) {
+        const u = Math.sqrt(rand() * 0.86);
+        const r = (re / 1.8153) * (u / (1 - u));
+        const d = unit(rand);
+        pos.push(at[0] + r * d[0], at[1] + r * d[1], at[2] + r * d[2]);
+        axis.push(0, 0, 1);
+        omega.push(0);
+        const c = warm.clone().multiplyScalar(0.01 + rand() * 0.008);
+        col.push(c.r, c.g, c.b);
+        size.push(Math.max(r, re * 0.15) * (0.25 + rand() * 0.2));
+        alpha.push(0.5);
+      }
+    }
+    return this.points(pos, axis, omega, col, size, alpha, true);
+  }
+
+  /**
+   * The galaxy's stars as a glow of points, thinning out from the middle as an elliptical's light does: a
+   * Hernquist profile, which follows de Vaucouleurs' law as seen on the sky, out to eight times `reLy`. They
+   * take a hundred million years or more to go round, so they stand still.
+   */
+  private makeHost(axes: [Vec, Vec, Vec], h: NonNullable<QuasarModel['host']>) {
+    const rand = rng(this.m.seed + 3000);
+    const [north, east, away] = axes;
+    const pa = h.pa * MathUtils.DEG2RAD;
+    const major = [0, 1, 2].map((k) => Math.cos(pa) * north[k] + Math.sin(pa) * east[k]);
+    const minor = [0, 1, 2].map((k) => -Math.sin(pa) * north[k] + Math.cos(pa) * east[k]);
+    const a = (h.reLy * AU_PER_LY) / 1.8153;
+    const pos: number[] = [];
+    const axis: number[] = [];
+    const omega: number[] = [];
+    const col: number[] = [];
+    const size: number[] = [];
+    const alpha: number[] = [];
+    const warm = new Color('#ffe2b8');
+    for (let i = 0; i < 16000; i++) {
+      // the radius holding a fraction u of the mass, cut at eight half-light radii
+      const u = Math.sqrt(rand() * 0.86);
+      const r = (a * u) / (1 - u);
+      const d = unit(rand);
+      for (let k = 0; k < 3; k++) {
+        pos.push(r * (d[0] * major[k] + d[1] * h.axisRatio * minor[k] + d[2] * away[k]));
+      }
+      axis.push(0, 0, 1);
+      omega.push(0);
+      const c = warm.clone().multiplyScalar(0.005 + rand() * 0.004);
+      col.push(c.r, c.g, c.b);
+      size.push(Math.max(r, a * 0.3) * (0.25 + rand() * 0.2));
+      alpha.push(0.5);
+    }
+    return this.points(pos, axis, omega, col, size, alpha, true);
   }
 
   private points(

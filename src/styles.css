@@ -934,6 +934,18 @@ select:focus-visible {
   color: var(--soft);
 }
 
+.info .sources {
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--note);
+}
+
+.info .sources a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+
 .info .note {
   margin-top: 8px;
   font-size: 12px;

@@ -33,6 +33,8 @@ pulsar-star: { name: The neutron star }
 pulsar-field: { name: Field and beams }
 pulsar-wind: { name: Rings of the pulsar wind }
 pulsar-nebula: { name: The Crab Nebula }
+c273-host: { name: Its galaxy }
+ton-nebula: { name: The hydrogen nebula round it }
 ton-shadow: { name: Shadow of the black hole }
 ton-disk: { name: The disk }
 ton-blr: { name: The broad-line region }

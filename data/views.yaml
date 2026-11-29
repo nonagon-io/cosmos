@@ -171,6 +171,11 @@
   focus: ton-618
   distance: 20000000
   ladder: ton-618
+- id: ton-nebula
+  name: เนบิวลาไฮโดรเจนรอบมัน
+  focus: ton-618
+  distance: 90000000000
+  ladder: ton-618
 # 3C 273: the shadow out to the jet
 - id: c273-shadow
   name: เงาหลุมดำ
@@ -191,6 +196,11 @@
   name: วงฝุ่น
   focus: 3c-273
   distance: 4000000
+  ladder: 3c-273
+- id: c273-host
+  name: กาแล็กซีของมัน
+  focus: 3c-273
+  distance: 25000000000
   ladder: 3c-273
 - id: c273-jet
   name: เจ็ต

@@ -17,6 +17,9 @@ const id = z.string().regex(/^[a-z0-9-]+$/, 'id ใช้ได้เฉพา�
 const color = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'สีต้องเป็นรูปแบบ "#rrggbb"');
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'วันที่ต้องเป็นรูปแบบ "YYYY-MM-DD"');
 
+// where what a card says comes from: papers, catalogues, mission pages
+const sources = z.array(z.object({ title: z.string(), url: z.string().url() })).optional();
+
 const Body = z.object({
   id,
   name: z.string(),
@@ -78,6 +81,7 @@ const Body = z.object({
     })
     .optional(),
   desc: z.string().optional(),
+  sources,
 });
 
 const Region = z.object({
@@ -129,6 +133,7 @@ const Region = z.object({
     )
     .optional(),
   desc: z.string(),
+  sources,
 });
 
 const View = z.object({
@@ -151,6 +156,7 @@ const Event = z.object({
   date,
   title: z.string(),
   desc: z.string().optional(),
+  sources,
   focus: id,
   distance: z.number().positive(),
   importance: z.union([z.literal(1), z.literal(2), z.literal(3)]).default(1),

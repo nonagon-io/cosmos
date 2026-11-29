@@ -315,6 +315,7 @@ export function setupUI(store: Store, act: Actions) {
         .map((x) => `<p>${esc(x)}</p>`)
         .join('')}
       <p class="note" data-note hidden></p>
+      ${sourceRow(b.sources)}
       <div class="go-row"><button type="button" class="go" data-go>${t.goTo}</button><button type="button" class="go" data-center${hideCentre()} title="${esc(t.centerTip)}">${t.centerOn}</button></div>`;
   };
 
@@ -340,8 +341,14 @@ export function setupUI(store: Store, act: Actions) {
       ${irRow(r)}
       ${photoRow(r)}
       <p>${esc(r.desc)}</p>
+      ${sourceRow(r.sources)}
       <div class="go-row"><button type="button" class="go" data-go>${t.goTo}</button><button type="button" class="go" data-center${hideCentre()} title="${esc(t.centerTipPlace)}">${t.centerOn}</button></div>`;
   };
+
+  const sourceRow = (list: { title: string; url: string }[] | undefined) =>
+    list?.length
+      ? `<p class="sources">${t.sources}: ${list.map((x) => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a>`).join(' · ')}</p>`
+      : '';
 
   const photoRow = (r: Region) => {
     if (!r.photos?.length) {
@@ -398,6 +405,7 @@ export function setupUI(store: Store, act: Actions) {
       <p class="sub">${target ? esc(target.name) : ''}</p></header>
       ${e.desc ? `<p>${esc(e.desc)}</p>` : ''}
       ${e.uncertain ? `<p class="note">${esc(e.uncertain)}</p>` : ''}
+      ${sourceRow(e.sources)}
       <div class="go-row"><button type="button" class="go" data-go>${t.eventGo}</button><button type="button" class="go" data-center${hideCentre()} title="${esc(t.centerTipPlace)}">${t.centerOn}</button></div>`;
   };
 
