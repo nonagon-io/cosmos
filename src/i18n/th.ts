@@ -126,6 +126,7 @@ export const th = {
     zones: 'บริเวณและขอบเขต',
     clusters: 'กระจุกดาว',
     nebulae: 'เนบิวลา',
+    pulsars: 'พัลซาร์และดาวนิวตรอน',
     galaxies: 'กาแล็กซีและหลุมดำ',
     events: 'เหตุการณ์',
   },

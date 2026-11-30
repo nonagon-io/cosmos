@@ -107,6 +107,7 @@ export const en: Dict = {
     zones: 'Regions and edges',
     clusters: 'Star clusters',
     nebulae: 'Nebulae',
+    pulsars: 'Pulsars and neutron stars',
     galaxies: 'Galaxies and black holes',
     events: 'Events',
   },
