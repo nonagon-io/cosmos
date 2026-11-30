@@ -462,35 +462,35 @@
   distance: 5000000
   ladder: psr-j1748-2446ad
 # globular clusters
-- id: omegacen-all
-  name: ทั้งกระจุก
+- id: omegacen-inside
+  name: กลางกระจุก
   focus: omega-centauri
-  distance: 20000000
+  distance: 20000
   ladder: omega-centauri
 - id: omegacen-core
   name: แกนกลาง
   focus: omega-centauri
   distance: 1500000
   ladder: omega-centauri
-- id: omegacen-inside
-  name: กลางกระจุก
-  focus: omega-centauri
-  distance: 20000
-  ladder: omega-centauri
-- id: tuc47-all
+- id: omegacen-all
   name: ทั้งกระจุก
+  focus: omega-centauri
+  distance: 20000000
+  ladder: omega-centauri
+- id: tuc47-inside
+  name: กลางกระจุก
   focus: 47-tucanae
-  distance: 15000000
+  distance: 10000
   ladder: 47-tucanae
 - id: tuc47-core
   name: แกนกลาง
   focus: 47-tucanae
   distance: 300000
   ladder: 47-tucanae
-- id: tuc47-inside
-  name: กลางกระจุก
+- id: tuc47-all
+  name: ทั้งกระจุก
   focus: 47-tucanae
-  distance: 10000
+  distance: 15000000
   ladder: 47-tucanae
 # the double pulsar
 - id: double-a-star
