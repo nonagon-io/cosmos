@@ -52,7 +52,7 @@ const TURN = 135 * DEG;
 const SIGMA_ON = 40 * DEG;
 const SIGMA_AROUND = 80 * DEG;
 const SPEED = (2600 * 86400) / AU_KM;
-// shells drawn back to about 1830, of which JWST sees 17
+// the latest 24 shells, some 180 years of them, of which JWST sees 17
 const EPISODES = 24;
 const PER_EPISODE = 7000;
 
@@ -61,12 +61,13 @@ ${LOGDEPTH_VERT_PARS}
 attribute vec3 aDir;
 attribute float aBirth;
 uniform float now;
+uniform float epoch;
 uniform float speed;
 uniform float scale;
 uniform float pxk;
 varying float vAlpha;
 void main() {
-  float age = now - aBirth;
+  float age = now - epoch - aBirth;
   float r = speed * age;
   vec4 mv = modelViewMatrix * vec4(aDir * r, 1.0);
   gl_Position = projectionMatrix * mv;
@@ -197,7 +198,6 @@ export class Wr140 {
     const gauss = () => Math.sqrt(-2 * Math.log(r() + 1e-9)) * Math.cos(2 * Math.PI * r());
     const dirs: number[] = [];
     const births: number[] = [];
-    const t0 = ORBIT.t0 - J2000_MJD;
     const n = new Vector3();
     const axis = new Vector3();
     const ahead = new Vector3();
@@ -227,7 +227,7 @@ export class Wr140 {
       const dt = timeAt(nu);
       for (let k = -EPISODES + 2; k <= 2; k++) {
         dirs.push(dir.x, dir.y, dir.z);
-        births.push(t0 + k * ORBIT.period + dt);
+        births.push(k * ORBIT.period + dt);
       }
     }
     const g = new BufferGeometry();
@@ -239,6 +239,7 @@ export class Wr140 {
       fragmentShader: frag,
       uniforms: {
         now: { value: 0 },
+        epoch: { value: 0 },
         speed: { value: SPEED },
         scale: { value: 1 },
         pxk: { value: 800 },
@@ -272,6 +273,10 @@ export class Wr140 {
     this.line.position.copy(this.wc.position);
     const u = this.dust.uniforms;
     u.now.value = day;
+    // the shells counted from the latest periastron, so however far the clock runs there is always a new one
+    // coming and the oldest, by then too faint to see, dropping off
+    const t0 = ORBIT.t0 - J2000_MJD;
+    u.epoch.value = t0 + Math.floor((day - t0) / ORBIT.period) * ORBIT.period;
     u.scale.value = pixelRatio;
     u.pxk.value = pxk;
     this.marks.geometry.attributes.position.setXYZ(0, ...this.wc.position.toArray());
