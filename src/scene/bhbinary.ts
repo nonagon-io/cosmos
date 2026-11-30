@@ -170,10 +170,12 @@ varying float vHot;
 void main() {
   float u = fract(aSeed.x + t);
   vec3 p;
-  // one path, in the plane of the orbit about the hole: from the star's face, curving in the way the hole
-  // orbits, tighter and faster as it nears, evenly in the log of the radius so as many show however close
-  float r = r0 * pow(rin / r0, pow(u, 0.6));
-  float phi = phiA + 6.2832 * 0.9 * pow(u, 1.6) + (aSeed.y - 0.5) * 0.5 * u;
+  // one path in the plane of the orbit about the hole, from the star's face, curving in the way the hole orbits
+  // the path rolls in by about the same angle each time it comes ten times nearer, so at any zoom it shows as
+  // a gentle curve, never a swing out or a curl at the end; the parcels spread along it a third out to a tenth
+  // of the way, the rest evenly in the log of the radius, so as many show however close the camera comes
+  float r = u < 0.33 ? r0 * mix(1.0, 0.1, u / 0.33) : 0.1 * r0 * pow(rin / (0.1 * r0), (u - 0.33) / 0.67);
+  float phi = phiA + 6.2832 * 0.75 * (1.0 - pow(r / r0, 0.25)) + (aSeed.y - 0.5) * 0.3 * u;
   p = hole + r * (cos(phi) * e1 + sin(phi) * e2) + (aSeed.yzx - 0.5) * r * 0.12 + n * (aSeed.z - 0.5) * r * 0.05;
   vA = (0.3 + 0.7 * u) * smoothstep(0.0, 0.03, u) * (1.0 - smoothstep(0.92, 1.0, u));
   vHot = u;
