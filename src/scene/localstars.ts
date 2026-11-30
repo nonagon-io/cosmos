@@ -15,7 +15,7 @@ import { AU_PER_LY, Stars3D, starColor } from './stars';
 const CELL = 25 * AU_PER_LY;
 // cells out from the camera's own each way: stars reach about 75 light years
 const REACH = 3;
-const REACH_AU = (REACH + 0.5) * CELL;
+export const REACH_AU = (REACH + 0.5) * CELL;
 const LY_PER_KPC = 3261.56;
 // stars per cubic light year near the Sun, white dwarfs included (about 0.12 per cubic parsec, RECONS)
 const DENSITY = 0.0034;
@@ -23,7 +23,7 @@ const DENSITY = 0.0034;
 const CLEAR = 3 * AU_PER_LY;
 
 // The mix of stars near the Sun by share: absolute magnitude and B-V ranges for each kind
-const KINDS: [share: number, mag: [number, number], bv: [number, number]][] = [
+export const KINDS: [share: number, mag: [number, number], bv: [number, number]][] = [
   [0.72, [9, 16], [1.4, 1.9]], // M dwarfs
   [0.12, [6, 9], [0.85, 1.4]], // K
   [0.06, [4.4, 6], [0.58, 0.82]], // G
@@ -155,7 +155,7 @@ export class LocalStars {
   }
 
   /** Stars per cubic light year at `p`: an exponential disk, 2.6 kpc long and 300 pc thick. */
-  private density(p: Vec) {
+  density(p: Vec) {
     const [r, z] = this.where(p);
     // held below what the inner disk would give: the bulge and bar there are not a disk like ours
     return DENSITY * Math.min(Math.exp(-(r - 8.178) / 2.6 - (z - 0.0208) / 0.3), 5);

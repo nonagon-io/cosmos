@@ -384,6 +384,12 @@ export class World {
     for (const o of this.holes.flatMap((h) => h.split)) {
       o.layers.enable(FRONT_LAYER);
     }
+    for (const p of this.pulsars) {
+      const c = p.cluster?.centre;
+      if (c) {
+        p.cluster?.surround(this.localStars.density(c) / AU_PER_LY ** 3, this.world);
+      }
+    }
 
     const { focus, distance } = store.data.timeline.initialView;
     this.rig = new CameraRig(
@@ -961,7 +967,7 @@ export class World {
       onVoid ? 0 : (1 - MathUtils.smoothstep(Math.log10(camDist / AU_PER_LY), 1.7, 2.3)) * (1 - nearSgr),
     );
     for (const p of this.pulsars) {
-      p.cluster?.update([cx, cy, cz], sunDist, pr, onVoid ? 0 : 1);
+      p.cluster?.update([cx, cy, cz], sunDist, pr, onVoid ? 0 : 1, this.localStars.shown);
     }
     const cp = this.rig.camera.position;
     this.dust.update(
