@@ -20,7 +20,7 @@ const REACH_AU = (REACH + 0.5) * CELL;
 const SAMPLE = 40000;
 // kept clear round a pulsar in it, so no made-up star sits in its own views
 const CLEAR = 500;
-const EXPOSURE = 2;
+const EXPOSURE = 1.2;
 // how far out the Galaxy's stars round the cluster are drawn with it, in parsecs
 const FIELD_PC = 90;
 
@@ -60,11 +60,12 @@ void main() {
   if (aGlow > 0.5) {
     // the light of the many faint stars, too faint one by one but adding up to the glow between the bright
     gl_PointSize = 1.5 * scale;
-    vAlpha = min(flux * 2.0, 0.6);
+    vAlpha = min(flux * 2.0, 0.25);
   } else {
     // no bigger than the cluster's size on screen allows, so from far off it is a single point of light
     gl_PointSize = clamp(1.0 + 2.2 * pow(flux, 0.25), 1.0, cap) * scale;
-    vAlpha = clamp(0.05 + flux * 3.0, 0.05, 1.0) * (1.0 - smoothstep(6.2, 7.0, mag));
+    // held short of full, so where thousands overlap in the core they build to white gradually, not at once
+    vAlpha = clamp(0.05 + flux * 3.0, 0.05, 0.6) * (1.0 - smoothstep(6.2, 7.0, mag));
   }
   // the stars drawn one for one round the camera hand over to the sample of the whole further out
   float s = smoothstep(0.55, 1.0, length(position - eye) / reach);
