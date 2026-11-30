@@ -90,6 +90,41 @@
   sources:
     - { title: "Gaia Collaboration 2018, DR2 HR diagrams (A&A)", url: "https://arxiv.org/abs/1804.09378" }
 
+- id: omega-centauri
+  name: โอเมกาเซนทอรี
+  en: Omega Centauri
+  at: { type: cluster, ra: 201.696833, dec: -47.479569, ly: 17700, radius: 26 }
+  view: 20000000
+  desc: >-
+    กระจุกดาวทรงกลมที่ใหญ่และหนักที่สุดของทางช้างเผือก ราว 4 ล้านเท่ามวลดวงอาทิตย์ ในกลุ่มดาวคนครึ่งม้า ห่างราว 17,700 ปีแสง
+    เห็นด้วยตาเปล่าเป็นดาวฝ้าๆ ดวงหนึ่ง จนปโตเลมีเคยบันทึกไว้เป็นดาวดวงเดียว มันแบนเล็กน้อยเพราะหมุนรอบตัว
+    และต่างจากกระจุกทั่วไปตรงที่มีดาวหลายรุ่นที่ธาตุหนักต่างกันมาก อายุราว 11.6–12.6 พันล้านปี
+    จึงเชื่อกันว่ามันคือแกนกลางของดาราจักรแคระ (Gaia-Enceladus) ที่ทางช้างเผือกกลืนไปและถูกดึงดาวรอบนอกออกจนหมด
+    ในปี 2024 Häberle และคณะพบดาวเจ็ดดวงใจกลางที่วิ่งเร็วเกินกว่ากระจุกจะยึดไว้ได้ ชี้ว่ามีหลุมดำมวลปานกลางอย่างน้อยราว 8,200 เท่าดวงอาทิตย์อยู่ตรงนั้น
+  sources:
+    - { title: "Harris 1996 (2010 edition) catalogue", url: "https://physics.mcmaster.ca/~harris/mwgc.dat" }
+    - { title: "Baumgardt & Vasiliev 2021 (MNRAS), distance", url: "https://arxiv.org/abs/2105.09526" }
+    - { title: "van de Ven et al. 2006 (A&A), shape and rotation", url: "https://arxiv.org/abs/astro-ph/0509228" }
+    - { title: "Häberle et al. 2024 (Nature), fast stars and a black hole", url: "https://arxiv.org/abs/2405.06015" }
+    - { title: "Clontz et al. 2024, ages", url: "https://arxiv.org/abs/2409.13855" }
+
+- id: 47-tucanae
+  name: 47 ทูคานี
+  en: 47 Tucanae
+  at: { type: cluster, ra: 6.023792, dec: -72.081306, ly: 14700, radius: 14 }
+  view: 15000000
+  desc: >-
+    กระจุกดาวทรงกลมที่สว่างเป็นอันดับสองบนฟ้า ในกลุ่มดาวนกทูแคน ห่างราว 14,700 ปีแสง มองด้วยตาเปล่าเห็นอยู่ข้างเมฆแมเจลแลนเล็ก
+    แม้จะอยู่คนละระยะกันมาก มีมวลราว 850,000 เท่าดวงอาทิตย์ อายุราว 11.8 พันล้านปี และมีธาตุหนักมากกว่ากระจุกทรงกลมส่วนใหญ่
+    ใจกลางอัดแน่นมาก และพบพัลซาร์มิลลิวินาทีแล้ว 42 ดวง มากเป็นอันดับสองรองจากเทอร์ซาน 5
+    เคยมีผู้เสนอว่ามีหลุมดำมวลปานกลางอยู่ตรงกลาง (Kızıltan และคณะ 2017) แต่การวัดภายหลังไม่พบ และจำกัดให้หนักได้ไม่เกินราว 600 เท่าดวงอาทิตย์
+  sources:
+    - { title: "Harris 1996 (2010 edition) catalogue", url: "https://physics.mcmaster.ca/~harris/mwgc.dat" }
+    - { title: "Baumgardt & Vasiliev 2021 (MNRAS), distance", url: "https://arxiv.org/abs/2105.09526" }
+    - { title: "Brogaard et al. 2017 (MNRAS), age", url: "https://arxiv.org/abs/1702.03421" }
+    - { title: "Bellini et al. 2017 (ApJ), rotation", url: "https://arxiv.org/abs/1706.08974" }
+    - { title: "Della Croce et al. 2024 (A&A), black hole limit", url: "https://arxiv.org/abs/2310.15221" }
+
 - id: pleiades
   name: กระจุกดาวลูกไก่
   en: Pleiades

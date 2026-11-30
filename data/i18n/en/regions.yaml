@@ -14,6 +14,23 @@ hyades:
   desc: The nearest open cluster, about 153 light years away, the V at the head of Taurus. It is some 600–700 million years old. Aldebaran seems to sit in the middle of it but is much closer (65 light years), just in the same direction; fly round to the side to see it.
 coma-cluster:
   desc: The open cluster Melotte 111 in Coma Berenices, about 280 light years away and the second nearest after the Hyades. To the eye it is a faint spray of stars several degrees wide.
+omega-centauri:
+  desc: >-
+    The biggest and heaviest globular cluster of the Milky Way, about 4 million suns, in Centaurus some 17,700
+    light years away. To the eye it is one fuzzy star, and Ptolemy listed it as one. It is a little flattened by
+    its spin, and unlike other clusters it holds generations of stars with very different amounts of heavy
+    elements, aged about 11.6 to 12.6 billion years, so it is thought to be the core of a dwarf galaxy
+    (Gaia-Enceladus) the Milky Way swallowed and stripped of its outer stars. In 2024 Häberle and others found
+    seven stars at its centre moving too fast for the cluster to hold, pointing to an intermediate-mass black
+    hole there of at least about 8,200 suns.
+47-tucanae:
+  desc: >-
+    The second brightest globular cluster in the sky, in Tucana, some 14,700 light years away. To the eye it sits
+    beside the Small Magellanic Cloud, though that is far further off. It holds about 850,000 suns, is some 11.8
+    billion years old and richer in heavy elements than most globulars. Its core is packed tight, and 42
+    millisecond pulsars have been found in it, second only to Terzan 5. A black hole of intermediate mass at its
+    centre was once proposed (Kızıltan and others, 2017), but later measurements found none and limit one to
+    no more than about 600 suns.
 pleiades:
   desc: The open cluster M45, about 444 light years away and some 100 million years old, very young next to the Sun (4.6 billion). The eye sees 6 or 7 stars, but it has over a thousand. The blue haze around it is dust reflecting starlight that the cluster happens to be passing through, not the cloud it was born from.
 ic2391:

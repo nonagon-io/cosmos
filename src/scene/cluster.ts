@@ -18,7 +18,7 @@ const REACH = 3;
 const REACH_AU = (REACH + 0.5) * CELL;
 // the faint stars drawn for the whole cluster from afar, each standing for many
 const SAMPLE = 40000;
-// kept clear round the pulsar, so no made-up star sits in its own views
+// kept clear round a pulsar in it, so no made-up star sits in its own views
 const CLEAR = 500;
 const EXPOSURE = 2;
 // how far out the Galaxy's stars round the cluster are drawn with it, in parsecs
@@ -26,7 +26,8 @@ const FIELD_PC = 90;
 
 // An old cluster's stars by share of their number: no young hot stars, a turnoff near the Sun's brightness,
 // red giants and a red horizontal branch, a few blue stragglers, and many white dwarfs
-const KINDS: [share: number, mag: [number, number], bv: [number, number]][] = [
+type Kind = [share: number, mag: [number, number], bv: [number, number]];
+const KINDS: Kind[] = [
   [0.55, [8.5, 14], [1.35, 1.8]],
   [0.17, [6, 8.5], [0.8, 1.35]],
   [0.08, [3.8, 6], [0.55, 0.8]],
@@ -131,15 +132,35 @@ function star(r: () => number, kinds = KINDS): [abs: number, bv: number] {
 }
 
 export interface ClusterSpec {
-  /** The cluster's centre from the pulsar on the sky, in AU east and north; how far along our line of sight
-   * it is from the pulsar is not known, and is taken as none. */
-  east: number;
-  north: number;
+  /** For a pulsar's cluster, its centre from the pulsar on the sky, in AU east and north; how far along our
+   * line of sight it is from the pulsar is not known, and is taken as none. */
+  east?: number;
+  north?: number;
   /** Core and tidal radius in parsecs, and how many stars in all. */
   rc: number;
   rt: number;
   stars: number;
+  /** Flattening (1 - short axis over long) as seen on the sky, and the position angle of the long axis in
+   * degrees: drawn as squashed along a short axis lying in the plane of the sky. */
+  flat?: number;
+  pa?: number;
+  /** The share of its horizontal branch that is blue rather than red. */
+  blueHB?: number;
+  /** Over what distance from it, as log10 light years, it fades from view: dust hides some sooner. */
+  fade?: [number, number];
 }
+
+/** Globular clusters drawn in made-up stars, by their region's id. */
+// Shape from Harris's catalogue (2010 edition: concentration, core radius, flattening), at Baumgardt & Vasiliev
+// 2021's distances, with Baumgardt's masses at about 2.2 stars a sun, as for Terzan 5
+export const GLOBULARS: Record<string, ClusterSpec> = {
+  // core 2.37', tidal radius 48.4' at 5.43 kpc; flattened 0.17 along position angle 100 (van de Ven et al. 2006);
+  // 3.94 million suns; its horizontal branch mostly blue, the hottest known (D'Cruz et al. 2000)
+  'omega-centauri': { rc: 3.74, rt: 76.5, stars: 8670000, flat: 0.17, pa: 100, blueHB: 0.8, fade: [5, 5.3] },
+  // core 0.36', tidal radius 42.3' at 4.52 kpc; flattened 0.09, along a position angle not found and guessed
+  // square to its rotation axis (about 135); 853,000 suns; its horizontal branch almost all red
+  '47-tucanae': { rc: 0.473, rt: 55.6, stars: 1880000, flat: 0.09, pa: 45, blueHB: 0.01, fade: [5, 5.3] },
+};
 
 /**
  * Made-up stars of a globular cluster: as many as it holds and spread as its measured King profile says,
@@ -157,15 +178,35 @@ export class Cluster {
   private field: Points | null = null;
   private readonly rc: number;
   private readonly rt: number;
+  private readonly fade: [number, number];
+  // squashed by q along axis
+  private readonly q: number;
+  private readonly axis: Vec;
+  private readonly kinds: Kind[];
   private cell = '';
   shown = 0;
 
   constructor(
     parent: Group,
     readonly centre: Vec,
-    private readonly pulsar: Vec,
+    private readonly clear: Vec | null,
     spec: ClusterSpec,
+    axes: [Vec, Vec, Vec],
   ) {
+    this.fade = spec.fade ?? [3.9, 4.3];
+    this.q = 1 - (spec.flat ?? 0);
+    const pa = ((spec.pa ?? 0) + 90) * MathUtils.DEG2RAD;
+    const [north, east] = axes;
+    this.axis = north.map((n, i) => Math.cos(pa) * n + Math.sin(pa) * east[i]) as Vec;
+    const b = spec.blueHB ?? 0;
+    const hb = KINDS[5];
+    this.kinds = [
+      ...KINDS.slice(0, 5),
+      [hb[0] * (1 - b), hb[1], hb[2]],
+      ...KINDS.slice(6),
+      // a blue horizontal branch, hotter and in visual light fainter the hotter it is
+      [hb[0] * b, [0.3, 3], [-0.25, 0.2]],
+    ];
     this.rc = spec.rc * AU_PER_PC;
     this.rt = spec.rt * AU_PER_PC;
     this.xt = this.rt / this.rc;
@@ -220,8 +261,9 @@ export class Cluster {
       }
       return ((j - 1 + (u - cdf[j - 1]) / Math.max(cdf[j] - cdf[j - 1], 1e-12)) / steps) * this.rt;
     };
-    const bright = KINDS.slice(3, 7);
-    const faint = [...KINDS.slice(0, 3), KINDS[7]];
+    // the giants, subgiants and the like, the stars that show one by one in pictures of a cluster
+    const bright = this.kinds.filter((k) => k[1][0] < 3);
+    const faint = this.kinds.filter((k) => k[1][0] >= 3);
     const share = (ks: typeof KINDS) => ks.reduce((t, k) => t + k[0], 0);
     // the giants, subgiants and the like, the stars that show one by one in pictures of a cluster, all of them;
     // the rest a sample, each made brighter to stand for those left out
@@ -232,7 +274,10 @@ export class Cluster {
       const z = 2 * r() - 1;
       const phi = 2 * Math.PI * r();
       const s = Math.sqrt(1 - z * z);
-      pos.push(rad * s * Math.cos(phi), rad * s * Math.sin(phi), rad * z);
+      const a = this.axis;
+      const p: Vec = [rad * s * Math.cos(phi), rad * s * Math.sin(phi), rad * z];
+      const along = (1 - this.q) * (p[0] * a[0] + p[1] * a[1] + p[2] * a[2]);
+      pos.push(p[0] - along * a[0], p[1] - along * a[1], p[2] - along * a[2]);
       const isBright = i < nBright;
       const [m, bv] = star(r, isBright ? bright : faint);
       const c = starColor(bv);
@@ -263,8 +308,11 @@ export class Cluster {
   }
 
   private density(p: Vec) {
-    const d = Math.hypot(p[0] - this.centre[0], p[1] - this.centre[1], p[2] - this.centre[2]);
-    return this.n0 * this.king(d / this.rc);
+    const v = p.map((x, i) => x - this.centre[i]);
+    const a = v[0] * this.axis[0] + v[1] * this.axis[1] + v[2] * this.axis[2];
+    // as far out as it would be in the cluster before it was squashed, the same number in less room
+    const d = Math.sqrt(Math.max(0, v[0] ** 2 + v[1] ** 2 + v[2] ** 2 - a * a + (a / this.q) ** 2));
+    return (this.n0 / this.q) * this.king(d / this.rc);
   }
 
   /**
@@ -331,7 +379,7 @@ export class Cluster {
     const col: number[] = [];
     const abs: number[] = [];
     const o: Vec = [ix * CELL, iy * CELL, iz * CELL];
-    const q = this.pulsar;
+    const q = this.clear;
     for (let x = -REACH; x <= REACH; x++) {
       for (let y = -REACH; y <= REACH; y++) {
         for (let z = -REACH; z <= REACH; z++) {
@@ -345,8 +393,8 @@ export class Cluster {
           );
           for (let i = 0; i < n; i++) {
             const p: Vec = [(cx + r()) * CELL, (cy + r()) * CELL, (cz + r()) * CELL];
-            const [m, bv] = star(r);
-            if (Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) < CLEAR) {
+            const [m, bv] = star(r, this.kinds);
+            if (q && Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) < CLEAR) {
               continue;
             }
             pos.push(p[0] - o[0], p[1] - o[1], p[2] - o[2]);
@@ -372,7 +420,7 @@ export class Cluster {
     const d = Math.hypot(cam[0] - this.centre[0], cam[1] - this.centre[1], cam[2] - this.centre[2]);
     // shrinking to a point of light with distance, and gone by about the Sun's distance from it, where in truth
     // dust hides it
-    const k = on * (1 - MathUtils.smoothstep(Math.log10(d / AU_PER_LY), 3.9, 4.3));
+    const k = on * (1 - MathUtils.smoothstep(Math.log10(d / AU_PER_LY), ...this.fade));
     // roughly how many pixels across its tidal radius is
     const px = (this.rt / Math.max(d, 1)) * 900;
     this.shown = k * (1 - MathUtils.smoothstep(d / this.rt, 1, 3));

@@ -25,13 +25,14 @@ import { locale, t } from '../i18n';
 import { COSMIC_AGE, clockSpeeds, type Store, scaleFactor } from '../store';
 import { BodyVisual } from './bodies';
 import { CameraRig } from './camera';
+import { Cluster, GLOBULARS } from './cluster';
 import { Cmb } from './cmb';
 import { Cosmicflows, SEEN, WEB_LAYER } from './cosmicflows';
 import { CraftScene, type Frame } from './craft';
 import { Dust } from './dust';
 import { ARMS, armBeta, Galaxy, galactic } from './galaxy';
 import { Heliosphere } from './heliosphere';
-import type { Hole } from './hole';
+import { type Hole, skyAxes } from './hole';
 import { type LabelEntry, Labels } from './labels';
 import { LensPass } from './lens';
 import { LocalGroup, type LocalGroupRow, M31_SYSTEM } from './localgroup';
@@ -167,10 +168,12 @@ export class World {
   private readonly tails: CometTails;
   private readonly stars3d: Stars3D;
   private readonly localStars: LocalStars;
+  // globular clusters, drawn star by made-up star
+  private readonly clusters: Cluster[] = [];
   private readonly dust: Dust;
   /** Whether the made-up stars round the camera show now. */
   get madeUpStars() {
-    return this.localStars.shown > 0.3 || this.pulsars.some((p) => (p.cluster?.shown ?? 0) > 0.3);
+    return this.localStars.shown > 0.3 || this.clusters.some((c) => c.shown > 0.3);
   }
   private readonly nebulae: Nebulae;
   private readonly galaxy: Galaxy;
@@ -384,11 +387,16 @@ export class World {
     for (const o of this.holes.flatMap((h) => h.split)) {
       o.layers.enable(FRONT_LAYER);
     }
-    for (const p of this.pulsars) {
-      const c = p.cluster?.centre;
-      if (c) {
-        p.cluster?.surround(this.localStars.density(c) / AU_PER_LY ** 3, this.world);
+    for (const r of store.data.regions) {
+      const p = this.deepSky.find((o) => o.id === `region:${r.id}`)?.pos;
+      const g = GLOBULARS[r.id];
+      if (r.at?.type === 'cluster' && p && g) {
+        this.clusters.push(new Cluster(this.world, p, null, g, skyAxes(r.at.ra, r.at.dec)));
       }
+    }
+    this.clusters.push(...this.pulsars.flatMap((p) => (p.cluster ? [p.cluster] : [])));
+    for (const c of this.clusters) {
+      c.surround(this.localStars.density(c.centre) / AU_PER_LY ** 3, this.world);
     }
 
     const { focus, distance } = store.data.timeline.initialView;
@@ -966,8 +974,8 @@ export class World {
       1,
       onVoid ? 0 : (1 - MathUtils.smoothstep(Math.log10(camDist / AU_PER_LY), 1.7, 2.3)) * (1 - nearSgr),
     );
-    for (const p of this.pulsars) {
-      p.cluster?.update([cx, cy, cz], sunDist, pr, onVoid ? 0 : 1, this.localStars.shown);
+    for (const c of this.clusters) {
+      c.update([cx, cy, cz], sunDist, pr, onVoid ? 0 : 1, this.localStars.shown);
     }
     const cp = this.rig.camera.position;
     this.dust.update(

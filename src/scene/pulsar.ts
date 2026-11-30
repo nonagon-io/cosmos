@@ -1109,12 +1109,13 @@ export class Pulsar {
     this.axes = skyAxes(ra, dec);
     if (this.spec.cluster) {
       const [north, east] = this.axes;
-      const { east: e, north: n } = this.spec.cluster;
+      const { east: e = 0, north: n = 0 } = this.spec.cluster;
       this.cluster = new Cluster(
         parent,
         pos.map((p, i) => p + e * east[i] + n * north[i]) as Vec,
         pos,
         this.spec.cluster,
+        this.axes,
       );
     }
     const span = Math.max(0, ...comps.map((c) => c.a * (1 + c.e)));
