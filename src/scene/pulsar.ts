@@ -200,7 +200,7 @@ export const PULSARS: Record<string, PulsarSpec> = {
         alpha: 0.014,
       },
     ],
-    halo: { rd: 78, n: 6000, alpha: 0.004 },
+    halo: { rd: 78, n: 6000, alpha: 0.0022 },
   },
   // A magnetar: the period from its X-ray pulses (ATNF), and its giant flare as RHESSI saw it (Hurley et al. 2005):
   // a spike at 21:30:26.64 UT, then a tail pulsing with the star's turn for 380 s. Which way its spin and
