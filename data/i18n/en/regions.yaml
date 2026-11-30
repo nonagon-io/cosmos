@@ -79,6 +79,18 @@ psr-b1257-12:
     days. All three are closer in than Mercury is to the Sun. They are thought to have formed anew from debris
     left after the supernova. In 2015 the IAU named the pulsar Lich and the planets Draugr, Poltergeist and
     Phobetor.
+psr-b1913-16:
+  desc: >-
+    The first binary pulsar found, in Aquila, about 13,600 light years away. Russell Hulse and Joseph Taylor found
+    it in 1974 with the Arecibo radio telescope. It is two neutron stars of about 1.4 suns each, going round each
+    other every 7.75 hours in a very stretched orbit: closest, they are about 750,000 km apart, much the Sun's
+    radius, and at their farthest some four times that. Only one is a pulsar, turning every 59 milliseconds. Timing its pulses over
+    decades shows the orbit slowly shrinking, matching to within about 0.2% what general relativity says the pair
+    loses as gravitational waves. The first result, in 1979, was the first evidence that gravitational waves are real, 36 years before
+    LIGO caught them directly, and it won the two the 1993 Nobel Prize in Physics. The orbit's closest point also
+    swings on by 4.2 degrees a year, and the pulsar's spin axis slowly wobbles, carrying its beam off the line to
+    Earth. Kramer predicted in 1998 that we would lose sight of it around 2025, and see it again around 2220. Its
+    distance is not well measured: some 10,000 to 19,000 light years.
 double-pulsar:
   desc: >-
     The one known system where both neutron stars are pulsars, in Puppis, about 2,400 light years away. Pulsar A

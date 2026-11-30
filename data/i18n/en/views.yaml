@@ -49,6 +49,10 @@ j0337-system: { name: The whole system }
 b1257-star: { name: The neutron star }
 b1257-field: { name: Field and beams }
 b1257-planets: { name: The three planets }
+ht-star: { name: The pulsar }
+ht-companion: { name: The companion neutron star }
+ht-field: { name: Its field and beams }
+ht-orbit: { name: The orbit }
 double-a-star: { name: Pulsar A }
 double-a-field: { name: A's field and beams }
 double-b-star: { name: Pulsar B }

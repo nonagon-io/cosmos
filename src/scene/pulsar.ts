@@ -56,6 +56,8 @@ export interface Companion {
   color: string;
   /** A pulsar itself: seconds a turn, its spin axis's tilt off the orbit's and its magnetic tilt, degrees. */
   spin?: { period: number; misalign: number; magneticTilt: number };
+  /** A neutron star never seen to pulse: drawn as one, with no field or beams. */
+  neutron?: boolean;
   /** Goes round the pulsar and its inner companions together, its share being of the whole system. */
   outer?: boolean;
 }
@@ -86,6 +88,10 @@ export interface PulsarSpec {
   /** A halo of particles diffusing out from it, seen in TeV gamma rays: density erfc(r / rd) / r, rd in
    * light years. */
   halo?: { rd: number; n: number; alpha: number };
+  /** Its spin axis turning round the orbit's axis (geodetic precession, Weisberg & Taylor 2002): the angle
+   * between the two, degrees a year, and the year it lay in the plane of the orbit's axis and our line of
+   * sight, tipped away from us. */
+  precession?: { lambda: number; rate: number; epoch: number };
   /** No radio beams, as for a magnetar. */
   beams?: false;
   /** A giant flare: when its spike reached Earth (UTC), and how many seconds its pulsing tail lasted. */
@@ -342,6 +348,38 @@ export const PULSARS: Record<string, PulsarSpec> = {
   // edge on, i = 89.35 (or 90.65); which way the orbit lies on the sky is not known. A's spin is within 3
   // degrees of the orbit's axis and its magnetic axis near 90 degrees off it (Ferdman et al. 2013); B's spin is
   // 40.6 degrees off the orbit's axis and its magnetic axis 61.2 off its spin (Lower et al. 2024)
+  // The Hulse–Taylor pulsar: the orbit from Weisberg & Huang 2016, the masses 1.438 and 1.390 suns. Timing
+  // gives sin i; Kramer 1998 and Weisberg & Taylor 2002 (their solution 2) take i = 132.8 and fit the spin's
+  // geodetic precession: 21.1 degrees off the orbit's axis, the beam 22.5 degrees off the spin. Which way the
+  // orbit's node lies on the sky is not known
+  'psr-b1913-16': {
+    period: 0.059030003217813,
+    magneticTilt: 22.5,
+    rings: [],
+    jets: [],
+    seed: 1974,
+    clockSpeed: 4,
+    precession: { lambda: 21.1, rate: 1.213, epoch: 2129.4 },
+    companions: [
+      {
+        name: 'ดาวนิวตรอนคู่',
+        en: 'Companion neutron star',
+        period: 0.322997448918,
+        a: 0.01303,
+        e: 0.617134,
+        omega: 292.5445,
+        omegaDot: 4.226585,
+        t0: 52144.90097849,
+        // their 132.8 is from the line from us to it; here i is from the line toward us
+        i: 47.2,
+        node: 0,
+        share: 0.49151,
+        radiusKm: 10,
+        color: '#c9d3ea',
+        neutron: true,
+      },
+    ],
+  },
   'double-pulsar': {
     period: 0.02269937899,
     magneticTilt: 90,
@@ -418,7 +456,7 @@ const starFrag = /* glsl */ `
 ${LOGDEPTH_FRAG_PARS}
 uniform vec3 pole;
 // hot spots mapped from its X-ray pulses, in place of the caps at the magnetic poles: each a circle, less any
-// part under its hole (cos of a radius of -2 for none)
+// part under its hole (cos of a radius of -2 for none). -1 for a neutron star with no caps either
 uniform int spots;
 uniform vec3 spotC[2];
 uniform float spotCos[2];
@@ -758,7 +796,7 @@ class NeutronStar {
     this.cylMat.opacity = 0.15 * fade;
     this.beamMat.uniforms.opacity.value = 0.15 * fade;
     q.setFromAxisAngle(this.spin, phase);
-    const m = v3.copy(this.pole).applyQuaternion(q);
+    const m = v3.copy(this.pole).applyQuaternion(q).applyQuaternion(this.root.quaternion);
     const camDist = Math.max(Math.hypot(...toCam), 1e-30);
     const look = Math.abs(m.x * toCam[0] + m.y * toCam[1] + m.z * toCam[2]) / camDist;
     return MathUtils.smoothstep(look, Math.cos((BEAM * Math.PI) / 180), Math.cos(0.02));
@@ -917,12 +955,25 @@ export class Pulsar {
       } else {
         body.add(
           new Mesh(
-            new SphereGeometry(c.radiusKm / AU_KM, 32, 16),
-            new ShaderMaterial({
-              vertexShader: starVert,
-              fragmentShader: bodyFrag,
-              uniforms: { color: { value: new Color(c.color) } },
-            }),
+            new SphereGeometry(c.radiusKm / AU_KM, c.neutron ? 96 : 32, c.neutron ? 48 : 16),
+            c.neutron
+              ? new ShaderMaterial({
+                  vertexShader: starVert,
+                  fragmentShader: starFrag,
+                  uniforms: {
+                    pole: { value: new Vector3(0, 0, 1) },
+                    spots: { value: -1 },
+                    spotC: { value: [new Vector3(), new Vector3()] },
+                    spotCos: { value: [2, 2] },
+                    holeC: { value: [new Vector3(), new Vector3()] },
+                    holeCos: { value: [2, 2] },
+                  },
+                })
+              : new ShaderMaterial({
+                  vertexShader: starVert,
+                  fragmentShader: bodyFrag,
+                  uniforms: { color: { value: new Color(c.color) } },
+                }),
           ),
         );
       }
@@ -955,6 +1006,22 @@ export class Pulsar {
     const p = this.toEcl(...orbitAt(c, 0, 0));
     const r = this.toEcl(...orbitAt(c, 0, Math.PI / 2));
     return p.cross(r).normalize();
+  }
+
+  // Where geodetic precession has its spin axis on `day`, in Weisberg & Taylor's frame: z along the orbit's
+  // angular momentum, x toward the line of sight from us to it
+  private precessedSpin(day: number) {
+    const p = this.spec.precession as NonNullable<PulsarSpec['precession']>;
+    const z = this.orbitNormal((this.spec.companions ?? [])[0]);
+    const k = new Vector3(...this.axes[2]);
+    const x = k.addScaledVector(z, -k.dot(z)).normalize();
+    const y = new Vector3().crossVectors(z, x);
+    const phi = p.rate * (2000 + day / 365.25 - p.epoch) * MathUtils.DEG2RAD;
+    const l = p.lambda * MathUtils.DEG2RAD;
+    return z
+      .multiplyScalar(Math.cos(l))
+      .addScaledVector(x, Math.cos(phi) * Math.sin(l))
+      .addScaledVector(y, Math.sin(phi) * Math.sin(l));
   }
 
   /** Measured from its wind, or, spun up by what orbits it, along that orbit's axis. */
@@ -1291,6 +1358,9 @@ export class Pulsar {
     this.star.root.position.copy(at);
     const toStar: Vec = [toCam[0] - at.x, toCam[1] - at.y, toCam[2] - at.z];
     const starPxPerAu = pxAt(Math.hypot(...toStar));
+    if (this.spec.precession) {
+      this.star.root.quaternion.setFromUnitVectors(this.star.spin, this.precessedSpin(day));
+    }
     const flash = this.star.update(day, toStar, starPxPerAu, pr);
     const starPx = 2 * RADIUS * starPxPerAu * pr;
     this.windMat.uniforms.scale.value = pxPerAu * camDist * pr;

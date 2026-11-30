@@ -356,6 +356,27 @@
     - { title: "Wolszczan & Frail 1992 (Nature)", url: "https://doi.org/10.1038/355145a0" }
     - { title: "Yan et al. 2013, VLBI parallax", url: "https://arxiv.org/abs/1211.0111" }
     - { title: "ATNF Pulsar Catalogue: B1257+12", url: "https://www.atnf.csiro.au/research/pulsar/psrcat/proc_form.php?version=2.6.1&F0=F0&F1=F1&startUserDefined=true&pulsar_names=B1257%2B12&ephemeris=short&submit_ephemeris=Get+Ephemeris&style=Long+with+last+digit+error&state=query" }
+- id: psr-b1913-16
+  name: พัลซาร์ฮัลส์–เทย์เลอร์ (PSR B1913+16)
+  en: Hulse–Taylor Pulsar (PSR B1913+16)
+  at: { type: pulsar, ra: 288.86666425, dec: 16.10760744, ly: 13600, radius: 1.057e-12 }
+  view: 0.05
+  desc: >-
+    พัลซาร์คู่ดวงแรกที่ค้นพบ ในกลุ่มดาวนกอินทรี ห่างราว 13,600 ปีแสง Russell Hulse กับ Joseph Taylor พบมันในปี 1974
+    ด้วยกล้องวิทยุอาเรซีโบ เป็นดาวนิวตรอนสองดวงหนักราว 1.4 เท่าดวงอาทิตย์ทั้งคู่ โคจรรอบกันทุก 7.75 ชั่วโมง
+    ในวงรีมาก ตอนใกล้กันที่สุดห่างกันราว 750,000 กม. พอๆ กับรัศมีดวงอาทิตย์ ตอนไกลที่สุดห่างกว่านั้นราว 4 เท่า มีเพียงดวงหนึ่งที่เป็น
+    พัลซาร์ หมุนรอบละ 59 มิลลิวินาที จากการจับเวลาพัลส์ตลอดหลายสิบปี วงโคจรหดเล็กลงอย่างช้าๆ ตรงกับที่ทฤษฎี
+    สัมพัทธภาพทั่วไปทำนายว่าระบบจะเสียพลังงานไปเป็นคลื่นความโน้มถ่วง ถึงภายในราว 0.2% ผลแรกออกมาในปี 1979 เป็น
+    หลักฐานแรกว่าคลื่นความโน้มถ่วงมีจริง 36 ปีก่อนที่ LIGO จะตรวจจับมันได้โดยตรง และทำให้ทั้งสองได้รับรางวัลโนเบลสาขา
+    ฟิสิกส์ปี 1993 จุดใกล้สุดของวงโคจรยังหมุนเลื่อนไปปีละ 4.2 องศา และแกนหมุนของพัลซาร์ก็ส่ายช้าๆ จนลำแสง
+    ค่อยๆ เลื่อนออกจากแนวที่มาหาโลก Kramer ทำนายไว้ในปี 1998 ว่าราวปี 2025 เราจะไม่เห็นมันอีก และจะกลับมา
+    ให้เห็นอีกราวปี 2220 ระยะทางวัดได้ไม่แม่นนัก อยู่ราว 10,000 ถึง 19,000 ปีแสง
+  sources:
+    - { title: "Weisberg & Huang 2016 (ApJ), timing", url: "https://arxiv.org/abs/1606.02744" }
+    - { title: "Hulse & Taylor 1975 (ApJL), discovery", url: "https://doi.org/10.1086/181708" }
+    - { title: "Kramer 1998 (ApJ), geodetic precession", url: "https://arxiv.org/abs/astro-ph/9808127" }
+    - { title: "Weisberg & Taylor 2002 (ApJ), the beam", url: "https://arxiv.org/abs/astro-ph/0205280" }
+    - { title: "ATNF Pulsar Catalogue: B1913+16", url: "https://www.atnf.csiro.au/research/pulsar/psrcat/proc_form.php?version=2.6.1&P0=P0&Dist=Dist&startUserDefined=true&pulsar_names=B1913%2B16&ephemeris=short&submit_ephemeris=Get+Ephemeris&style=Long+with+last+digit+error&state=query" }
 - id: double-pulsar
   name: พัลซาร์คู่ (PSR J0737−3039)
   en: Double Pulsar (PSR J0737−3039)

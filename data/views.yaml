@@ -332,6 +332,30 @@
   focus: psr-b1257-12
   distance: 1.3
   ladder: psr-b1257-12
+# the Hulse-Taylor pulsar
+- id: ht-star
+  name: พัลซาร์
+  focus: psr-b1913-16
+  on: pulsar
+  distance: 0.0000004
+  ladder: psr-b1913-16
+- id: ht-companion
+  name: ดาวนิวตรอนคู่
+  focus: psr-b1913-16
+  on: companion
+  distance: 0.0000004
+  ladder: psr-b1913-16
+- id: ht-field
+  name: สนามแม่เหล็กและลำแสง
+  focus: psr-b1913-16
+  on: pulsar
+  distance: 0.00005
+  ladder: psr-b1913-16
+- id: ht-orbit
+  name: วงโคจร
+  focus: psr-b1913-16
+  distance: 0.05
+  ladder: psr-b1913-16
 # the double pulsar
 - id: double-a-star
   name: พัลซาร์ A
