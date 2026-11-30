@@ -682,7 +682,7 @@ export class World {
       : undefined;
     const target = this.positions.get(this.rig.focusId);
     const sitting =
-      followed?.on && target && target.every((x, c) => x === focus[c])
+      followed?.on && target?.every((x, c) => x === focus[c])
         ? this.pulsars.find((q) => q.id === followed.focus)
         : undefined;
     for (const p of this.pulsars) {
