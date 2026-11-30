@@ -3,13 +3,11 @@ import {
   BufferAttribute,
   BufferGeometry,
   Color,
-  DoubleSide,
   Group,
   LineBasicMaterial,
   LineLoop,
   Mesh,
   Points,
-  RingGeometry,
   ShaderMaterial,
   SphereGeometry,
   Vector3,
@@ -30,7 +28,7 @@ export interface BhBinarySpec {
   /** The star's radius in suns and colour. */
   starR: number;
   starColor: string;
-  /** Fed by the star's wind: a disk round the hole of this radius in AU, and its jet, this long in AU. */
+  /** Fed by the star's wind: gas going round into the hole from this far out in AU, and its jet, this long in AU. */
   disk?: number;
   jet?: number;
   /** The inner disk ray traced as Sgr A*'s is: the hole's mass in suns, the disk out to `outer` Schwarzschild
@@ -63,7 +61,7 @@ export const BH_BINARIES: Record<string, BhBinarySpec> = {
     },
     starR: 22.3,
     starColor: '#aac4ff',
-    // made up: no telescope resolves the disk; a third of the hole's Roche lobe
+    // made up: no telescope resolves it; gas comes round from about a third of the hole's Roche lobe
     disk: 0.025,
     // as long as Stirling et al. 2001 saw it, 15 mas at 2.22 kpc
     jet: 33,
@@ -153,33 +151,68 @@ void main() {
 }
 `;
 
-const diskVert = /* glsl */ `
+// Gas off the star's face, drawn by the hole: across to it, then round and round inward till it meets the
+// traced disk. Each point is a parcel of gas on its way, at its own share of the journey; spread round the
+// hole as they go in, so no one path shows
+const infallVert = /* glsl */ `
 ${LOGDEPTH_VERT_PARS}
-varying vec2 vP;
+attribute vec3 aSeed;
+uniform float t;
+uniform vec3 from;
+uniform vec3 hole;
+uniform vec3 e1;
+uniform vec3 e2;
+uniform vec3 n;
+uniform vec3 bend;
+uniform float phiA;
+uniform float r0;
+uniform float rin;
+uniform float spread;
+uniform float scale;
+varying float vA;
+varying float vHot;
 void main() {
-  vP = position.xy;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  float s = fract(aSeed.x + t);
+  vec3 p;
+  if (s < 0.25) {
+    float u = s / 0.25;
+    vec3 arrive = hole + r0 * (cos(phiA) * e1 + sin(phiA) * e2);
+    p = mix(from, arrive, u) + bend * sin(3.14159 * u) + (aSeed.yzx - 0.5) * spread * (1.0 - u);
+    vA = 0.35 * smoothstep(0.0, 0.15, u);
+    vHot = 0.0;
+  } else {
+    float u = (s - 0.25) / 0.75;
+    // evenly in the log of the radius, so as many show however close the camera comes
+    float r = r0 * pow(rin / r0, u);
+    // faster round as it goes in, and spread round the whole ring before long
+    float phi = phiA + (aSeed.y - 0.5) * 6.2832 * min(u * 6.0, 1.0) + 6.2832 * 7.0 * u;
+    p = hole + r * (cos(phi) * e1 + sin(phi) * e2) + n * (aSeed.z - 0.5) * r * 0.1;
+    vA = (0.35 + 0.65 * u) * (1.0 - smoothstep(0.9, 1.0, u));
+    vHot = u;
+  }
+  vec4 mv = modelViewMatrix * vec4(p, 1.0);
+  gl_Position = projectionMatrix * mv;
+  gl_PointSize = 2.0 * scale;
   ${LOGDEPTH_VERT}
 }
 `;
 
-const diskFrag = /* glsl */ `
+const infallFrag = /* glsl */ `
 ${LOGDEPTH_FRAG_PARS}
-uniform float outer;
-uniform float spin;
-varying vec2 vP;
+uniform float opacity;
+varying float vA;
+varying float vHot;
 void main() {
   ${LOGDEPTH_FRAG}
-  float r = length(vP) / outer;
-  // hotter inward, as T goes as r^-3/4: white-blue at the middle, orange at the rim
-  vec3 c = mix(vec3(0.75, 0.85, 1.0), vec3(1.0, 0.55, 0.25), smoothstep(0.05, 0.9, r));
-  float a = pow(max(1.0 - r, 0.0), 1.5) * (0.6 + 0.4 * sin(atan(vP.y, vP.x) * 3.0 + 8.0 * log(r + 0.02) - spin));
-  gl_FragColor = vec4(c, a);
+  float d = length(gl_PointCoord - 0.5) * 2.0;
+  // hotter as it goes in
+  vec3 c = mix(vec3(0.6, 0.7, 1.0), vec3(0.95, 0.97, 1.0), vHot);
+  gl_FragColor = vec4(c, exp(-d * d * 4.0) * vA * opacity);
   #include <colorspace_fragment>
 }
 `;
 
-// the wind pulled toward the hole, and the jet: points running along a path, each at its own share of the way
+// the jet: points running along a path, each at its own share of the way
 const flowVert = /* glsl */ `
 ${LOGDEPTH_VERT_PARS}
 attribute vec3 aSeed;
@@ -255,7 +288,7 @@ function flow(n: number, seed: number, color: Color, opacity: number) {
 
 /**
  * A star and a black hole going round each other on their measured orbit. Where the star's wind feeds the hole,
- * as in Cygnus X-1, a disk round it and its jet.
+ * as in Cygnus X-1, the gas going round into it and its jet.
  */
 export class BhBinary {
   readonly group = new Group();
@@ -267,8 +300,9 @@ export class BhBinary {
   private readonly lines: LineLoop[] = [];
   private readonly marks: Points;
   private readonly markMat: ShaderMaterial;
-  private readonly disk: Mesh | null = null;
-  private readonly wind: ReturnType<typeof flow> | null = null;
+  private readonly infall: ShaderMaterial | null = null;
+  private readonly e1 = new Vector3();
+  private readonly e2 = new Vector3();
   private readonly jets: ReturnType<typeof flow>[] = [];
   private readonly axes: [Vec, Vec, Vec];
   private readonly normal: Vector3;
@@ -343,22 +377,47 @@ export class BhBinary {
     this.group.add(this.marks);
 
     if (spec.disk) {
-      this.disk = new Mesh(
-        new RingGeometry(spec.disk * 0.02, spec.disk, 96, 8),
-        new ShaderMaterial({
-          vertexShader: diskVert,
-          fragmentShader: diskFrag,
-          uniforms: { outer: { value: spec.disk }, spin: { value: 0 } },
-          transparent: true,
-          depthWrite: false,
-          side: DoubleSide,
-          blending: AdditiveBlending,
-        }),
-      );
-      this.disk.quaternion.setFromUnitVectors(new Vector3(0, 0, 1), this.normal);
-      this.hole.add(this.disk);
-      this.wind = flow(3000, 0x51, new Color(0.65, 0.75, 1), 0.5);
-      this.group.add(this.wind.pts);
+      this.e1.set(1, 0, 0).cross(this.normal).normalize();
+      this.e2.crossVectors(this.normal, this.e1);
+      const n = 8000;
+      const seeds = new Float32Array(n * 3);
+      let s = 0x51;
+      for (let k = 0; k < seeds.length; k++) {
+        s ^= s << 13;
+        s ^= s >>> 17;
+        s ^= s << 5;
+        seeds[k] = (s >>> 0) / 4294967296;
+      }
+      const g = new BufferGeometry();
+      g.setAttribute('position', new BufferAttribute(new Float32Array(n * 3), 3));
+      g.setAttribute('aSeed', new BufferAttribute(seeds, 3));
+      const rs = spec.traced ? (2.9532 * spec.traced.mass) / 1.495978707e8 : 1e-6;
+      this.infall = new ShaderMaterial({
+        vertexShader: infallVert,
+        fragmentShader: infallFrag,
+        uniforms: {
+          t: { value: 0 },
+          from: { value: new Vector3() },
+          hole: { value: new Vector3() },
+          e1: { value: this.e1 },
+          e2: { value: this.e2 },
+          n: { value: this.normal },
+          bend: { value: new Vector3() },
+          phiA: { value: 0 },
+          r0: { value: spec.disk },
+          // in to where the traced disk ends
+          rin: { value: (spec.traced?.outer ?? 40) * rs },
+          spread: { value: 0 },
+          scale: { value: 1 },
+          opacity: { value: 0.6 },
+        },
+        transparent: true,
+        depthWrite: false,
+        blending: AdditiveBlending,
+      });
+      const pts = new Points(g, this.infall);
+      pts.frustumCulled = false;
+      this.group.add(pts);
     }
     if (spec.traced) {
       const t = spec.traced;
@@ -441,21 +500,19 @@ export class BhBinary {
       const d = cam.distanceTo(this.hole.getWorldPosition(v3));
       this.traced.update(day, pxPerAu(d), trueSize);
     }
-    if (this.disk) {
-      (this.disk.material as ShaderMaterial).uniforms.spin.value = (day * 40) % (2 * Math.PI * 1000);
-    }
-    if (this.wind) {
-      // from the star's face toward the hole, swept back against the way the hole moves
-      const u = this.wind.mat.uniforms;
+    if (this.infall) {
+      // off the star's face toward the hole, swept back against the way the hole moves, round it the way it orbits
+      const u = this.infall.uniforms;
       const to = this.hole.position;
       const dir = to.clone().sub(this.star.position).normalize();
       u.from.value.copy(this.star.position).addScaledVector(dir, this.spec.starR * R_SUN_AU * 0.95);
-      u.to.value.copy(to);
+      u.hole.value.copy(to);
       const ahead = this.toEcl(orbitAt(o, day + o.period * 0.01))
         .sub(rel)
         .normalize();
-      u.bend.value.copy(ahead).multiplyScalar(-0.15 * o.a);
-      u.spread.value = this.spec.starR * R_SUN_AU * 0.5;
+      u.bend.value.copy(ahead).multiplyScalar(-0.1 * o.a);
+      u.phiA.value = Math.atan2(-dir.dot(this.e2), -dir.dot(this.e1)) + 0.8;
+      u.spread.value = this.spec.starR * R_SUN_AU * 0.4;
       // about 1,000 km/s, across in a few hours
       u.t.value = (day * 4) % 1000;
       u.scale.value = pixelRatio;
