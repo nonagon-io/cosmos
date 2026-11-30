@@ -28,6 +28,7 @@ import { CameraRig } from './camera';
 import { Cmb } from './cmb';
 import { Cosmicflows, SEEN, WEB_LAYER } from './cosmicflows';
 import { CraftScene, type Frame } from './craft';
+import { Dust } from './dust';
 import { ARMS, armBeta, Galaxy, galactic } from './galaxy';
 import { Heliosphere } from './heliosphere';
 import type { Hole } from './hole';
@@ -166,6 +167,7 @@ export class World {
   private readonly tails: CometTails;
   private readonly stars3d: Stars3D;
   private readonly localStars: LocalStars;
+  private readonly dust: Dust;
   /** Whether the made-up stars round the camera show now. */
   get madeUpStars() {
     return this.localStars.shown > 0.3;
@@ -344,6 +346,7 @@ export class World {
       this.world,
       this.deepSky.filter((o) => store.regionById.get(o.id.slice(7))?.at?.type === 'galaxy' && o.glow),
     );
+    this.dust = new Dust(this.scene);
     this.localStars = new LocalStars(this.world, this.galaxy.centre, this.galaxy.normal, () =>
       this.pulsars.map((p) => [p.group.position.x, p.group.position.y, p.group.position.z] as Vec),
     );
@@ -956,6 +959,15 @@ export class World {
       camDist,
       1,
       onVoid ? 0 : (1 - MathUtils.smoothstep(Math.log10(camDist / AU_PER_LY), 1.7, 2.3)) * (1 - nearSgr),
+    );
+    const cp = this.rig.camera.position;
+    this.dust.update(
+      dt,
+      [cp.x, cp.y, cp.z],
+      camDist,
+      pr,
+      onVoid ? 0 : this.localStars.away([cx, cy, cz], sunDist) * (1 - nearSgr),
+      this.rig.settled,
     );
 
     // the quasar's point of light, bent with what lies behind, drew a bright Einstein ring round its own disk

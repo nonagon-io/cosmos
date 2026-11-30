@@ -1,0 +1,138 @@
+import {
+  AdditiveBlending,
+  BufferAttribute,
+  BufferGeometry,
+  MathUtils,
+  Points,
+  type Scene,
+  ShaderMaterial,
+  Vector3,
+} from 'three';
+import type { Vec } from '../astro/kepler';
+import { LOGDEPTH_FRAG, LOGDEPTH_FRAG_PARS, LOGDEPTH_VERT, LOGDEPTH_VERT_PARS } from './glsl';
+import { AU_PER_LY } from './stars';
+
+// Each layer is a tile of points repeated through space, TILE spacings across; the camera only ever sees
+// those within 2 zoom distances of it, which is less than half a tile, so the repeats never show
+const TILE = 26;
+const COUNT = 50000;
+
+const vert = /* glsl */ `
+${LOGDEPTH_VERT_PARS}
+uniform float tile;
+uniform vec3 shift;
+uniform float zoom;
+uniform float weight;
+uniform float scale;
+varying float vAlpha;
+void main() {
+  // where the point is from the camera, taking the nearest of its repeats
+  vec3 rel = tile * (fract(position - shift + 0.5) - 0.5);
+  float d = length(rel) / zoom;
+  vAlpha = weight * smoothstep(0.04, 0.3, d) * (1.0 - smoothstep(1.1, 2.0, d)) * mix(1.0, 0.45, smoothstep(0.3, 2.0, d));
+  vec4 mv = modelViewMatrix * vec4(rel, 1.0);
+  gl_PointSize = 3.0 * scale;
+  gl_Position = projectionMatrix * mv;
+  ${LOGDEPTH_VERT}
+}
+`;
+
+const frag = /* glsl */ `
+${LOGDEPTH_FRAG_PARS}
+uniform float opacity;
+varying float vAlpha;
+void main() {
+  ${LOGDEPTH_FRAG}
+  if (vAlpha < 0.003) discard;
+  float d = length(gl_PointCoord - 0.5) * 2.0;
+  gl_FragColor = vec4(0.72, 0.78, 0.9, exp(-d * d * 2.5) * vAlpha * opacity);
+  #include <colorspace_fragment>
+}
+`;
+
+function rng(seed: number) {
+  let s = seed;
+  return () => {
+    s ^= s << 13;
+    s ^= s >>> 17;
+    s ^= s << 5;
+    return (s >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * Faint specks round the camera so that zooming in shows movement at every scale, where out among the stars
+ * there is nothing to see for many powers of ten. Not real: the gas and dust between the stars is far too thin
+ * to see. Layers of specks a factor of two apart in spacing take over from each other as the zoom changes, each
+ * spaced to a few times less than the camera's distance from what it looks at, and fixed to that, so they slide
+ * past as the camera closes in or turns round it.
+ */
+export class Dust {
+  private readonly layers: { points: Points; mat: ShaderMaterial }[] = [];
+  private k = 0;
+
+  constructor(scene: Scene) {
+    for (const seed of [0x9e3779b9, 0x85ebca6b]) {
+      const r = rng(seed);
+      const p = new Float32Array(COUNT * 3);
+      for (let i = 0; i < p.length; i++) {
+        p[i] = r();
+      }
+      const g = new BufferGeometry();
+      g.setAttribute('position', new BufferAttribute(p, 3));
+      const mat = new ShaderMaterial({
+        vertexShader: vert,
+        fragmentShader: frag,
+        uniforms: {
+          tile: { value: 1 },
+          shift: { value: new Vector3() },
+          zoom: { value: 1 },
+          weight: { value: 0 },
+          scale: { value: 1 },
+          opacity: { value: 0 },
+        },
+        transparent: true,
+        depthWrite: false,
+        blending: AdditiveBlending,
+      });
+      const points = new Points(g, mat);
+      points.frustumCulled = false;
+      points.visible = false;
+      scene.add(points);
+      this.layers.push({ points, mat });
+    }
+  }
+
+  /**
+   * `cam` is the camera from what it looks at, `zoom` how far that is, both in AU; `on` is 0..1 for whether
+   * there should be any, and `settled` whether what it looks at holds still (not mid-turn in a flight).
+   */
+  update(dt: number, cam: Vec, zoom: number, pixelRatio: number, on: number, settled: boolean) {
+    this.k = MathUtils.clamp(this.k + dt * (settled ? 1.5 : -4), 0, 1);
+    // stars and the Galaxy show the movement once the camera is a few tens of light years out
+    const o = on * this.k * (1 - MathUtils.smoothstep(Math.log10(zoom / AU_PER_LY), 1.3, 1.9));
+    const g = Math.log2(zoom / 3);
+    const j0 = Math.floor(g);
+    const f = MathUtils.smoothstep(g - j0, 0, 1);
+    for (const [j, w] of [
+      [j0, 1 - f],
+      [j0 + 1, f],
+    ]) {
+      const { points, mat } = this.layers[((j % 2) + 2) % 2];
+      points.visible = o * w > 0.005;
+      if (!points.visible) {
+        continue;
+      }
+      const tile = 2 ** j * TILE;
+      const u = mat.uniforms;
+      u.tile.value = tile;
+      // in doubles, so the fraction of a tile the camera is through holds however far out it is
+      u.shift.value.set(...cam.map((c) => c / tile - Math.floor(c / tile)));
+      u.zoom.value = zoom;
+      u.weight.value = w;
+      u.scale.value = pixelRatio;
+      u.opacity.value = o;
+      points.position.set(...cam);
+    }
+  }
+}

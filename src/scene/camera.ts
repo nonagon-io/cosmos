@@ -115,6 +115,11 @@ export class CameraRig {
     return this.flight !== null;
   }
 
+  /** Whether the focus holds still: not flying, or far enough into a flight to have turned to the target. */
+  get settled() {
+    return this.flight === null || this.flight.t >= TURN_END;
+  }
+
   /**
    * Flies to `id` and settles at `distance` AU from it: the camera first turns where it stands until the
    * target is dead ahead, then moves straight in.

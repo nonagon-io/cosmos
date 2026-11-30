@@ -209,14 +209,19 @@ export class LocalStars {
     this.group.position.set(...o);
   }
 
+  /** 0..1: how far the camera is out past the catalogue, and not in the bulge. */
+  away(cam: Vec, sunDist: number) {
+    // the bulge is nothing like the disk round the Sun, and round Sgr A* has its own stars
+    return (
+      MathUtils.smoothstep(Math.log10(sunDist / AU_PER_LY), 3.3, 3.6) *
+      MathUtils.smoothstep(this.where(cam)[0], 0.3, 0.8)
+    );
+  }
+
   /** `opacity` 0..1 from outside; the camera `cam` and its distance from the Sun, both in AU. */
   update(cam: Vec, sunDist: number, camDist: number, pixelRatio: number, opacity: number) {
     // the catalogue thins out from about a thousand light years and is all but gone by a few thousand
-    // and not in the bulge, which is nothing like the disk round the Sun, and round Sgr A* has its own stars
-    const k =
-      opacity *
-      MathUtils.smoothstep(Math.log10(sunDist / AU_PER_LY), 3.3, 3.6) *
-      MathUtils.smoothstep(this.where(cam)[0], 0.3, 0.8);
+    const k = opacity * this.away(cam, sunDist);
     this.shown = k;
     this.points.visible = k > 0.01;
     if (!this.points.visible) {
