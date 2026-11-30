@@ -29,9 +29,12 @@ void main() {
   // where the point is from the camera, taking the nearest of its repeats
   vec3 rel = tile * (fract(position - shift + 0.5) - 0.5);
   float d = length(rel) / zoom;
-  vAlpha = weight * smoothstep(0.04, 0.3, d) * (1.0 - smoothstep(1.1, 2.0, d)) * mix(1.0, 0.45, smoothstep(0.3, 2.0, d));
+  // Unlike a star, a speck grows as the camera nears it, and is a soft out-of-focus disc rather than a sharp
+  // point, its light spread thinner the bigger it gets
+  float px = clamp(5.0 / d, 3.0, 22.0);
+  vAlpha = weight * smoothstep(0.06, 0.3, d) * (1.0 - smoothstep(1.1, 2.0, d)) * 3.0 / px;
   vec4 mv = modelViewMatrix * vec4(rel, 1.0);
-  gl_PointSize = 3.0 * scale;
+  gl_PointSize = px * scale;
   gl_Position = projectionMatrix * mv;
   ${LOGDEPTH_VERT}
 }
@@ -45,7 +48,9 @@ void main() {
   ${LOGDEPTH_FRAG}
   if (vAlpha < 0.003) discard;
   float d = length(gl_PointCoord - 0.5) * 2.0;
-  gl_FragColor = vec4(0.72, 0.78, 0.9, exp(-d * d * 2.5) * vAlpha * opacity);
+  // flat across with a soft rim, the look of something out of focus, and a dusty brown no star has
+  float disc = 1.0 - smoothstep(0.55, 1.0, d);
+  gl_FragColor = vec4(0.62, 0.52, 0.42, disc * 0.55 * vAlpha * opacity);
   #include <colorspace_fragment>
 }
 `;
