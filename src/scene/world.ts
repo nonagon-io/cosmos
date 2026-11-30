@@ -174,6 +174,7 @@ export class World {
   private readonly haloStars: HaloStars;
   private wr140: Wr140 | null = null;
   private readonly bhBinaries: BhBinary[] = [];
+  private lensBin: BhBinary | null = null;
   // globular clusters, drawn star by made-up star
   private readonly clusters: Cluster[] = [];
   private readonly dust: Dust;
@@ -464,6 +465,10 @@ export class World {
   /** Where to look at a pulsar from, when our own line of sight would show its orbit edge on. */
   pulsarLook(id: string): Vec | undefined {
     return this.pulsars.find((p) => p.id === id)?.look();
+  }
+
+  binaryLook(id: string, distance: number): Vec | undefined {
+    return this.bhBinaries.find((b) => b.id === id)?.look(distance);
   }
 
   infraredFromPhoto(id: string): IrPhoto | undefined {
@@ -984,6 +989,23 @@ export class World {
         hole.group.visible = false;
       }
     }
+    // a black hole in a binary bends the light behind it as Sgr A* does, once its Einstein ring shows
+    this.lensBin = null;
+    if (!this.lensing && !onVoid) {
+      for (const b of this.bhBinaries) {
+        if (!b.group.visible) {
+          continue;
+        }
+        const d = this.rig.camera.position.distanceTo(b.holeAt(this.holeView));
+        if (Math.sqrt(2 * b.rs * d) * this.rig.pxPerAu(d, this.height) * pr > 3) {
+          this.lensBin = b;
+          break;
+        }
+      }
+    }
+    for (const b of this.bhBinaries) {
+      b.front(this.rig.camera.position, b === this.lensBin ? FRONT_LAYER : 0);
+    }
     // from far out the catalogued stars are a small clump around the Sun; let the Galaxy model take over
     // the measured stars reach only a few thousand light years, so from out where the whole Galaxy shows they
     // would only pile up into a blob at the Sun
@@ -1009,6 +1031,7 @@ export class World {
         (d) => this.rig.pxPerAu(d, this.height),
         this.rig.camera.position,
         trueSize,
+        Stars3D.exposure(sunDist),
       );
     }
     if (this.wr140) {
@@ -1057,14 +1080,14 @@ export class World {
     this.skyCamera.updateProjectionMatrix();
     this.renderer.render(this.sky, this.skyCamera);
     this.renderer.clearDepth();
-    if (this.lensing) {
+    if (this.lensing || this.lensBin) {
       // with nothing cut away round the hole, for the light bent off the frame or from behind the camera
       for (const h of this.holes) {
         h.cutAt(null);
       }
       this.lensPass.updateSky(this.renderer, this.scene, cam, !this.wasLensing);
     }
-    this.wasLensing = this.lensing;
+    this.wasLensing = this.lensing || !!this.lensBin;
     // only what is behind the hole is bent: the rest of the orbits and stars round it are drawn afterwards
     for (const h of this.holes) {
       h.cutAt(h === this.hole && this.lensing ? cam.position : null);
@@ -1079,6 +1102,14 @@ export class World {
     if (this.hole && this.lensing) {
       this.hole.group.getWorldPosition(this.holeView).applyMatrix4(cam.matrixWorldInverse);
       this.lensPass.render(this.renderer, cam, this.holeView, this.hole.disk.rs);
+    }
+    if (this.lensBin) {
+      this.lensBin.holeAt(this.holeView).applyMatrix4(cam.matrixWorldInverse);
+      this.lensPass.render(this.renderer, cam, this.holeView, this.lensBin.rs);
+      const mask = cam.layers.mask;
+      cam.layers.set(FRONT_LAYER);
+      this.renderer.render(this.scene, cam);
+      cam.layers.mask = mask;
     }
     if (this.hole?.disk.quad.layers.isEnabled(HOLE_LAYER)) {
       if (this.holeScale < 0.95) {

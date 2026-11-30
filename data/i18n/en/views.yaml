@@ -68,6 +68,7 @@ cygx1-shadow: { name: The black hole }
 cygx1-disk: { name: The disk round the hole }
 cygx1-system: { name: The black hole and its giant }
 cygx1-jet: { name: The jet }
+gaiabh1-hole: { name: The black hole }
 gaiabh1-orbit: { name: The orbit }
 wr140-orbit: { name: The pair's orbit }
 wr140-newest: { name: The newest dust shell }

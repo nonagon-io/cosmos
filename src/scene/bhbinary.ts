@@ -20,6 +20,7 @@ import { AU_PER_LY } from './stars';
 
 const R_SUN_AU = 0.00465047;
 const v3 = new Vector3();
+const v4 = new Vector3();
 const DEG = Math.PI / 180;
 
 export interface BhBinarySpec {
@@ -28,12 +29,15 @@ export interface BhBinarySpec {
   /** The star's radius in suns and colour. */
   starR: number;
   starColor: string;
+  /** The star's absolute visual magnitude, and the hole's mass in suns. */
+  starMv: number;
+  mass: number;
   /** Fed by the star's wind: gas going round into the hole from this far out in AU, and its jet, this long in AU. */
   disk?: number;
   jet?: number;
-  /** The inner disk ray traced as Sgr A*'s is: the hole's mass in suns, the disk out to `outer` Schwarzschild
+  /** The inner disk ray traced as Sgr A*'s is: the disk out to `outer` Schwarzschild
    * radii, `tIn` kelvin at its inner edge, its axis `inclination` from our line of sight toward `tiltPa`. */
-  traced?: { mass: number; outer: number; tIn: number; inclination: number; tiltPa: number };
+  traced?: { outer: number; tIn: number; inclination: number; tiltPa: number };
   clockKind: 'binary' | 'orbit';
   clockSpeed: number;
   clockReach: number;
@@ -61,13 +65,16 @@ export const BH_BINARIES: Record<string, BhBinarySpec> = {
     },
     starR: 22.3,
     starColor: '#aac4ff',
+    // log L 5.63 (Miller-Jones et al.), less a bolometric correction of about -3 at 31,000 K
+    starMv: -6.3,
+    mass: 21.2,
     // made up: no telescope resolves it; gas comes round from about a third of the hole's Roche lobe
     disk: 0.025,
     // as long as Stirling et al. 2001 saw it, 15 mas at 2.22 kpc
     jet: 33,
     // a disk of some ten million degrees in its soft state, shining mostly in X-rays; tipped with the orbit,
     // which turns clockwise on the sky, its near pole leaning toward the jet that comes toward us, at -26
-    traced: { mass: 21.2, outer: 40, tIn: 1e7, inclination: 152.9, tiltPa: 154 },
+    traced: { outer: 40, tIn: 1e7, inclination: 152.9, tiltPa: 154 },
     clockKind: 'binary',
     // an hour a second: the gas can be seen flowing, and the orbit comes round in a minute and a half
     clockSpeed: 5,
@@ -92,6 +99,9 @@ export const BH_BINARIES: Record<string, BhBinarySpec> = {
     },
     starR: 0.99,
     starColor: '#fff0d8',
+    // 0.99 suns across at 5,850 K: about the Sun's
+    starMv: 4.8,
+    mass: 9.62,
     clockKind: 'orbit',
     clockSpeed: 2,
     clockReach: 300,
@@ -121,33 +131,35 @@ void main() {
 }
 `;
 
+// The star as a point of light, as bright as it would look from the camera: the same reckoning as the
+// made-up stars round it, so it shrinks and fades with distance like them
 const markVert = /* glsl */ `
 ${LOGDEPTH_VERT_PARS}
-attribute vec3 color;
-attribute float hollow;
-uniform float size;
-varying vec3 vColor;
-varying float vHollow;
+uniform float mv;
+uniform float exposure;
+uniform float scale;
+varying float vA;
 void main() {
-  vColor = color;
-  vHollow = hollow;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  gl_PointSize = size;
+  vec4 p = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+  gl_Position = projectionMatrix * p;
+  float pc = max(length(p.xyz) / 206264.806, 1e-9);
+  float m = mv + 5.0 * log(pc) / log(10.0) - 5.0 - exposure;
+  float flux = pow(10.0, -0.4 * m);
+  gl_PointSize = clamp(1.6 + 2.4 * pow(flux, 0.3), 1.6, 9.0) * scale;
+  vA = clamp(0.1 + flux * 3.0, 0.1, 1.0) * (1.0 - smoothstep(6.2, 7.0, m));
   ${LOGDEPTH_VERT}
 }
 `;
 
 const markFrag = /* glsl */ `
 ${LOGDEPTH_FRAG_PARS}
-uniform float opacity;
-varying vec3 vColor;
-varying float vHollow;
+uniform vec3 color;
+varying float vA;
 void main() {
   ${LOGDEPTH_FRAG}
+  if (vA < 0.004) discard;
   float d = length(gl_PointCoord - 0.5) * 2.0;
-  // the black hole a ring, nothing at its middle
-  float a = vHollow > 0.5 ? smoothstep(0.45, 0.6, d) * (1.0 - smoothstep(0.75, 0.95, d)) : exp(-d * d * 4.0);
-  gl_FragColor = vec4(vColor, a * opacity);
+  gl_FragColor = vec4(color, exp(-d * d * 5.0) * vA);
   #include <colorspace_fragment>
 }
 `;
@@ -302,6 +314,8 @@ export class BhBinary {
   private readonly axes: [Vec, Vec, Vec];
   private readonly normal: Vector3;
   readonly traced: HoleDisk | null = null;
+  /** Schwarzschild radius in AU. */
+  readonly rs: number;
 
   constructor(
     parent: Group,
@@ -312,6 +326,8 @@ export class BhBinary {
     private readonly spec: BhBinarySpec,
   ) {
     this.clockKind = spec.clockKind;
+    // 2GM/c^2: 2.95 km a sun
+    this.rs = (2.9532 * spec.mass) / 1.495978707e8;
     this.clockSpeed = spec.clockSpeed;
     this.clockReach = spec.clockReach;
     this.axes = skyAxes(ra, dec);
@@ -354,24 +370,24 @@ export class BhBinary {
     const b = this.toEcl(orbitAt(o, 0, 90 * DEG));
     this.normal = a.clone().cross(b).normalize();
 
-    const c = new Color(spec.starColor);
     const mg = new BufferGeometry();
-    mg.setAttribute('position', new BufferAttribute(new Float32Array(6), 3));
-    mg.setAttribute('color', new BufferAttribute(new Float32Array([c.r, c.g, c.b, 0, 0, 0]), 3));
-    // only the star is marked: a ring where the hole is looks like something there to see, and there is not
-    mg.setDrawRange(0, 1);
-    mg.setAttribute('hollow', new BufferAttribute(new Float32Array([0, 1]), 1));
+    mg.setAttribute('position', new BufferAttribute(new Float32Array(3), 3));
     this.markMat = new ShaderMaterial({
       vertexShader: markVert,
       fragmentShader: markFrag,
-      uniforms: { size: { value: 10 }, opacity: { value: 1 } },
+      uniforms: {
+        mv: { value: spec.starMv },
+        exposure: { value: 0 },
+        scale: { value: 1 },
+        color: { value: new Color(spec.starColor) },
+      },
       transparent: true,
       depthWrite: false,
       blending: AdditiveBlending,
     });
     this.marks = new Points(mg, this.markMat);
     this.marks.frustumCulled = false;
-    this.group.add(this.marks);
+    this.star.add(this.marks);
 
     if (spec.disk) {
       this.e1.set(1, 0, 0).cross(this.normal).normalize();
@@ -388,7 +404,7 @@ export class BhBinary {
       const g = new BufferGeometry();
       g.setAttribute('position', new BufferAttribute(new Float32Array(n * 3), 3));
       g.setAttribute('aSeed', new BufferAttribute(seeds, 3));
-      const rs = spec.traced ? (2.9532 * spec.traced.mass) / 1.495978707e8 : 1e-6;
+      const rs = this.rs;
       this.infall = new ShaderMaterial({
         vertexShader: infallVert,
         fragmentShader: infallFrag,
@@ -415,8 +431,7 @@ export class BhBinary {
     }
     if (spec.traced) {
       const t = spec.traced;
-      // 2GM/c^2: 2.95 km a sun
-      const rs = (2.9532 * t.mass) / 1.495978707e8;
+      const rs = this.rs;
       this.traced = new HoleDisk({
         rs,
         outer: t.outer,
@@ -457,6 +472,36 @@ export class BhBinary {
     return new Vector3(...[0, 1, 2].map((c) => n * N[c] + e * E[c] + a * A[c]));
   }
 
+  /**
+   * Close in on a hole with nothing round it, the way to look: along the plane of the orbit, so the star comes
+   * round behind it once an orbit and its light is bent into a ring.
+   */
+  look(distance: number): Vec | undefined {
+    if (this.infall || distance > 0.05) {
+      return undefined;
+    }
+    const p = this.toEcl(orbitAt(this.spec.orbit, 0, 0)).normalize();
+    return [p.x, p.y, p.z];
+  }
+
+  /** Where the hole is, in the scene. */
+  holeAt(out: Vector3) {
+    return this.hole.getWorldPosition(out);
+  }
+
+  /**
+   * While the frame is bent round the hole, the star, when nearer the camera than the hole, and the traced disk,
+   * which bends its own light, go on `layer` to be drawn after; `layer` 0 puts them back.
+   */
+  front(cam: Vector3, layer: number) {
+    const star =
+      layer > 0 && cam.distanceTo(this.star.getWorldPosition(v3)) < cam.distanceTo(this.holeAt(v4));
+    for (const o of [this.star, this.marks]) {
+      o.layers.set(star ? layer : 0);
+    }
+    this.traced?.quad.layers.set(layer);
+  }
+
   /** Where the star or the hole is at `day`, from their centre of mass. */
   offset(on: 'pulsar' | 'companion', day: number): Vector3 {
     const o = this.spec.orbit;
@@ -473,6 +518,7 @@ export class BhBinary {
     pxPerAu: (d: number) => number,
     cam: Vector3,
     trueSize: boolean,
+    exposure: number,
   ) {
     this.group.visible = camDist < 3000 * AU_PER_LY;
     if (!this.group.visible) {
@@ -485,11 +531,8 @@ export class BhBinary {
     for (const l of this.lines) {
       l.visible = orbits;
     }
-    const p = this.marks.geometry.attributes.position;
-    p.setXYZ(0, ...this.star.position.toArray());
-    p.setXYZ(1, ...this.hole.position.toArray());
-    p.needsUpdate = true;
-    this.markMat.uniforms.size.value = 10 * pixelRatio;
+    this.markMat.uniforms.scale.value = pixelRatio;
+    this.markMat.uniforms.exposure.value = exposure;
     if (this.traced) {
       const d = cam.distanceTo(this.hole.getWorldPosition(v3));
       this.traced.update(day, pxPerAu(d), trueSize);

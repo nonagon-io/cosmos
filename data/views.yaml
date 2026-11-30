@@ -484,6 +484,12 @@
   focus: cygnus-x-1
   distance: 100
   ladder: cygnus-x-1
+- id: gaiabh1-hole
+  name: หลุมดำ
+  focus: gaia-bh1
+  on: companion
+  distance: 0.002
+  ladder: gaia-bh1
 - id: gaiabh1-orbit
   name: วงโคจร
   focus: gaia-bh1
