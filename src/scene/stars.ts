@@ -8,7 +8,14 @@ import {
   Points,
   ShaderMaterial,
 } from 'three';
-import { LOGDEPTH_FRAG, LOGDEPTH_FRAG_PARS, LOGDEPTH_VERT, LOGDEPTH_VERT_PARS } from './glsl';
+import {
+  LOGDEPTH_FRAG,
+  LOGDEPTH_FRAG_PARS,
+  LOGDEPTH_VERT,
+  LOGDEPTH_VERT_PARS,
+  STAR_GLARE,
+  STAR_SIZE,
+} from './glsl';
 
 export interface StarData {
   // naked-eye stars with no usable distance, drawn on the sky sphere: flat [ra deg, dec deg, magnitude, B-V]
@@ -125,13 +132,16 @@ uniform float exposure;
 uniform float floor;
 varying vec3 vColor;
 varying float vAlpha;
+varying float vSize;
+${STAR_SIZE}
 void main() {
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
   // apparent magnitude from the camera, brightened by the exposure once we are out among the stars
   float pc = max(length(mv.xyz) / 206264.806, 1e-7);
   float mag = aAbs + 5.0 * log(pc) / log(10.0) - 5.0 - exposure;
   float flux = pow(10.0, -0.4 * mag);
-  gl_PointSize = clamp(1.6 + 2.4 * pow(flux, 0.3), 1.6, 9.0) * scale;
+  vSize = starSize(flux);
+  gl_PointSize = vSize * scale;
   // the same look as the sky sphere, and the naked-eye limit there
   vAlpha = clamp(floor + flux * 3.0, floor, 1.0) * (1.0 - smoothstep(6.2, 7.0, mag));
   vColor = aColor;
@@ -145,11 +155,13 @@ ${LOGDEPTH_FRAG_PARS}
 uniform float opacity;
 varying vec3 vColor;
 varying float vAlpha;
+varying float vSize;
+${STAR_GLARE}
 void main() {
   ${LOGDEPTH_FRAG}
   if (vAlpha < 0.004) discard;
   float d = length(gl_PointCoord - 0.5) * 2.0;
-  float a = exp(-d * d * 5.0);
+  float a = starGlare(d, vSize);
   gl_FragColor = vec4(vColor, a * vAlpha * opacity);
   #include <colorspace_fragment>
 }

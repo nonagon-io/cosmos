@@ -13,7 +13,14 @@ import {
   Vector3,
 } from 'three';
 import type { Vec } from '../astro/kepler';
-import { LOGDEPTH_FRAG, LOGDEPTH_FRAG_PARS, LOGDEPTH_VERT, LOGDEPTH_VERT_PARS } from './glsl';
+import {
+  LOGDEPTH_FRAG,
+  LOGDEPTH_FRAG_PARS,
+  LOGDEPTH_VERT,
+  LOGDEPTH_VERT_PARS,
+  STAR_GLARE,
+  STAR_SIZE,
+} from './glsl';
 import { HoleDisk, skyAxes } from './hole';
 import { type Companion, orbitAt } from './pulsar';
 import { AU_PER_LY } from './stars';
@@ -142,13 +149,14 @@ uniform float exposure;
 uniform float scale;
 varying float vA;
 varying float vSize;
+${STAR_SIZE}
 void main() {
   vec4 p = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0);
   gl_Position = projectionMatrix * p;
   float pc = max(length(p.xyz) / 206264.806, 1e-9);
   float m = mv + 5.0 * log(pc) / log(10.0) - 5.0 - exposure;
   float flux = pow(10.0, -0.4 * m);
-  vSize = flux < 42.0 ? max(1.6 + 2.4 * pow(flux, 0.3), 1.6) : min(9.0 * pow(flux / 42.0, 0.12), 240.0);
+  vSize = starSize(flux);
   gl_PointSize = vSize * scale;
   vA = clamp(0.1 + flux * 3.0, 0.1, 1.0) * (1.0 - smoothstep(6.2, 7.0, m));
   ${LOGDEPTH_VERT}
@@ -160,16 +168,12 @@ ${LOGDEPTH_FRAG_PARS}
 uniform vec3 color;
 varying float vA;
 varying float vSize;
+${STAR_GLARE}
 void main() {
   ${LOGDEPTH_FRAG}
   if (vA < 0.004) discard;
   float d = length(gl_PointCoord - 0.5) * 2.0;
-  // a core a few pixels across, and once there is room a halo falling off about as 1/r^2
-  float r = d * vSize * 0.5;
-  float c = max(2.2, 0.08 * vSize);
-  float core = vSize < 9.0 ? exp(-d * d * 5.0) : exp(-r * r / (c * c));
-  float halo = smoothstep(9.0, 30.0, vSize) * 0.8 * pow(1.0 + r * r / (c * c), -1.1) * (1.0 - smoothstep(0.5, 1.0, d));
-  gl_FragColor = vec4(color, min(core + halo, 1.0) * vA);
+  gl_FragColor = vec4(color, starGlare(d, vSize) * vA);
   #include <colorspace_fragment>
 }
 `;

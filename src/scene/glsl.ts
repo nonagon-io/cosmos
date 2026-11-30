@@ -41,3 +41,23 @@ vec3 keplerPosition(vec3 el1, vec3 el2, float day) {
   return vec3(x * cn - y * ci * sn, x * sn + y * ci * cn, y * si);
 }
 `;
+
+// A star's point, from its flux against a magnitude 0 star. Past 9 px the star is still far too small to show as
+// a disk, but the glare round it keeps growing with its light, slowly, as in an eye or a camera.
+export const STAR_SIZE = /* glsl */ `
+float starSize(float flux) {
+  return flux < 42.0 ? max(1.6 + 2.4 * pow(flux, 0.3), 1.6) : min(9.0 * pow(flux / 42.0, 0.12), 240.0);
+}
+`;
+
+// How bright a star's point is `d` (0..1) from its middle, `size` across in px: a core a few px across and,
+// once there is room, a halo falling off about as 1/r^2.
+export const STAR_GLARE = /* glsl */ `
+float starGlare(float d, float size) {
+  if (size < 9.0) return exp(-d * d * 5.0);
+  float r = d * size * 0.5;
+  float c = max(2.2, 0.08 * size);
+  float halo = smoothstep(9.0, 30.0, size) * 0.8 * pow(1.0 + r * r / (c * c), -1.1) * (1.0 - smoothstep(0.5, 1.0, d));
+  return min(exp(-r * r / (c * c)) + halo, 1.0);
+}
+`;

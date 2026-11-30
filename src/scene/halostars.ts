@@ -9,7 +9,14 @@ import {
   Vector3,
 } from 'three';
 import type { Vec } from '../astro/kepler';
-import { LOGDEPTH_FRAG, LOGDEPTH_FRAG_PARS, LOGDEPTH_VERT, LOGDEPTH_VERT_PARS } from './glsl';
+import {
+  LOGDEPTH_FRAG,
+  LOGDEPTH_FRAG_PARS,
+  LOGDEPTH_VERT,
+  LOGDEPTH_VERT_PARS,
+  STAR_GLARE,
+  STAR_SIZE,
+} from './glsl';
 import { AU_PER_LY } from './stars';
 
 // As the dust (dust.ts): each layer a tile of points repeated through space, TILE spacings across, of which the
@@ -48,6 +55,8 @@ vec3 starColour(float bv) {
   return vec3(r, g, bl);
 }
 
+varying float vSize;
+${STAR_SIZE}
 void main() {
   vec3 h = fract(position * vec3(97.13, 57.71, 31.37) + position.yzx * vec3(13.7, 71.3, 43.1));
   vec3 rel = tile * (fract(position - shift + 0.5) - 0.5);
@@ -72,7 +81,8 @@ void main() {
   float pc = max(length(mv.xyz) / 206264.806, 1e-7);
   float m = mag + 5.0 * log(pc) / log(10.0) - 5.0 - exposure;
   float flux = pow(10.0, -0.4 * m);
-  gl_PointSize = clamp(1.6 + 2.4 * pow(flux, 0.3), 1.6, 9.0) * scale;
+  vSize = starSize(flux);
+  gl_PointSize = vSize * scale;
   vAlpha = keep ? weight * clamp(0.1 + flux * 3.0, 0.1, 1.0) * (1.0 - smoothstep(6.2, 7.0, m))
     * smoothstep(0.03, 0.15, d) * (1.0 - smoothstep(1.1, 2.0, d)) : 0.0;
   vColor = starColour(bv);
@@ -86,11 +96,13 @@ ${LOGDEPTH_FRAG_PARS}
 uniform float opacity;
 varying vec3 vColor;
 varying float vAlpha;
+varying float vSize;
+${STAR_GLARE}
 void main() {
   ${LOGDEPTH_FRAG}
   if (vAlpha < 0.004) discard;
   float d = length(gl_PointCoord - 0.5) * 2.0;
-  gl_FragColor = vec4(vColor, exp(-d * d * 5.0) * vAlpha * opacity);
+  gl_FragColor = vec4(vColor, starGlare(d, vSize) * vAlpha * opacity);
   #include <colorspace_fragment>
 }
 `;
