@@ -1152,6 +1152,12 @@ export class Pulsar {
     return { flash: Math.max(pre, spike), fire: fading };
   }
 
+  /** How thick its halo is about a camera `d` AU off, 0 to 1: as erfc, which is 1 at the star. */
+  hazeAt(d: number) {
+    const h = this.spec.halo;
+    return h ? erfc(d / (h.rd * AU_PER_LY)) : 0;
+  }
+
   private makeHalo(h: NonNullable<PulsarSpec['halo']>, mat: ShaderMaterial) {
     const rand = rng(this.spec.seed + 3);
     const rd = h.rd * AU_PER_LY;

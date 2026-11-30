@@ -80,6 +80,15 @@ select:focus-visible {
   cursor: grabbing;
 }
 
+/* a pulsar's gamma-ray halo, seen from inside it, round the edges of the view */
+#haze {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse at center, transparent 45%, rgb(150 90 220 / 0.55) 100%);
+}
+
 #labels {
   position: fixed;
   inset: 0;

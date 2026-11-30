@@ -195,6 +195,7 @@ export class World {
   private readonly sgr: SgrA | null = null;
   private readonly holes: Hole[] = [];
   private readonly pulsars: Pulsar[] = [];
+  private readonly hazeEl = document.getElementById('haze');
   // the nearest of them, the only one that can be close
   private hole: Hole | null = null;
   private readonly skyMat: ShaderMaterial;
@@ -815,12 +816,17 @@ export class World {
           : { shown: false },
       );
     }
+    let haze = 0;
     for (const p of this.pulsars) {
       const toCam = rel(p.group.position);
+      haze = Math.max(haze, p.hazeAt(Math.hypot(...toCam)));
       p.update(clocked === p ? store.hole.day : day, toCam, (d) => this.rig.pxPerAu(d, this.height), pr);
       if (onVoid) {
         p.group.visible = false;
       }
+    }
+    if (this.hazeEl) {
+      this.hazeEl.style.opacity = onVoid ? '0' : haze.toFixed(3);
     }
     let hole: Hole | null = null;
     let holeDist = Number.POSITIVE_INFINITY;
