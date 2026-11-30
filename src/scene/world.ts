@@ -985,6 +985,7 @@ export class World {
       pr,
       onVoid ? 0 : this.localStars.away([cx, cy, cz], sunDist) * (1 - nearSgr),
       this.rig.settled,
+      this.localStars.sparse([cx, cy, cz]),
     );
 
     // the quasar's point of light, bent with what lies behind, drew a bright Einstein ring round its own disk

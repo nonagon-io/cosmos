@@ -154,11 +154,15 @@ export class LocalStars {
     return [r / kpc, Math.abs(z) / kpc];
   }
 
-  /** Stars per cubic light year at `p`: an exponential disk, 2.6 kpc long and 300 pc thick. */
+  /** Stars per cubic light year at `p`: an exponential disk, 2.6 kpc long and 300 pc thick, and the halo. */
   density(p: Vec) {
     const [r, z] = this.where(p);
     // held below what the inner disk would give: the bulge and bar there are not a disk like ours
-    return DENSITY * Math.min(Math.exp(-(r - 8.178) / 2.6 - (z - 0.0208) / 0.3), 5);
+    const disk = Math.min(Math.exp(-(r - 8.178) / 2.6 - (z - 0.0208) / 0.3), 5);
+    // the halo after Jurić et al. 2008: 0.51% of the disk's at the Sun, flattened 0.64, falling as r^-2.77,
+    // held level inside 1 kpc
+    const halo = 0.0051 * (Math.max(Math.hypot(r, z / 0.64), 1) / 8.178) ** -2.77;
+    return DENSITY * (disk + halo);
   }
 
   private build(ix: number, iy: number, iz: number) {
@@ -207,6 +211,11 @@ export class LocalStars {
     this.points.geometry.dispose();
     this.points.geometry = g;
     this.group.position.set(...o);
+  }
+
+  /** 0..1: how empty of stars it is round `p`, from like the Sun's neighbourhood to the halo's. */
+  sparse(p: Vec) {
+    return 1 - MathUtils.smoothstep(Math.log10(this.density(p) / DENSITY), -2, -0.5);
   }
 
   /** 0..1: how far the camera is out past the catalogue, and not in the bulge. */
