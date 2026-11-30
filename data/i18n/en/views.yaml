@@ -64,6 +64,9 @@ guitar-star: { name: The pulsar }
 omegacen-inside: { name: In the middle }
 omegacen-core: { name: The core }
 omegacen-all: { name: The whole cluster }
+m13-inside: { name: In the middle }
+m13-core: { name: The core }
+m13-all: { name: The whole cluster }
 tuc47-inside: { name: In the middle }
 tuc47-core: { name: The core }
 tuc47-all: { name: The whole cluster }

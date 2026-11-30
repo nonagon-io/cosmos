@@ -160,6 +160,10 @@ export const GLOBULARS: Record<string, ClusterSpec> = {
   'omega-centauri': { rc: 3.74, rt: 76.5, stars: 8670000, flat: 0.17, pa: 100, blueHB: 0.8, fade: [5, 5.3] },
   // core 0.36', tidal radius 42.3' at 4.52 kpc; flattened 0.09, along a position angle not found and guessed
   // square to its rotation axis (about 135); 853,000 suns; its horizontal branch almost all red
+  // core 0.62', tidal radius 21.0' at 7.42 kpc; flattened 0.11 (Harris), its outer envelope's long axis at 162
+  // from the north galactic pole (Chen & Chen 2010), 78 from celestial north; 484,000 suns; its horizontal
+  // branch almost all blue (index +0.97, Mackey & van den Bergh 2005)
+  m13: { rc: 1.34, rt: 45.3, stars: 1065000, flat: 0.11, pa: 78, blueHB: 0.97, fade: [5, 5.3] },
   '47-tucanae': { rc: 0.473, rt: 55.6, stars: 1880000, flat: 0.09, pa: 45, blueHB: 0.01, fade: [5, 5.3] },
 };
 

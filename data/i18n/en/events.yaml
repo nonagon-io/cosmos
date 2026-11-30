@@ -99,6 +99,9 @@ apophis-2029:
   desc: About 32,000 km above the surface, closer than geostationary satellites, and visible to the naked eye from Europe and Africa.
 bernardinelli-2031: { title: Giant comet Bernardinelli–Bernstein at perihelion }
 halley-2061: { title: Halley's Comet returns again }
+arecibo-message:
+  title: The Arecibo message is sent to M13
+  desc: The Arecibo radio telescope sent a 1,679-bit message at 2,380 MHz, about three minutes long, toward the cluster M13 some 25,000 light years away. Laid out as a picture 23 by 73, it shows numbers, the elements of DNA, a human figure, the Solar System and the telescope. Frank Drake designed it with Carl Sagan and others.
 s2-pericentre-2018:
   title: S2 swings past the Galaxy's black hole
   desc: S2 passed about 120 AU from Sgr A* at 7,650 km/s. The GRAVITY team measured its light being stretched by gravity, as Einstein's relativity predicts.

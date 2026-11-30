@@ -63,6 +63,17 @@
     - { title: "NASA Science: Pioneer 10", url: https://science.nasa.gov/mission/pioneer-10/ }
     - { title: "NASA Science: Pioneer 10", url: https://science.nasa.gov/mission/pioneer-10/ }
 
+- id: arecibo-message
+  date: '1974-11-16'
+  title: ส่งข้อความอาเรซีโบไปยัง M13
+  desc: กล้องโทรทรรศน์วิทยุอาเรซีโบส่งข้อความ 1,679 บิต ที่ความถี่ 2,380 MHz นานราว 3 นาที ไปยังกระจุกดาว M13 ซึ่งห่างราว 25,000 ปีแสง เรียงเป็นภาพ 23 × 73 ช่อง บอกตัวเลข ธาตุในดีเอ็นเอ รูปคน ระบบสุริยะ และตัวกล้อง ออกแบบโดยแฟรงก์ เดรก กับคาร์ล เซแกนและคนอื่นๆ
+  focus: m13
+  distance: 12000000
+  importance: 2
+  sources:
+    - { title: "Cornell Chronicle 1999: the Arecibo message", url: https://news.cornell.edu/node/282623 }
+    - { title: "Staff at NAIC 1975, Icarus 26, 462", url: "https://ui.adsabs.harvard.edu/abs/10.1016/0019-1035(75)90116-5/abstract" }
+
 - id: voyager-2-launch
   date: '1977-08-20'
   title: ส่งยานวอยเอเจอร์ 2

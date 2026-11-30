@@ -477,6 +477,21 @@
   focus: omega-centauri
   distance: 20000000
   ladder: omega-centauri
+- id: m13-inside
+  name: กลางกระจุก
+  focus: m13
+  distance: 15000
+  ladder: m13
+- id: m13-core
+  name: แกนกลาง
+  focus: m13
+  distance: 700000
+  ladder: m13
+- id: m13-all
+  name: ทั้งกระจุก
+  focus: m13
+  distance: 12000000
+  ladder: m13
 - id: tuc47-inside
   name: กลางกระจุก
   focus: 47-tucanae

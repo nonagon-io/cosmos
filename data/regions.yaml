@@ -108,6 +108,25 @@
     - { title: "Häberle et al. 2024 (Nature), fast stars and a black hole", url: "https://arxiv.org/abs/2405.06015" }
     - { title: "Clontz et al. 2024, ages", url: "https://arxiv.org/abs/2409.13855" }
 
+- id: m13
+  name: กระจุกดาวใหญ่ในเฮอร์คิวลีส (M13)
+  en: Great Globular Cluster in Hercules (M13)
+  at: { type: cluster, ra: 250.421812, dec: 36.459861, ly: 24200, radius: 12 }
+  view: 12000000
+  desc: >-
+    กระจุกดาวทรงกลมที่สว่างที่สุดของฟ้าซีกเหนือ ในกลุ่มดาวเฮอร์คิวลีส ห่างราว 24,200 ปีแสง มีมวลราว 480,000 เท่าดวงอาทิตย์
+    อายุราว 12,000 ล้านปี เอ็ดมันด์ ฮัลเลย์พบในปี 1714 และเมสสิเยร์บันทึกไว้ในปี 1764 ในที่มืดพอเห็นด้วยตาเปล่าเป็นดาวฝ้าๆ
+    ดาวบนแขนงแนวนอนของมันเกือบทั้งหมดเป็นสีฟ้า และพบพัลซาร์แล้ว 9 ดวง
+    วันที่ 16 พฤศจิกายน 1974 กล้องโทรทรรศน์วิทยุอาเรซีโบส่งข้อความวิทยุ 1,679 บิตมาที่นี่ นานราว 3 นาที
+    สัญญาณจะมาถึงในอีกราว 25,000 ปี แต่ถึงตอนนั้นกระจุกจะเคลื่อนออกจากแนวที่เล็งไว้แล้ว เพราะมันโคจรรอบทางช้างเผือก
+    ข้อความนี้จึงเป็นการสาธิตความสามารถของกล้องมากกว่าจะหวังคำตอบ
+  sources:
+    - { title: "Harris 1996 (2010 edition) catalogue", url: "https://physics.mcmaster.ca/~harris/mwgc.dat" }
+    - { title: "Baumgardt & Vasiliev 2021 (MNRAS), distance", url: "https://arxiv.org/abs/2105.09526" }
+    - { title: "Chen & Chen 2010 (ApJ), shape", url: "https://iopscience.iop.org/article/10.1088/0004-637X/721/2/1790" }
+    - { title: "VandenBerg et al. 2013 (ApJ), age", url: "https://arxiv.org/abs/1308.2257" }
+    - { title: "Cornell Chronicle 1999: the Arecibo message", url: "https://news.cornell.edu/node/282623" }
+
 - id: 47-tucanae
   name: 47 ทูคานี
   en: 47 Tucanae
