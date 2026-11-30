@@ -123,6 +123,15 @@ psr-b2224-65:
     Chandra sees an X-ray filament about 2.5 arcminutes or two light years long reaching off to the north-west,
     some 115 degrees off the way it moves, likely high-energy electrons escaping the shock and running along the
     magnetic field of the gas between the stars.
+psr-j1748-2446ad:
+  desc: >-
+    The fastest-spinning pulsar known, 716 turns a second, its equator moving at about a fifth of the speed of
+    light. It lives in the globular cluster Terzan 5 in Sagittarius, some 21,600 light years away near the
+    middle of the Milky Way. The cluster packs a million suns of mass, millions of stars, so tightly that neighbours are only a few
+    thousand AU apart, and 49 pulsars have been found in it, more than in any other cluster: stars meet and pair
+    up so often there that many neutron stars get spun up. It circles a companion of about 0.16 suns every 26
+    hours and is hidden for some 40% of the orbit by gas blowing off the companion. Found in 2004 with the Green
+    Bank Telescope (Hessels et al. 2006).
 double-pulsar:
   desc: >-
     The one known system where both neutron stars are pulsars, in Puppis, about 2,400 light years away. Pulsar A

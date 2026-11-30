@@ -22,6 +22,7 @@ import {
 } from 'three';
 import { dayOf } from '../astro/ephemeris';
 import type { Vec } from '../astro/kepler';
+import { Cluster, type ClusterSpec } from './cluster';
 import { LOGDEPTH_FRAG, LOGDEPTH_FRAG_PARS, LOGDEPTH_VERT, LOGDEPTH_VERT_PARS } from './glsl';
 import { skyAxes } from './hole';
 import { rng } from './particles';
@@ -63,6 +64,8 @@ export interface Companion {
   heated?: { day: string; night: string; dim: number };
   /** Goes round the pulsar and its inner companions together, its share being of the whole system. */
   outer?: boolean;
+  /** Gas blown off it, that hides the pulsar for part of the orbit: how far it reaches, how many grains. */
+  cloud?: { radiusKm: number; n: number; alpha: number };
 }
 
 export interface PulsarSpec {
@@ -85,6 +88,8 @@ export interface PulsarSpec {
   /** A bow shock ahead of it: its axis's position angle and tilt off our line of sight in degrees, and the
    * shape r = p / (1 + e cos θ), p in AU. */
   bowShock?: { pa: number; inc: number; p: number; e: number };
+  /** The globular cluster it lives in. */
+  cluster?: ClusterSpec;
   /** Tails of its wind on the sky, through points east and north of it in AU: how wide, how many points,
    * how bright each. Drawn in the plane of the sky. */
   tails?: {
@@ -597,6 +602,40 @@ export const PULSARS: Record<string, PulsarSpec> = {
       },
     ],
   },
+  // The fastest-spinning pulsar known, 716 turns a second, in the globular cluster Terzan 5. Spin and orbit from
+  // Corcoran et al. 2026's timing; its spin-down cannot be told apart from the cluster's pull. The orbit's tilt
+  // is not known: 60 degrees, the likeliest, gives a companion of 0.16 suns. Hessels et al. 2006 found it hidden
+  // for some 40% of the orbit by gas 5 to 6 solar radii across and thought the companion likely bloated, maybe
+  // filling its Roche lobe, which is how it is drawn (1.1 solar radii). The magnetic tilt is a guess. Terzan 5
+  // after Lanzoni et al. 2010 (core 9", tidal radius 277") at Baumgardt & Vasiliev 2021's 6.62 kpc (1" is 6620
+  // AU) and 1.09 million suns, about 2.4 million stars; the pulsar 13.9" from its centre, mostly west
+  'psr-j1748-2446ad': {
+    period: 0.0013959548139683,
+    magneticTilt: 60,
+    rings: [],
+    jets: [],
+    seed: 1748,
+    clockSpeed: 5,
+    cluster: { east: 90360, north: -18270, rc: 0.29, rt: 8.9, stars: 2400000 },
+    companions: [
+      {
+        name: 'ดาวคู่',
+        en: 'Companion',
+        period: 1.09442881,
+        a: 0.02385,
+        e: 0,
+        omega: 0,
+        t0: 53318.995701960084,
+        i: 60,
+        node: 0,
+        share: 0.1071,
+        radiusKm: 780000,
+        color: '#ffc58a',
+        heated: { day: '#ffe2c4', night: '#ff9a5a', dim: 0.45 },
+        cloud: { radiusKm: 2000000, n: 4000, alpha: 0.0007 },
+      },
+    ],
+  },
 };
 
 // the star: a little brighter at its magnetic poles, which the particles raining back down heat
@@ -1038,9 +1077,11 @@ export class Pulsar {
   private haloMat: ShaderMaterial | null = null;
   private flare: { day: number; tail: number; flash: Points; fireMat: ShaderMaterial } | null = null;
   private tailMat: ShaderMaterial | null = null;
+  private cloudMat: ShaderMaterial | null = null;
   private readonly mark: Points;
   private readonly spec: PulsarSpec;
   private readonly axes: [Vec, Vec, Vec];
+  readonly cluster: Cluster | null = null;
   private readonly orbiters: Orbiter[] = [];
   private readonly lineMat = new LineBasicMaterial({
     color: '#9fb4ff',
@@ -1066,6 +1107,16 @@ export class Pulsar {
     parent.add(this.group);
     this.group.add(this.inner);
     this.axes = skyAxes(ra, dec);
+    if (this.spec.cluster) {
+      const [north, east] = this.axes;
+      const { east: e, north: n } = this.spec.cluster;
+      this.cluster = new Cluster(
+        parent,
+        pos.map((p, i) => p + e * east[i] + n * north[i]) as Vec,
+        pos,
+        this.spec.cluster,
+      );
+    }
     const span = Math.max(0, ...comps.map((c) => c.a * (1 + c.e)));
     this.clockKind = comps.length ? 'binary' : 'pulsar';
     this.clockReach = Math.max(0.01, span * 6);
@@ -1185,6 +1236,9 @@ export class Pulsar {
                 }),
           ),
         );
+      }
+      if (c.cloud) {
+        body.add(this.makeCloud(c.cloud));
       }
       const line = new LineLoop(new BufferGeometry(), this.lineMat);
       line.frustumCulled = false;
@@ -1337,6 +1391,31 @@ export class Pulsar {
     g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
     g.setAttribute('aSize', new BufferAttribute(new Float32Array(size), 1));
     g.setAttribute('aAlpha', new BufferAttribute(new Float32Array(alpha), 1));
+    const pts = new Points(g, mat);
+    pts.frustumCulled = false;
+    return pts;
+  }
+
+  private makeCloud(cl: NonNullable<Companion['cloud']>) {
+    const rand = rng(this.spec.seed + 4);
+    const gauss = () => Math.sqrt(-2 * Math.log(rand() + 1e-9)) * Math.cos(2 * Math.PI * rand());
+    const r = cl.radiusKm / AU_KM;
+    const pos: number[] = [];
+    const size: number[] = [];
+    const alpha: number[] = [];
+    for (let i = 0; i < cl.n; i++) {
+      pos.push(gauss() * r * 0.45, gauss() * r * 0.45, gauss() * r * 0.45);
+      size.push(r * 0.25);
+      alpha.push(cl.alpha);
+    }
+    const g = new BufferGeometry();
+    g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
+    g.setAttribute('aSize', new BufferAttribute(new Float32Array(size), 1));
+    g.setAttribute('aAlpha', new BufferAttribute(new Float32Array(alpha), 1));
+    const mat = this.windMat.clone();
+    // the gas is hot plasma no eye would see; a dull warm grey marks it
+    mat.uniforms.tint.value = new Color(0.8, 0.6, 0.5);
+    this.cloudMat = mat;
     const pts = new Points(g, mat);
     pts.frustumCulled = false;
     return pts;
@@ -1677,7 +1756,7 @@ export class Pulsar {
       this.flare.fireMat.uniforms.tint.value.setRGB(1.0 * fire, 0.72 * fire, 0.45 * fire);
       this.flare.fireMat.uniforms.scale.value = starPxPerAu * Math.hypot(...toStar) * pr;
     }
-    for (const m of [this.shockMat, this.haloMat, this.tailMat]) {
+    for (const m of [this.shockMat, this.haloMat, this.tailMat, this.cloudMat]) {
       if (m) {
         m.uniforms.scale.value = pxPerAu * camDist * pr;
       }

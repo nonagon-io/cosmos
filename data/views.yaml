@@ -422,6 +422,45 @@
   focus: psr-b2224-65
   distance: 320000
   ladder: psr-b2224-65
+# Terzan 5's fastest pulsar
+- id: j1748-star
+  name: พัลซาร์
+  focus: psr-j1748-2446ad
+  on: pulsar
+  distance: 0.0000003
+  ladder: psr-j1748-2446ad
+- id: j1748-field
+  name: สนามแม่เหล็กและลำแสง
+  focus: psr-j1748-2446ad
+  on: pulsar
+  distance: 0.000003
+  ladder: psr-j1748-2446ad
+- id: j1748-companion
+  name: ดาวคู่และแก๊สที่บังพัลซาร์
+  focus: psr-j1748-2446ad
+  on: companion
+  distance: 0.06
+  ladder: psr-j1748-2446ad
+- id: j1748-orbit
+  name: วงโคจร
+  focus: psr-j1748-2446ad
+  distance: 0.12
+  ladder: psr-j1748-2446ad
+- id: j1748-neighbours
+  name: ดาวเพื่อนบ้านในกระจุก
+  focus: psr-j1748-2446ad
+  distance: 30000
+  ladder: psr-j1748-2446ad
+- id: j1748-core
+  name: ใจกลางกระจุก
+  focus: psr-j1748-2446ad
+  distance: 200000
+  ladder: psr-j1748-2446ad
+- id: j1748-cluster
+  name: กระจุกดาวเทอร์ซาน 5
+  focus: psr-j1748-2446ad
+  distance: 5000000
+  ladder: psr-j1748-2446ad
 # the double pulsar
 - id: double-a-star
   name: พัลซาร์ A

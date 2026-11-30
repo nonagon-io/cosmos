@@ -436,6 +436,25 @@
     - { title: "de Vries et al. 2022 (ApJ), nebula and filament", url: "https://arxiv.org/abs/2210.01228" }
     - { title: "Chatterjee & Cordes 2002 (ApJ), bow shock", url: "https://arxiv.org/abs/astro-ph/0201062" }
     - { title: "Basu, Mitra & Rankin 2015 (ApJ), beam geometry", url: "https://arxiv.org/abs/1411.0117" }
+
+- id: psr-j1748-2446ad
+  name: PSR J1748−2446ad ในกระจุกดาวเทอร์ซาน 5
+  en: PSR J1748−2446ad in Terzan 5
+  at: { type: pulsar, ra: 267.016033, dec: -24.778289, ly: 21600, radius: 1.057e-12 }
+  view: 0.12
+  desc: >-
+    พัลซาร์ที่หมุนเร็วที่สุดเท่าที่รู้จัก 716 รอบต่อวินาที ผิวที่เส้นศูนย์สูตรเคลื่อนเร็วราวหนึ่งในห้าของความเร็วแสง
+    อยู่ในกระจุกดาวทรงกลมเทอร์ซาน 5 ในกลุ่มดาวคนยิงธนู ห่างราว 21,600 ปีแสง ใกล้ใจกลางทางช้างเผือก
+    กระจุกนี้มีมวลราวล้านเท่าดวงอาทิตย์ ดาวหลายล้านดวงอัดกันแน่น ดาวเพื่อนบ้านห่างกันแค่ไม่กี่พัน AU และมีพัลซาร์ที่พบแล้ว 49 ดวง มากที่สุดในบรรดากระจุกดาวทั้งหมด
+    เพราะดาวที่ชนและจับคู่กันบ่อยในที่แน่นขนาดนี้ทำให้เกิดคู่ที่ปั่นดาวนิวตรอนให้หมุนเร็วขึ้นได้มาก
+    มันโคจรรอบดาวคู่มวลราว 0.16 เท่าดวงอาทิตย์ทุก 26 ชั่วโมง และถูกบังไปราว 40% ของวงโคจรด้วยแก๊สที่ปลิวออกจากดาวคู่
+    ค้นพบในปี 2004 ด้วยกล้องโทรทรรศน์วิทยุกรีนแบงก์ (Hessels et al. 2006)
+  sources:
+    - { title: "Hessels et al. 2006 (Science), discovery", url: "https://arxiv.org/abs/astro-ph/0601337" }
+    - { title: "Corcoran et al. 2026 (ApJ), timing", url: "https://arxiv.org/abs/2412.08688" }
+    - { title: "Lanzoni et al. 2010 (ApJ), Terzan 5's structure", url: "https://arxiv.org/abs/1005.2847" }
+    - { title: "Baumgardt & Vasiliev 2021 (MNRAS), distance", url: "https://arxiv.org/abs/2105.09526" }
+    - { title: "Padmanabh et al. 2024 (A&A), 49 pulsars", url: "https://arxiv.org/abs/2403.17799" }
 - id: double-pulsar
   name: พัลซาร์คู่ (PSR J0737−3039)
   en: Double Pulsar (PSR J0737−3039)

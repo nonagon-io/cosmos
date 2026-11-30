@@ -170,7 +170,7 @@ export class World {
   private readonly dust: Dust;
   /** Whether the made-up stars round the camera show now. */
   get madeUpStars() {
-    return this.localStars.shown > 0.3;
+    return this.localStars.shown > 0.3 || this.pulsars.some((p) => (p.cluster?.shown ?? 0) > 0.3);
   }
   private readonly nebulae: Nebulae;
   private readonly galaxy: Galaxy;
@@ -960,6 +960,9 @@ export class World {
       1,
       onVoid ? 0 : (1 - MathUtils.smoothstep(Math.log10(camDist / AU_PER_LY), 1.7, 2.3)) * (1 - nearSgr),
     );
+    for (const p of this.pulsars) {
+      p.cluster?.update([cx, cy, cz], sunDist, pr, onVoid ? 0 : 1);
+    }
     const cp = this.rig.camera.position;
     this.dust.update(
       dt,
