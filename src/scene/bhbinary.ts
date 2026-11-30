@@ -69,7 +69,8 @@ export const BH_BINARIES: Record<string, BhBinarySpec> = {
     // which turns clockwise on the sky, its near pole leaning toward the jet that comes toward us, at -26
     traced: { mass: 21.2, outer: 40, tIn: 1e7, inclination: 152.9, tiltPa: 154 },
     clockKind: 'binary',
-    clockSpeed: 6,
+    // an hour a second: the gas can be seen flowing, and the orbit comes round in a minute and a half
+    clockSpeed: 5,
     clockReach: 300,
   },
   // El-Badry et al. 2023, from Gaia's astrometry and radial velocities: a 9.62-sun black hole and a 0.93-sun G
