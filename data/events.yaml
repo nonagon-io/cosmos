@@ -270,6 +270,20 @@
     - { title: "NASA Science: New Horizons", url: https://science.nasa.gov/mission/new-horizons/ }
     - { title: "Nature News: Pluto ice mountains (July 2015)", url: https://www.nature.com/articles/nature.2015.17986 }
 
+- id: sgr-1806-giant-flare
+  date: '2004-12-27'
+  time: '21:30:20'
+  title: แมกนีตาร์ SGR 1806−20 ระเบิดแสงวาบครั้งใหญ่
+  desc: >-
+    รังสีแกมมาวาบที่สว่างที่สุดเท่าที่เคยวัดได้จากนอกระบบสุริยะมาถึงโลกเวลา 21:30:26 UTC ใน 0.2 วินาทีมันปล่อย
+    พลังงานเท่ากับที่ดวงอาทิตย์ปล่อยในหลายหมื่นปี ตามมาด้วยหางที่กะพริบทุก 7.56 วินาทีตามการหมุนของดาวอีกราว
+    6 นาที ในแอปเริ่มก่อนแสงวาบ 6 วินาทีที่เวลาจริง แสงวาบและลูกไฟวาดให้ดูสมจริง ไม่ได้ fit กับข้อมูล
+  focus: sgr-1806-20
+  distance: 0.0000006
+  importance: 2
+  sources:
+    - { title: "Hurley et al. 2005 (Nature)", url: "https://arxiv.org/abs/astro-ph/0502329" }
+    - { title: "Palmer et al. 2005 (Nature)", url: "https://arxiv.org/abs/astro-ph/0503030" }
 - id: vela-glitch-2016
   date: '2016-12-12'
   time: '11:36'

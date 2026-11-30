@@ -346,6 +346,7 @@ export class Store {
   }
 
   eventDay(e: SpaceEvent) {
-    return dayOf(new Date(`${e.date}T${e.time ?? '12:00'}:00Z`));
+    const t = e.time ?? '12:00';
+    return dayOf(new Date(`${e.date}T${t.length === 5 ? `${t}:00` : t}Z`));
   }
 }

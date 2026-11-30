@@ -395,6 +395,29 @@
     - { title: "Reardon et al. 2025, the bow shock", url: "https://arxiv.org/abs/2410.21390" }
     - { title: "van Straten et al. 2001 (Nature)", url: "https://arxiv.org/abs/astro-ph/0108254" }
     - { title: "ATNF Pulsar Catalogue: J0437-4715", url: "https://www.atnf.csiro.au/research/pulsar/psrcat/proc_form.php?version=2.6.1&F0=F0&F1=F1&startUserDefined=true&pulsar_names=J0437-4715&ephemeris=short&submit_ephemeris=Get+Ephemeris&style=Long+with+last+digit+error&state=query" }
+- id: sgr-1806-20
+  name: แมกนีตาร์ SGR 1806−20
+  en: SGR 1806−20 (magnetar)
+  at: { type: pulsar, ra: 272.163904, dec: -20.411069, ly: 28400, radius: 1.057e-12 }
+  view: 0.0000006
+  desc: >-
+    แมกนีตาร์ในกลุ่มดาวคนยิงธนู ห่างราว 28,000 ปีแสง อยู่อีกฟากของทางช้างเผือก หลังฝุ่นหนาที่บังแสงที่ตามองเห็น
+    เป็นดาวนิวตรอนที่หมุนช้า รอบละ 7.6 วินาที แต่มีสนามแม่เหล็กราว 2 × 10¹⁵ เกาส์ แรงกว่าสนามแม่เหล็กโลกราว
+    พันล้านล้านเท่า แรงที่สุดในบรรดาวัตถุที่รู้จัก ในปี 1998 มันเป็นดาวดวงแรกที่ยืนยันได้ว่าเป็นแมกนีตาร์ จากการที่มัน
+    หมุนช้าลงเร็วมาก วันที่ 27 ธันวาคม 2004 เปลือกของมันน่าจะแตกร้าวจากแรงของสนามแม่เหล็ก และปล่อยรังสีแกมมา
+    ออกมาวาบใหญ่ที่สุดเท่าที่เคยวัดได้จากนอกระบบสุริยะ ใน 0.2 วินาทีแรกมันปล่อยพลังงานเท่ากับที่ดวงอาทิตย์ปล่อย
+    ในหลายหมื่นปี สว่างกว่าดวงจันทร์เต็มดวงในช่วงรังสีแกมมา จนเครื่องวัดบนดาวเทียมแทบทุกดวงอิ่มตัว และทำให้
+    ไอโอโนสเฟียร์ชั้นล่างของโลกด้านกลางวันแตกตัวเป็นไอออนลึกลงไปถึงราว 20 กม. นานกว่าชั่วโมง ปลายเดือนธันวาคม
+    ดวงอาทิตย์อยู่ห่างจากมันบนฟ้าเพียงไม่กี่องศา รังสีจึงพุ่งมาจากทิศเดียวกับดวงอาทิตย์ ตามมาด้วยหางรังสีเอกซ์ที่กะพริบตามการหมุนของดาวอีกราว 6 นาที
+    ระยะทางยังไม่แน่นอน ค่าประมาณอยู่ตั้งแต่ราว 20,000 ถึง 60,000 ปีแสง
+  sources:
+    - { title: "Palmer et al. 2005 (Nature)", url: "https://arxiv.org/abs/astro-ph/0503030" }
+    - { title: "Hurley et al. 2005 (Nature)", url: "https://arxiv.org/abs/astro-ph/0502329" }
+    - { title: "Kouveliotou et al. 1998 (Nature)", url: "https://doi.org/10.1038/30410" }
+    - { title: "Bibby et al. 2008 (MNRAS), distance", url: "https://arxiv.org/abs/0802.0815" }
+    - { title: "Inan et al. 2007 (GRL), ionosphere", url: "https://doi.org/10.1029/2006GL029145" }
+    - { title: "Israel et al. 2005 (ApJL), oscillations", url: "https://arxiv.org/abs/astro-ph/0505255" }
+    - { title: "ATNF Pulsar Catalogue: J1808-2024", url: "https://www.atnf.csiro.au/research/pulsar/psrcat/proc_form.php?version=2.6.1&P0=P0&P1=P1&Bsurf=Bsurf&startUserDefined=true&pulsar_names=J1808-2024&ephemeris=short&submit_ephemeris=Get+Ephemeris&style=Long+with+last+digit+error&state=query" }
 - id: psr-j0030-0451
   name: พัลซาร์ PSR J0030+0451
   en: PSR J0030+0451

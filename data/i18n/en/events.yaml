@@ -76,6 +76,13 @@ jwst-launch:
     An Ariane 5 lifts off from French Guiana and the telescope separates about half an hour later. It takes about a
     month to get out to L2, unfolding its sunshield and mirror on the way, and fires its engine into its loop
     round L2 on 24 January 2022. The path here is from NASA/JPL Horizons.
+sgr-1806-giant-flare:
+  title: The magnetar SGR 1806−20 lets out a giant flare
+  desc: >-
+    The brightest flash of gamma rays ever measured from beyond the Solar System reached Earth at 21:30:26 UTC.
+    In 0.2 seconds it gave off as much energy as the Sun does in tens of thousands of years, then a tail pulsing
+    every 7.56 seconds with the star's turn for some six minutes. The app starts six seconds before the flash, at
+    real time; the flash and the fireball are drawn to look right, not fitted to the data.
 vela-glitch-2016:
   title: The Vela Pulsar glitches while being watched
   desc: >-

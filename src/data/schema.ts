@@ -167,7 +167,7 @@ const Event = z.object({
   // UTC, when noon (the default) is the wrong side of what happened, as for a launch
   time: z
     .string()
-    .regex(/^\d{2}:\d{2}$/)
+    .regex(/^\d{2}:\d{2}(:\d{2})?$/)
     .optional(),
   // days a second to play on at from the event instead of stopping there: a speed the timeline offers
   play: z.number().positive().optional(),

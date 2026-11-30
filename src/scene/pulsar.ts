@@ -12,6 +12,7 @@ import {
   LineSegments,
   MathUtils,
   Mesh,
+  type Object3D,
   Points,
   PointsMaterial,
   Quaternion,
@@ -19,6 +20,7 @@ import {
   SphereGeometry,
   Vector3,
 } from 'three';
+import { dayOf } from '../astro/ephemeris';
 import type { Vec } from '../astro/kepler';
 import { LOGDEPTH_FRAG, LOGDEPTH_FRAG_PARS, LOGDEPTH_VERT, LOGDEPTH_VERT_PARS } from './glsl';
 import { skyAxes } from './hole';
@@ -84,6 +86,10 @@ export interface PulsarSpec {
   /** A halo of particles diffusing out from it, seen in TeV gamma rays: density erfc(r / rd) / r, rd in
    * light years. */
   halo?: { rd: number; n: number; alpha: number };
+  /** No radio beams, as for a magnetar. */
+  beams?: false;
+  /** A giant flare: when its spike reached Earth (UTC), and how many seconds its pulsing tail lasted. */
+  flare?: { at: string; tail: number };
   /** Degrees from the spin axis's north to look at it from, when what matters is out of sight from Earth. */
   lookFrom?: number;
   /** Hot spots on its surface, at most two, in place of caps at the magnetic poles. */
@@ -195,6 +201,21 @@ export const PULSARS: Record<string, PulsarSpec> = {
       },
     ],
     halo: { rd: 78, n: 6000, alpha: 0.004 },
+  },
+  // A magnetar: the period from its X-ray pulses (ATNF), and its giant flare as RHESSI saw it (Hurley et al. 2005):
+  // a spike at 21:30:26.64 UT, then a tail pulsing with the star's turn for 380 s. Which way its spin and
+  // magnetic axes point is not known; it has no radio beams
+  'sgr-1806-20': {
+    period: 7.55592,
+    spinPa: 0,
+    spinInclination: 60,
+    magneticTilt: 45,
+    rings: [],
+    jets: [],
+    seed: 2004,
+    clockSpeed: 3,
+    beams: false,
+    flare: { at: '2004-12-27T21:30:26.64Z', tail: 380 },
   },
   // The hot spots of Riley et al. 2019's favoured model (ST+PST, table 2): a small round spot and a thin arc, the
   // part of one circle outside a slightly larger one, both in the hemisphere turned away from us, 0.55 of a turn
@@ -556,6 +577,7 @@ class NeutronStar {
     readonly spin: Vector3,
     magneticTilt: number,
     spots: Spot[] = [],
+    beams = true,
   ) {
     this.cyl = (299792.458 * period) / (2 * Math.PI) / AU_KM;
     // the magnetic axis at the start of a turn: tipped from the spin axis toward something perpendicular to it
@@ -621,7 +643,14 @@ class NeutronStar {
       side: DoubleSide,
       blending: AdditiveBlending,
     });
-    this.rotor.add(this.makeBeams());
+    if (beams) {
+      this.rotor.add(this.makeBeams());
+    }
+  }
+
+  /** Adds something that turns with the star. */
+  carry(o: Object3D) {
+    this.rotor.add(o);
   }
 
   /**
@@ -786,6 +815,7 @@ export class Pulsar {
   private readonly windMat: ShaderMaterial;
   private shockMat: ShaderMaterial | null = null;
   private haloMat: ShaderMaterial | null = null;
+  private flare: { day: number; tail: number; flash: Points; fireMat: ShaderMaterial } | null = null;
   private tailMat: ShaderMaterial | null = null;
   private readonly mark: Points;
   private readonly spec: PulsarSpec;
@@ -826,7 +856,13 @@ export class Pulsar {
       );
 
     const spin = this.spinAxis();
-    this.star = new NeutronStar(this.spec.period, spin, this.spec.magneticTilt, this.spec.spots);
+    this.star = new NeutronStar(
+      this.spec.period,
+      spin,
+      this.spec.magneticTilt,
+      this.spec.spots,
+      this.spec.beams !== false,
+    );
     this.group.add(this.star.root);
 
     this.windMat = new ShaderMaterial({
@@ -837,6 +873,9 @@ export class Pulsar {
       depthWrite: false,
       blending: AdditiveBlending,
     });
+    if (this.spec.flare) {
+      this.makeFlare(spin);
+    }
     if (this.spec.bowShock) {
       this.shockMat = this.windMat.clone();
       // hydrogen glowing red where the shock heats it
@@ -1076,6 +1115,43 @@ export class Pulsar {
     return this.points(pos, size, alpha, mat);
   }
 
+  // The spike as a flash that swamps everything, and after it a fireball held to the star by its field, turning
+  // with it, so that it pulses as it goes round
+  private makeFlare(spin: Vector3) {
+    const f = this.spec.flare as NonNullable<PulsarSpec['flare']>;
+    const flash = marker('#f4ecff');
+    this.star.root.add(flash);
+    const fireMat = this.windMat.clone();
+    const rand = rng(this.spec.seed + 4);
+    const gauss = () => Math.sqrt(-2 * Math.log(rand() + 1e-9)) * Math.cos(2 * Math.PI * rand());
+    const out = new Vector3().crossVectors(spin, this.star.pole).normalize();
+    if (out.lengthSq() === 0) {
+      out.set(1, 0, 0);
+    }
+    const pos: number[] = [];
+    const size: number[] = [];
+    const alpha: number[] = [];
+    for (let k = 0; k < 2500; k++) {
+      v3.copy(out)
+        .multiplyScalar(RADIUS * 1.9)
+        .add(new Vector3(gauss(), gauss(), gauss()).multiplyScalar(RADIUS * 0.4));
+      pos.push(v3.x, v3.y, v3.z);
+      size.push(RADIUS * 0.25);
+      alpha.push(0.025);
+    }
+    this.star.carry(this.points(pos, size, alpha, fireMat));
+    this.flare = { day: dayOf(new Date(f.at)), tail: f.tail, flash, fireMat };
+  }
+
+  // How bright the flare is `t` seconds after its spike: a one second precursor 142 s before, the spike, then
+  // the tail fading away. The shapes are drawn to look right, not fitted to the light curve
+  private flareAt(t: number, tail: number) {
+    const pre = t > -142 && t < -141 ? 0.08 : 0;
+    const spike = t >= 0 ? Math.exp(-t / 0.15) : 0;
+    const fading = t > 0 && t < tail ? (1 - t / tail) ** 1.5 * MathUtils.smoothstep(t, 0, 1) : 0;
+    return { flash: Math.max(pre, spike), fire: fading };
+  }
+
   private makeHalo(h: NonNullable<PulsarSpec['halo']>, mat: ShaderMaterial) {
     const rand = rng(this.spec.seed + 3);
     const rd = h.rd * AU_PER_LY;
@@ -1212,6 +1288,15 @@ export class Pulsar {
     const flash = this.star.update(day, toStar, starPxPerAu, pr);
     const starPx = 2 * RADIUS * starPxPerAu * pr;
     this.windMat.uniforms.scale.value = pxPerAu * camDist * pr;
+    if (this.flare) {
+      const { flash, fire } = this.flareAt((day - this.flare.day) * 86400, this.flare.tail);
+      const fm = this.flare.flash.material as PointsMaterial;
+      fm.size = 10 + 900 * flash;
+      fm.opacity = Math.min(1, flash * 3);
+      this.flare.flash.visible = flash > 0.001;
+      this.flare.fireMat.uniforms.tint.value.setRGB(1.0 * fire, 0.72 * fire, 0.45 * fire);
+      this.flare.fireMat.uniforms.scale.value = starPxPerAu * Math.hypot(...toStar) * pr;
+    }
     for (const m of [this.shockMat, this.haloMat, this.tailMat]) {
       if (m) {
         m.uniforms.scale.value = pxPerAu * camDist * pr;

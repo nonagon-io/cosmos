@@ -324,6 +324,10 @@ async function start() {
       store.setPlaying(false);
       const day = store.eventDay(e);
       store.setDay(day);
+      // a pulsar's own clock, if it is already running there, goes to the event too
+      if (store.hole.shown && store.hole.id === e.focus) {
+        store.setHole({ day, playing: true });
+      }
       store.select({ kind: 'event', event: e });
       rig.flyTo(
         store.regionById.has(e.focus) ? `region:${e.focus}` : e.focus,

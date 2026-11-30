@@ -270,6 +270,17 @@
   focus: geminga
   distance: 13000000
   ladder: geminga
+# SGR 1806-20
+- id: sgr-star
+  name: แมกนีตาร์
+  focus: sgr-1806-20
+  distance: 0.0000006
+  ladder: sgr-1806-20
+- id: sgr-field
+  name: สนามแม่เหล็ก
+  focus: sgr-1806-20
+  distance: 0.0028
+  ladder: sgr-1806-20
 # J0030+0451
 - id: j0030-star
   name: ดาวนิวตรอนและจุดร้อน

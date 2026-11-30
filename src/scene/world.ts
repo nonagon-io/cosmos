@@ -727,8 +727,10 @@ export class World {
       const speed = Math.max(Math.min(step, LABEL_TOO_FAST * 3), (this.labelSpeed.get(id) ?? 0) * 0.8);
       this.labelSpeed.set(id, speed);
       // screen position, for labels and picking
-      v3.set(p[0] - focus[0], p[2] - focus[2], -(p[1] - focus[1])).project(cam);
-      if (v3.z < 1 && Math.abs(v3.x) < 1.2 && Math.abs(v3.y) < 1.2) {
+      v3.set(p[0] - focus[0], p[2] - focus[2], -(p[1] - focus[1])).applyMatrix4(cam.matrixWorldInverse);
+      const ahead = v3.z < 0;
+      v3.applyMatrix4(cam.projectionMatrix);
+      if (ahead && v3.z < 1 && Math.abs(v3.x) < 1.2 && Math.abs(v3.y) < 1.2) {
         this.projected.set(id, {
           x: ((v3.x + 1) / 2) * this.width,
           y: ((1 - v3.y) / 2) * this.height,
@@ -1422,7 +1424,13 @@ export class World {
   /** Screen position of an ecliptic point, or null when it is off screen. */
   screenOf(p: Vec) {
     const f = this.rig.focusPos;
-    v3.set(p[0] - f[0], p[2] - f[2], -(p[1] - f[1])).project(this.rig.camera);
+    const cam = this.rig.camera;
+    v3.set(p[0] - f[0], p[2] - f[2], -(p[1] - f[1])).applyMatrix4(cam.matrixWorldInverse);
+    // behind the camera; far enough off, projecting alone loses the sign of that in 32-bit floats
+    if (v3.z >= 0) {
+      return null;
+    }
+    v3.applyMatrix4(cam.projectionMatrix);
     if (v3.z >= 1 || Math.abs(v3.x) > 1.1 || Math.abs(v3.y) > 1.1) {
       return null;
     }

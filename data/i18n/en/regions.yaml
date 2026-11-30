@@ -98,6 +98,20 @@ psr-j0437-4715:
     its radius at about 11.4 km, which tells how tightly the inside of a neutron star is packed. It moves through
     the gas between the stars at about 100 km/s, pushing up a shock ahead of it that glows in hydrogen's red
     light, its tip some 1,400 AU in front of the pulsar.
+sgr-1806-20:
+  desc: >-
+    A magnetar in Sagittarius, about 28,000 light years away on the far side of the Milky Way, behind dust too
+    thick for visible light. It is a neutron star turning slowly, once every 7.6 seconds, but with a magnetic
+    field of about 2 × 10¹⁵ gauss, some million billion times Earth's and the strongest of anything known. In
+    1998 it became the first star shown to be a magnetar, from how fast its spin was slowing. On 27 December 2004
+    its crust seems to have cracked under the strain of its field, and it let out the biggest burst of gamma rays
+    ever measured from beyond the Solar System: in its first 0.2 seconds it gave off as much energy as the Sun
+    does in tens of thousands of years. In gamma rays it outshone the full Moon, saturated the detectors on almost
+    every satellite, and ionized Earth's lower ionosphere on the day side down to
+    about 20 km for over an hour: in late December the Sun is only a few degrees from it on the sky, so the flash
+    came from the Sun's direction. A tail of X-rays followed,
+    pulsing with the star's turn for some six minutes. Its distance is uncertain: estimates run from about
+    20,000 to 60,000 light years.
 psr-j0030-0451:
   desc: >-
     A lone millisecond pulsar in Pisces, about 1,100 light years away, turning 205 times a second: the first
