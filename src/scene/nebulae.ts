@@ -168,6 +168,49 @@ class Builder {
   }
 }
 
+// The Pleiades' brightest stars, as [east, north, away] light years from the middle of the cluster, how far away
+// as the star field has them (fetch-data.ts), and how much of the cloud's light round them is theirs: Merope sits
+// nearest the dust (Gibson & Nordsieck 2003). Merope, Maia, Electra, Alcyone, Taygeta, Atlas.
+const PLEIADES_LIT: [number, number, number, number][] = [
+  [-1.19, -1.33, -2.4, 1],
+  [-2.07, 1.92, -1.7, 0.6],
+  [-3.76, -0.05, 2.5, 0.5],
+  [0.86, -0.12, 2.2, 0.45],
+  [-3.17, 2.69, 3.4, 0.25],
+  [3.83, -0.52, -2.0, 0.2],
+];
+
+/**
+ * A passing cloud of dust lit blue by the cluster's brightest stars, not left over from their birth: fine
+ * streaks, near parallel, brightest close to each star and fading out from it, over a faint broad haze.
+ */
+function pleiades(b: Builder) {
+  const pa = MathUtils.degToRad(135);
+  for (const [e, n, d, w] of PLEIADES_LIT) {
+    // x along the streaks, y across them (model axes at the position angle above, y the way of -east at pa 0)
+    const sx = n * Math.cos(pa) + e * Math.sin(pa);
+    const sy = -e * Math.cos(pa) + n * Math.sin(pa);
+    const streaks = Math.round(160 * w);
+    for (let s = 0; s < streaks; s++) {
+      const cy = sy + b.gauss() * 0.9;
+      const cx = sx + b.gauss() * 1.2;
+      // a little in front of the stars, so we see the light they scatter forward
+      const cz = d - 0.3 + b.gauss() * 0.35;
+      const len = 0.6 + b.rand() * 2.2;
+      const tilt = b.gauss() * 0.06;
+      const pts = Math.round(len * 40);
+      for (let k = 0; k < pts; k++) {
+        const t = (k / pts - 0.5) * len;
+        const p: Vec = [cx + t, cy + t * tilt + b.gauss() * 0.015, cz + b.gauss() * 0.05];
+        const r2 = (p[0] - sx) ** 2 + (p[1] - sy) ** 2 + (p[2] - d) ** 2;
+        const fade = Math.sin(Math.PI * (k / pts));
+        b.add(p, PAL.blue, (w * 0.35 * fade) / (0.25 + r2), 0.05 + b.rand() * 0.05);
+      }
+    }
+  }
+  blob(b, [9, 7, 3], 2500, '#5a78c8', 0.006, 1.4, [-1, 0.5, -0.3]);
+}
+
 const tmp = new Color();
 const mix = (a: Hex, b: Hex, t: number) => new Color(a).lerp(tmp.set(b), MathUtils.clamp(t, 0, 1));
 
@@ -1501,6 +1544,12 @@ const MODELS: Record<string, Model> = {
       blob(b, [0.8, 0.8, 0.8], 600, PAL.blue, 0.12, 0.5, [-2.5, -2.6, -0.8]);
     },
   },
+  pleiades: {
+    // along the striations, as they run past Merope in Hubble's picture
+    pa: 135,
+    glow: 0.6,
+    build: (b) => pleiades(b),
+  },
   coalsack: {
     pa: 90,
     glow: 0.15,
@@ -2034,7 +2083,7 @@ export class Nebulae {
     this.maxPoint = maxPoint;
     for (const r of regions) {
       const model = MODELS[r.id];
-      if (r.at?.type !== 'nebula' || !model) {
+      if ((r.at?.type !== 'nebula' && r.at?.type !== 'cluster') || !model) {
         continue;
       }
       this.regions.set(r.id, r);

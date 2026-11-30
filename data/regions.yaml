@@ -147,13 +147,14 @@
 - id: pleiades
   name: กระจุกดาวลูกไก่
   en: Pleiades
-  at: { type: cluster, ra: 56.75, dec: 24.12, ly: 444, radius: 6, glow: '#9fbaff' }
+  at: { type: cluster, ra: 56.75, dec: 24.12, ly: 444, radius: 6 }
   view: 3200000
   desc: กระจุกดาวเปิด M45 ห่างราว 444 ปีแสง อายุราว 100 ล้านปี ซึ่งยังเด็กมากเทียบกับดวงอาทิตย์ (4,600 ล้านปี) เห็นด้วยตาเปล่าราว 6–7 ดวง แต่มีสมาชิกกว่าพันดวง ฝ้าสีฟ้ารอบๆ เป็นฝุ่นที่สะท้อนแสงดาว ซึ่งกระจุกบังเอิญเคลื่อนผ่าน ไม่ใช่ซากเมฆที่ให้กำเนิดมัน
   sources:
     - { title: "Gaia Collaboration 2018, DR2 HR diagrams (A&A)", url: "https://arxiv.org/abs/1804.09378" }
     - { title: "NASA Hubble: Messier 45", url: "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-45/" }
     - { title: "Stauffer et al. 1998 (ApJL)", url: "https://arxiv.org/abs/astro-ph/9804005" }
+    - { title: "Gibson & Nordsieck 2003, the Pleiades reflection nebula II (ApJ)", url: "https://ui.adsabs.harvard.edu/abs/2003ApJ...589..362G/abstract" }
 
 - id: ic2391
   name: กระจุกดาวโอไมครอนเวลอรัม

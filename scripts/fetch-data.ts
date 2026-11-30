@@ -557,8 +557,13 @@ const MAG_LIMIT = 6.8;
 const FIELD_LY = 3000;
 const NEAR_LY = 17;
 const LY_PER_PC = 3.26156;
+const DEG = Math.PI / 180;
 // HYG gives 100000 pc to stars with no parallax
 const NO_DIST = 100000;
+// Hipparcos put the Pleiades about 50 light years too near (120 pc against Gaia's 135.8, Gaia Collaboration
+// 2018), and its errors spread them some 40 light years deep; members, by place on the sky and distance, are moved
+// out to Gaia's distance with the spread cut to a fifth
+const PLEIADES = { ra: 56.75, dec: 24.12, within: 1.6, from: 330, to: 470, mean: 392, ly: 443 };
 
 const GREEK: Record<string, string> = {
   Alp: 'α',
@@ -632,10 +637,23 @@ async function stars() {
       continue;
     }
     // HYG x, y, z are equatorial parsecs; turn them into ecliptic light years
-    const x = Number(f[cX]) * LY_PER_PC;
-    const y = Number(f[cY]) * LY_PER_PC;
-    const z = Number(f[cZ]) * LY_PER_PC;
-    const absmag = mag - 5 * (Math.log10(dist) - 1);
+    let x = Number(f[cX]) * LY_PER_PC;
+    let y = Number(f[cY]) * LY_PER_PC;
+    let z = Number(f[cZ]) * LY_PER_PC;
+    let pc = dist;
+    const ra = Number(f[cRa]) * 15;
+    const dec = Number(f[cDec]);
+    const cosSep =
+      Math.sin(dec * DEG) * Math.sin(PLEIADES.dec * DEG) +
+      Math.cos(dec * DEG) * Math.cos(PLEIADES.dec * DEG) * Math.cos((ra - PLEIADES.ra) * DEG);
+    if (cosSep > Math.cos(PLEIADES.within * DEG) && ly > PLEIADES.from && ly < PLEIADES.to) {
+      const k = (PLEIADES.ly + (ly - PLEIADES.mean) * 0.2) / ly;
+      x *= k;
+      y *= k;
+      z *= k;
+      pc *= k;
+    }
+    const absmag = mag - 5 * (Math.log10(pc) - 1);
     const i = field.length / 5;
     field.push(x, y * Math.cos(eps) + z * Math.sin(eps), -y * Math.sin(eps) + z * Math.cos(eps), absmag, ci);
     let name = f[cProper];
