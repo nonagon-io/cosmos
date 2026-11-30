@@ -868,6 +868,12 @@ export class Pulsar {
   // in light years: past this the whole of it is too small to show
   private readonly reach: number;
   private visibleLabels = false;
+  // Everything but its place in the sky. Out where it is, a double holds a position only to some tens of km,
+  // so while the camera sits on one star the world is drawn from the centre of mass and this slides the other
+  // way, by an offset small enough to keep to the metre
+  private readonly inner = new Group();
+  /** The star the camera is sitting on, if any. */
+  track: 'pulsar' | 'companion' | null = null;
 
   constructor(id: string, parent: Group, pos: Vec, ra: number, dec: number) {
     this.id = id;
@@ -875,6 +881,7 @@ export class Pulsar {
     const comps = this.spec.companions ?? [];
     this.group.position.set(...pos);
     parent.add(this.group);
+    this.group.add(this.inner);
     this.axes = skyAxes(ra, dec);
     const span = Math.max(0, ...comps.map((c) => c.a * (1 + c.e)));
     this.clockKind = comps.length ? 'binary' : 'pulsar';
@@ -901,7 +908,7 @@ export class Pulsar {
       this.spec.spots,
       this.spec.beams !== false,
     );
-    this.group.add(this.star.root);
+    this.inner.add(this.star.root);
 
     this.windMat = new ShaderMaterial({
       vertexShader: windVert,
@@ -918,20 +925,20 @@ export class Pulsar {
       this.shockMat = this.windMat.clone();
       // hydrogen glowing red where the shock heats it
       this.shockMat.uniforms.tint.value = new Color(1.0, 0.35, 0.4);
-      this.group.add(this.makeShock(this.spec.bowShock, this.shockMat));
+      this.inner.add(this.makeShock(this.spec.bowShock, this.shockMat));
     }
     if (this.spec.tails) {
-      this.group.add(this.makeTails(this.spec.tails));
+      this.inner.add(this.makeTails(this.spec.tails));
     }
     if (this.spec.halo) {
       this.haloMat = this.windMat.clone();
       // gamma rays have no colour: this is a stand-in
       this.haloMat.uniforms.tint.value = new Color(0.75, 0.45, 1.0);
-      this.group.add(this.makeHalo(this.spec.halo, this.haloMat));
+      this.inner.add(this.makeHalo(this.spec.halo, this.haloMat));
     }
     if (this.spec.rings.length || this.spec.jets.length) {
       const side = new Vector3().crossVectors(spin, new Vector3(0, 0, 1)).normalize();
-      this.group.add(this.makeWind(spin, side, new Vector3().crossVectors(spin, side).normalize()));
+      this.inner.add(this.makeWind(spin, side, new Vector3().crossVectors(spin, side).normalize()));
     }
 
     // a point of light while the star is too small to see, flashing as a beam sweeps past the camera
@@ -940,7 +947,7 @@ export class Pulsar {
 
     for (const c of comps) {
       const body = new Group();
-      this.group.add(body);
+      this.inner.add(body);
       const mark = marker(c.color);
       body.add(mark);
       let star: NeutronStar | null = null;
@@ -979,12 +986,12 @@ export class Pulsar {
       }
       const line = new LineLoop(new BufferGeometry(), this.lineMat);
       line.frustumCulled = false;
-      this.group.add(line);
+      this.inner.add(line);
       let reflex: LineLoop | null = null;
       if (c.share > 0.05) {
         reflex = new LineLoop(new BufferGeometry(), this.lineMat);
         reflex.frustumCulled = false;
-        this.group.add(reflex);
+        this.inner.add(reflex);
       }
       const o: Orbiter = { c, body, mark, star, line, reflex, builtOmega: Number.NaN };
       this.orbiters.push(o);
@@ -1307,17 +1314,30 @@ export class Pulsar {
   }
 
   /** Names for what orbits it, in world coordinates, while they show. */
-  labels(lang: 'th' | 'en'): { id: string; text: string; pos: Vec; color: string }[] {
+  /** Its centre of mass from `focus`, wherever the view following one star has slid it. */
+  centreFrom(focus: Vec): Vec {
+    const g = this.group.position;
+    const s = this.inner.position;
+    return [g.x - focus[0] + s.x, g.y - focus[1] + s.y, g.z - focus[2] + s.z];
+  }
+
+  /** Names for what orbits it, placed from `focus`: added to where the system is, they would lose the km. */
+  labels(lang: 'th' | 'en', focus: Vec): { id: string; text: string; rel: Vec; color: string }[] {
     if (!this.visibleLabels) {
       return [];
     }
+    const g = this.group.position;
+    const s = this.inner.position;
     return this.orbiters.map((o, i) => {
       const p = o.body.position;
-      const g = this.group.position;
       return {
         id: `${this.id}:${i}`,
         text: lang === 'en' ? o.c.en : o.c.name,
-        pos: [g.x + p.x, g.y + p.y, g.z + p.z] as Vec,
+        rel: [
+          g.x - focus[0] + (s.x + p.x),
+          g.y - focus[1] + (s.y + p.y),
+          g.z - focus[2] + (s.z + p.z),
+        ] as Vec,
         color: o.c.color,
       };
     });
@@ -1352,6 +1372,12 @@ export class Pulsar {
   /** `pxAt` gives pixels per AU at a distance from the camera: the stars can be far off the centre of mass. */
   /** Turns the star and moves what orbits it to `day`, and fades its parts by how big they are on screen. */
   update(day: number, toCam: Vec, pxAt: (d: number) => number, pr: number) {
+    // a shift in where it is drawn only: `toCam` is from the centre of mass either way
+    if (this.track && this.orbiters.length) {
+      this.inner.position.copy(this.offset(this.track, day)).negate();
+    } else {
+      this.inner.position.set(0, 0, 0);
+    }
     const camDist = Math.hypot(...toCam);
     const pxPerAu = pxAt(camDist);
     const { at, bodies, centre } = this.placed(day);

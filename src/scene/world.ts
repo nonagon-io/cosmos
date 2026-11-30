@@ -196,6 +196,8 @@ export class World {
   private readonly holes: Hole[] = [];
   private readonly pulsars: Pulsar[] = [];
   private readonly hazeEl = document.getElementById('haze');
+  // where the world is drawn from this frame: the focus, or a pulsar binary's centre (see frame)
+  private origin: Vec = [0, 0, 0];
   // the nearest of them, the only one that can be close
   private hole: Hole | null = null;
   private readonly skyMat: ShaderMaterial;
@@ -663,7 +665,25 @@ export class World {
     const cy = focus[1] + camOffset[1];
     const cz = focus[2] + camOffset[2];
     this.camPos = [cx, cy, cz];
-    this.world.position.set(-focus[0], -focus[1], -focus[2]);
+    // Sitting on one star of a pulsar binary (the rig puts the focus right on its target once it has turned to
+    // it), the world is drawn from the binary's centre of mass and the pulsar slides its stars by the star's
+    // offset: the focus itself, rounded where the system is, would leave the star shaking by tens of km
+    const followed = this.rig.focusId.startsWith('view:')
+      ? this.store.data.views.find((v) => `view:${v.id}` === this.rig.focusId)
+      : undefined;
+    const target = this.positions.get(this.rig.focusId);
+    const sitting =
+      followed?.on && target && target.every((x, c) => x === focus[c])
+        ? this.pulsars.find((q) => q.id === followed.focus)
+        : undefined;
+    for (const p of this.pulsars) {
+      p.track = p === sitting && followed?.on ? followed.on : null;
+    }
+    const origin: Vec = sitting
+      ? [sitting.group.position.x, sitting.group.position.y, sitting.group.position.z]
+      : focus;
+    this.origin = origin;
+    this.world.position.set(-origin[0], -origin[1], -origin[2]);
     this.world.updateMatrixWorld();
     const fr = this.rig.focusId.startsWith('region:')
       ? store.regionById.get(this.rig.focusId.slice(7))
@@ -818,9 +838,14 @@ export class World {
     }
     let haze = 0;
     for (const p of this.pulsars) {
-      const toCam = rel(p.group.position);
+      // from its centre; sitting on one of its stars, the camera is that star's offset plus its own from it
+      const day1 = clocked === p ? store.hole.day : day;
+      const o = p === sitting && followed?.on ? p.offset(followed.on, day1) : null;
+      const toCam: Vec = o
+        ? [o.x + camOffset[0], o.y + camOffset[1], o.z + camOffset[2]]
+        : rel(p.group.position);
       haze = Math.max(haze, p.hazeAt(Math.hypot(...toCam)));
-      p.update(clocked === p ? store.hole.day : day, toCam, (d) => this.rig.pxPerAu(d, this.height), pr);
+      p.update(day1, toCam, (d) => this.rig.pxPerAu(d, this.height), pr);
       if (onVoid) {
         p.group.visible = false;
       }
@@ -1224,7 +1249,8 @@ export class World {
         continue;
       }
       if (at) {
-        const s = place(at.pos);
+        const pz = reg.at?.type === 'pulsar' ? this.pulsars.find((q) => q.id === reg.id) : undefined;
+        const s = pz ? this.screenOfRel(pz.centreFrom(this.origin)) : place(at.pos);
         if (s) {
           entries.push({
             id: `region:${reg.id}`,
@@ -1276,8 +1302,8 @@ export class World {
       }
     }
     for (const p of this.pulsars) {
-      for (const l of p.labels(locale)) {
-        const s = place(l.pos);
+      for (const l of p.labels(locale, this.origin)) {
+        const s = this.screenOfRel(l.rel);
         if (s) {
           entries.push({ ...l, x: s.x, y: s.y, priority: 40, className: 'region', offset: 8 });
         }
@@ -1433,8 +1459,13 @@ export class World {
   /** Screen position of an ecliptic point, or null when it is off screen. */
   screenOf(p: Vec) {
     const f = this.rig.focusPos;
+    return this.screenOfRel([p[0] - f[0], p[1] - f[1], p[2] - f[2]]);
+  }
+
+  /** As screenOf, for a point given from the focus. */
+  screenOfRel(r: Vec) {
     const cam = this.rig.camera;
-    v3.set(p[0] - f[0], p[2] - f[2], -(p[1] - f[1])).applyMatrix4(cam.matrixWorldInverse);
+    v3.set(r[0], r[2], -r[1]).applyMatrix4(cam.matrixWorldInverse);
     // behind the camera; far enough off, projecting alone loses the sign of that in 32-bit floats
     if (v3.z >= 0) {
       return null;
