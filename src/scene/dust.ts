@@ -121,16 +121,11 @@ export class Dust {
    * `cam` is the camera from what it looks at, `zoom` how far that is, both in AU; `on` is 0..1 for whether
    * there should be any, and `settled` whether what it looks at holds still (not mid-turn in a flight).
    */
-  update(dt: number, cam: Vec, zoom: number, pixelRatio: number, on: number, settled: boolean, sparse = 0) {
+  update(dt: number, cam: Vec, zoom: number, pixelRatio: number, on: number, settled: boolean) {
     this.time += dt;
     this.k = MathUtils.clamp(this.k + dt * (settled ? 1.5 : -4), 0, 1);
-    // Stars and the Galaxy show the movement once the camera is a few tens of light years out; out in the halo,
-    // with hardly a star near, they do not until the camera is out where the whole Galaxy shows
-    const lz = Math.log10(zoom / AU_PER_LY);
-    const o =
-      on *
-      this.k *
-      (1 - MathUtils.smoothstep(lz, MathUtils.lerp(1.3, 4.2, sparse), MathUtils.lerp(1.9, 4.6, sparse)));
+    // stars and the Galaxy show the movement once the camera is a few tens of light years out
+    const o = on * this.k * (1 - MathUtils.smoothstep(Math.log10(zoom / AU_PER_LY), 1.3, 1.9));
     const g = Math.log2(zoom / 3);
     const j0 = Math.floor(g);
     const f = MathUtils.smoothstep(g - j0, 0, 1);

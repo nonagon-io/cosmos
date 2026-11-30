@@ -31,6 +31,7 @@ import { Cosmicflows, SEEN, WEB_LAYER } from './cosmicflows';
 import { CraftScene, type Frame } from './craft';
 import { Dust } from './dust';
 import { ARMS, armBeta, Galaxy, galactic } from './galaxy';
+import { HaloStars } from './halostars';
 import { Heliosphere } from './heliosphere';
 import { type Hole, skyAxes } from './hole';
 import { type LabelEntry, Labels } from './labels';
@@ -168,6 +169,7 @@ export class World {
   private readonly tails: CometTails;
   private readonly stars3d: Stars3D;
   private readonly localStars: LocalStars;
+  private readonly haloStars: HaloStars;
   // globular clusters, drawn star by made-up star
   private readonly clusters: Cluster[] = [];
   private readonly dust: Dust;
@@ -350,6 +352,7 @@ export class World {
       this.deepSky.filter((o) => store.regionById.get(o.id.slice(7))?.at?.type === 'galaxy' && o.glow),
     );
     this.dust = new Dust(this.scene);
+    this.haloStars = new HaloStars(this.scene);
     this.localStars = new LocalStars(this.world, this.galaxy.centre, this.galaxy.normal, () =>
       this.pulsars.map((p) => [p.group.position.x, p.group.position.y, p.group.position.z] as Vec),
     );
@@ -978,14 +981,23 @@ export class World {
       c.update([cx, cy, cz], sunDist, pr, onVoid ? 0 : 1, this.localStars.shown);
     }
     const cp = this.rig.camera.position;
+    const sparse = this.localStars.sparse([cx, cy, cz]);
     this.dust.update(
       dt,
       [cp.x, cp.y, cp.z],
       camDist,
       pr,
-      onVoid ? 0 : this.localStars.away([cx, cy, cz], sunDist) * (1 - nearSgr),
+      // out in the halo there is next to no dust; its stars (halostars.ts) show the movement instead
+      onVoid ? 0 : this.localStars.away([cx, cy, cz], sunDist) * (1 - nearSgr) * (1 - sparse),
       this.rig.settled,
-      this.localStars.sparse([cx, cy, cz]),
+    );
+    this.haloStars.update(
+      [cp.x, cp.y, cp.z],
+      camDist,
+      pr,
+      this.localStars.halo([cx, cy, cz]),
+      Stars3D.exposure(sunDist),
+      onVoid ? 0 : this.localStars.away([cx, cy, cz], sunDist) * (1 - nearSgr) * sparse,
     );
 
     // the quasar's point of light, bent with what lies behind, drew a bright Einstein ring round its own disk

@@ -154,15 +154,23 @@ export class LocalStars {
     return [r / kpc, Math.abs(z) / kpc];
   }
 
-  /** Stars per cubic light year at `p`: an exponential disk, 2.6 kpc long and 300 pc thick, and the halo. */
-  density(p: Vec) {
+  /** Disk stars per cubic light year at `p`: an exponential disk, 2.6 kpc long and 300 pc thick. */
+  disk(p: Vec) {
     const [r, z] = this.where(p);
     // held below what the inner disk would give: the bulge and bar there are not a disk like ours
-    const disk = Math.min(Math.exp(-(r - 8.178) / 2.6 - (z - 0.0208) / 0.3), 5);
-    // the halo after Jurić et al. 2008: 0.51% of the disk's at the Sun, flattened 0.64, falling as r^-2.77,
-    // held level inside 1 kpc
-    const halo = 0.0051 * (Math.max(Math.hypot(r, z / 0.64), 1) / 8.178) ** -2.77;
-    return DENSITY * (disk + halo);
+    return DENSITY * Math.min(Math.exp(-(r - 8.178) / 2.6 - (z - 0.0208) / 0.3), 5);
+  }
+
+  /** Halo stars per cubic light year at `p`, after Jurić et al. 2008: 0.51% of the disk's at the Sun, flattened
+   * 0.64, falling as r^-2.77, held level inside 1 kpc. Drawn by halostars.ts. */
+  halo(p: Vec) {
+    const [r, z] = this.where(p);
+    return DENSITY * 0.0051 * (Math.max(Math.hypot(r, z / 0.64), 1) / 8.178) ** -2.77;
+  }
+
+  /** All the stars per cubic light year at `p`. */
+  density(p: Vec) {
+    return this.disk(p) + this.halo(p);
   }
 
   private build(ix: number, iy: number, iz: number) {
@@ -179,7 +187,7 @@ export class LocalStars {
           const cz = iz + z;
           const r = rng(Math.imul(cx, 73856093) ^ Math.imul(cy, 19349663) ^ Math.imul(cz, 83492791));
           const mid: Vec = [(cx + 0.5) * CELL, (cy + 0.5) * CELL, (cz + 0.5) * CELL];
-          const n = poisson(this.density(mid) * (CELL / AU_PER_LY) ** 3, r);
+          const n = poisson(this.disk(mid) * (CELL / AU_PER_LY) ** 3, r);
           for (let i = 0; i < n; i++) {
             const p: Vec = [(cx + r()) * CELL, (cy + r()) * CELL, (cz + r()) * CELL];
             let u = r();
