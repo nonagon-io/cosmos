@@ -1183,9 +1183,12 @@ export class World {
             ? 1e9
             : reg.at?.type === 'quasar'
               ? Number.POSITIVE_INFINITY
-              : // inside its nebula only, whose label it would sit on from further
+              : // inside its nebula only, whose label it would sit on from further, unless it has a halo of its
+                // own, drawn and seen from far off
                 reg.at?.type === 'pulsar'
-                ? 2e5
+                ? PULSARS[reg.id]?.halo && this.pulsars.find((p) => p.id === reg.id)?.group.visible
+                  ? Number.POSITIVE_INFINITY
+                  : 2e5
                 : // a nebula on screen can be named from however far it is drawn
                   reg.at?.type === 'nebula' && this.nebulae.shown.has(reg.id)
                   ? Number.POSITIVE_INFINITY
