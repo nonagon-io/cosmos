@@ -16,11 +16,12 @@ import {
 } from 'three';
 import type { Vec } from '../astro/kepler';
 import { LOGDEPTH_FRAG, LOGDEPTH_FRAG_PARS, LOGDEPTH_VERT, LOGDEPTH_VERT_PARS } from './glsl';
-import { skyAxes } from './hole';
+import { HoleDisk, skyAxes } from './hole';
 import { type Companion, orbitAt } from './pulsar';
 import { AU_PER_LY } from './stars';
 
 const R_SUN_AU = 0.00465047;
+const v3 = new Vector3();
 const DEG = Math.PI / 180;
 
 export interface BhBinarySpec {
@@ -32,6 +33,9 @@ export interface BhBinarySpec {
   /** Fed by the star's wind: a disk round the hole of this radius in AU, and its jet, this long in AU. */
   disk?: number;
   jet?: number;
+  /** The inner disk ray traced as Sgr A*'s is: the hole's mass in suns, the disk out to `outer` Schwarzschild
+   * radii, `tIn` kelvin at its inner edge, its axis `inclination` from our line of sight toward `tiltPa`. */
+  traced?: { mass: number; outer: number; tIn: number; inclination: number; tiltPa: number };
   clockKind: 'binary' | 'orbit';
   clockSpeed: number;
   clockReach: number;
@@ -63,6 +67,9 @@ export const BH_BINARIES: Record<string, BhBinarySpec> = {
     disk: 0.025,
     // as long as Stirling et al. 2001 saw it, 15 mas at 2.22 kpc
     jet: 33,
+    // a disk of some ten million degrees in its soft state, shining mostly in X-rays; tipped with the orbit,
+    // which turns clockwise on the sky, its near pole leaning toward the jet that comes toward us, at -26
+    traced: { mass: 21.2, outer: 40, tIn: 1e7, inclination: 152.9, tiltPa: 154 },
     clockKind: 'binary',
     clockSpeed: 6,
     clockReach: 300,
@@ -265,6 +272,7 @@ export class BhBinary {
   private readonly jets: ReturnType<typeof flow>[] = [];
   private readonly axes: [Vec, Vec, Vec];
   private readonly normal: Vector3;
+  readonly traced: HoleDisk | null = null;
 
   constructor(
     parent: Group,
@@ -352,6 +360,23 @@ export class BhBinary {
       this.wind = flow(3000, 0x51, new Color(0.65, 0.75, 1), 0.5);
       this.group.add(this.wind.pts);
     }
+    if (spec.traced) {
+      const t = spec.traced;
+      // 2GM/c^2: 2.95 km a sun
+      const rs = (2.9532 * t.mass) / 1.495978707e8;
+      this.traced = new HoleDisk({
+        rs,
+        outer: t.outer,
+        hot: true,
+        tIn: t.tIn,
+        inclination: t.inclination,
+        tiltPa: t.tiltPa,
+        axes: this.axes,
+        // its gas goes round as many times faster than Sgr A*'s as it is smaller
+        timeScale: rs / 0.0848,
+      });
+      this.hole.add(this.traced.quad);
+    }
     if (spec.jet) {
       // the side coming toward us bright, its twin going away dimmed by the same Doppler boosting that hides it
       for (const [sign, op] of [
@@ -379,8 +404,23 @@ export class BhBinary {
     return new Vector3(...[0, 1, 2].map((c) => n * N[c] + e * E[c] + a * A[c]));
   }
 
-  /** `day` since J2000, the camera's distance from it in AU. */
-  update(day: number, camDist: number, pixelRatio: number, orbits: boolean) {
+  /** Where the star or the hole is at `day`, from their centre of mass. */
+  offset(on: 'pulsar' | 'companion', day: number): Vector3 {
+    const o = this.spec.orbit;
+    const rel = this.toEcl(orbitAt(o, day));
+    return rel.multiplyScalar(on === 'companion' ? 1 - o.share : -o.share);
+  }
+
+  /** `day` since J2000, the camera's distance from it in AU, and the scale on screen at a distance. */
+  update(
+    day: number,
+    camDist: number,
+    pixelRatio: number,
+    orbits: boolean,
+    pxPerAu: (d: number) => number,
+    cam: Vector3,
+    trueSize: boolean,
+  ) {
     this.group.visible = camDist < 3000 * AU_PER_LY;
     if (!this.group.visible) {
       return;
@@ -397,6 +437,10 @@ export class BhBinary {
     p.setXYZ(1, ...this.hole.position.toArray());
     p.needsUpdate = true;
     this.markMat.uniforms.size.value = 10 * pixelRatio;
+    if (this.traced) {
+      const d = cam.distanceTo(this.hole.getWorldPosition(v3));
+      this.traced.update(day, pxPerAu(d), trueSize);
+    }
     if (this.disk) {
       (this.disk.material as ShaderMaterial).uniforms.spin.value = (day * 40) % (2 * Math.PI * 1000);
     }

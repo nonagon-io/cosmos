@@ -661,7 +661,10 @@ export class World {
       if (a && b) {
         this.positions.set(`view:${v.id}`, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]);
       }
-      const p = v.on && a ? this.pulsars.find((q) => q.id === v.focus) : undefined;
+      const p =
+        v.on && a
+          ? (this.pulsars.find((q) => q.id === v.focus) ?? this.bhBinaries.find((q) => q.id === v.focus))
+          : undefined;
       if (p && v.on && a) {
         const clocked = this.store.hole.shown && this.store.hole.id === p.id;
         const o = p.offset(v.on, clocked ? this.store.hole.day : day);
@@ -1003,6 +1006,9 @@ export class World {
         Math.hypot(cx - g.x, cy - g.y, cz - g.z),
         pr,
         layers.orbits,
+        (d) => this.rig.pxPerAu(d, this.height),
+        this.rig.camera.position,
+        trueSize,
       );
     }
     if (this.wr140) {

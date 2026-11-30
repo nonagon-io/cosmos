@@ -64,6 +64,8 @@ guitar-star: { name: The pulsar }
 omegacen-inside: { name: In the middle }
 omegacen-core: { name: The core }
 omegacen-all: { name: The whole cluster }
+cygx1-shadow: { name: The black hole }
+cygx1-disk: { name: The disk round the hole }
 cygx1-system: { name: The black hole and its giant }
 cygx1-jet: { name: The jet }
 gaiabh1-orbit: { name: The orbit }

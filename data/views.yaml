@@ -462,6 +462,18 @@
   distance: 5000000
   ladder: psr-j1748-2446ad
 # black hole binaries
+- id: cygx1-shadow
+  name: หลุมดำ
+  focus: cygnus-x-1
+  on: companion
+  distance: 0.000025
+  ladder: cygnus-x-1
+- id: cygx1-disk
+  name: จานรอบหลุมดำ
+  focus: cygnus-x-1
+  on: companion
+  distance: 0.06
+  ladder: cygnus-x-1
 - id: cygx1-system
   name: หลุมดำกับดาวยักษ์
   focus: cygnus-x-1
