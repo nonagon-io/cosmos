@@ -171,13 +171,18 @@ void main() {
   float u = fract(aSeed.x + t);
   vec3 p;
   // one path in the plane of the orbit about the hole, from the star's face, curving in the way the hole orbits
-  // the path rolls in by about the same angle each time it comes ten times nearer, so at any zoom it shows as
-  // a gentle curve, never a swing out or a curl at the end; the parcels spread along it a third out to a tenth
-  // of the way, the rest evenly in the log of the radius, so as many show however close the camera comes
+  // the path bends once, most of its turn while still out near the star, and comes into the hole almost
+  // straight; the parcels spread along it a third out to a tenth of the way, the rest evenly in the log of
+  // the radius, so as many show however close the camera comes
   float r = u < 0.33 ? r0 * mix(1.0, 0.1, u / 0.33) : 0.1 * r0 * pow(rin / (0.1 * r0), (u - 0.33) / 0.67);
-  float phi = phiA + 6.2832 * 0.75 * (1.0 - pow(r / r0, 0.25)) + (aSeed.y - 0.5) * 0.3 * u;
-  p = hole + r * (cos(phi) * e1 + sin(phi) * e2) + (aSeed.yzx - 0.5) * r * 0.12 + n * (aSeed.z - 0.5) * r * 0.05;
-  vA = (0.3 + 0.7 * u) * smoothstep(0.0, 0.03, u) * (1.0 - smoothstep(0.92, 1.0, u));
+  float phi = phiA + 6.2832 * 0.35 * (1.0 - pow(r / r0, 0.6));
+  // wide where it leaves the star's face, narrowing in, and stirred across as it goes
+  float w = r * (0.12 + 0.28 * r / r0);
+  float across = (aSeed.y - 0.5) * 2.0 + 0.25 * sin(aSeed.z * 40.0 + log(r) * 6.0);
+  vec3 radial = cos(phi) * e1 + sin(phi) * e2;
+  vec3 side = cross(n, radial);
+  p = hole + r * radial + side * across * w + n * (aSeed.z - 0.5) * w * 0.4;
+  vA = (0.45 + 0.55 * u) * smoothstep(0.0, 0.01, u) * (1.0 - smoothstep(0.92, 1.0, u));
   vHot = u;
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
   gl_Position = projectionMatrix * mv;
@@ -351,7 +356,9 @@ export class BhBinary {
     const c = new Color(spec.starColor);
     const mg = new BufferGeometry();
     mg.setAttribute('position', new BufferAttribute(new Float32Array(6), 3));
-    mg.setAttribute('color', new BufferAttribute(new Float32Array([c.r, c.g, c.b, 0.75, 0.6, 1]), 3));
+    // a hole with gas going in needs no ring to find it: black adds nothing
+    const ring = spec.disk ? [0, 0, 0] : [0.75, 0.6, 1];
+    mg.setAttribute('color', new BufferAttribute(new Float32Array([c.r, c.g, c.b, ...ring]), 3));
     mg.setAttribute('hollow', new BufferAttribute(new Float32Array([0, 1]), 1));
     this.markMat = new ShaderMaterial({
       vertexShader: markVert,
@@ -485,6 +492,8 @@ export class BhBinary {
     if (this.traced) {
       const d = cam.distanceTo(this.hole.getWorldPosition(v3));
       this.traced.update(day, pxPerAu(d), trueSize);
+      // only once it is big enough to see as it is; from further the gas going in shows where it is
+      this.traced.quad.visible = !this.traced.grown;
     }
     if (this.infall) {
       // from the star's face toward the hole
