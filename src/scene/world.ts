@@ -77,6 +77,9 @@ const HOLE_SLOW_AREA = 50000;
 const HOLE_LAYER = 1;
 // what is between the camera and the hole, drawn again after the frame is bent
 const FRONT_LAYER = 3;
+// the same for a black hole in a binary: a layer of its own, as Sgr A*'s stars sit on FRONT_LAYER for good and
+// would be drawn unbent over this hole's shadow
+const BIN_FRONT_LAYER = 4;
 const ARM_LABEL_R: Record<string, number> = {
   'scutum-centaurus': 5.6,
   'sagittarius-carina': 6.4,
@@ -1004,7 +1007,7 @@ export class World {
       }
     }
     for (const b of this.bhBinaries) {
-      b.front(this.rig.camera.position, b === this.lensBin ? FRONT_LAYER : 0);
+      b.front(this.rig.camera.position, b === this.lensBin ? BIN_FRONT_LAYER : 0);
     }
     // from far out the catalogued stars are a small clump around the Sun; let the Galaxy model take over
     // the measured stars reach only a few thousand light years, so from out where the whole Galaxy shows they
@@ -1107,7 +1110,7 @@ export class World {
       this.lensBin.holeAt(this.holeView).applyMatrix4(cam.matrixWorldInverse);
       this.lensPass.render(this.renderer, cam, this.holeView, this.lensBin.rs);
       const mask = cam.layers.mask;
-      cam.layers.set(FRONT_LAYER);
+      cam.layers.set(BIN_FRONT_LAYER);
       this.renderer.render(this.scene, cam);
       cam.layers.mask = mask;
     }
