@@ -467,6 +467,24 @@ export const PULSARS: Record<string, PulsarSpec> = {
       },
     ],
   },
+  // An isolated neutron star seen only by its heat. Spin from van Kerkwijk & Kaplan 2008. Its X-rays pulse by
+  // just 1%, so the hot polar cap must be turned almost to us all the time: Mignani et al. 2017's gaseous
+  // atmosphere fit puts us 14 degrees off the spin axis and the magnetic axis 3.1 off it. Where the axis points
+  // round our line of sight is not known; it is drawn along the optical polarisation angle. Never seen in radio,
+  // so no beams. The H-alpha bow shock after van Kerkwijk & Kulkarni 2001: apex about 1" ahead and 2" to each
+  // side at the star (1" is 123 AU), its axis at position angle 97, the motion 60 degrees off our line of sight
+  'rx-j1856-3754': {
+    period: 7.05520288,
+    spinPa: 145,
+    spinInclination: 14,
+    magneticTilt: 3.1,
+    rings: [],
+    jets: [],
+    seed: 1856,
+    clockSpeed: 3,
+    beams: false,
+    bowShock: { pa: 97, inc: 60, p: 246, e: 1 },
+  },
 };
 
 // the star: a little brighter at its magnetic poles, which the particles raining back down heat

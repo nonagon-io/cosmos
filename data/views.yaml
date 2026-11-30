@@ -380,6 +380,22 @@
   focus: psr-j0952-0607
   distance: 0.06
   ladder: psr-j0952-0607
+# RX J1856.5-3754
+- id: rxj1856-star
+  name: ดาวนิวตรอน
+  focus: rx-j1856-3754
+  distance: 0.0000004
+  ladder: rx-j1856-3754
+- id: rxj1856-field
+  name: สนามแม่เหล็ก
+  focus: rx-j1856-3754
+  distance: 0.008
+  ladder: rx-j1856-3754
+- id: rxj1856-shock
+  name: เนบิวลาหน้าดาว
+  focus: rx-j1856-3754
+  distance: 2000
+  ladder: rx-j1856-3754
 # the double pulsar
 - id: double-a-star
   name: พัลซาร์ A

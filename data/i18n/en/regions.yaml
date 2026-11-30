@@ -102,6 +102,16 @@ psr-j0952-0607:
     this large means the inside of a neutron star must be stiff enough to hold it up. The distance is unsure: the
     companion's light gives about 20,000 light years, the radio signal about 3,000 to 6,000. At 20,000 it would be
     some 12,000 light years above the Galaxy's disk.
+rx-j1856-3754:
+  desc: >-
+    One of the nearest neutron stars, about 400 light years away in Corona Australis. Hubble has seen it in
+    visible light since 1996, as a very faint dot. It sends out no radio, has no companion and no supernova remnant round it:
+    we know it only by the heat of its surface, about 700,000 K, shining out as X-rays. It turns once every 7
+    seconds and its X-rays pulse with it by only about 1%, so its hot pole faces us nearly all the time. It is
+    one of seven alike known as the Magnificent Seven. It crosses the sky at about 190 km/s, pushing the gas ahead into a cone-shaped nebula glowing in the red light of hydrogen. Its light is
+    also about 16% polarised, the first evidence in visible light that a strong enough magnetic field makes
+    empty space itself bend light differently by polarisation (vacuum birefringence), as quantum theory has
+    predicted since the 1930s; some argue the evidence is not yet firm.
 double-pulsar:
   desc: >-
     The one known system where both neutron stars are pulsars, in Puppis, about 2,400 light years away. Pulsar A

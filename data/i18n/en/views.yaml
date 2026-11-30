@@ -57,6 +57,9 @@ j0952-star: { name: The pulsar }
 j0952-field: { name: Field and beams }
 j0952-companion: { name: The scorched companion }
 j0952-orbit: { name: The orbit }
+rxj1856-star: { name: The neutron star }
+rxj1856-field: { name: Its magnetic field }
+rxj1856-shock: { name: The nebula ahead of it }
 double-a-star: { name: Pulsar A }
 double-a-field: { name: A's field and beams }
 double-b-star: { name: Pulsar B }
