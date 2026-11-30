@@ -461,6 +461,22 @@
   focus: psr-j1748-2446ad
   distance: 5000000
   ladder: psr-j1748-2446ad
+# WR 140
+- id: wr140-orbit
+  name: วงโคจรของดาวคู่
+  focus: wr-140
+  distance: 70
+  ladder: wr-140
+- id: wr140-newest
+  name: เปลือกฝุ่นชั้นล่าสุด
+  focus: wr-140
+  distance: 9000
+  ladder: wr-140
+- id: wr140-shells
+  name: เปลือกฝุ่นทั้งหมด
+  focus: wr-140
+  distance: 150000
+  ladder: wr-140
 # globular clusters
 - id: omegacen-inside
   name: กลางกระจุก

@@ -64,6 +64,9 @@ guitar-star: { name: The pulsar }
 omegacen-inside: { name: In the middle }
 omegacen-core: { name: The core }
 omegacen-all: { name: The whole cluster }
+wr140-orbit: { name: The pair's orbit }
+wr140-newest: { name: The newest dust shell }
+wr140-shells: { name: All the dust shells }
 m13-inside: { name: In the middle }
 m13-core: { name: The core }
 m13-all: { name: The whole cluster }

@@ -105,6 +105,9 @@ arecibo-message:
 s2-pericentre-2018:
   title: S2 swings past the Galaxy's black hole
   desc: S2 passed about 120 AU from Sgr A* at 7,650 km/s. The GRAVITY team measured its light being stretched by gravity, as Einstein's relativity predicts.
+wr140-periastron-2024:
+  title: WR 140's stars swing close and start a new dust shell
+  desc: The Wolf-Rayet star and the O star come within about 1.5 AU. Their winds collide hard enough to form carbon dust, a new shell that will spread outward. Next time about October 2032.
 s2-pericentre-2034:
   title: S2 swings past the black hole again
   desc: Sixteen years after 2018; the date comes from the measured orbit.

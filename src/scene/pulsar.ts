@@ -788,7 +788,7 @@ const q = new Quaternion();
 const J2000_MJD = 51544.5;
 
 /** Where a companion is from its pulsar at `day` (days since J2000), in the sky frame: north, east, away. */
-function orbitAt(c: Companion, day: number, nu?: number): [number, number, number] {
+export function orbitAt(c: Companion, day: number, nu?: number): [number, number, number] {
   const t = day + J2000_MJD - c.t0;
   // the pulsar's periastron as timing gives it; the companion's is on the far side
   const w = (c.omega + 180 + ((c.omegaDot ?? 0) * t) / 365.25) * MathUtils.DEG2RAD;

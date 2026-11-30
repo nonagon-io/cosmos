@@ -768,6 +768,24 @@
   sources:
     - { title: "Ortiz-Leon et al. 2017 (ApJ), GOBELINS I", url: "https://arxiv.org/abs/1611.06466" }
 
+- id: wr-140
+  name: WR 140 ดาวคู่ที่พ่นเปลือกฝุ่น
+  en: WR 140, the binary that blows dust shells
+  at: { type: nebula, ra: 305.116567, dec: 43.854522, ly: 5350, radius: 1.2 }
+  view: 150000
+  desc: >-
+    ดาวคู่ในกลุ่มดาวหงส์ ห่างราว 5,350 ปีแสง ดาววูล์ฟ-ราเยต์ที่ลอกเปลือกนอกหมดแล้ว กับดาวฤกษ์ประเภท O ที่หนักราว 37 เท่าดวงอาทิตย์
+    โคจรรอบกันทุก 7.9 ปีบนวงรีที่แบนมาก ไกลกันสุดราว 28 AU และเฉียดกันเพียงราว 1.5 AU
+    ลมของดาวทั้งสองพัดออกมาเร็วราว 3,000 กม./วินาที ตรงที่ลมชนกันเป็นคลื่นกระแทก แก๊สถูกอัดจนเย็นพอให้คาร์บอนจับตัวเป็นฝุ่น
+    แต่เกิดขึ้นแค่ไม่กี่เดือนตอนดาวทั้งสองเข้ามาใกล้กัน ทุกรอบจึงได้เปลือกฝุ่นใหม่หนึ่งชั้นที่พุ่งออกไปราว 2,600 กม./วินาที
+    กล้องเว็บบ์ถ่ายเห็นเปลือกซ้อนกันกว่า 17 ชั้น ย้อนไปกว่า 130 ปี (Lau et al. 2022) ดาวทั้งสองเฉียดกันครั้งล่าสุดเมื่อ 22 พฤศจิกายน 2024
+  sources:
+    - { title: "Thomas et al. 2021 (MNRAS), orbit and masses", url: "https://arxiv.org/abs/2101.10563" }
+    - { title: "Lau et al. 2022 (Nature Astronomy), JWST's nested shells", url: "https://arxiv.org/abs/2210.06452" }
+    - { title: "Han et al. 2022 (Nature), the dust's geometry", url: "https://arxiv.org/abs/2210.06556" }
+    - { title: "Williams et al. 2009 (MNRAS), when the dust forms", url: "https://arxiv.org/abs/0902.4540" }
+    - { title: "Lieb et al. 2025 (ApJL), the shells a year on", url: "https://arxiv.org/abs/2502.02738" }
+
 - id: cassiopeia-a
   name: แคสซิโอเปีย เอ
   en: Cassiopeia A

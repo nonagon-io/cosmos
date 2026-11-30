@@ -50,6 +50,7 @@ import { AU_PER_LY, eclipticDir, type StarData, type StarField, Stars3D, skyStar
 import { Survey, type SurveyManifest, type SurveyName } from './survey';
 import { CometTails } from './tails';
 import { haze } from './textures';
+import { Wr140 } from './wr140';
 
 const LY_PER_PC = 3.26156;
 // star names shown at once out among the stars
@@ -170,6 +171,7 @@ export class World {
   private readonly stars3d: Stars3D;
   private readonly localStars: LocalStars;
   private readonly haloStars: HaloStars;
+  private wr140: Wr140 | null = null;
   // globular clusters, drawn star by made-up star
   private readonly clusters: Cluster[] = [];
   private readonly dust: Dust;
@@ -398,6 +400,11 @@ export class World {
       }
     }
     this.clusters.push(...this.pulsars.flatMap((p) => (p.cluster ? [p.cluster] : [])));
+    const wr = store.regionById.get('wr-140');
+    const wrPos = this.deepSky.find((o) => o.id === 'region:wr-140')?.pos;
+    if (wr?.at && wrPos) {
+      this.wr140 = new Wr140(this.world, wrPos, wr.at.ra, wr.at.dec);
+    }
     for (const c of this.clusters) {
       c.surround(this.localStars.density(c.centre) / AU_PER_LY ** 3, this.world);
     }
@@ -977,6 +984,16 @@ export class World {
       1,
       onVoid ? 0 : (1 - MathUtils.smoothstep(Math.log10(camDist / AU_PER_LY), 1.7, 2.3)) * (1 - nearSgr),
     );
+    if (this.wr140) {
+      const g = this.wr140.group.position;
+      this.wr140.update(
+        day,
+        Math.hypot(cx - g.x, cy - g.y, cz - g.z),
+        pr,
+        layers.orbits,
+        this.height / (2 * Math.tan(MathUtils.degToRad(cam.fov / 2))),
+      );
+    }
     for (const c of this.clusters) {
       c.update([cx, cy, cz], sunDist, pr, onVoid ? 0 : 1, this.localStars.shown);
     }
