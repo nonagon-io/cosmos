@@ -96,7 +96,15 @@ export interface PulsarSpec {
   }[];
   /** A nebula round its path, as a shell turned about the axis of its motion: position angle and tilt off our
    * line of sight in degrees, and its radius at points behind the pulsar, both in AU (negative is ahead). */
-  shell?: { pa: number; inc: number; profile: [behind: number, radius: number][]; n: number; alpha: number };
+  shell?: {
+    pa: number;
+    inc: number;
+    profile: [behind: number, radius: number][];
+    /** How far its outline wanders from round, as a share of its radius: the gas it meets is not even. */
+    lumps: number;
+    n: number;
+    alpha: number;
+  };
   /** A halo of particles diffusing out from it, seen in TeV gamma rays: density erfc(r / rd) / r, rd in
    * light years. */
   halo?: { rd: number; n: number; alpha: number };
@@ -517,86 +525,58 @@ export const PULSARS: Record<string, PulsarSpec> = {
       inc: 85,
       profile: [
         [-80, 0],
-        [0, 116],
-        [332, 374],
-        [1245, 788],
-        [2905, 1328],
-        [5810, 1660],
+        [0, 114],
+        [83, 174],
+        [249, 266],
+        [498, 373],
+        [830, 490],
+        [1328, 636],
+        [1992, 802],
+        [2905, 999],
+        [4150, 1231],
+        [5395, 1320],
+        [5810, 1321],
+        [6225, 1437],
         [7470, 1743],
-        [9130, 1328],
-        [10790, 747],
-        [12035, 581],
-        [19920, 622],
-        [20335, 630],
-        [20750, 638],
-        [21165, 646],
-        [21580, 653],
-        [21995, 662],
-        [22410, 669],
-        [22825, 677],
-        [23240, 685],
-        [23655, 692],
-        [24070, 701],
-        [24485, 708],
-        [24900, 716],
-        [25315, 724],
-        [25730, 731],
-        [26145, 740],
-        [26560, 747],
-        [26975, 2455],
-        [27390, 3422],
-        [27805, 4129],
-        [28220, 4695],
-        [29050, 5568],
-        [29880, 6211],
-        [30710, 6691],
+        [9130, 1643],
+        [9960, 1752],
+        [10790, 1603],
+        [11620, 1390],
+        [12450, 642],
+        [14110, 662],
+        [16600, 692],
+        [19920, 732],
+        [23240, 772],
+        [24900, 792],
+        [25730, 802],
+        [26560, 812],
+        [27390, 3458],
+        [28220, 4703],
+        [29050, 5571],
+        [29880, 6212],
         [31540, 7043],
-        [32370, 7283],
-        [33200, 7424],
         [34030, 7470],
-        [34860, 7424],
-        [35690, 7283],
         [36520, 7043],
-        [37350, 6691],
         [38180, 6211],
-        [39010, 5568],
         [39840, 4695],
         [40670, 3422],
         [41500, 4621],
         [42330, 6429],
-        [43160, 7741],
         [43990, 8784],
-        [44820, 9644],
-        [45650, 10367],
         [46480, 10980],
-        [47310, 11500],
-        [48140, 11941],
-        [48970, 12311],
         [49800, 12615],
-        [50630, 12858],
-        [51460, 13044],
-        [52290, 13176],
-        [53120, 13254],
         [53950, 13280],
-        [54780, 13254],
-        [55610, 13176],
-        [56440, 13044],
-        [57270, 12858],
         [58100, 12615],
-        [58930, 12311],
-        [59760, 11941],
-        [60590, 11500],
         [61420, 10980],
-        [62250, 10367],
-        [63080, 9644],
         [63910, 8784],
-        [64740, 7741],
         [65570, 6429],
         [66400, 4621],
+        [66898, 2951],
         [67230, 0],
       ],
-      n: 30000,
-      alpha: 0.0035,
+      lumps: 0.15,
+      n: 70000,
+      alpha: 0.0016,
     },
     tails: [
       {
@@ -1391,29 +1371,47 @@ export class Pulsar {
     const zMax = prof[prof.length - 1][0];
     const rMax = Math.max(...prof.map(([, r]) => r));
     const rand = rng(this.spec.seed + 3);
+    const len = zMax - zMin;
+    // irregular bulges and dents, few round the axis and slow along it, and a slow wander of the axis itself
+    const modes = Array.from({ length: 10 }, () => ({
+      m: 1 + Math.floor(rand() * 3),
+      k: (2 + rand() * 10) / len,
+      ph: rand() * Math.PI * 2,
+      a: 0.5 + rand(),
+    }));
+    const norm = Math.sqrt(modes.reduce((t, w) => t + w.a * w.a, 0) / 2);
+    const bend = [0, 1].map(() => ({ k: (1.5 + rand() * 2) / len, ph: rand() * Math.PI * 2 }));
+    // smooth at the head, where the shock is freshly made, rough downstream where the gas has had time to vary
+    const rough = (z: number) => MathUtils.smoothstep(z, 0.12 * len, 0.35 * len);
     const pos: number[] = [];
     const size: number[] = [];
     const alpha: number[] = [];
     for (let k = 0; k < s.n; k++) {
       // spread over the surface, though the narrow head and neck get more than their area's share, or they would
       // vanish beside the wide bubbles behind
-      const z = zMin + (zMax - zMin) * rand();
+      const z = zMin + len * rand();
       const r = radius(z);
       if (rand() * rMax > Math.max(r, rMax * 0.3)) {
         k--;
         continue;
       }
       const phi = rand() * Math.PI * 2;
-      const rr = r * (1 + 0.04 * (rand() - 0.5));
+      let lump = 0;
+      for (const w of modes) {
+        lump += w.a * Math.sin(w.m * phi + w.k * z * Math.PI * 2 + w.ph);
+      }
+      const rr = r * (1 + s.lumps * rough(z) * (lump / norm) + 0.03 * (rand() - 0.5));
+      const off = bend.map((b) => s.lumps * 0.5 * rough(z) * rMax * Math.sin(b.k * z * Math.PI * 2 + b.ph));
       v3.copy(d)
         .multiplyScalar(-z)
-        .addScaledVector(s1, rr * Math.cos(phi))
-        .addScaledVector(s2, rr * Math.sin(phi));
+        .addScaledVector(s1, rr * Math.cos(phi) + off[0])
+        .addScaledVector(s2, rr * Math.sin(phi) + off[1]);
       pos.push(v3.x, v3.y, v3.z);
-      // the narrow parts drawn in coarser grains, or from far enough to see the whole they would be too small to show
-      size.push(Math.max(r * 0.1, rMax * 0.02));
+      // fine grains, so the bubbles show as thin rims round a dim inside; the narrow parts coarser, or from far
+      // enough to see the whole they would be too small to show
+      size.push(Math.max(r * 0.03, rMax * 0.02));
       // the head, freshly shocked, is the brightest part
-      alpha.push(s.alpha * (1 + 10 * Math.exp(-Math.max(z, 0) / (0.12 * (zMax - zMin)))));
+      alpha.push(s.alpha * (1 + 14 * Math.exp(-Math.max(z, 0) / (0.12 * len))));
     }
     const g = new BufferGeometry();
     g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));

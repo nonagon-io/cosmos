@@ -415,7 +415,7 @@
 - id: guitar-body
   name: ทั้งตัวกีตาร์
   focus: psr-b2224-65
-  distance: 150000
+  distance: 210000
   ladder: psr-b2224-65
 - id: guitar-filament
   name: เส้นใยรังสีเอกซ์
