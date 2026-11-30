@@ -356,9 +356,9 @@ export class BhBinary {
     const c = new Color(spec.starColor);
     const mg = new BufferGeometry();
     mg.setAttribute('position', new BufferAttribute(new Float32Array(6), 3));
-    // a hole with gas going in needs no ring to find it: black adds nothing
-    const ring = spec.disk ? [0, 0, 0] : [0.75, 0.6, 1];
-    mg.setAttribute('color', new BufferAttribute(new Float32Array([c.r, c.g, c.b, ...ring]), 3));
+    mg.setAttribute('color', new BufferAttribute(new Float32Array([c.r, c.g, c.b, 0, 0, 0]), 3));
+    // only the star is marked: a ring where the hole is looks like something there to see, and there is not
+    mg.setDrawRange(0, 1);
     mg.setAttribute('hollow', new BufferAttribute(new Float32Array([0, 1]), 1));
     this.markMat = new ShaderMaterial({
       vertexShader: markVert,
