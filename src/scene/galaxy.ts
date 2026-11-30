@@ -277,8 +277,8 @@ export const exposureFor = (px: number) => MathUtils.clamp(250 / px, 1, 6);
 export class Galaxy {
   private readonly stars: Cloud;
   private readonly haze: Cloud;
-  private readonly normal: Vec;
-  private readonly centre: Vec;
+  readonly normal: Vec;
+  readonly centre: Vec;
   /** Holds the model, turned and shifted for the time on the Galaxy's timeline. */
   private readonly frame = new Group();
   private shift: Vec = [0, 0, 0];
@@ -462,12 +462,14 @@ export class Galaxy {
   update(height: number, fovDeg: number, cam: Vec, trueSize: boolean, zoom: number) {
     const sunDist = Math.hypot(...cam);
     const scale = height / (2 * Math.tan(MathUtils.degToRad(fovDeg / 2)));
-    // zoomed in close on something out there, a nebula a few light years across, its stand-in stars would be
-    // big blobs drifting through the view; they are there for the shape of the Galaxy, not for close-ups
-    const k = Galaxy.presence(sunDist) * MathUtils.smoothstep(Math.log10(zoom / AU_PER_LY), 1, 2);
+    // zoomed in close on something out there, its stand-in stars stay as the band of the Milky Way across the
+    // sky, dimmed under the made-up stars round the camera (localstars.ts); the glow would only be a blur
+    const close = MathUtils.smoothstep(Math.log10(zoom / AU_PER_LY), 1, 2);
+    const k = Galaxy.presence(sunDist) * close;
     const lg = Math.log10(sunDist / AU_PER_LY);
     // the glow only reads as a glow from well outside; from inside it breaks into blobs
     const h = k * MathUtils.smoothstep(lg, 3.9, 4.6);
+    const band = Galaxy.presence(sunDist) * (0.6 + 0.4 * close);
     const c = this.centre;
     const s = this.shift;
     const d = [cam[0] - c[0] + s[0], cam[1] - c[1] + s[1], cam[2] - c[2] + s[2]];
@@ -477,7 +479,7 @@ export class Galaxy {
     this.grow = trueSize ? 1 : Math.max(1, minPx / px);
     this.placeFrame();
     for (const [c, o] of [
-      [this.stars, k],
+      [this.stars, band],
       [this.haze, h],
     ] as const) {
       c.mat.uniforms.scale.value = scale;

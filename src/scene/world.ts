@@ -34,6 +34,7 @@ import type { Hole } from './hole';
 import { type LabelEntry, Labels } from './labels';
 import { LensPass } from './lens';
 import { LocalGroup, type LocalGroupRow, M31_SYSTEM } from './localgroup';
+import { LocalStars } from './localstars';
 import { LocalVolume, type LocalVolumeRow } from './localvolume';
 import { LowResPass } from './lowres';
 import { type IrPhoto, Nebulae } from './nebulae';
@@ -164,6 +165,11 @@ export class World {
   private l2Pos: Vec | null = null;
   private readonly tails: CometTails;
   private readonly stars3d: Stars3D;
+  private readonly localStars: LocalStars;
+  /** Whether the made-up stars round the camera show now. */
+  get madeUpStars() {
+    return this.localStars.shown > 0.3;
+  }
   private readonly nebulae: Nebulae;
   private readonly galaxy: Galaxy;
   private readonly localGroup: LocalGroup;
@@ -337,6 +343,9 @@ export class World {
     this.galaxy = new Galaxy(
       this.world,
       this.deepSky.filter((o) => store.regionById.get(o.id.slice(7))?.at?.type === 'galaxy' && o.glow),
+    );
+    this.localStars = new LocalStars(this.world, this.galaxy.centre, this.galaxy.normal, () =>
+      this.pulsars.map((p) => [p.group.position.x, p.group.position.y, p.group.position.z] as Vec),
     );
     const spirals = this.deepSky.flatMap((o) => {
       const at = store.regionById.get(o.id.slice(7))?.at;
@@ -938,6 +947,16 @@ export class World {
     // would only pile up into a blob at the Sun
     const starsGone = MathUtils.smoothstep(Math.log10(sunDist / AU_PER_LY), 4.3, 4.9);
     this.stars3d.update(1, sunDist, camDist, onVoid ? 0 : (1 - 0.75 * galaxy) * (1 - starsGone));
+    // past the catalogue, made-up stars round the camera until it is far enough out for the Galaxy model alone
+    const sgr = this.sgr?.group.position;
+    const nearSgr = sgr ? SgrA.nearness(Math.hypot(cx - sgr.x, cy - sgr.y, cz - sgr.z)) : 0;
+    this.localStars.update(
+      [cx, cy, cz],
+      sunDist,
+      camDist,
+      1,
+      onVoid ? 0 : (1 - MathUtils.smoothstep(Math.log10(camDist / AU_PER_LY), 1.7, 2.3)) * (1 - nearSgr),
+    );
 
     // the quasar's point of light, bent with what lies behind, drew a bright Einstein ring round its own disk
     for (const h of this.holes) {

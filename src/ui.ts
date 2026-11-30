@@ -30,7 +30,7 @@ export interface Actions {
   ladder(): View[];
   positionOf(id: string): Vec | null;
   velocityOf(id: string): Vec | null;
-  camera(): { focus: string; distance: number };
+  camera(): { focus: string; distance: number; madeUp: boolean };
   named(id: string): { e: number; q: number; pathEnd: number; pathStart: number } | null;
   craftCoastFrom(id: string): number | null;
 }
@@ -110,7 +110,7 @@ export function setupUI(store: Store, act: Actions) {
   const fieldText = fieldNote.querySelector('span') as HTMLElement;
   let noteFor = 'star-field';
   fieldNote.addEventListener('click', () => {
-    const r = store.regionById.get(noteFor);
+    const r = store.regionById.get(noteFor === 'made-up' ? 'star-field' : noteFor);
     if (r) {
       store.select({ kind: 'region', region: r });
     }
@@ -127,7 +127,7 @@ export function setupUI(store: Store, act: Actions) {
   let lastCam = '';
   const centerName = $('center-now').querySelector('strong') as HTMLElement;
   const renderCamera = () => {
-    const { focus, distance } = act.camera();
+    const { focus, distance, madeUp } = act.camera();
     const name =
       store.onName(focus) ??
       store.bodyById.get(focus)?.name ??
@@ -152,11 +152,14 @@ export function setupUI(store: Store, act: Actions) {
     }
     // out among the stars, and again among the galaxies, say up front that the catalogue thins with distance
     const galaxies = distance > GALAXY_NOTE_AU;
-    setHidden(fieldNote, !galaxies && (distance < FIELD_NOTE_AU || distance > FIELD_NOTE_END_AU));
-    const note = distance > CMB_NOTE_AU ? 'cmb' : galaxies ? 'galaxy-field' : 'star-field';
+    // and past the catalogue, that the stars round the camera are made up
+    setHidden(fieldNote, !madeUp && !galaxies && (distance < FIELD_NOTE_AU || distance > FIELD_NOTE_END_AU));
+    const note =
+      distance > CMB_NOTE_AU ? 'cmb' : galaxies ? 'galaxy-field' : madeUp ? 'made-up' : 'star-field';
     if (noteFor !== note) {
       noteFor = note;
-      fieldText.textContent = note === 'cmb' ? t.cmbNote : galaxies ? t.galaxyNote : t.fieldNote;
+      fieldText.textContent =
+        note === 'cmb' ? t.cmbNote : galaxies ? t.galaxyNote : madeUp ? t.madeUpNote : t.fieldNote;
     }
     const can = act.canChase();
     setHidden(chaseBtn, !can);

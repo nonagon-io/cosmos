@@ -459,7 +459,7 @@ async function start() {
     },
     positionOf: (id: string) => world.positions.get(id) ?? null,
     velocityOf: (id: string) => eph.velocity(id, store.day),
-    camera: () => ({ focus: rig.focusId, distance: rig.distance }),
+    camera: () => ({ focus: rig.focusId, distance: rig.distance, madeUp: world.madeUpStars }),
     infrared: (id: string, on?: boolean) => world.infrared(id, on),
     infraredFromPhoto: (id: string) => world.infraredFromPhoto(id),
     eyeFromPhoto: (id: string) => world.eyeFromPhoto(id),

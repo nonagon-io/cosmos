@@ -203,7 +203,7 @@ export const en: Dict = {
   galaxyNote:
     'Distances can be off by about 20%, and it thins out with distance because the data is incomplete.',
   starField:
-    'Every star is at its real position, from distances measured by parallax (the HYG database). But the catalogue is only complete for stars bright enough to measure from Earth, so farther out only the very bright ones are left. That makes the stars look crowded around the Sun and thinning out, which is not true; stars in this part of the galaxy are spread about evenly. Distances beyond about a thousand light years can be well off. Seen from outside the Solar System, the stars are brightened as a long exposure would, or you would hardly see any.',
+    "Every star is at its real position, from distances measured by parallax (the HYG database). But the catalogue is only complete for stars bright enough to measure from Earth, so farther out only the very bright ones are left. That makes the stars look crowded around the Sun and thinning out, which is not true; stars in this part of the galaxy are spread about evenly. Distances beyond about a thousand light years can be well off. Seen from outside the Solar System, the stars are brightened as a long exposure would, or you would hardly see any. Beyond about 2,000 light years, where the catalogue has almost nothing left, the stars within some 75 light years of the camera are made up, not real stars that are there: drawn at random in the numbers and brightnesses of the stars near the Sun (about 0.12 per cubic parsec, most of them red dwarfs), with the density scaled by where you are in the Galaxy's disk, to show that the sky out there is just as full of stars. The band of the Milky Way behind them is the Galaxy model.",
   lightKind: 'Which picture',
   eyeLight: 'Rough colours to the eye',
   webbLight: "Webb's infrared colours",
@@ -303,6 +303,7 @@ export const en: Dict = {
   chase: 'Face direction of travel',
   fieldNote:
     'The stars look crowded around the Sun because the catalogue is incomplete, not because they are.',
+  madeUpNote: 'The stars round the camera here are made up: there is no star-by-star data this far out.',
   more: 'More',
   chaseTip:
     'The camera sits behind the body in the center and looks where it is heading. Moons use their heading around their planet. When fast playback swings the heading too quickly, the camera holds still and catches up once it slows. Drag to change the angle (V key). Only while time is playing.',
