@@ -98,6 +98,17 @@ psr-j0437-4715:
     its radius at about 11.4 km, which tells how tightly the inside of a neutron star is packed. It moves through
     the gas between the stars at about 100 km/s, pushing up a shock ahead of it that glows in hydrogen's red
     light, its tip some 1,400 AU in front of the pulsar.
+psr-j0337-1715:
+  desc: >-
+    A millisecond pulsar in Taurus, about 4,200 light years away, turning 366 times a second: the only pulsar
+    known in a system of three stars. A white dwarf of 0.2 solar masses goes round it every 1.6 days, some 4.8
+    million km out, and the two of them go round together with another white dwarf of 0.4 solar masses every 327
+    days, some 1.2 AU off. The two orbits lie almost exactly in one plane and are nearly circles. It was found in
+    a survey with the Green Bank radio telescope and announced in 2014. It tests Einstein's strong equivalence
+    principle, that everything falls alike, even something whose own gravity is as strong as a neutron star's:
+    the pulsar and the inner white dwarf are falling together toward the outer white dwarf, and measurements in
+    2020 found their accelerations differ by no more than about 2 parts in a million, as general relativity
+    says.
 carina-nebula:
   desc: "A huge star-forming region in the southern sky, about 7,500 light years away and some 230–300 light years across, several times the size of the Orion Nebula. It holds dozens of very massive stars, among them Eta Carinae, about 100 times the Sun's mass and likely to go supernova some day. A V-shaped lane of dark dust crosses its middle. The 3D shape is a model, since we only ever see it from one side. Its position, distance and size follow what has been measured; which way it faces on the sky is approximate. The colours are those each gas really gives off, but where they fall, how bright they are and the dust lanes are drawn by hand after photographs. In the app it is as bright and colourful as a long exposure. The naked eye sees it plainly as a bright patch in the southern Milky Way, but greyish white, not red."
 coalsack:

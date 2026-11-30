@@ -54,6 +54,8 @@ export interface Companion {
   color: string;
   /** A pulsar itself: seconds a turn, its spin axis's tilt off the orbit's and its magnetic tilt, degrees. */
   spin?: { period: number; misalign: number; magneticTilt: number };
+  /** Goes round the pulsar and its inner companions together, its share being of the whole system. */
+  outer?: boolean;
 }
 
 export interface PulsarSpec {
@@ -181,6 +183,51 @@ export const PULSARS: Record<string, PulsarSpec> = {
       },
     ],
     halo: { rd: 78, n: 6000, alpha: 0.004 },
+  },
+  // Ransom et al. 2014, table 1: both orbits as they were in 2012, and the masses, 1.4378, 0.19751 and 0.4101
+  // suns. The two orbits lie within 0.01 degrees of one plane, tilted 39.25 degrees to the sky; which way they
+  // lie round our line of sight cannot be measured, so the nodes are put at 0. Pulled on by the outer white
+  // dwarf, the inner orbit really changes a little from orbit to orbit, which this does not follow. The inner
+  // white dwarf's size is from its spectrum (0.091 suns), the outer's an estimate for its mass; the pulsar's
+  // spin is put along the orbits' axis and its magnetic tilt is not known
+  'psr-j0337-1715': {
+    period: 0.0027325886324,
+    magneticTilt: 45,
+    rings: [],
+    jets: [],
+    seed: 2014,
+    clockSpeed: 5,
+    companions: [
+      {
+        name: 'ดาวแคระขาววงใน',
+        en: 'Inner white dwarf',
+        period: 1.629401788,
+        a: 0.0319269,
+        e: 0.00069178,
+        omega: 97.6182,
+        t0: 55920.84954874,
+        i: 39.254,
+        node: 0,
+        share: 0.1207783,
+        radiusKm: 63300,
+        color: '#f1f4ff',
+      },
+      {
+        name: 'ดาวแคระขาววงนอก',
+        en: 'Outer white dwarf',
+        period: 327.257541,
+        a: 1.1798182,
+        e: 0.0353561955,
+        omega: 95.619493,
+        t0: 56320.8585932,
+        i: 39.243,
+        node: 0,
+        share: 0.2004977,
+        radiusKm: 12500,
+        color: '#e3e9ff',
+        outer: true,
+      },
+    ],
   },
   // The planets from Konacki & Wolszczan 2003, with the inclinations that put them near one plane (53 and 47
   // degrees; 127 and 133 fit as well); A's is assumed to match. Which way the orbits turn on the sky is not
@@ -1040,30 +1087,38 @@ export class Pulsar {
     });
   }
 
-  /** Turns the star and moves what orbits it to `day`, and fades its parts by how big they are on screen. */
   /** Where the pulsar, or its first companion, is from the centre of mass on `day`. */
   offset(on: 'pulsar' | 'companion', day: number): Vector3 {
-    const { at, rel } = this.placed(day);
-    return on === 'companion' && rel.length ? at.add(rel[0]) : at;
+    const { at, bodies } = this.placed(day);
+    return on === 'companion' && bodies.length ? bodies[0] : at;
   }
 
-  // the pulsar swings opposite each companion by that companion's share of their mass
+  // The pulsar swings opposite each companion by that companion's share of their mass. An outer companion goes
+  // round the inner pair's centre, which swings the other way and carries the inner orbits with it.
   private placed(day: number) {
-    const at = new Vector3();
-    const rel: Vector3[] = [];
-    for (const o of this.orbiters) {
-      const r = this.toEcl(...orbitAt(o.c, day));
-      rel.push(r);
-      at.addScaledVector(r, -o.c.share);
+    const rel = this.orbiters.map((o) => this.toEcl(...orbitAt(o.c, day)));
+    const centre = new Vector3();
+    for (const [i, o] of this.orbiters.entries()) {
+      if (o.c.outer) {
+        centre.addScaledVector(rel[i], -o.c.share);
+      }
     }
-    return { at, rel };
+    const at = centre.clone();
+    for (const [i, o] of this.orbiters.entries()) {
+      if (!o.c.outer) {
+        at.addScaledVector(rel[i], -o.c.share);
+      }
+    }
+    const bodies = this.orbiters.map((o, i) => (o.c.outer ? centre : at).clone().add(rel[i]));
+    return { at, bodies, centre };
   }
 
   /** `pxAt` gives pixels per AU at a distance from the camera: the stars can be far off the centre of mass. */
+  /** Turns the star and moves what orbits it to `day`, and fades its parts by how big they are on screen. */
   update(day: number, toCam: Vec, pxAt: (d: number) => number, pr: number) {
     const camDist = Math.hypot(...toCam);
     const pxPerAu = pxAt(camDist);
-    const { at, rel } = this.placed(day);
+    const { at, bodies, centre } = this.placed(day);
     this.star.root.position.copy(at);
     const toStar: Vec = [toCam[0] - at.x, toCam[1] - at.y, toCam[2] - at.z];
     const starPxPerAu = pxAt(Math.hypot(...toStar));
@@ -1087,7 +1142,11 @@ export class Pulsar {
     mat.size = 7 + 9 * flash;
     let widest = 0;
     for (const [i, o] of this.orbiters.entries()) {
-      o.body.position.copy(at).add(rel[i]);
+      o.body.position.copy(bodies[i]);
+      if (!o.c.outer) {
+        o.line.position.copy(centre);
+        o.reflex?.position.copy(centre);
+      }
       this.drawOrbit(o, day);
       const orbitPx = 2 * o.c.a * pxPerAu * pr;
       widest = Math.max(widest, orbitPx);

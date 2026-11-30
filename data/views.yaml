@@ -270,6 +270,30 @@
   focus: geminga
   distance: 13000000
   ladder: geminga
+# the pulsar in a triple
+- id: j0337-star
+  name: ดาวนิวตรอน
+  focus: psr-j0337-1715
+  on: pulsar
+  distance: 0.0000003
+  ladder: psr-j0337-1715
+- id: j0337-field
+  name: สนามแม่เหล็กและลำแสง
+  focus: psr-j0337-1715
+  on: pulsar
+  distance: 0.000001
+  ladder: psr-j0337-1715
+- id: j0337-inner
+  name: วงโคจรวงใน
+  focus: psr-j0337-1715
+  on: pulsar
+  distance: 0.09
+  ladder: psr-j0337-1715
+- id: j0337-system
+  name: ทั้งระบบ
+  focus: psr-j0337-1715
+  distance: 3.3
+  ladder: psr-j0337-1715
 # the pulsar with planets
 - id: b1257-star
   name: ดาวนิวตรอน

@@ -38,6 +38,10 @@ geminga-star: { name: The neutron star }
 geminga-field: { name: Field and beams }
 geminga-tails: { name: The three X-ray tails }
 geminga-halo: { name: The gamma-ray halo }
+j0337-star: { name: The neutron star }
+j0337-field: { name: Field and beams }
+j0337-inner: { name: The inner orbit }
+j0337-system: { name: The whole system }
 b1257-star: { name: The neutron star }
 b1257-field: { name: Field and beams }
 b1257-planets: { name: The three planets }

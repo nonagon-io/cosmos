@@ -395,6 +395,24 @@
     - { title: "Reardon et al. 2025, the bow shock", url: "https://arxiv.org/abs/2410.21390" }
     - { title: "van Straten et al. 2001 (Nature)", url: "https://arxiv.org/abs/astro-ph/0108254" }
     - { title: "ATNF Pulsar Catalogue: J0437-4715", url: "https://www.atnf.csiro.au/research/pulsar/psrcat/proc_form.php?version=2.6.1&F0=F0&F1=F1&startUserDefined=true&pulsar_names=J0437-4715&ephemeris=short&submit_ephemeris=Get+Ephemeris&style=Long+with+last+digit+error&state=query" }
+- id: psr-j0337-1715
+  name: พัลซาร์ในระบบดาวสามดวง (PSR J0337+1715)
+  en: PSR J0337+1715 (pulsar in a triple)
+  at: { type: pulsar, ra: 54.432608, dec: 17.254119, ly: 4240, radius: 1.057e-12 }
+  view: 3.3
+  desc: >-
+    พัลซาร์มิลลิวินาทีในกลุ่มดาววัว ห่างราว 4,200 ปีแสง หมุน 366 รอบต่อวินาที เป็นพัลซาร์เดียวที่รู้จักซึ่งอยู่ใน
+    ระบบดาวสามดวง ดาวแคระขาวมวล 0.2 เท่าดวงอาทิตย์โคจรรอบมันทุก 1.6 วัน ห่างราว 4.8 ล้านกม. แล้วทั้งคู่ก็โคจร
+    ไปด้วยกันรอบดาวแคระขาวอีกดวงมวล 0.4 เท่าดวงอาทิตย์ ทุก 327 วัน ห่างราว 1.2 AU วงโคจรทั้งสองอยู่ในระนาบ
+    เดียวกันแทบสนิท และเกือบเป็นวงกลม พบจากการสำรวจด้วยกล้องโทรทรรศน์วิทยุ Green Bank ประกาศในปี 2014
+    ระบบนี้ใช้ทดสอบหลักสมมูลแบบเข้มของไอน์สไตน์ ที่ว่าทุกอย่างตกด้วยความเร่งเท่ากัน แม้แต่วัตถุที่แรงโน้มถ่วง
+    ของตัวเองแรงอย่างดาวนิวตรอน พัลซาร์กับดาวแคระขาววงในกำลัง "ตก" เข้าหาดาวแคระขาววงนอกไปพร้อมกัน
+    ผลวัดปี 2020 พบว่าความเร่งของทั้งสองต่างกันไม่เกินราว 2 ในล้านส่วน ตรงตามทฤษฎีสัมพัทธภาพทั่วไป
+  sources:
+    - { title: "Ransom et al. 2014 (Nature)", url: "https://arxiv.org/abs/1401.0535" }
+    - { title: "Archibald et al. 2018 (Nature)", url: "https://arxiv.org/abs/1807.02059" }
+    - { title: "Voisin et al. 2020 (A&A)", url: "https://arxiv.org/abs/2005.01388" }
+    - { title: "ATNF Pulsar Catalogue: J0337+1715", url: "https://www.atnf.csiro.au/research/pulsar/psrcat/proc_form.php?version=2.6.1&F0=F0&F1=F1&startUserDefined=true&pulsar_names=J0337%2B1715&ephemeris=short&submit_ephemeris=Get+Ephemeris&style=Long+with+last+digit+error&state=query" }
 - id: carina-nebula
   name: เนบิวลากระดูกงูเรือ
   en: Carina Nebula
