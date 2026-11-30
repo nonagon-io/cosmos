@@ -248,6 +248,7 @@ async function start() {
         at.type === 'quasar' ||
         at.type === 'pulsar' ||
         at.type === 'nebula' ||
+        at.type === 'binary' ||
         M31_SYSTEM.has(id))
         ? eclipticDir(at.ra, at.dec)
         : undefined,

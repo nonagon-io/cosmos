@@ -857,7 +857,7 @@ export class World {
       focus[1] - g.y + camOffset[1],
       focus[2] - g.z + camOffset[2],
     ];
-    const clocked = [...this.holes, ...this.pulsars].find(
+    const clocked = [...this.holes, ...this.pulsars, ...(this.wr140 ? [this.wr140] : [])].find(
       (o) => Math.hypot(...rel(o.group.position)) < o.clockReach,
     );
     if ((store.hole.shown ? store.hole.id : '') !== (clocked?.id ?? '')) {
@@ -866,7 +866,8 @@ export class World {
           ? {
               shown: true,
               id: clocked.id,
-              kind: clocked instanceof Pulsar ? clocked.clockKind : 'hole',
+              kind:
+                clocked instanceof Pulsar ? clocked.clockKind : clocked instanceof Wr140 ? 'orbit' : 'hole',
               speedIndex: clocked.clockSpeed,
             }
           : { shown: false },
@@ -987,7 +988,7 @@ export class World {
     if (this.wr140) {
       const g = this.wr140.group.position;
       this.wr140.update(
-        day,
+        clocked === this.wr140 ? store.hole.day : day,
         Math.hypot(cx - g.x, cy - g.y, cz - g.z),
         pr,
         layers.orbits,

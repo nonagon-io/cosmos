@@ -56,6 +56,7 @@ export const en: Dict = {
   quasarClock: (name: string) => `${name} as seen from Earth`,
   holeSpeeds: ['Real time', '1 min/s', '1 hr/s', '1 day/s', '1 yr/s', '10 yr/s'],
   pulsarSpeeds: ['1/1000×', '1/100×', '1/10×', 'Real time'],
+  orbitSpeeds: ['Real time', '1 day/s', '1 wk/s', '1 mo/s', '1 yr/s', '10 yr/s'],
   binarySpeeds: ['1/1000×', '1/100×', '1/10×', 'Real time', '1 min/s', '1 hr/s', '1 day/s', '1 wk/s'],
   play: 'Play',
   pause: 'Pause',
@@ -108,6 +109,7 @@ export const en: Dict = {
     clusters: 'Star clusters',
     nebulae: 'Nebulae',
     pulsars: 'Pulsars and neutron stars',
+    binaries: 'Binary stars',
     galaxies: 'Galaxies and black holes',
     events: 'Events',
   },
@@ -142,6 +144,7 @@ export const en: Dict = {
     galaxy: 'Galaxy',
     blackhole: 'Supermassive black hole',
     quasar: 'Quasar',
+    binary: 'Binary star',
     pulsar: 'Pulsar',
     void: 'Cosmic void',
   },
@@ -184,7 +187,7 @@ export const en: Dict = {
     'psr-j1748-2446ad':
       "A model, not a picture. The pulsar is drawn 20-odd km across; its spin, orbit and position are from Corcoran et al. 2026's timing. No one has measured the orbit's tilt: we use 60 degrees, the likeliest, which makes the companion about 0.16 suns. Nor its size: Hessels et al. 2006 thought it bloated and maybe filling its Roche lobe, so it is drawn filling it exactly, about 1.1 solar radii. Its colour and its heated face are guesses. The gas round it is drawn some 5 to 6 solar radii across, the size of what hides the pulsar for about 40% of the orbit, but its real shape is not known, and no eye would see it: its pale brown is our choice. The magnetic tilt is a guess too. Every star of Terzan 5 here is made up, laid out on a King profile with Lanzoni et al. 2010's core and tidal radii at Baumgardt & Vasiliev 2021's 6.62 kpc and 1.09 million suns, about 2.4 million stars. The pulsar is 13.9 arcseconds from the centre on the sky; how far in front or behind is not known, and it is drawn level with it. Inside the cluster the stars are dimmed by how crowded they are, so the neighbours look about as bright as the Sun's do to it.",
   } as Record<string, string>,
-  nebulaModels: {
+  binaryModels: {
     'wr-140':
       "A model. The two stars' orbit is as Thomas et al. 2021 measured it by interferometry and radial velocities, sized for Gaia's 1.64 kpc. The stars are far too small to see from where the orbit shows, so points of light mark them; their sizes come from Lau et al. 2023's luminosities and temperatures. The dust follows Han et al. 2022's geometric model: it forms on the cone where the winds meet, 40 degrees in half-opening, from 135 degrees before periastron to 135 after, most at the start and the end, thickest on the cone's trailing side, and flies out at a steady 2,600 km/s as JWST measured. The early acceleration Han et al. found is not drawn. Each speck of dust is made up. The colour is false, like JWST's picture, as warm dust glows in infrared light no eye sees. The outer shells fade with distance only roughly, not worked out from the dust's temperature. The shells drawn go back about 180 years, more than the 17 JWST sees.",
   } as Record<string, string>,

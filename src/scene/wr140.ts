@@ -141,7 +141,11 @@ function timeAt(nu: number) {
  * on their orbit and the shells grow with the date.
  */
 export class Wr140 {
+  readonly id = 'wr-140';
   readonly group = new Group();
+  // its clock shows anywhere among the shells; a year a second the newest one can be watched leaving
+  readonly clockReach = 3 * AU_PER_LY;
+  readonly clockSpeed = 4;
   private readonly wc: Mesh;
   private readonly o: Mesh;
   private readonly line: LineLoop;

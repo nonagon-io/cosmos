@@ -39,7 +39,13 @@ export function setupHoleClock(store: Store) {
     if (h.kind !== kind) {
       kind = h.kind;
       const names =
-        h.kind === 'pulsar' ? t.pulsarSpeeds : h.kind === 'binary' ? t.binarySpeeds : t.holeSpeeds;
+        h.kind === 'pulsar'
+          ? t.pulsarSpeeds
+          : h.kind === 'binary'
+            ? t.binarySpeeds
+            : h.kind === 'orbit'
+              ? t.orbitSpeeds
+              : t.holeSpeeds;
       speeds.innerHTML = names.map((s, i) => `<button type="button" data-s="${i}">${s}</button>`).join('');
     }
     const speed = clockSpeeds(h.kind)[h.speedIndex];
@@ -55,7 +61,10 @@ export function setupHoleClock(store: Store) {
     }
     last = text;
     const r = store.regionById.get(h.id);
-    const name = r?.at?.type === 'quasar' || r?.at?.type === 'pulsar' ? t.quasarClock(r.name) : t.holeClock;
+    const name =
+      r?.at?.type === 'quasar' || r?.at?.type === 'pulsar' || r?.at?.type === 'binary'
+        ? t.quasarClock(r.name)
+        : t.holeClock;
     setText(title, name);
     setAttr(panel, 'aria-label', name);
     if (playing !== h.playing) {
