@@ -15,10 +15,11 @@ const AU_PER_PC = 206264.806;
 const CELL = 0.03 * AU_PER_PC;
 const REACH = 3;
 const REACH_AU = (REACH + 0.5) * CELL;
-// stars drawn for the whole cluster from afar, each standing for many
-const SAMPLE = 60000;
+// the faint stars drawn for the whole cluster from afar, each standing for many
+const SAMPLE = 40000;
 // kept clear round the pulsar, so no made-up star sits in its own views
 const CLEAR = 500;
+const EXPOSURE = 2;
 
 // An old cluster's stars by share of their number: no young hot stars, a turnoff near the Sun's brightness,
 // red giants and a red horizontal branch, a few blue stragglers, and many white dwarfs
@@ -37,7 +38,9 @@ const vert = /* glsl */ `
 ${LOGDEPTH_VERT_PARS}
 attribute vec3 aColor;
 attribute float aAbs;
+attribute float aGlow;
 uniform float scale;
+uniform float cap;
 uniform float exposure;
 uniform float reach;
 uniform float far;
@@ -49,8 +52,15 @@ void main() {
   float pc = max(length(mv.xyz) / 206264.806, 1e-7);
   float mag = aAbs + 5.0 * log(pc) / log(10.0) - 5.0 - exposure;
   float flux = pow(10.0, -0.4 * mag);
-  gl_PointSize = clamp(1.4 + 2.2 * pow(flux, 0.25), 1.4, 7.0) * scale;
-  vAlpha = clamp(0.15 + flux * 3.0, 0.15, 1.0) * (1.0 - smoothstep(6.2, 7.0, mag));
+  if (aGlow > 0.5) {
+    // the light of the many faint stars, too faint one by one but adding up to the glow between the bright
+    gl_PointSize = 1.5 * scale;
+    vAlpha = min(flux * 2.0, 0.6);
+  } else {
+    // no bigger than the cluster's size on screen allows, so from far off it is a single point of light
+    gl_PointSize = clamp(1.0 + 2.2 * pow(flux, 0.25), 1.0, cap) * scale;
+    vAlpha = clamp(0.05 + flux * 3.0, 0.05, 1.0) * (1.0 - smoothstep(6.2, 7.0, mag));
+  }
   // the stars drawn one for one round the camera hand over to the sample of the whole further out
   float s = smoothstep(0.55, 1.0, length(position - eye) / reach);
   vAlpha *= mix(1.0 - s, s, far);
@@ -103,10 +113,10 @@ function poisson(mean: number, r: () => number) {
   return k;
 }
 
-function star(r: () => number): [abs: number, bv: number] {
-  let u = r();
-  let kind = KINDS[0];
-  for (const k of KINDS) {
+function star(r: () => number, kinds = KINDS): [abs: number, bv: number] {
+  let u = r() * kinds.reduce((t, k) => t + k[0], 0);
+  let kind = kinds[0];
+  for (const k of kinds) {
     kind = k;
     if (u < k[0]) {
       break;
@@ -162,6 +172,7 @@ export class Cluster {
           fragmentShader: frag,
           uniforms: {
             scale: { value: 1 },
+            cap: { value: 7 },
             opacity: { value: 0 },
             exposure: { value: 0 },
             reach: { value: REACH_AU },
@@ -189,28 +200,40 @@ export class Cluster {
     const pos: number[] = [];
     const col: number[] = [];
     const abs: number[] = [];
-    const boost = 2.5 * Math.log10(spec.stars / SAMPLE);
-    for (let i = 0; i < SAMPLE; i++) {
+    const glow: number[] = [];
+    const radius = () => {
       const u = r();
       let j = 1;
       while (j < steps && cdf[j] < u) {
         j++;
       }
-      const f = (j - 1 + (u - cdf[j - 1]) / Math.max(cdf[j] - cdf[j - 1], 1e-12)) / steps;
-      const rad = f * this.rt;
+      return ((j - 1 + (u - cdf[j - 1]) / Math.max(cdf[j] - cdf[j - 1], 1e-12)) / steps) * this.rt;
+    };
+    const bright = KINDS.slice(3, 7);
+    const faint = [...KINDS.slice(0, 3), KINDS[7]];
+    const share = (ks: typeof KINDS) => ks.reduce((t, k) => t + k[0], 0);
+    // the giants, subgiants and the like, the stars that show one by one in pictures of a cluster, all of them;
+    // the rest a sample, each made brighter to stand for those left out
+    const nBright = Math.round(spec.stars * share(bright));
+    const boost = 2.5 * Math.log10((spec.stars * share(faint)) / SAMPLE);
+    for (let i = 0; i < nBright + SAMPLE; i++) {
+      const rad = radius();
       const z = 2 * r() - 1;
       const phi = 2 * Math.PI * r();
       const s = Math.sqrt(1 - z * z);
       pos.push(rad * s * Math.cos(phi), rad * s * Math.sin(phi), rad * z);
-      const [m, bv] = star(r);
+      const isBright = i < nBright;
+      const [m, bv] = star(r, isBright ? bright : faint);
       const c = starColor(bv);
       col.push(c.r, c.g, c.b);
-      abs.push(m - boost);
+      abs.push(isBright ? m : m - boost);
+      glow.push(isBright ? 0 : 1);
     }
     const g = new BufferGeometry();
     g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
     g.setAttribute('aColor', new BufferAttribute(new Float32Array(col), 3));
     g.setAttribute('aAbs', new BufferAttribute(new Float32Array(abs), 1));
+    g.setAttribute('aGlow', new BufferAttribute(new Float32Array(glow), 1));
     this.far = new Points(g, this.mats[1]);
     this.far.frustumCulled = false;
     this.far.position.set(...centre);
@@ -257,6 +280,7 @@ export class Cluster {
     g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
     g.setAttribute('aColor', new BufferAttribute(new Float32Array(col), 3));
     g.setAttribute('aAbs', new BufferAttribute(new Float32Array(abs), 1));
+    g.setAttribute('aGlow', new BufferAttribute(new Float32Array(abs.length), 1));
     this.local.geometry.dispose();
     this.local.geometry = g;
     this.localGroup.position.set(...o);
@@ -265,8 +289,11 @@ export class Cluster {
   /** The camera and its distance from the Sun, in AU; `on` 0..1 from outside. */
   update(cam: Vec, sunDist: number, pixelRatio: number, on: number) {
     const d = Math.hypot(cam[0] - this.centre[0], cam[1] - this.centre[1], cam[2] - this.centre[2]);
-    // seen from up to a couple of thousand light years, past which the Galaxy model has it
-    const k = on * (1 - MathUtils.smoothstep(Math.log10(d / AU_PER_LY), 2.7, 3.3));
+    // shrinking to a point of light with distance, and gone by about the Sun's distance from it, where in truth
+    // dust hides it
+    const k = on * (1 - MathUtils.smoothstep(Math.log10(d / AU_PER_LY), 3.9, 4.3));
+    // roughly how many pixels across its tidal radius is
+    const px = (this.rt / Math.max(d, 1)) * 900;
     this.shown = k * (1 - MathUtils.smoothstep(d / this.rt, 1, 3));
     this.far.visible = k > 0.01;
     this.local.visible = this.far.visible && d < this.rt + REACH_AU;
@@ -286,11 +313,17 @@ export class Cluster {
     // Inside, hundreds of neighbours outshine Venus. Dimmed by as much as they are nearer than the Sun's
     // neighbours are to it (0.12 stars a cubic parsec, RECONS), so the sky is not one white glare
     const n = this.density(cam) * AU_PER_PC ** 3;
-    const exposure = Stars3D.exposure(sunDist) - (5 / 3) * Math.log10(Math.max(1, n / 0.12));
+    // From outside, its light per patch of sky is the same however far off it is, so it gets an exposure of its
+    // own, held where the core shows its stars rather than one white glare
+    const exposure = Math.min(
+      Stars3D.exposure(sunDist) - (5 / 3) * Math.log10(Math.max(1, n / 0.12)),
+      EXPOSURE,
+    );
     const l = this.localGroup.position;
     const eyes = [[cam[0] - l.x, cam[1] - l.y, cam[2] - l.z], cam.map((c, i) => c - this.centre[i])];
     for (const [i, u] of this.mats.map((m) => m.uniforms).entries()) {
       u.scale.value = pixelRatio;
+      u.cap.value = MathUtils.clamp(px / 40, 1, 7);
       u.opacity.value = k;
       u.exposure.value = exposure;
       u.eye.value = eyes[i];
