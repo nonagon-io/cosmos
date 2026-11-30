@@ -147,9 +147,10 @@ export class Wr140 {
   // its clock shows anywhere among the shells; a year a second the newest one can be watched leaving
   readonly clockReach = 3 * AU_PER_LY;
   readonly clockSpeed = 4;
+  readonly clockKind = 'orbit' as const;
   private readonly wc: Mesh;
   private readonly o: Mesh;
-  private readonly line: LineLoop;
+  private readonly lines: LineLoop[] = [];
   private readonly dust: ShaderMaterial;
   private readonly axes: [Vec, Vec, Vec];
   private readonly marks: Points;
@@ -184,15 +185,26 @@ export class Wr140 {
     this.marks.frustumCulled = false;
     this.group.add(this.marks);
 
-    const ring: number[] = [];
-    for (let k = 0; k < 360; k++) {
-      ring.push(...this.toEcl(orbitAt(ORBIT, 0, k * DEG)).toArray());
+    // each star's own path round their centre of mass, the lighter WC star's the wider
+    for (const k of [1 - ORBIT.share, -ORBIT.share]) {
+      const ring: number[] = [];
+      for (let j = 0; j < 360; j++) {
+        ring.push(
+          ...this.toEcl(orbitAt(ORBIT, 0, j * DEG))
+            .multiplyScalar(k)
+            .toArray(),
+        );
+      }
+      const lg = new BufferGeometry();
+      lg.setAttribute('position', new BufferAttribute(new Float32Array(ring), 3));
+      const line = new LineLoop(
+        lg,
+        new LineBasicMaterial({ color: 0x8aa0c8, transparent: true, opacity: 0.5 }),
+      );
+      line.frustumCulled = false;
+      this.group.add(line);
+      this.lines.push(line);
     }
-    const lg = new BufferGeometry();
-    lg.setAttribute('position', new BufferAttribute(new Float32Array(ring), 3));
-    this.line = new LineLoop(lg, new LineBasicMaterial({ color: 0x8aa0c8, transparent: true, opacity: 0.5 }));
-    this.line.frustumCulled = false;
-    this.group.add(this.line);
 
     const r = rng(0x140);
     const gauss = () => Math.sqrt(-2 * Math.log(r() + 1e-9)) * Math.cos(2 * Math.PI * r());
@@ -269,8 +281,9 @@ export class Wr140 {
     // each about the centre of mass
     this.o.position.copy(rel).multiplyScalar(1 - ORBIT.share);
     this.wc.position.copy(rel).multiplyScalar(-ORBIT.share);
-    this.line.visible = orbits;
-    this.line.position.copy(this.wc.position);
+    for (const l of this.lines) {
+      l.visible = orbits;
+    }
     const u = this.dust.uniforms;
     u.now.value = day;
     // the shells counted from the latest periastron, so however far the clock runs there is always a new one

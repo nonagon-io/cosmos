@@ -64,6 +64,9 @@ guitar-star: { name: The pulsar }
 omegacen-inside: { name: In the middle }
 omegacen-core: { name: The core }
 omegacen-all: { name: The whole cluster }
+cygx1-system: { name: The black hole and its giant }
+cygx1-jet: { name: The jet }
+gaiabh1-orbit: { name: The orbit }
 wr140-orbit: { name: The pair's orbit }
 wr140-newest: { name: The newest dust shell }
 wr140-shells: { name: All the dust shells }

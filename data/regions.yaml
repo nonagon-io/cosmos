@@ -768,6 +768,42 @@
   sources:
     - { title: "Ortiz-Leon et al. 2017 (ApJ), GOBELINS I", url: "https://arxiv.org/abs/1611.06466" }
 
+- id: cygnus-x-1
+  name: หงส์ X-1 (Cygnus X-1)
+  en: Cygnus X-1
+  at: { type: binary, ra: 299.590316, dec: 35.201585, ly: 7240, radius: 0.00052 }
+  view: 100
+  desc: >-
+    หลุมดำดวงแรกที่มนุษย์ยอมรับว่ามีอยู่จริง ในกลุ่มดาวหงส์ ห่างราว 7,200 ปีแสง หลุมดำหนัก 21 เท่าดวงอาทิตย์
+    โคจรรอบดาวยักษ์ใหญ่สีฟ้าประเภท O ที่หนักราว 41 เท่าดวงอาทิตย์และกว้างกว่าดวงอาทิตย์ 22 เท่า ทุก 5.6 วัน ห่างกันเพียง 0.24 AU
+    ลมของดาวบางส่วนถูกดึงเข้าไปวนเป็นจานร้อนหลายล้านองศารอบหลุมดำ จนสว่างในรังสีเอกซ์ และพ่นไอพ่นเร็วกว่าครึ่งหนึ่งของความเร็วแสงออกมา
+    พบเป็นแหล่งรังสีเอกซ์จากจรวดสำรวจในปี 1964 และในปี 1972 การวัดความเร็วของดาวคู่ (Webster & Murdin; Bolton) บอกว่าสิ่งที่มองไม่เห็นนั้นหนักเกินกว่าจะเป็นดาวนิวตรอน
+    สตีเฟน ฮอว์คิงเคยพนันกับคิป ธอร์นว่ามันไม่ใช่หลุมดำ แล้วยอมแพ้ในปี 1990
+    หลุมดำนี้หมุนเร็วเกือบถึงขีดสุดเท่าที่ทฤษฎียอมให้ (Zhao et al. 2021)
+    มวลยังวัดได้ไม่ตรงกัน ที่ใช้ในที่นี้เป็นค่าของ Miller-Jones et al. 2021 แต่ Ramachandran et al. 2025 ได้ค่าที่เบากว่า
+    คือหลุมดำราว 17.5 และดาวราว 29 เท่าดวงอาทิตย์ และบอกว่าค่าหลุมดำนั้นน่าจะเป็นค่าสูงสุดที่เป็นไปได้
+  sources:
+    - { title: "Miller-Jones et al. 2021 (Science), mass and distance", url: "https://arxiv.org/abs/2102.09091" }
+    - { title: "Brocksopp et al. 1999 (A&A), period", url: "https://arxiv.org/abs/astro-ph/9812077" }
+    - { title: "Stirling et al. 2001 (MNRAS), the radio jet", url: "https://arxiv.org/abs/astro-ph/0107192" }
+    - { title: "Zhao et al. 2021 (ApJ), spin", url: "https://arxiv.org/abs/2102.09093" }
+    - { title: "Gallo et al. 2005 (Nature), the ring its jet blew", url: "https://arxiv.org/abs/astro-ph/0508228" }
+    - { title: "Ramachandran et al. 2025 (A&A), lighter masses", url: "https://arxiv.org/abs/2504.05885" }
+
+- id: gaia-bh1
+  name: Gaia BH1 หลุมดำที่ใกล้โลกที่สุด
+  en: Gaia BH1, the nearest black hole
+  at: { type: binary, ra: 262.171208, dec: -0.581092, ly: 1556, radius: 0.000022 }
+  view: 6
+  desc: >-
+    หลุมดำที่ใกล้โลกที่สุดเท่าที่รู้ ในกลุ่มดาวคนแบกงู ห่างราว 1,560 ปีแสง หนัก 9.6 เท่าดวงอาทิตย์
+    มีดาวแคระประเภท G ที่แทบเหมือนดวงอาทิตย์ของเราโคจรรอบทุก 186 วัน บนวงรีที่ห่างกันเฉลี่ย 1.4 AU
+    ไม่มีอะไรตกลงไปในหลุมดำ มันจึงไม่ปล่อยรังสีเอกซ์หรือคลื่นวิทยุให้เห็นเลย
+    El-Badry et al. 2023 พบมันจากการที่กล้อง Gaia เห็นดาวดวงนั้นส่ายไปมาเป็นวงบนฟ้า แล้ววัดความเร็วยืนยัน คู่ที่มองไม่เห็นจึงหนักเกินกว่าจะเป็นอย่างอื่น
+  sources:
+    - { title: "El-Badry et al. 2023 (MNRAS)", url: "https://arxiv.org/abs/2209.06833" }
+    - { title: "Chakrabarti et al. 2023 (AJ)", url: "https://arxiv.org/abs/2210.05003" }
+
 - id: wr-140
   name: WR 140 ดาวคู่ที่พ่นเปลือกฝุ่น
   en: WR 140, the binary that blows dust shells

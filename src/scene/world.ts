@@ -23,6 +23,7 @@ import { type PeriElements, periodDays, type Vec } from '../astro/kepler';
 import type { Body, Kind } from '../data/schema';
 import { locale, t } from '../i18n';
 import { COSMIC_AGE, clockSpeeds, type Store, scaleFactor } from '../store';
+import { BH_BINARIES, BhBinary } from './bhbinary';
 import { BodyVisual } from './bodies';
 import { CameraRig } from './camera';
 import { Cluster, GLOBULARS } from './cluster';
@@ -172,6 +173,7 @@ export class World {
   private readonly localStars: LocalStars;
   private readonly haloStars: HaloStars;
   private wr140: Wr140 | null = null;
+  private readonly bhBinaries: BhBinary[] = [];
   // globular clusters, drawn star by made-up star
   private readonly clusters: Cluster[] = [];
   private readonly dust: Dust;
@@ -404,6 +406,13 @@ export class World {
     const wrPos = this.deepSky.find((o) => o.id === 'region:wr-140')?.pos;
     if (wr?.at && wrPos) {
       this.wr140 = new Wr140(this.world, wrPos, wr.at.ra, wr.at.dec);
+    }
+    for (const r of store.data.regions) {
+      const spec = BH_BINARIES[r.id];
+      const p = this.deepSky.find((o) => o.id === `region:${r.id}`)?.pos;
+      if (spec && r.at && p) {
+        this.bhBinaries.push(new BhBinary(this.world, r.id, p, r.at.ra, r.at.dec, spec));
+      }
     }
     for (const c of this.clusters) {
       c.surround(this.localStars.density(c.centre) / AU_PER_LY ** 3, this.world);
@@ -857,17 +866,19 @@ export class World {
       focus[1] - g.y + camOffset[1],
       focus[2] - g.z + camOffset[2],
     ];
-    const clocked = [...this.holes, ...this.pulsars, ...(this.wr140 ? [this.wr140] : [])].find(
-      (o) => Math.hypot(...rel(o.group.position)) < o.clockReach,
-    );
+    const clocked = [
+      ...this.holes,
+      ...this.pulsars,
+      ...(this.wr140 ? [this.wr140] : []),
+      ...this.bhBinaries,
+    ].find((o) => Math.hypot(...rel(o.group.position)) < o.clockReach);
     if ((store.hole.shown ? store.hole.id : '') !== (clocked?.id ?? '')) {
       store.setHole(
         clocked
           ? {
               shown: true,
               id: clocked.id,
-              kind:
-                clocked instanceof Pulsar ? clocked.clockKind : clocked instanceof Wr140 ? 'orbit' : 'hole',
+              kind: 'clockKind' in clocked ? clocked.clockKind : 'hole',
               speedIndex: clocked.clockSpeed,
             }
           : { shown: false },
@@ -985,6 +996,15 @@ export class World {
       1,
       onVoid ? 0 : (1 - MathUtils.smoothstep(Math.log10(camDist / AU_PER_LY), 1.7, 2.3)) * (1 - nearSgr),
     );
+    for (const b of this.bhBinaries) {
+      const g = b.group.position;
+      b.update(
+        clocked === b ? store.hole.day : day,
+        Math.hypot(cx - g.x, cy - g.y, cz - g.z),
+        pr,
+        layers.orbits,
+      );
+    }
     if (this.wr140) {
       const g = this.wr140.group.position;
       this.wr140.update(

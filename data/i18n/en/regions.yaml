@@ -240,6 +240,23 @@ witch-head-nebula:
   desc: "IC 2118 in Eridanus, about 700–900 light years away (not well measured) and some 40 light years long: dust reflecting the light of Rigel, about 2.5 degrees away on the sky, and blue for the same reason the sky is blue. It is very faint and shows only in long exposures. The 3D shape is a model, since we only ever see it from one side. Its position, distance and size follow what has been measured; which way it faces on the sky is approximate. The colours are those each gas really gives off, but where they fall, how bright they are and the dust lanes are drawn by hand after photographs. In the app it is as bright and colourful as a long exposure. The naked eye cannot see it; it is so faint it shows only in photographs."
 rho-ophiuchi:
   desc: "One of the nearest star-forming clouds, about 450 light years away and 35–50 light years across, and among the most colourful sights in the sky, because three stars light the same dust three ways. Round Rho Ophiuchi to the north the dust shines blue, round Antares to the south yellow-orange like the star (Antares is about 100 light years further off), and round Sigma Scorpii to the west the gas glows red. Dark lanes trail away east. The 3D shape is a model, since we only ever see it from one side. Its position, distance and size follow what has been measured; which way it faces on the sky is approximate. The colours are those each gas really gives off, but where they fall, how bright they are and the dust lanes are drawn by hand after photographs. In the app it is as bright and colourful as a long exposure. The naked eye sees only Antares and the dark lanes; the colours show only in photographs."
+cygnus-x-1:
+  desc: >-
+    The first black hole people accepted as real, in Cygnus some 7,200 light years away. A black hole of 21 suns
+    goes round a blue O supergiant of about 41 suns, 22 times the Sun's width, every 5.6 days, only 0.24 AU apart.
+    Some of the star's wind is pulled into a disk round the hole, heated to millions of degrees so it shines in
+    X-rays, and a jet is blown out at over half the speed of light. A rocket found it as an X-ray source in 1964;
+    in 1972 the star's measured motion (Webster & Murdin; Bolton) showed its unseen partner too heavy to be a
+    neutron star. Stephen Hawking bet Kip Thorne it was not a black hole, and gave in in 1990. The hole spins
+    almost as fast as theory allows (Zhao et al. 2021). Its masses are not settled: those used here are
+    Miller-Jones et al. 2021's, but Ramachandran et al. 2025 found lighter ones, a hole of about 17.5 suns and a
+    star of about 29, and take that hole's mass as likely an upper limit.
+gaia-bh1:
+  desc: >-
+    The nearest known black hole, in Ophiuchus some 1,560 light years away, of 9.6 suns. A G dwarf almost like
+    our Sun goes round it every 186 days, on an ellipse 1.4 AU across on average. Nothing falls in, so it gives
+    off no X-rays or radio at all. El-Badry et al. 2023 found it as Gaia saw the star wobble round in a loop on
+    the sky, and measured its speed to make sure; its unseen partner is too heavy to be anything else.
 wr-140:
   desc: >-
     A binary in Cygnus some 5,350 light years away: a Wolf-Rayet star that has shed its outer layers and an O

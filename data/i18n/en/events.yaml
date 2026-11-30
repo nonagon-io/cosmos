@@ -99,6 +99,9 @@ apophis-2029:
   desc: About 32,000 km above the surface, closer than geostationary satellites, and visible to the naked eye from Europe and Africa.
 bernardinelli-2031: { title: Giant comet Bernardinelli–Bernstein at perihelion }
 halley-2061: { title: Halley's Comet returns again }
+cygnus-x-1-black-hole:
+  title: Cygnus X-1 looks like a black hole
+  desc: Webster and Murdin measured the speed of the giant star HDE 226868 and found it going round an unseen partner every 5.6 days, too heavy to be a neutron star. It was the first clear evidence of a black hole.
 arecibo-message:
   title: The Arecibo message is sent to M13
   desc: The Arecibo radio telescope sent a 1,679-bit message at 2,380 MHz, about three minutes long, toward the cluster M13 some 25,000 light years away. Laid out as a picture 23 by 73, it shows numbers, the elements of DNA, a human figure, the Solar System and the telescope. Frank Drake designed it with Carl Sagan and others.

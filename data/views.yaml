@@ -461,6 +461,22 @@
   focus: psr-j1748-2446ad
   distance: 5000000
   ladder: psr-j1748-2446ad
+# black hole binaries
+- id: cygx1-system
+  name: หลุมดำกับดาวยักษ์
+  focus: cygnus-x-1
+  distance: 1.2
+  ladder: cygnus-x-1
+- id: cygx1-jet
+  name: ไอพ่น
+  focus: cygnus-x-1
+  distance: 100
+  ladder: cygnus-x-1
+- id: gaiabh1-orbit
+  name: วงโคจร
+  focus: gaia-bh1
+  distance: 6
+  ladder: gaia-bh1
 # WR 140
 - id: wr140-orbit
   name: วงโคจรของดาวคู่

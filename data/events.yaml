@@ -63,6 +63,16 @@
     - { title: "NASA Science: Pioneer 10", url: https://science.nasa.gov/mission/pioneer-10/ }
     - { title: "NASA Science: Pioneer 10", url: https://science.nasa.gov/mission/pioneer-10/ }
 
+- id: cygnus-x-1-black-hole
+  date: '1972-01-07'
+  title: หงส์ X-1 น่าจะเป็นหลุมดำ
+  desc: Webster และ Murdin วัดความเร็วของดาวยักษ์ HDE 226868 แล้วพบว่ามันโคจรรอบคู่ที่มองไม่เห็นทุก 5.6 วัน คู่นั้นหนักเกินกว่าจะเป็นดาวนิวตรอน นับเป็นหลักฐานชิ้นแรกที่ชัดของหลุมดำ
+  focus: cygnus-x-1
+  distance: 1.2
+  importance: 2
+  sources:
+    - { title: "Webster & Murdin 1972, Nature 235, 37", url: "https://doi.org/10.1038/235037a0" }
+
 - id: arecibo-message
   date: '1974-11-16'
   title: ส่งข้อความอาเรซีโบไปยัง M13

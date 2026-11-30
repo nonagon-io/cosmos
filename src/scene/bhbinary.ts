@@ -1,0 +1,425 @@
+import {
+  AdditiveBlending,
+  BufferAttribute,
+  BufferGeometry,
+  Color,
+  DoubleSide,
+  Group,
+  LineBasicMaterial,
+  LineLoop,
+  Mesh,
+  Points,
+  RingGeometry,
+  ShaderMaterial,
+  SphereGeometry,
+  Vector3,
+} from 'three';
+import type { Vec } from '../astro/kepler';
+import { LOGDEPTH_FRAG, LOGDEPTH_FRAG_PARS, LOGDEPTH_VERT, LOGDEPTH_VERT_PARS } from './glsl';
+import { skyAxes } from './hole';
+import { type Companion, orbitAt } from './pulsar';
+import { AU_PER_LY } from './stars';
+
+const R_SUN_AU = 0.00465047;
+const DEG = Math.PI / 180;
+
+export interface BhBinarySpec {
+  /** The black hole's orbit about the star; `omega` the star's, `share` the black hole's share of the mass. */
+  orbit: Companion;
+  /** The star's radius in suns and colour. */
+  starR: number;
+  starColor: string;
+  /** Fed by the star's wind: a disk round the hole of this radius in AU, and its jet, this long in AU. */
+  disk?: number;
+  jet?: number;
+  clockKind: 'binary' | 'orbit';
+  clockSpeed: number;
+  clockReach: number;
+}
+
+export const BH_BINARIES: Record<string, BhBinarySpec> = {
+  // Miller-Jones et al. 2021: a 21.2-sun black hole and a 40.6-sun O9.7 supergiant 22.3 suns across, 0.244 AU
+  // apart, every 5.6 days (Brocksopp et al. 1999), e 0.019, inclined 27.5 degrees. Their radio astrometry has the
+  // hole going round clockwise on the sky, the line of nodes square to the jet; the time of periastron is
+  // Brocksopp's conjunction plus Miller-Jones et al.'s 0.109 of an orbit
+  'cygnus-x-1': {
+    orbit: {
+      name: 'BH',
+      en: 'BH',
+      period: 5.599829,
+      a: 0.244,
+      e: 0.0189,
+      omega: 305,
+      t0: 41874.817,
+      i: 152.9,
+      node: 64.1,
+      share: 21.2 / (21.2 + 40.6),
+      radiusKm: 0,
+      color: '#000',
+    },
+    starR: 22.3,
+    starColor: '#aac4ff',
+    // made up: no telescope resolves the disk; a third of the hole's Roche lobe
+    disk: 0.025,
+    // as long as Stirling et al. 2001 saw it, 15 mas at 2.22 kpc
+    jet: 33,
+    clockKind: 'binary',
+    clockSpeed: 6,
+    clockReach: 300,
+  },
+  // El-Badry et al. 2023, from Gaia's astrometry and radial velocities: a 9.62-sun black hole and a 0.93-sun G
+  // dwarf just like the Sun, 1.40 AU apart, every 185.6 days, e 0.451; nothing falls in, so nothing shines
+  'gaia-bh1': {
+    orbit: {
+      name: 'BH',
+      en: 'BH',
+      period: 185.59,
+      a: 1.4,
+      e: 0.451,
+      omega: 12.8,
+      t0: 57387.4,
+      i: 126.6,
+      node: 97.8,
+      share: 9.62 / (9.62 + 0.93),
+      radiusKm: 0,
+      color: '#000',
+    },
+    starR: 0.99,
+    starColor: '#fff0d8',
+    clockKind: 'orbit',
+    clockSpeed: 2,
+    clockReach: 300,
+  },
+};
+
+const starVert = /* glsl */ `
+${LOGDEPTH_VERT_PARS}
+varying vec3 vN;
+void main() {
+  vN = normalize(normalMatrix * normal);
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  ${LOGDEPTH_VERT}
+}
+`;
+
+const starFrag = /* glsl */ `
+${LOGDEPTH_FRAG_PARS}
+uniform vec3 color;
+varying vec3 vN;
+void main() {
+  ${LOGDEPTH_FRAG}
+  // limb darkening
+  float mu = clamp(vN.z, 0.0, 1.0);
+  gl_FragColor = vec4(color * (0.4 + 0.6 * mu), 1.0);
+  #include <colorspace_fragment>
+}
+`;
+
+const markVert = /* glsl */ `
+${LOGDEPTH_VERT_PARS}
+attribute vec3 color;
+attribute float hollow;
+uniform float size;
+varying vec3 vColor;
+varying float vHollow;
+void main() {
+  vColor = color;
+  vHollow = hollow;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  gl_PointSize = size;
+  ${LOGDEPTH_VERT}
+}
+`;
+
+const markFrag = /* glsl */ `
+${LOGDEPTH_FRAG_PARS}
+uniform float opacity;
+varying vec3 vColor;
+varying float vHollow;
+void main() {
+  ${LOGDEPTH_FRAG}
+  float d = length(gl_PointCoord - 0.5) * 2.0;
+  // the black hole a ring, nothing at its middle
+  float a = vHollow > 0.5 ? smoothstep(0.45, 0.6, d) * (1.0 - smoothstep(0.75, 0.95, d)) : exp(-d * d * 4.0);
+  gl_FragColor = vec4(vColor, a * opacity);
+  #include <colorspace_fragment>
+}
+`;
+
+const diskVert = /* glsl */ `
+${LOGDEPTH_VERT_PARS}
+varying vec2 vP;
+void main() {
+  vP = position.xy;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  ${LOGDEPTH_VERT}
+}
+`;
+
+const diskFrag = /* glsl */ `
+${LOGDEPTH_FRAG_PARS}
+uniform float outer;
+uniform float spin;
+varying vec2 vP;
+void main() {
+  ${LOGDEPTH_FRAG}
+  float r = length(vP) / outer;
+  // hotter inward, as T goes as r^-3/4: white-blue at the middle, orange at the rim
+  vec3 c = mix(vec3(0.75, 0.85, 1.0), vec3(1.0, 0.55, 0.25), smoothstep(0.05, 0.9, r));
+  float a = pow(max(1.0 - r, 0.0), 1.5) * (0.6 + 0.4 * sin(atan(vP.y, vP.x) * 3.0 + 8.0 * log(r + 0.02) - spin));
+  gl_FragColor = vec4(c, a);
+  #include <colorspace_fragment>
+}
+`;
+
+// the wind pulled toward the hole, and the jet: points running along a path, each at its own share of the way
+const flowVert = /* glsl */ `
+${LOGDEPTH_VERT_PARS}
+attribute vec3 aSeed;
+uniform float t;
+uniform vec3 from;
+uniform vec3 to;
+uniform vec3 bend;
+uniform float spread;
+uniform float scale;
+uniform float fade;
+varying float vA;
+void main() {
+  float s = fract(aSeed.x + t);
+  vec3 p = mix(from, to, s) + bend * sin(3.14159 * s) + (aSeed.yzx - 0.5) * spread * (fade > 0.0 ? s : 1.0 - s);
+  vec4 mv = modelViewMatrix * vec4(p, 1.0);
+  gl_Position = projectionMatrix * mv;
+  gl_PointSize = 2.0 * scale;
+  vA = fade > 0.0 ? (1.0 - s) * smoothstep(0.0, 0.05, s) : smoothstep(0.0, 0.2, s);
+  ${LOGDEPTH_VERT}
+}
+`;
+
+const flowFrag = /* glsl */ `
+${LOGDEPTH_FRAG_PARS}
+uniform vec3 color;
+uniform float opacity;
+varying float vA;
+void main() {
+  ${LOGDEPTH_FRAG}
+  float d = length(gl_PointCoord - 0.5) * 2.0;
+  gl_FragColor = vec4(color, exp(-d * d * 4.0) * vA * opacity);
+  #include <colorspace_fragment>
+}
+`;
+
+function flow(n: number, seed: number, color: Color, opacity: number) {
+  let s = seed;
+  const r = () => {
+    s ^= s << 13;
+    s ^= s >>> 17;
+    s ^= s << 5;
+    return (s >>> 0) / 4294967296;
+  };
+  const p = new Float32Array(n * 3);
+  for (let i = 0; i < p.length; i++) {
+    p[i] = r();
+  }
+  const g = new BufferGeometry();
+  g.setAttribute('position', new BufferAttribute(new Float32Array(n * 3), 3));
+  g.setAttribute('aSeed', new BufferAttribute(p, 3));
+  const mat = new ShaderMaterial({
+    vertexShader: flowVert,
+    fragmentShader: flowFrag,
+    uniforms: {
+      t: { value: 0 },
+      from: { value: new Vector3() },
+      to: { value: new Vector3() },
+      bend: { value: new Vector3() },
+      spread: { value: 0 },
+      scale: { value: 1 },
+      fade: { value: 0 },
+      color: { value: color },
+      opacity: { value: opacity },
+    },
+    transparent: true,
+    depthWrite: false,
+    blending: AdditiveBlending,
+  });
+  const pts = new Points(g, mat);
+  pts.frustumCulled = false;
+  return { pts, mat };
+}
+
+/**
+ * A star and a black hole going round each other on their measured orbit. Where the star's wind feeds the hole,
+ * as in Cygnus X-1, a disk round it and its jet.
+ */
+export class BhBinary {
+  readonly group = new Group();
+  readonly clockKind: 'binary' | 'orbit';
+  readonly clockSpeed: number;
+  readonly clockReach: number;
+  private readonly star: Mesh;
+  private readonly hole = new Group();
+  private readonly lines: LineLoop[] = [];
+  private readonly marks: Points;
+  private readonly markMat: ShaderMaterial;
+  private readonly disk: Mesh | null = null;
+  private readonly wind: ReturnType<typeof flow> | null = null;
+  private readonly jets: ReturnType<typeof flow>[] = [];
+  private readonly axes: [Vec, Vec, Vec];
+  private readonly normal: Vector3;
+
+  constructor(
+    parent: Group,
+    readonly id: string,
+    pos: Vec,
+    ra: number,
+    dec: number,
+    private readonly spec: BhBinarySpec,
+  ) {
+    this.clockKind = spec.clockKind;
+    this.clockSpeed = spec.clockSpeed;
+    this.clockReach = spec.clockReach;
+    this.axes = skyAxes(ra, dec);
+    this.group.position.set(...pos);
+    parent.add(this.group);
+    const o = spec.orbit;
+
+    this.star = new Mesh(
+      new SphereGeometry(spec.starR * R_SUN_AU, 48, 24),
+      new ShaderMaterial({
+        vertexShader: starVert,
+        fragmentShader: starFrag,
+        uniforms: { color: { value: new Color(spec.starColor) } },
+      }),
+    );
+    this.group.add(this.star, this.hole);
+
+    // each one's own path round their centre of mass
+    for (const k of [1 - o.share, -o.share]) {
+      const ring: number[] = [];
+      for (let j = 0; j < 360; j++) {
+        ring.push(
+          ...this.toEcl(orbitAt(o, 0, j * DEG))
+            .multiplyScalar(k)
+            .toArray(),
+        );
+      }
+      const lg = new BufferGeometry();
+      lg.setAttribute('position', new BufferAttribute(new Float32Array(ring), 3));
+      const line = new LineLoop(
+        lg,
+        new LineBasicMaterial({ color: 0x8aa0c8, transparent: true, opacity: 0.5 }),
+      );
+      line.frustumCulled = false;
+      this.group.add(line);
+      this.lines.push(line);
+    }
+    // the orbit's pole: the way it turns
+    const a = this.toEcl(orbitAt(o, 0, 0));
+    const b = this.toEcl(orbitAt(o, 0, 90 * DEG));
+    this.normal = a.clone().cross(b).normalize();
+
+    const c = new Color(spec.starColor);
+    const mg = new BufferGeometry();
+    mg.setAttribute('position', new BufferAttribute(new Float32Array(6), 3));
+    mg.setAttribute('color', new BufferAttribute(new Float32Array([c.r, c.g, c.b, 0.75, 0.6, 1]), 3));
+    mg.setAttribute('hollow', new BufferAttribute(new Float32Array([0, 1]), 1));
+    this.markMat = new ShaderMaterial({
+      vertexShader: markVert,
+      fragmentShader: markFrag,
+      uniforms: { size: { value: 10 }, opacity: { value: 1 } },
+      transparent: true,
+      depthWrite: false,
+      blending: AdditiveBlending,
+    });
+    this.marks = new Points(mg, this.markMat);
+    this.marks.frustumCulled = false;
+    this.group.add(this.marks);
+
+    if (spec.disk) {
+      this.disk = new Mesh(
+        new RingGeometry(spec.disk * 0.02, spec.disk, 96, 8),
+        new ShaderMaterial({
+          vertexShader: diskVert,
+          fragmentShader: diskFrag,
+          uniforms: { outer: { value: spec.disk }, spin: { value: 0 } },
+          transparent: true,
+          depthWrite: false,
+          side: DoubleSide,
+          blending: AdditiveBlending,
+        }),
+      );
+      this.disk.quaternion.setFromUnitVectors(new Vector3(0, 0, 1), this.normal);
+      this.hole.add(this.disk);
+      this.wind = flow(3000, 0x51, new Color(0.65, 0.75, 1), 0.5);
+      this.group.add(this.wind.pts);
+    }
+    if (spec.jet) {
+      // the side coming toward us bright, its twin going away dimmed by the same Doppler boosting that hides it
+      for (const [sign, op] of [
+        [1, 0.9],
+        [-1, 0.25],
+      ]) {
+        const j = flow(2500, sign > 0 ? 0x77 : 0x99, new Color(0.7, 0.8, 1), op);
+        j.mat.uniforms.fade.value = 1;
+        this.hole.add(j.pts);
+        this.jets.push(j);
+      }
+      const away = new Vector3(...this.axes[2]);
+      const toward = this.normal.dot(away) < 0 ? this.normal.clone() : this.normal.clone().negate();
+      this.jets[0].mat.uniforms.to.value.copy(toward).multiplyScalar(spec.jet);
+      this.jets[1].mat.uniforms.to.value.copy(toward).multiplyScalar(-spec.jet);
+      for (const j of this.jets) {
+        // under 2 degrees across (Stirling et al. 2001)
+        j.mat.uniforms.spread.value = spec.jet * 0.03;
+      }
+    }
+  }
+
+  private toEcl([n, e, a]: [number, number, number]) {
+    const [N, E, A] = this.axes;
+    return new Vector3(...[0, 1, 2].map((c) => n * N[c] + e * E[c] + a * A[c]));
+  }
+
+  /** `day` since J2000, the camera's distance from it in AU. */
+  update(day: number, camDist: number, pixelRatio: number, orbits: boolean) {
+    this.group.visible = camDist < 3000 * AU_PER_LY;
+    if (!this.group.visible) {
+      return;
+    }
+    const o = this.spec.orbit;
+    const rel = this.toEcl(orbitAt(o, day));
+    this.hole.position.copy(rel).multiplyScalar(1 - o.share);
+    this.star.position.copy(rel).multiplyScalar(-o.share);
+    for (const l of this.lines) {
+      l.visible = orbits;
+    }
+    const p = this.marks.geometry.attributes.position;
+    p.setXYZ(0, ...this.star.position.toArray());
+    p.setXYZ(1, ...this.hole.position.toArray());
+    p.needsUpdate = true;
+    this.markMat.uniforms.size.value = 10 * pixelRatio;
+    if (this.disk) {
+      (this.disk.material as ShaderMaterial).uniforms.spin.value = (day * 40) % (2 * Math.PI * 1000);
+    }
+    if (this.wind) {
+      // from the star's face toward the hole, swept back against the way the hole moves
+      const u = this.wind.mat.uniforms;
+      const to = this.hole.position;
+      const dir = to.clone().sub(this.star.position).normalize();
+      u.from.value.copy(this.star.position).addScaledVector(dir, this.spec.starR * R_SUN_AU * 0.95);
+      u.to.value.copy(to);
+      const ahead = this.toEcl(orbitAt(o, day + o.period * 0.01))
+        .sub(rel)
+        .normalize();
+      u.bend.value.copy(ahead).multiplyScalar(-0.15 * o.a);
+      u.spread.value = this.spec.starR * R_SUN_AU * 0.5;
+      // about 1,000 km/s, across in a few hours
+      u.t.value = (day * 4) % 1000;
+      u.scale.value = pixelRatio;
+    }
+    for (const j of this.jets) {
+      // over half the speed of light, out in a fraction of a day
+      j.mat.uniforms.t.value = (day * 3) % 1000;
+      j.mat.uniforms.scale.value = pixelRatio;
+    }
+  }
+}
