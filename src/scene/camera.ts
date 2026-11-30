@@ -254,8 +254,9 @@ export class CameraRig {
       this.focusPos[2] = target[2];
       const min = this.minDistanceOf(this.focusId) * 1.05;
       this.targetDistance = Math.max(this.targetDistance, min);
-      // ease the zoom in log space so each wheel notch feels the same at every scale
-      const k = 1 - Math.exp(-dt * 10);
+      // ease the zoom in log space so each wheel notch feels the same at every scale, coasting to a stop over
+      // about a second rather than halting the moment the wheel does
+      const k = 1 - Math.exp(-dt * 3.5);
       this.distance = Math.exp(
         Math.log(this.distance) + (Math.log(this.targetDistance) - Math.log(this.distance)) * k,
       );
