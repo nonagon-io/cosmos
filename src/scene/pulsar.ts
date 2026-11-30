@@ -663,6 +663,7 @@ export class Pulsar {
   private readonly windMat: ShaderMaterial;
   private shockMat: ShaderMaterial | null = null;
   private haloMat: ShaderMaterial | null = null;
+  private tailMat: ShaderMaterial | null = null;
   private readonly mark: Points;
   private readonly spec: PulsarSpec;
   private readonly axes: [Vec, Vec, Vec];
@@ -913,8 +914,20 @@ export class Pulsar {
       // spaced along the path by length, so the points sit evenly however the path was traced
       const lens = t.path.slice(1).map(([e, n], i) => Math.hypot(e - t.path[i][0], n - t.path[i][1]));
       const total = lens.reduce((a, b) => a + b, 0);
+      // Chandra shows them broken into clumps with gaps between, brightest where they leave the pulsar: the
+      // clumps are made up, only that they are there is not
+      const clumps: [at: number, len: number, strength: number][] = [[0, total * 0.06, 3]];
+      for (let c = 0; c < 7; c++) {
+        clumps.push([rand() * total, total * (0.03 + 0.06 * rand()), 0.4 + 1.6 * rand()]);
+      }
+      const density = (s: number) =>
+        0.08 + clumps.reduce((a, [at, len, k]) => a + k * Math.exp(-(((s - at) / len) ** 2)), 0);
       for (let k = 0; k < t.n; k++) {
         let s = rand() * total;
+        if (rand() * 3.5 > density(s)) {
+          k--;
+          continue;
+        }
         let i = 0;
         while (i < lens.length - 1 && s > lens[i]) {
           s -= lens[i++];
@@ -931,7 +944,11 @@ export class Pulsar {
         alpha.push(t.alpha);
       }
     }
-    return this.points(pos, size, alpha, this.windMat);
+    const mat = this.windMat.clone();
+    // false colour, as in Chandra's own pictures of it
+    mat.uniforms.tint.value = new Color(0.5, 0.5, 1.0);
+    this.tailMat = mat;
+    return this.points(pos, size, alpha, mat);
   }
 
   private makeHalo(h: NonNullable<PulsarSpec['halo']>, mat: ShaderMaterial) {
@@ -1053,14 +1070,14 @@ export class Pulsar {
     const flash = this.star.update(day, toStar, starPxPerAu, pr);
     const starPx = 2 * RADIUS * starPxPerAu * pr;
     this.windMat.uniforms.scale.value = pxPerAu * camDist * pr;
-    for (const m of [this.shockMat, this.haloMat]) {
+    for (const m of [this.shockMat, this.haloMat, this.tailMat]) {
       if (m) {
         m.uniforms.scale.value = pxPerAu * camDist * pr;
       }
     }
     if (this.haloMat && this.spec.halo) {
-      // from inside, it would only be a violet fog over everything: it shows as the camera backs out of it
-      const f = MathUtils.smoothstep(camDist / (this.spec.halo.rd * AU_PER_LY), 0.4, 1.5);
+      // from inside, a faint haze all round; it fills out as the camera backs out of it
+      const f = 0.25 + 0.75 * MathUtils.smoothstep(camDist / (this.spec.halo.rd * AU_PER_LY), 0.4, 1.5);
       this.haloMat.uniforms.tint.value.setRGB(0.75 * f, 0.45 * f, f);
     }
     // the whole of it under a few pixels: the nebula round it, if any, is all there is to see
