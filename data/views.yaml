@@ -410,7 +410,7 @@
 - id: guitar-head
   name: หัวกีตาร์
   focus: psr-b2224-65
-  distance: 25000
+  distance: 40000
   ladder: psr-b2224-65
 - id: guitar-body
   name: ทั้งตัวกีตาร์

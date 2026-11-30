@@ -506,7 +506,7 @@ export const PULSARS: Record<string, PulsarSpec> = {
   // al. 2019's VLBI: 194 mas a year at position angle 49.3, about 765 km/s across the sky. The magnetic tilt and our
   // view 3.3 degrees off the magnetic axis from Basu, Mitra & Rankin 2015's beam model; where the spin axis
   // points on the sky is not known, and is drawn along the motion. The H-alpha shell: apex 0.096" ahead (de Vries
-  // et al. 2022), a conical head about 2" in radius closing some 13" back, a narrow neck whose width is guessed,
+  // et al. 2022), a narrow conical head about 2" in radius closing some 15.5" back, a narrow neck whose width is guessed,
   // and the body's two bubbles from van Kerkwijk & Ingle 2008, 9" in radius 41" back and 16" in radius 65" back.
   // Its axis lies about 5 degrees out of the plane of the sky (de Vries et al.). The X-ray filament runs about
   // 2.5' to the north-west, some 115 degrees off the motion, with a fainter one about 40" the other way, both
@@ -525,43 +525,39 @@ export const PULSARS: Record<string, PulsarSpec> = {
       inc: 85,
       profile: [
         [-80, 0],
-        [0, 114],
-        [83, 174],
-        [249, 266],
-        [498, 373],
-        [830, 490],
-        [1328, 636],
-        [1992, 802],
-        [2905, 999],
-        [4150, 1231],
-        [5395, 1320],
-        [5810, 1321],
-        [6225, 1437],
-        [7470, 1743],
-        [9130, 1643],
-        [9960, 1752],
-        [10790, 1603],
-        [11620, 1390],
-        [12450, 642],
-        [14110, 662],
-        [16600, 692],
-        [19920, 732],
-        [23240, 772],
-        [24900, 792],
-        [25730, 802],
-        [26560, 812],
-        [27390, 3458],
-        [28220, 4703],
-        [29050, 5571],
-        [29880, 6212],
+        [0, 34],
+        [83, 59],
+        [249, 104],
+        [498, 164],
+        [830, 235],
+        [1328, 334],
+        [1992, 455],
+        [2905, 609],
+        [4150, 805],
+        [5395, 989],
+        [6640, 1165],
+        [7885, 1335],
+        [9130, 1499],
+        [10375, 1660],
+        [11205, 1565],
+        [12035, 1237],
+        [12533, 828],
+        [12865, 502],
+        [14110, 515],
+        [16600, 540],
+        [19920, 573],
+        [23240, 606],
+        [24900, 1283],
+        [26560, 2027],
+        [27390, 3422],
+        [28220, 4695],
+        [29880, 6211],
         [31540, 7043],
         [34030, 7470],
         [36520, 7043],
-        [38180, 6211],
-        [39840, 4695],
-        [40670, 3422],
-        [41500, 4621],
-        [42330, 6429],
+        [38180, 6250],
+        [39840, 6598],
+        [41500, 6947],
         [43990, 8784],
         [46480, 10980],
         [49800, 12615],
@@ -1387,11 +1383,11 @@ export class Pulsar {
     const size: number[] = [];
     const alpha: number[] = [];
     for (let k = 0; k < s.n; k++) {
-      // spread over the surface, though the narrow head and neck get more than their area's share, or they would
-      // vanish beside the wide bubbles behind
+      // spread over the surface, though the narrow head gets more than its area's share, or it would vanish beside
+      // the wide bubbles behind; the neck does not, and is as faint as it is in the pictures
       const z = zMin + len * rand();
       const r = radius(z);
-      if (rand() * rMax > Math.max(r, rMax * 0.3)) {
+      if (rand() * rMax > (z < 0.2 * len ? Math.max(r, rMax * 0.3) : r)) {
         k--;
         continue;
       }
