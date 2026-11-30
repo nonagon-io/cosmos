@@ -91,6 +91,17 @@ psr-b1913-16:
     swings on by 4.2 degrees a year, and the pulsar's spin axis slowly wobbles, carrying its beam off the line to
     Earth. Kramer predicted in 1998 that we would lose sight of it around 2025, and see it again around 2220. Its
     distance is not well measured: some 10,000 to 19,000 light years.
+psr-j0952-0607:
+  desc: >-
+    The second fastest pulsar known, at 707 turns a second, and the heaviest neutron star yet weighed, about 2.35
+    solar masses, in Sextans. LOFAR found it in 2017. It is a "black widow": a pulsar with a tiny companion, only
+    0.032 solar masses or about 33 Jupiters, going round it every 6.4 hours some 1.6 million km away. The pulsar's
+    wind and gamma rays scorch the face turned toward it to about 6,200 K while the far side stays near 3,100 K, so
+    the companion brightens and fades more than a hundredfold each orbit. The name is from such pulsars slowly
+    blowing their companions away. It was this companion that once fed the pulsar and spun it up so fast. A mass
+    this large means the inside of a neutron star must be stiff enough to hold it up. The distance is unsure: the
+    companion's light gives about 20,000 light years, the radio signal about 3,000 to 6,000. At 20,000 it would be
+    some 12,000 light years above the Galaxy's disk.
 double-pulsar:
   desc: >-
     The one known system where both neutron stars are pulsars, in Puppis, about 2,400 light years away. Pulsar A

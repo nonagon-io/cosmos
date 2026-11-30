@@ -356,6 +356,30 @@
   focus: psr-b1913-16
   distance: 0.05
   ladder: psr-b1913-16
+# the black widow
+- id: j0952-star
+  name: พัลซาร์
+  focus: psr-j0952-0607
+  on: pulsar
+  distance: 0.0000003
+  ladder: psr-j0952-0607
+- id: j0952-field
+  name: สนามแม่เหล็กและลำแสง
+  focus: psr-j0952-0607
+  on: pulsar
+  distance: 0.000003
+  ladder: psr-j0952-0607
+- id: j0952-companion
+  name: ดาวคู่ที่ถูกแผดเผา
+  focus: psr-j0952-0607
+  on: companion
+  distance: 0.004
+  ladder: psr-j0952-0607
+- id: j0952-orbit
+  name: วงโคจร
+  focus: psr-j0952-0607
+  distance: 0.06
+  ladder: psr-j0952-0607
 # the double pulsar
 - id: double-a-star
   name: พัลซาร์ A

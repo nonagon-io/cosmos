@@ -53,6 +53,10 @@ ht-star: { name: The pulsar }
 ht-companion: { name: The companion neutron star }
 ht-field: { name: Its field and beams }
 ht-orbit: { name: The orbit }
+j0952-star: { name: The pulsar }
+j0952-field: { name: Field and beams }
+j0952-companion: { name: The scorched companion }
+j0952-orbit: { name: The orbit }
 double-a-star: { name: Pulsar A }
 double-a-field: { name: A's field and beams }
 double-b-star: { name: Pulsar B }

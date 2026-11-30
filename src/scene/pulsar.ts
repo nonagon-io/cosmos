@@ -58,6 +58,9 @@ export interface Companion {
   spin?: { period: number; misalign: number; magneticTilt: number };
   /** A neutron star never seen to pulse: drawn as one, with no field or beams. */
   neutron?: boolean;
+  /** Heated on the face toward the pulsar by its wind and gamma rays: that face's colour and the far side's,
+   * and how bright the far side is against it. */
+  heated?: { day: string; night: string; dim: number };
   /** Goes round the pulsar and its inner companions together, its share being of the whole system. */
   outer?: boolean;
 }
@@ -435,6 +438,35 @@ export const PULSARS: Record<string, PulsarSpec> = {
       },
     ],
   },
+  // A black widow. Spin and orbit from LOFAR timing (Nieder et al. 2019): circular, so the time of periastron is
+  // that of the ascending node. The companion and tilt from Romani et al. 2022's light-curve fit: 0.032 suns,
+  // i 59.8, filling 0.79 of its Roche lobe (about 183,000 km), day side about 6200 K and night side 3085 K.
+  // The magnetic tilt is not measured; 60 degrees lets a 10-degree beam reach us, as its pulses say it must
+  'psr-j0952-0607': {
+    period: 0.0014137983550231,
+    magneticTilt: 60,
+    rings: [],
+    jets: [],
+    seed: 2017,
+    clockSpeed: 5,
+    companions: [
+      {
+        name: 'ดาวคู่',
+        en: 'Companion',
+        period: 0.2674610347,
+        a: 0.01085,
+        e: 0,
+        omega: 0,
+        t0: 57980.4479516,
+        i: 59.8,
+        node: 0,
+        share: 0.013434,
+        radiusKm: 140000,
+        color: '#ffb27a',
+        heated: { day: '#ffe7cc', night: '#ff8a4c', dim: 0.18 },
+      },
+    ],
+  },
 };
 
 // the star: a little brighter at its magnetic poles, which the particles raining back down heat
@@ -490,6 +522,26 @@ void main() {
 `;
 
 // a planet or white dwarf: plain shading in its colour
+// a companion lit by the pulsar: hot on the face toward it, the far side left at its own cooler glow
+const heatFrag = /* glsl */ `
+${LOGDEPTH_FRAG_PARS}
+uniform vec3 day;
+uniform vec3 night;
+uniform float dim;
+uniform vec3 toPulsar;
+varying vec3 vN;
+varying vec3 vView;
+varying vec3 vLocal;
+void main() {
+  ${LOGDEPTH_FRAG}
+  float h = smoothstep(-0.25, 0.7, dot(normalize(vLocal), toPulsar));
+  float facing = max(dot(normalize(vN), normalize(vView)), 0.0);
+  vec3 c = mix(night * dim, day, h);
+  gl_FragColor = vec4(c * (0.55 + 0.45 * facing), 1.0);
+  #include <colorspace_fragment>
+}
+`;
+
 const bodyFrag = /* glsl */ `
 ${LOGDEPTH_FRAG_PARS}
 uniform vec3 color;
@@ -837,6 +889,7 @@ interface Orbiter {
   // the pulsar's own swing the other way, for a companion heavy enough to move it visibly
   reflex: LineLoop | null;
   builtOmega: number;
+  heat: ShaderMaterial | null;
 }
 
 /**
@@ -951,7 +1004,20 @@ export class Pulsar {
       const mark = marker(c.color);
       body.add(mark);
       let star: NeutronStar | null = null;
-      if (c.spin) {
+      let heat: ShaderMaterial | null = null;
+      if (c.heated) {
+        heat = new ShaderMaterial({
+          vertexShader: starVert,
+          fragmentShader: heatFrag,
+          uniforms: {
+            day: { value: new Color(c.heated.day) },
+            night: { value: new Color(c.heated.night) },
+            dim: { value: c.heated.dim },
+            toPulsar: { value: new Vector3(1, 0, 0) },
+          },
+        });
+        body.add(new Mesh(new SphereGeometry(c.radiusKm / AU_KM, 48, 24), heat));
+      } else if (c.spin) {
         // tipped off the orbit's axis by its misalignment
         const n = this.orbitNormal(c);
         const t = new Vector3().crossVectors(n, new Vector3(0, 0, 1)).normalize();
@@ -993,7 +1059,7 @@ export class Pulsar {
         reflex.frustumCulled = false;
         this.inner.add(reflex);
       }
-      const o: Orbiter = { c, body, mark, star, line, reflex, builtOmega: Number.NaN };
+      const o: Orbiter = { c, body, mark, star, line, reflex, builtOmega: Number.NaN, heat };
       this.orbiters.push(o);
     }
   }
@@ -1417,6 +1483,9 @@ export class Pulsar {
     let widest = 0;
     for (const [i, o] of this.orbiters.entries()) {
       o.body.position.copy(bodies[i]);
+      if (o.heat) {
+        o.heat.uniforms.toPulsar.value.copy(at).sub(bodies[i]).normalize();
+      }
       o.line.visible = orbits;
       if (o.reflex) {
         o.reflex.visible = orbits;

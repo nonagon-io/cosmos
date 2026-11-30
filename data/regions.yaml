@@ -377,6 +377,26 @@
     - { title: "Kramer 1998 (ApJ), geodetic precession", url: "https://arxiv.org/abs/astro-ph/9808127" }
     - { title: "Weisberg & Taylor 2002 (ApJ), the beam", url: "https://arxiv.org/abs/astro-ph/0205280" }
     - { title: "ATNF Pulsar Catalogue: B1913+16", url: "https://www.atnf.csiro.au/research/pulsar/psrcat/proc_form.php?version=2.6.1&P0=P0&Dist=Dist&startUserDefined=true&pulsar_names=B1913%2B16&ephemeris=short&submit_ephemeris=Get+Ephemeris&style=Long+with+last+digit+error&state=query" }
+
+- id: psr-j0952-0607
+  name: พัลซาร์แม่ม่ายดำ PSR J0952−0607
+  en: Black widow PSR J0952−0607
+  at: { type: pulsar, ra: 148.034673, dec: -6.123192, ly: 20400, radius: 1.057e-12 }
+  view: 0.06
+  desc: >-
+    พัลซาร์ที่หมุนเร็วเป็นอันดับสองเท่าที่รู้จัก 707 รอบต่อวินาที และเป็นดาวนิวตรอนที่หนักที่สุดเท่าที่ชั่งได้ ราว 2.35
+    เท่าดวงอาทิตย์ ในกลุ่มดาวเซ็กสแตนต์ (Sextans) LOFAR ค้นพบในปี 2017 มันเป็น "แม่ม่ายดำ" คือพัลซาร์ที่มีดาวคู่ตัวเล็กมาก
+    มวลแค่ 0.032 เท่าดวงอาทิตย์ หรือราว 33 เท่าดาวพฤหัส โคจรรอบทุก 6.4 ชั่วโมง ห่างกันราว 1.6 ล้านกม. ลมพัลซาร์และ
+    รังสีแกมมาแผดเผาด้านที่หันเข้าหามันจนร้อนราว 6,200 เคลวิน ขณะที่ด้านหลังเย็นเพียงราว 3,100 เคลวิน
+    ดาวคู่จึงสว่างขึ้นลงกว่าร้อยเท่าในแต่ละรอบ ชื่อมาจากที่พัลซาร์แบบนี้ค่อยๆ เป่าเนื้อดาวคู่ให้ระเหยไป
+    เดิมดาวคู่นี่เองที่เติมมวลให้พัลซาร์จนหมุนเร็วขนาดนี้ มวลที่หนักมากนี้บอกว่าเนื้อในดาวนิวตรอนต้องแข็งพอจะรับน้ำหนักได้
+    ระยะทางยังไม่แน่นอน การวัดจากแสงของดาวคู่ให้ราว 20,000 ปีแสง ส่วนการวัดจากคลื่นวิทยุให้ราว 3,000 ถึง 6,000 ปีแสง
+    ที่ระยะ 20,000 ปีแสง มันอยู่สูงเหนือจานกาแล็กซีราว 12,000 ปีแสง
+  sources:
+    - { title: "Bassa et al. 2017 (ApJL), discovery", url: "https://arxiv.org/abs/1709.01453" }
+    - { title: "Nieder et al. 2019 (ApJ), timing", url: "https://arxiv.org/abs/1905.11352" }
+    - { title: "Romani et al. 2022 (ApJL), mass", url: "https://arxiv.org/abs/2207.05124" }
+    - { title: "Romani et al. 2025, mass update", url: "https://arxiv.org/abs/2512.05099" }
 - id: double-pulsar
   name: พัลซาร์คู่ (PSR J0737−3039)
   en: Double Pulsar (PSR J0737−3039)
