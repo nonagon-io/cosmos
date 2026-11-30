@@ -1371,7 +1371,7 @@ export class Pulsar {
 
   /** `pxAt` gives pixels per AU at a distance from the camera: the stars can be far off the centre of mass. */
   /** Turns the star and moves what orbits it to `day`, and fades its parts by how big they are on screen. */
-  update(day: number, toCam: Vec, pxAt: (d: number) => number, pr: number) {
+  update(day: number, toCam: Vec, pxAt: (d: number) => number, pr: number, orbits = true) {
     // a shift in where it is drawn only: `toCam` is from the centre of mass either way
     if (this.track && this.orbiters.length) {
       this.inner.position.copy(this.offset(this.track, day)).negate();
@@ -1417,6 +1417,10 @@ export class Pulsar {
     let widest = 0;
     for (const [i, o] of this.orbiters.entries()) {
       o.body.position.copy(bodies[i]);
+      o.line.visible = orbits;
+      if (o.reflex) {
+        o.reflex.visible = orbits;
+      }
       if (!o.c.outer) {
         o.line.position.copy(centre);
         o.reflex?.position.copy(centre);

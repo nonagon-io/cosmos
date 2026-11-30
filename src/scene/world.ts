@@ -845,7 +845,7 @@ export class World {
         ? [o.x + camOffset[0], o.y + camOffset[1], o.z + camOffset[2]]
         : rel(p.group.position);
       haze = Math.max(haze, p.hazeAt(Math.hypot(...toCam)));
-      p.update(day1, toCam, (d) => this.rig.pxPerAu(d, this.height), pr);
+      p.update(day1, toCam, (d) => this.rig.pxPerAu(d, this.height), pr, layers.orbits);
       if (onVoid) {
         p.group.visible = false;
       }
