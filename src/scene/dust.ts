@@ -24,10 +24,16 @@ uniform vec3 shift;
 uniform float zoom;
 uniform float weight;
 uniform float scale;
+uniform float time;
 varying float vAlpha;
 void main() {
+  // each speck drifts slowly round where it belongs, on its own pace and phase, a third of a spacing or so,
+  // so they float about even with the camera still
+  vec3 phase = fract(position * vec3(97.13, 57.71, 31.37)) * 6.2832;
+  vec3 pace = 0.12 + 0.22 * fract(position.yzx * vec3(13.7, 71.3, 43.1));
+  vec3 p = position + sin(time * pace + phase) * (0.35 / ${TILE.toFixed(1)});
   // where the point is from the camera, taking the nearest of its repeats
-  vec3 rel = tile * (fract(position - shift + 0.5) - 0.5);
+  vec3 rel = tile * (fract(p - shift + 0.5) - 0.5);
   float d = length(rel) / zoom;
   // Unlike a star, a speck grows as the camera nears it, and is a soft out-of-focus disc rather than a sharp
   // point, its light spread thinner the bigger it gets
@@ -75,6 +81,8 @@ function rng(seed: number) {
 export class Dust {
   private readonly layers: { points: Points; mat: ShaderMaterial }[] = [];
   private k = 0;
+  // in seconds of our time, not the model's, so they drift on when the clock is stopped
+  private time = 0;
 
   constructor(scene: Scene) {
     for (const seed of [0x9e3779b9, 0x85ebca6b]) {
@@ -94,6 +102,7 @@ export class Dust {
           zoom: { value: 1 },
           weight: { value: 0 },
           scale: { value: 1 },
+          time: { value: 0 },
           opacity: { value: 0 },
         },
         transparent: true,
@@ -113,6 +122,7 @@ export class Dust {
    * there should be any, and `settled` whether what it looks at holds still (not mid-turn in a flight).
    */
   update(dt: number, cam: Vec, zoom: number, pixelRatio: number, on: number, settled: boolean) {
+    this.time += dt;
     this.k = MathUtils.clamp(this.k + dt * (settled ? 1.5 : -4), 0, 1);
     // stars and the Galaxy show the movement once the camera is a few tens of light years out
     const o = on * this.k * (1 - MathUtils.smoothstep(Math.log10(zoom / AU_PER_LY), 1.3, 1.9));
@@ -135,6 +145,7 @@ export class Dust {
       u.shift.value.set(...cam.map((c) => c / tile - Math.floor(c / tile)));
       u.zoom.value = zoom;
       u.weight.value = w;
+      u.time.value = this.time;
       u.scale.value = pixelRatio;
       u.opacity.value = o;
       points.position.set(...cam);
