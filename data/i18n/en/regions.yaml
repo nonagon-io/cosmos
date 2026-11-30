@@ -257,6 +257,8 @@ gaia-bh1:
     our Sun goes round it every 186 days, on an ellipse 1.4 AU across on average. Nothing falls in, so it gives
     off no X-rays or radio at all. El-Badry et al. 2023 found it as Gaia saw the star wobble round in a loop on
     the sky, and measured its speed to make sure; its unseen partner is too heavy to be anything else.
+sn-1987a:
+  desc: The blue supergiant Sk −69° 202 in the Large Magellanic Cloud exploded on 23 February 1987, the nearest supernova seen since the telescope, bright enough to see by eye, and the first whose neutrinos were caught. Some 20,000 years before, the star had blown off gas in three rings, the inner one about 0.6 light years across. In 1995 the blast hit the inner ring and lit it spot by spot, and from about 2009 it has been wearing the ring away. In 2024 JWST found signs of a neutron star at its centre.
 wr-140:
   desc: >-
     A binary in Cygnus some 5,350 light years away: a Wolf-Rayet star that has shed its outer layers and an O

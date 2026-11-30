@@ -47,6 +47,7 @@ import { type ElementSets, OORT_GONE, OortCloud, SmallBodies } from './particles
 import { PULSARS, Pulsar } from './pulsar';
 import { QUASARS, Quasar } from './quasar';
 import { SgrA } from './sgra';
+import { Sn1987a } from './sn1987a';
 import { AU_PER_LY, eclipticDir, type StarData, type StarField, Stars3D, skyStars } from './stars';
 import { Survey, type SurveyManifest, type SurveyName } from './survey';
 import { CometTails } from './tails';
@@ -176,6 +177,7 @@ export class World {
   private readonly localStars: LocalStars;
   private readonly haloStars: HaloStars;
   private wr140: Wr140 | null = null;
+  private sn1987a: Sn1987a | null = null;
   private readonly bhBinaries: BhBinary[] = [];
   private lensBin: BhBinary | null = null;
   // globular clusters, drawn star by made-up star
@@ -410,6 +412,11 @@ export class World {
     const wrPos = this.deepSky.find((o) => o.id === 'region:wr-140')?.pos;
     if (wr?.at && wrPos) {
       this.wr140 = new Wr140(this.world, wrPos, wr.at.ra, wr.at.dec);
+    }
+    const sn = store.regionById.get('sn-1987a');
+    const snPos = this.deepSky.find((o) => o.id === 'region:sn-1987a')?.pos;
+    if (sn?.at && snPos) {
+      this.sn1987a = new Sn1987a(this.world, snPos, sn.at.ra, sn.at.dec);
     }
     for (const r of store.data.regions) {
       const spec = BH_BINARIES[r.id];
@@ -881,6 +888,7 @@ export class World {
       ...this.holes,
       ...this.pulsars,
       ...(this.wr140 ? [this.wr140] : []),
+      ...(this.sn1987a ? [this.sn1987a] : []),
       ...this.bhBinaries,
     ].find((o) => Math.hypot(...rel(o.group.position)) < o.clockReach);
     if ((store.hole.shown ? store.hole.id : '') !== (clocked?.id ?? '')) {
@@ -1044,6 +1052,15 @@ export class World {
         Math.hypot(cx - g.x, cy - g.y, cz - g.z),
         pr,
         layers.orbits,
+        this.height / (2 * Math.tan(MathUtils.degToRad(cam.fov / 2))),
+      );
+    }
+    if (this.sn1987a) {
+      const g = this.sn1987a.group.position;
+      this.sn1987a.update(
+        clocked === this.sn1987a ? store.hole.day : day,
+        Math.hypot(cx - g.x, cy - g.y, cz - g.z),
+        pr,
         this.height / (2 * Math.tan(MathUtils.degToRad(cam.fov / 2))),
       );
     }

@@ -511,6 +511,21 @@
   focus: wr-140
   distance: 150000
   ladder: wr-140
+- id: sn1987a-ejecta
+  name: เศษดาวที่ระเบิด
+  focus: sn-1987a
+  distance: 100000
+  ladder: sn-1987a
+- id: sn1987a-ring
+  name: วงแหวนชั้นใน
+  focus: sn-1987a
+  distance: 150000
+  ladder: sn-1987a
+- id: sn1987a-rings
+  name: วงแหวนทั้งสาม
+  focus: sn-1987a
+  distance: 700000
+  ladder: sn-1987a
 # globular clusters
 - id: omegacen-inside
   name: กลางกระจุก

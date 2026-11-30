@@ -462,6 +462,16 @@
     - { title: "ESO: First successful test of general relativity near a black hole (eso1825)", url: https://www.eso.org/public/news/eso1825/ }
     - { title: "GRAVITY Collaboration 2018, A&A 615 L15 (arXiv:1807.09409)", url: https://arxiv.org/abs/1807.09409 }
 
+- id: sn-1987a
+  date: '1987-02-23'
+  title: ซูเปอร์โนวา 1987A ระเบิดในเมฆแมเจลลันใหญ่
+  desc: นิวทริโนจากการระเบิดมาถึงโลกก่อนแสง ตรวจพบได้ 25 อนุภาค ครั้งแรกที่จับนิวทริโนจากซูเปอร์โนวาได้ ดาวสว่างขึ้นจนเห็นด้วยตาเปล่าในซีกฟ้าใต้ สว่างที่สุดราวเดือนพฤษภาคม
+  focus: sn-1987a
+  distance: 150000
+  importance: 2
+  sources:
+    - { title: "Hirata et al. 1987, Kamiokande neutrinos (PRL)", url: "https://doi.org/10.1103/PhysRevLett.58.1490" }
+
 - id: wr140-periastron-2024
   date: '2024-11-22'
   title: ดาวคู่ WR 140 เฉียดกัน เริ่มเปลือกฝุ่นชั้นใหม่

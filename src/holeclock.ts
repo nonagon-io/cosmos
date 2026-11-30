@@ -61,10 +61,7 @@ export function setupHoleClock(store: Store) {
     }
     last = text;
     const r = store.regionById.get(h.id);
-    const name =
-      r?.at?.type === 'quasar' || r?.at?.type === 'pulsar' || r?.at?.type === 'binary'
-        ? t.quasarClock(r.name)
-        : t.holeClock;
+    const name = r?.at && r.at.type !== 'blackhole' ? t.quasarClock(r.name) : t.holeClock;
     setText(title, name);
     setAttr(panel, 'aria-label', name);
     if (playing !== h.playing) {

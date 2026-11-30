@@ -924,6 +924,19 @@
     - { title: "Gillessen et al. 2017 (ApJ)", url: "https://arxiv.org/abs/1611.09144" }
     - { title: "Nobel Prize in Physics 2020, press release", url: "https://www.nobelprize.org/prizes/physics/2020/press-release/" }
 
+- id: sn-1987a
+  name: ซูเปอร์โนวา 1987A
+  en: SN 1987A
+  at: { type: nebula, ra: 83.866750, dec: -69.269741, ly: 161700, radius: 3 }
+  view: 700000
+  desc: ดาวยักษ์ใหญ่สีน้ำเงิน Sk −69° 202 ในเมฆแมเจลลันใหญ่ระเบิดเมื่อ 23 กุมภาพันธ์ 1987 เป็นซูเปอร์โนวาที่ใกล้ที่สุดที่เห็นตั้งแต่มีกล้องโทรทรรศน์ สว่างจนเห็นด้วยตาเปล่า และเป็นครั้งแรกที่ตรวจพบนิวทริโนจากซูเปอร์โนวา ราว 20,000 ปีก่อนระเบิด ดาวพ่นแก๊สออกมาเป็นวงแหวนสามวง วงในรัศมีราว 0.6 ปีแสง ปี 1995 คลื่นกระแทกชนวงในจนเกิดจุดสว่างทีละจุดรอบวง แล้วค่อยๆ กัดกร่อนวงไปตั้งแต่ราวปี 2009 ปี 2024 กล้อง JWST พบหลักฐานของดาวนิวตรอนที่ใจกลาง
+  sources:
+    - { title: "Pietrzyński et al. 2019, LMC distance (Nature)", url: "https://arxiv.org/abs/1903.08096" }
+    - { title: "Tziamtzis et al. 2011, the outer rings (A&A)", url: "https://www.aanda.org/articles/aa/full_html/2011/03/aa15576-10/aa15576-10.html" }
+    - { title: "Fransson et al. 2015, the destruction of the ring (ApJL)", url: "https://arxiv.org/abs/1505.06669" }
+    - { title: "Rosu et al. 2024, HST images 2009–2022 (ApJ)", url: "https://arxiv.org/abs/2403.14361" }
+    - { title: "Fransson et al. 2024, a neutron star (Science)", url: "https://arxiv.org/abs/2403.04386" }
+
 - id: lmc
   name: เมฆแมเจลลันใหญ่
   en: Large Magellanic Cloud

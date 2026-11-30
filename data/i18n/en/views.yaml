@@ -70,6 +70,9 @@ cygx1-system: { name: The black hole and its giant }
 cygx1-jet: { name: The jet }
 gaiabh1-hole: { name: The black hole }
 gaiabh1-orbit: { name: The orbit }
+sn1987a-ejecta: { name: The ejecta }
+sn1987a-ring: { name: The inner ring }
+sn1987a-rings: { name: All three rings }
 wr140-orbit: { name: The pair's orbit }
 wr140-newest: { name: The newest dust shell }
 wr140-shells: { name: All the dust shells }
