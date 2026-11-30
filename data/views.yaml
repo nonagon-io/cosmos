@@ -270,6 +270,17 @@
   focus: geminga
   distance: 13000000
   ladder: geminga
+# J0030+0451
+- id: j0030-star
+  name: ดาวนิวตรอนและจุดร้อน
+  focus: psr-j0030-0451
+  distance: 0.0000003
+  ladder: psr-j0030-0451
+- id: j0030-field
+  name: สนามแม่เหล็กและลำแสง
+  focus: psr-j0030-0451
+  distance: 0.000002
+  ladder: psr-j0030-0451
 # the pulsar in a triple
 - id: j0337-star
   name: ดาวนิวตรอน

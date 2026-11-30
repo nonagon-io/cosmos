@@ -84,8 +84,20 @@ export interface PulsarSpec {
   /** A halo of particles diffusing out from it, seen in TeV gamma rays: density erfc(r / rd) / r, rd in
    * light years. */
   halo?: { rd: number; n: number; alpha: number };
+  /** Degrees from the spin axis's north to look at it from, when what matters is out of sight from Earth. */
+  lookFrom?: number;
+  /** Hot spots on its surface, at most two, in place of caps at the magnetic poles. */
+  spots?: Spot[];
   /** Which of the clock's speeds it starts at. */
   clockSpeed?: number;
+}
+
+/** A circle on the star, colatitude from the spin axis's north and longitude, radius, degrees; less its hole. */
+interface Spot {
+  col: number;
+  lon: number;
+  r: number;
+  hole?: { col: number; lon: number; r: number };
 }
 
 export const PULSARS: Record<string, PulsarSpec> = {
@@ -183,6 +195,25 @@ export const PULSARS: Record<string, PulsarSpec> = {
       },
     ],
     halo: { rd: 78, n: 6000, alpha: 0.004 },
+  },
+  // The hot spots of Riley et al. 2019's favoured model (ST+PST, table 2): a small round spot and a thin arc, the
+  // part of one circle outside a slightly larger one, both in the hemisphere turned away from us, 0.55 of a turn
+  // apart. We look 54 degrees off the spin axis; where the axis points round our line of sight is not known.
+  // The magnetic axis is put through the round spot, the arc does not sit at its other end
+  'psr-j0030-0451': {
+    period: 0.0048654532864,
+    spinPa: 0,
+    spinInclination: 53.9,
+    magneticTilt: 127.8,
+    rings: [],
+    jets: [],
+    seed: 2019,
+    clockSpeed: 1,
+    lookFrom: 140,
+    spots: [
+      { col: 127.8, lon: 0, r: 5.2 },
+      { col: 170.39, lon: 221.43, r: 26.4, hole: { col: 166.73, lon: 198, r: 26.9 } },
+    ],
   },
   // Ransom et al. 2014, table 1: both orbits as they were in 2012, and the masses, 1.4378, 0.19751 and 0.4101
   // suns. The two orbits lie within 0.01 degrees of one plane, tilted 39.25 degrees to the sky; which way they
@@ -365,15 +396,35 @@ void main() {
 const starFrag = /* glsl */ `
 ${LOGDEPTH_FRAG_PARS}
 uniform vec3 pole;
+// hot spots mapped from its X-ray pulses, in place of the caps at the magnetic poles: each a circle, less any
+// part under its hole (cos of a radius of -2 for none)
+uniform int spots;
+uniform vec3 spotC[2];
+uniform float spotCos[2];
+uniform vec3 holeC[2];
+uniform float holeCos[2];
 varying vec3 vN;
 varying vec3 vView;
 varying vec3 vLocal;
+float inside(vec3 p, vec3 c, float cr) {
+  return smoothstep(cr - 0.0015, cr + 0.0015, dot(p, c));
+}
 void main() {
   ${LOGDEPTH_FRAG}
   float facing = max(dot(normalize(vN), normalize(vView)), 0.0);
-  vec3 c = vec3(0.62, 0.7, 0.95) * (0.45 + 0.55 * facing);
-  float cap = smoothstep(cos(radians(16.0)), cos(radians(6.0)), abs(dot(vLocal, pole)));
-  c = mix(c, vec3(1.0), cap);
+  // darker where it has mapped spots, so they stand out
+  vec3 c = (spots > 0 ? vec3(0.32, 0.36, 0.55) : vec3(0.62, 0.7, 0.95)) * (0.45 + 0.55 * facing);
+  float cap = 0.0;
+  if (spots == 0) {
+    cap = smoothstep(cos(radians(16.0)), cos(radians(6.0)), abs(dot(vLocal, pole)));
+  }
+  for (int k = 0; k < 2; k++) {
+    if (k < spots) {
+      vec3 p = normalize(vLocal);
+      cap = max(cap, inside(p, spotC[k], spotCos[k]) * (1.0 - inside(p, holeC[k], holeCos[k])));
+    }
+  }
+  c = mix(c, spots > 0 ? vec3(1.0, 0.93, 0.8) : vec3(1.0), cap);
   gl_FragColor = vec4(c, 1.0);
   #include <colorspace_fragment>
 }
@@ -504,6 +555,7 @@ class NeutronStar {
     readonly period: number,
     readonly spin: Vector3,
     magneticTilt: number,
+    spots: Spot[] = [],
   ) {
     this.cyl = (299792.458 * period) / (2 * Math.PI) / AU_KM;
     // the magnetic axis at the start of a turn: tipped from the spin axis toward something perpendicular to it
@@ -514,11 +566,11 @@ class NeutronStar {
     this.near.add(this.rotor);
 
     const star = new Mesh(
-      new SphereGeometry(RADIUS, 48, 24),
+      new SphereGeometry(RADIUS, 96, 48),
       new ShaderMaterial({
         vertexShader: starVert,
         fragmentShader: starFrag,
-        uniforms: { pole: { value: this.pole.clone() } },
+        uniforms: { pole: { value: this.pole.clone() }, ...this.spotUniforms(spots, side) },
       }),
     );
     this.rotor.add(star);
@@ -641,6 +693,30 @@ class NeutronStar {
   }
 
   /** Turns the star to `day` and fades its parts by size on screen; returns how squarely a beam faces `toCam`. */
+  // On the star, longitude 0 is where the magnetic axis starts its turn
+  private spotUniforms(spots: Spot[], side: Vector3) {
+    const u = new Vector3().crossVectors(this.spin, side);
+    const at = (col: number, lon: number) => {
+      const c = col * MathUtils.DEG2RAD;
+      const l = lon * MathUtils.DEG2RAD;
+      return this.spin
+        .clone()
+        .multiplyScalar(Math.cos(c))
+        .addScaledVector(side, Math.sin(c) * Math.cos(l))
+        .addScaledVector(u, Math.sin(c) * Math.sin(l));
+    };
+    const cos = (r: number) => Math.cos(r * MathUtils.DEG2RAD);
+    return {
+      spots: { value: spots.length },
+      spotC: { value: [0, 1].map((k) => (spots[k] ? at(spots[k].col, spots[k].lon) : new Vector3())) },
+      spotCos: { value: [0, 1].map((k) => (spots[k] ? cos(spots[k].r) : 2)) },
+      holeC: {
+        value: [0, 1].map((k) => (spots[k]?.hole ? at(spots[k].hole.col, spots[k].hole.lon) : new Vector3())),
+      },
+      holeCos: { value: [0, 1].map((k) => (spots[k]?.hole ? cos(spots[k].hole.r) : 2)) },
+    };
+  }
+
   update(day: number, toCam: Vec, pxPerAu: number, pr: number) {
     // in doubles: some 2.5e10 turns since 2000 still leave the fraction good to a millionth of one
     const turns = (day * 86400) / this.period;
@@ -745,10 +821,12 @@ export class Pulsar {
         this.spec.bowShock ? (this.spec.bowShock.p * 3) / AU_PER_LY : 0,
         ...(this.spec.tails ?? []).flatMap((t) => t.path.map(([e, n]) => Math.hypot(e, n) / AU_PER_LY)),
         this.spec.halo ? this.spec.halo.rd * 2 : 0,
+        // its light cylinder, for one with nothing else round it
+        (299792.458 * this.spec.period) / (2 * Math.PI) / AU_KM / AU_PER_LY,
       );
 
     const spin = this.spinAxis();
-    this.star = new NeutronStar(this.spec.period, spin, this.spec.magneticTilt);
+    this.star = new NeutronStar(this.spec.period, spin, this.spec.magneticTilt, this.spec.spots);
     this.group.add(this.star.root);
 
     this.windMat = new ShaderMaterial({
@@ -1055,6 +1133,15 @@ export class Pulsar {
    * toward its axis, it opens out.
    */
   look(): Vec | undefined {
+    if (this.spec.lookFrom !== undefined) {
+      // looked at from that far round from the spin axis's north, on the side toward us
+      const spin = this.spinAxis();
+      const toUs = new Vector3(...this.axes[2]).negate();
+      const across = toUs.addScaledVector(spin, -toUs.dot(spin)).normalize();
+      const a = this.spec.lookFrom * MathUtils.DEG2RAD;
+      const from = spin.multiplyScalar(Math.cos(a)).addScaledVector(across, Math.sin(a));
+      return [-from.x, -from.y, -from.z];
+    }
     const c = (this.spec.companions ?? [])[0];
     if (!c || Math.abs(Math.cos(c.i * MathUtils.DEG2RAD)) > 0.5) {
       return undefined;

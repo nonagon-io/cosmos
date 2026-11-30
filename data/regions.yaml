@@ -395,6 +395,24 @@
     - { title: "Reardon et al. 2025, the bow shock", url: "https://arxiv.org/abs/2410.21390" }
     - { title: "van Straten et al. 2001 (Nature)", url: "https://arxiv.org/abs/astro-ph/0108254" }
     - { title: "ATNF Pulsar Catalogue: J0437-4715", url: "https://www.atnf.csiro.au/research/pulsar/psrcat/proc_form.php?version=2.6.1&F0=F0&F1=F1&startUserDefined=true&pulsar_names=J0437-4715&ephemeris=short&submit_ephemeris=Get+Ephemeris&style=Long+with+last+digit+error&state=query" }
+- id: psr-j0030-0451
+  name: พัลซาร์ PSR J0030+0451
+  en: PSR J0030+0451
+  at: { type: pulsar, ra: 7.614264, dec: 4.861032, ly: 1120, radius: 1.057e-12 }
+  view: 0.000002
+  desc: >-
+    พัลซาร์มิลลิวินาทีที่อยู่โดดเดี่ยวในกลุ่มดาวปลา ห่างราว 1,100 ปีแสง หมุน 205 รอบต่อวินาที เป็นดาวนิวตรอนดวงแรก
+    ที่มีคนทำแผนที่ผิวดาวได้ กล้องรังสีเอกซ์ NICER บนสถานีอวกาศนานาชาติจับรังสีเอกซ์จากจุดร้อนบนผิวดาว ซึ่งกะพริบ
+    ตามการหมุน แสงจากจุดร้อนถูกแรงโน้มถ่วงของดาวดัดจนเห็นได้แม้บางส่วนของซีกด้านหลัง จึงคำนวณย้อนกลับได้ทั้ง
+    ตำแหน่งและรูปร่างของจุดร้อน รวมถึงมวลและรัศมีของดาว สองทีมวิเคราะห์ข้อมูลแยกกันในปี 2019 ได้มวลราว 1.3 ถึง
+    1.4 เท่าดวงอาทิตย์ และรัศมีราว 13 กม. ผลที่น่าแปลกใจคือจุดร้อนทุกจุดอยู่ในซีกเดียวกัน ทีมหนึ่งได้จุดกลมเล็กๆ
+    กับแนวโค้งบางๆ อีกทีมได้จุดรีสามจุด ทั้งที่ตามภาพในตำรา สนามแม่เหล็กควรเป็นแบบไดโพล และจุดร้อนควรอยู่ตรงข้ามกัน
+    ที่ขั้วแม่เหล็กทั้งสอง แปลว่าสนามแม่เหล็กของมันซับซ้อนกว่านั้นมาก
+  sources:
+    - { title: "Riley et al. 2019 (ApJL)", url: "https://arxiv.org/abs/1912.05702" }
+    - { title: "Miller et al. 2019 (ApJL)", url: "https://arxiv.org/abs/1912.05705" }
+    - { title: "Vinciguerra et al. 2024 (ApJ), re-analysis", url: "https://arxiv.org/abs/2308.09469" }
+    - { title: "ATNF Pulsar Catalogue: J0030+0451", url: "https://www.atnf.csiro.au/research/pulsar/psrcat/proc_form.php?version=2.6.1&F0=F0&F1=F1&startUserDefined=true&pulsar_names=J0030%2B0451&ephemeris=short&submit_ephemeris=Get+Ephemeris&style=Long+with+last+digit+error&state=query" }
 - id: psr-j0337-1715
   name: พัลซาร์ในระบบดาวสามดวง (PSR J0337+1715)
   en: PSR J0337+1715 (pulsar in a triple)

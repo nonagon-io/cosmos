@@ -98,6 +98,16 @@ psr-j0437-4715:
     its radius at about 11.4 km, which tells how tightly the inside of a neutron star is packed. It moves through
     the gas between the stars at about 100 km/s, pushing up a shock ahead of it that glows in hydrogen's red
     light, its tip some 1,400 AU in front of the pulsar.
+psr-j0030-0451:
+  desc: >-
+    A lone millisecond pulsar in Pisces, about 1,100 light years away, turning 205 times a second: the first
+    neutron star whose surface has been mapped. NICER, an X-ray telescope on the space station, caught X-rays from
+    hot spots on its surface, flickering as it turns. Light from the spots is bent by the star's gravity so that
+    even some of the far side shows, and working back from that gives the spots' places and shapes, and the
+    star's mass and radius. Two teams analysing the data separately in 2019 found a mass of about 1.3 to 1.4 Suns
+    and a radius of about 13 km. The surprise was that all the hot spots lie in one hemisphere: one team found a
+    small round spot and a thin arc, the other three oval spots. In the textbook picture the magnetic field is a
+    dipole, with hot spots opposite each other at its two poles; this star's field must be far more tangled.
 psr-j0337-1715:
   desc: >-
     A millisecond pulsar in Taurus, about 4,200 light years away, turning 366 times a second: the only pulsar
