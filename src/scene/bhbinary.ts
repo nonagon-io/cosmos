@@ -151,45 +151,32 @@ void main() {
 }
 `;
 
-// Gas off the star's face, drawn by the hole: across to it, then round and round inward till it meets the
-// traced disk. Each point is a parcel of gas on its way, at its own share of the journey; spread round the
-// hole as they go in, so no one path shows
+// Gas off the star's face, drawn by the hole, curving straight in till it meets the traced disk. Each point is
+// a parcel of gas on its way, at its own share of the journey
 const infallVert = /* glsl */ `
 ${LOGDEPTH_VERT_PARS}
 attribute vec3 aSeed;
 uniform float t;
-uniform vec3 from;
 uniform vec3 hole;
 uniform vec3 e1;
 uniform vec3 e2;
 uniform vec3 n;
-uniform vec3 bend;
 uniform float phiA;
 uniform float r0;
 uniform float rin;
-uniform float spread;
 uniform float scale;
 varying float vA;
 varying float vHot;
 void main() {
-  float s = fract(aSeed.x + t);
+  float u = fract(aSeed.x + t);
   vec3 p;
-  if (s < 0.25) {
-    float u = s / 0.25;
-    vec3 arrive = hole + r0 * (cos(phiA) * e1 + sin(phiA) * e2);
-    p = mix(from, arrive, u) + bend * sin(3.14159 * u) + (aSeed.yzx - 0.5) * spread * (1.0 - u);
-    vA = 0.35 * smoothstep(0.0, 0.15, u);
-    vHot = 0.0;
-  } else {
-    float u = (s - 0.25) / 0.75;
-    // evenly in the log of the radius, so as many show however close the camera comes
-    float r = r0 * pow(rin / r0, u);
-    // faster round as it goes in, and spread round the whole ring before long
-    float phi = phiA + (aSeed.y - 0.5) * 6.2832 * min(u * 6.0, 1.0) + 6.2832 * 7.0 * u;
-    p = hole + r * (cos(phi) * e1 + sin(phi) * e2) + n * (aSeed.z - 0.5) * r * 0.1;
-    vA = (0.35 + 0.65 * u) * (1.0 - smoothstep(0.9, 1.0, u));
-    vHot = u;
-  }
+  // one path, in the plane of the orbit about the hole: from the star's face, curving in the way the hole
+  // orbits, tighter and faster as it nears, evenly in the log of the radius so as many show however close
+  float r = r0 * pow(rin / r0, pow(u, 0.6));
+  float phi = phiA + 6.2832 * 0.9 * pow(u, 1.6) + (aSeed.y - 0.5) * 0.5 * u;
+  p = hole + r * (cos(phi) * e1 + sin(phi) * e2) + (aSeed.yzx - 0.5) * r * 0.12 + n * (aSeed.z - 0.5) * r * 0.05;
+  vA = (0.3 + 0.7 * u) * smoothstep(0.0, 0.03, u) * (1.0 - smoothstep(0.92, 1.0, u));
+  vHot = u;
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
   gl_Position = projectionMatrix * mv;
   gl_PointSize = 2.0 * scale;
@@ -397,17 +384,14 @@ export class BhBinary {
         fragmentShader: infallFrag,
         uniforms: {
           t: { value: 0 },
-          from: { value: new Vector3() },
           hole: { value: new Vector3() },
           e1: { value: this.e1 },
           e2: { value: this.e2 },
           n: { value: this.normal },
-          bend: { value: new Vector3() },
           phiA: { value: 0 },
           r0: { value: spec.disk },
           // in to where the traced disk ends
           rin: { value: (spec.traced?.outer ?? 40) * rs },
-          spread: { value: 0 },
           scale: { value: 1 },
           opacity: { value: 0.6 },
         },
@@ -501,18 +485,15 @@ export class BhBinary {
       this.traced.update(day, pxPerAu(d), trueSize);
     }
     if (this.infall) {
-      // off the star's face toward the hole, swept back against the way the hole moves, round it the way it orbits
+      // from the star's face toward the hole
       const u = this.infall.uniforms;
       const to = this.hole.position;
       const dir = to.clone().sub(this.star.position).normalize();
-      u.from.value.copy(this.star.position).addScaledVector(dir, this.spec.starR * R_SUN_AU * 0.95);
+      const from = this.star.position.clone().addScaledVector(dir, this.spec.starR * R_SUN_AU * 0.95);
+      const off = from.sub(to);
       u.hole.value.copy(to);
-      const ahead = this.toEcl(orbitAt(o, day + o.period * 0.01))
-        .sub(rel)
-        .normalize();
-      u.bend.value.copy(ahead).multiplyScalar(-0.1 * o.a);
-      u.phiA.value = Math.atan2(-dir.dot(this.e2), -dir.dot(this.e1)) + 0.8;
-      u.spread.value = this.spec.starR * R_SUN_AU * 0.4;
+      u.r0.value = off.length();
+      u.phiA.value = Math.atan2(off.dot(this.e2), off.dot(this.e1));
       // about 1,000 km/s, across in a few hours
       u.t.value = (day * 4) % 1000;
       u.scale.value = pixelRatio;
