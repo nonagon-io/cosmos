@@ -416,6 +416,26 @@
     - { title: "van Kerkwijk & Kulkarni 2001 (A&A), nebula", url: "https://arxiv.org/abs/astro-ph/0110065" }
     - { title: "Mignani et al. 2017 (MNRAS), polarisation", url: "https://arxiv.org/abs/1610.08323" }
     - { title: "Walter et al. 2010 (ApJ), distance", url: "https://arxiv.org/abs/1008.1709" }
+
+- id: psr-b2224-65
+  name: เนบิวลากีตาร์ (PSR B2224+65)
+  en: Guitar Nebula (PSR B2224+65)
+  at: { type: pulsar, ra: 336.470261, dec: 65.593436, ly: 2700, radius: 1.057e-12 }
+  view: 150000
+  desc: >-
+    พัลซาร์ที่เคลื่อนที่เร็วที่สุดตัวหนึ่ง ข้ามฟ้าราว 765 กม./วินาที ในกลุ่มดาวเซฟิอุส ห่างราว 2,700 ปีแสง หมุนรอบละ 0.68 วินาที
+    มันพุ่งผ่านแก๊สระหว่างดาวเร็วกว่าเสียงในแก๊สนั้นหลายสิบเท่า ลมพัลซาร์ดันแก๊สข้างหน้าเป็นคลื่นกระแทกที่เรืองแสงสีแดงของไฮโดรเจน
+    ทิ้งร่องรอยไว้ข้างหลังเป็นรูปกีตาร์ หัวแหลม คอยาว และลำตัวที่เป็นฟองสองฟอง ยาวรวมราว 80 ฟิลิปดา หรือราว 1 ปีแสง
+    ค้นพบด้วยกล้องที่หอดูดาวพาโลมาร์ในปี 1993 รูปร่างนี้อาจมาจากความหนาแน่นของแก๊สรอบๆ ที่ไม่สม่ำเสมอ
+    หรือจากการไหลของแก๊สหลังคลื่นกระแทกเอง ยังเถียงกันอยู่ กล้องจันทราเห็นเส้นใยรังสีเอกซ์ยาวราว 2.5 ลิปดา หรือราว 2 ปีแสง
+    พุ่งออกไปทางตะวันตกเฉียงเหนือ ทำมุมราว 115 องศากับทิศที่มันเคลื่อนที่ น่าจะเป็นอิเล็กตรอนพลังงานสูงที่หลุดจากคลื่นกระแทก
+    แล้ววิ่งไปตามเส้นสนามแม่เหล็กของแก๊สระหว่างดาว
+  sources:
+    - { title: "Deller et al. 2019 (ApJ), distance and motion", url: "https://arxiv.org/abs/1808.09046" }
+    - { title: "van Kerkwijk & Ingle 2008 (ApJL), the guitar's bubbles", url: "https://arxiv.org/abs/0807.1921" }
+    - { title: "de Vries et al. 2022 (ApJ), nebula and filament", url: "https://arxiv.org/abs/2210.01228" }
+    - { title: "Chatterjee & Cordes 2002 (ApJ), bow shock", url: "https://arxiv.org/abs/astro-ph/0201062" }
+    - { title: "Basu, Mitra & Rankin 2015 (ApJ), beam geometry", url: "https://arxiv.org/abs/1411.0117" }
 - id: double-pulsar
   name: พัลซาร์คู่ (PSR J0737−3039)
   en: Double Pulsar (PSR J0737−3039)

@@ -396,6 +396,32 @@
   focus: rx-j1856-3754
   distance: 2000
   ladder: rx-j1856-3754
+# the Guitar Nebula
+- id: guitar-star
+  name: พัลซาร์
+  focus: psr-b2224-65
+  distance: 0.0000004
+  ladder: psr-b2224-65
+- id: guitar-field
+  name: สนามแม่เหล็กและลำแสง
+  focus: psr-b2224-65
+  distance: 0.0008
+  ladder: psr-b2224-65
+- id: guitar-head
+  name: หัวกีตาร์
+  focus: psr-b2224-65
+  distance: 25000
+  ladder: psr-b2224-65
+- id: guitar-body
+  name: ทั้งตัวกีตาร์
+  focus: psr-b2224-65
+  distance: 150000
+  ladder: psr-b2224-65
+- id: guitar-filament
+  name: เส้นใยรังสีเอกซ์
+  focus: psr-b2224-65
+  distance: 320000
+  ladder: psr-b2224-65
 # the double pulsar
 - id: double-a-star
   name: พัลซาร์ A

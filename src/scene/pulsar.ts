@@ -87,7 +87,16 @@ export interface PulsarSpec {
   bowShock?: { pa: number; inc: number; p: number; e: number };
   /** Tails of its wind on the sky, through points east and north of it in AU: how wide, how many points,
    * how bright each. Drawn in the plane of the sky. */
-  tails?: { path: [east: number, north: number][]; width: number; n: number; alpha: number }[];
+  tails?: {
+    path: [east: number, north: number][];
+    width: number;
+    n: number;
+    alpha: number;
+    grain?: number;
+  }[];
+  /** A nebula round its path, as a shell turned about the axis of its motion: position angle and tilt off our
+   * line of sight in degrees, and its radius at points behind the pulsar, both in AU (negative is ahead). */
+  shell?: { pa: number; inc: number; profile: [behind: number, radius: number][]; n: number; alpha: number };
   /** A halo of particles diffusing out from it, seen in TeV gamma rays: density erfc(r / rd) / r, rd in
    * light years. */
   halo?: { rd: number; n: number; alpha: number };
@@ -484,6 +493,133 @@ export const PULSARS: Record<string, PulsarSpec> = {
     clockSpeed: 3,
     beams: false,
     bowShock: { pa: 97, inc: 60, p: 246, e: 1 },
+  },
+  // The Guitar Nebula. Spin from the ATNF catalogue; distance (830 pc, so 1" is 830 AU) and motion from Deller et
+  // al. 2019's VLBI: 194 mas a year at position angle 49.3, about 765 km/s across the sky. The magnetic tilt and our
+  // view 3.3 degrees off the magnetic axis from Basu, Mitra & Rankin 2015's beam model; where the spin axis
+  // points on the sky is not known, and is drawn along the motion. The H-alpha shell: apex 0.096" ahead (de Vries
+  // et al. 2022), a conical head about 2" in radius closing some 13" back, a narrow neck whose width is guessed,
+  // and the body's two bubbles from van Kerkwijk & Ingle 2008, 9" in radius 41" back and 16" in radius 65" back.
+  // Its axis lies about 5 degrees out of the plane of the sky (de Vries et al.). The X-ray filament runs about
+  // 2.5' to the north-west, some 115 degrees off the motion, with a fainter one about 40" the other way, both
+  // about 20" wide (de Vries et al. 2022); drawn in the plane of the sky
+  'psr-b2224-65': {
+    period: 0.682542497406,
+    spinPa: 49.3,
+    spinInclination: 18.5,
+    magneticTilt: 15.2,
+    rings: [],
+    jets: [],
+    seed: 2224,
+    clockSpeed: 3,
+    shell: {
+      pa: 49.3,
+      inc: 85,
+      profile: [
+        [-80, 0],
+        [0, 116],
+        [332, 374],
+        [1245, 788],
+        [2905, 1328],
+        [5810, 1660],
+        [7470, 1743],
+        [9130, 1328],
+        [10790, 747],
+        [12035, 581],
+        [19920, 622],
+        [20335, 630],
+        [20750, 638],
+        [21165, 646],
+        [21580, 653],
+        [21995, 662],
+        [22410, 669],
+        [22825, 677],
+        [23240, 685],
+        [23655, 692],
+        [24070, 701],
+        [24485, 708],
+        [24900, 716],
+        [25315, 724],
+        [25730, 731],
+        [26145, 740],
+        [26560, 747],
+        [26975, 2455],
+        [27390, 3422],
+        [27805, 4129],
+        [28220, 4695],
+        [29050, 5568],
+        [29880, 6211],
+        [30710, 6691],
+        [31540, 7043],
+        [32370, 7283],
+        [33200, 7424],
+        [34030, 7470],
+        [34860, 7424],
+        [35690, 7283],
+        [36520, 7043],
+        [37350, 6691],
+        [38180, 6211],
+        [39010, 5568],
+        [39840, 4695],
+        [40670, 3422],
+        [41500, 4621],
+        [42330, 6429],
+        [43160, 7741],
+        [43990, 8784],
+        [44820, 9644],
+        [45650, 10367],
+        [46480, 10980],
+        [47310, 11500],
+        [48140, 11941],
+        [48970, 12311],
+        [49800, 12615],
+        [50630, 12858],
+        [51460, 13044],
+        [52290, 13176],
+        [53120, 13254],
+        [53950, 13280],
+        [54780, 13254],
+        [55610, 13176],
+        [56440, 13044],
+        [57270, 12858],
+        [58100, 12615],
+        [58930, 12311],
+        [59760, 11941],
+        [60590, 11500],
+        [61420, 10980],
+        [62250, 10367],
+        [63080, 9644],
+        [63910, 8784],
+        [64740, 7741],
+        [65570, 6429],
+        [66400, 4621],
+        [67230, 0],
+      ],
+      n: 30000,
+      alpha: 0.0035,
+    },
+    tails: [
+      {
+        path: [
+          [0, 0],
+          [-115400, 46600],
+        ],
+        width: 5000,
+        n: 14000,
+        alpha: 0.0028,
+        grain: 1200,
+      },
+      {
+        path: [
+          [0, 0],
+          [30800, -12400],
+        ],
+        width: 4000,
+        n: 2500,
+        alpha: 0.002,
+        grain: 1200,
+      },
+    ],
   },
 };
 
@@ -965,6 +1101,7 @@ export class Pulsar {
         ...this.spec.jets.map((j) => j[2]),
         (span * 1.5) / AU_PER_LY,
         this.spec.bowShock ? (this.spec.bowShock.p * 3) / AU_PER_LY : 0,
+        ...(this.spec.shell?.profile ?? []).map(([z]) => Math.abs(z) / AU_PER_LY),
         ...(this.spec.tails ?? []).flatMap((t) => t.path.map(([e, n]) => Math.hypot(e, n) / AU_PER_LY)),
         this.spec.halo ? this.spec.halo.rd * 2 : 0,
         // its light cylinder, for one with nothing else round it
@@ -997,6 +1134,11 @@ export class Pulsar {
       // hydrogen glowing red where the shock heats it
       this.shockMat.uniforms.tint.value = new Color(1.0, 0.35, 0.4);
       this.inner.add(this.makeShock(this.spec.bowShock, this.shockMat));
+    }
+    if (this.spec.shell) {
+      this.shockMat ??= this.windMat.clone();
+      this.shockMat.uniforms.tint.value = new Color(1.0, 0.35, 0.4);
+      this.inner.add(this.makeShell(this.spec.shell, this.shockMat));
     }
     if (this.spec.tails) {
       this.inner.add(this.makeTails(this.spec.tails));
@@ -1224,6 +1366,64 @@ export class Pulsar {
     return pts;
   }
 
+  private makeShell(s: NonNullable<PulsarSpec['shell']>, mat: ShaderMaterial) {
+    const [north, east, away] = this.axes;
+    const pa = s.pa * MathUtils.DEG2RAD;
+    const inc = s.inc * MathUtils.DEG2RAD;
+    const d = new Vector3(
+      ...[0, 1, 2].map(
+        (c) => -Math.cos(inc) * away[c] + Math.sin(inc) * (Math.cos(pa) * north[c] + Math.sin(pa) * east[c]),
+      ),
+    ).normalize();
+    const s1 = new Vector3().crossVectors(d, new Vector3(0, 0, 1)).normalize();
+    const s2 = new Vector3().crossVectors(d, s1);
+    const prof = s.profile;
+    const radius = (z: number) => {
+      let i = 0;
+      while (i < prof.length - 2 && z > prof[i + 1][0]) {
+        i++;
+      }
+      const [z0, r0] = prof[i];
+      const [z1, r1] = prof[i + 1];
+      return r0 + ((r1 - r0) * (z - z0)) / (z1 - z0);
+    };
+    const zMin = prof[0][0];
+    const zMax = prof[prof.length - 1][0];
+    const rMax = Math.max(...prof.map(([, r]) => r));
+    const rand = rng(this.spec.seed + 3);
+    const pos: number[] = [];
+    const size: number[] = [];
+    const alpha: number[] = [];
+    for (let k = 0; k < s.n; k++) {
+      // spread over the surface, though the narrow head and neck get more than their area's share, or they would
+      // vanish beside the wide bubbles behind
+      const z = zMin + (zMax - zMin) * rand();
+      const r = radius(z);
+      if (rand() * rMax > Math.max(r, rMax * 0.3)) {
+        k--;
+        continue;
+      }
+      const phi = rand() * Math.PI * 2;
+      const rr = r * (1 + 0.04 * (rand() - 0.5));
+      v3.copy(d)
+        .multiplyScalar(-z)
+        .addScaledVector(s1, rr * Math.cos(phi))
+        .addScaledVector(s2, rr * Math.sin(phi));
+      pos.push(v3.x, v3.y, v3.z);
+      // the narrow parts drawn in coarser grains, or from far enough to see the whole they would be too small to show
+      size.push(Math.max(r * 0.1, rMax * 0.02));
+      // the head, freshly shocked, is the brightest part
+      alpha.push(s.alpha * (1 + 10 * Math.exp(-Math.max(z, 0) / (0.12 * (zMax - zMin)))));
+    }
+    const g = new BufferGeometry();
+    g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
+    g.setAttribute('aSize', new BufferAttribute(new Float32Array(size), 1));
+    g.setAttribute('aAlpha', new BufferAttribute(new Float32Array(alpha), 1));
+    const pts = new Points(g, mat);
+    pts.frustumCulled = false;
+    return pts;
+  }
+
   private makeTails(tails: NonNullable<PulsarSpec['tails']>) {
     const [north, east] = this.axes;
     const rand = rng(this.spec.seed + 2);
@@ -1262,7 +1462,7 @@ export class Pulsar {
           .addScaledVector(new Vector3(...east), e)
           .addScaledVector(away, gauss() * t.width);
         pos.push(v3.x, v3.y, v3.z);
-        size.push(t.width);
+        size.push(t.grain ?? t.width);
         alpha.push(t.alpha);
       }
     }

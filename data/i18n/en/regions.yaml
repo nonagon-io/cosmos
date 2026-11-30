@@ -112,6 +112,17 @@ rx-j1856-3754:
     also about 16% polarised, the first evidence in visible light that a strong enough magnetic field makes
     empty space itself bend light differently by polarisation (vacuum birefringence), as quantum theory has
     predicted since the 1930s; some argue the evidence is not yet firm.
+psr-b2224-65:
+  desc: >-
+    One of the fastest-moving pulsars, crossing the sky at about 765 km/s, in Cepheus some 2,700 light years
+    away; it turns once every 0.68 seconds. It ploughs through the gas between the stars dozens of times faster
+    than sound travels in it, and its wind pushes the gas ahead into a shock glowing in the red light of hydrogen,
+    leaving behind it the shape of a guitar: a pointed head, a long neck and a body of two bubbles, about 80
+    arcseconds or a light year long in all. It was found from Palomar in 1993. The shape may come from uneven
+    density in the gas round it or from the flow of gas behind the shock itself; that is still argued over.
+    Chandra sees an X-ray filament about 2.5 arcminutes or two light years long reaching off to the north-west,
+    some 115 degrees off the way it moves, likely high-energy electrons escaping the shock and running along the
+    magnetic field of the gas between the stars.
 double-pulsar:
   desc: >-
     The one known system where both neutron stars are pulsars, in Puppis, about 2,400 light years away. Pulsar A

@@ -60,6 +60,11 @@ j0952-orbit: { name: The orbit }
 rxj1856-star: { name: The neutron star }
 rxj1856-field: { name: Its magnetic field }
 rxj1856-shock: { name: The nebula ahead of it }
+guitar-star: { name: The pulsar }
+guitar-field: { name: Field and beams }
+guitar-head: { name: The guitar's head }
+guitar-body: { name: The whole guitar }
+guitar-filament: { name: The X-ray filament }
 double-a-star: { name: Pulsar A }
 double-a-field: { name: A's field and beams }
 double-b-star: { name: Pulsar B }
