@@ -532,6 +532,16 @@
   focus: trappist-1
   distance: 0.15
   ladder: trappist-1
+- id: hr8799-inner
+  name: ดาวเคราะห์วงใน
+  focus: hr-8799
+  distance: 140
+  ladder: hr-8799
+- id: hr8799-all
+  name: ดาวเคราะห์ทั้งสี่
+  focus: hr-8799
+  distance: 400
+  ladder: hr-8799
 # WR 140
 - id: wr140-orbit
   name: วงโคจรของดาวคู่

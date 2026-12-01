@@ -86,6 +86,8 @@ hltau-jet: { name: The jet }
 trappist-star: { name: The red dwarf }
 trappist-inner: { name: The inner planets }
 trappist-all: { name: All seven planets }
+hr8799-inner: { name: The inner planets }
+hr8799-all: { name: All four planets }
 wr140-orbit: { name: The pair's orbit }
 wr140-newest: { name: The newest dust shell }
 wr140-shells: { name: All the dust shells }

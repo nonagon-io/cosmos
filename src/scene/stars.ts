@@ -8,6 +8,7 @@ import {
   Points,
   ShaderMaterial,
 } from 'three';
+import type { Vec } from '../astro/kepler';
 import {
   LOGDEPTH_FRAG,
   LOGDEPTH_FRAG_PARS,
@@ -173,6 +174,7 @@ void main() {
  */
 export class Stars3D {
   private readonly mat: ShaderMaterial;
+  private readonly points: Points;
   readonly count: number;
 
   constructor(
@@ -209,9 +211,9 @@ export class Stars3D {
       depthWrite: false,
       blending: AdditiveBlending,
     });
-    const points = new Points(g, this.mat);
-    points.frustumCulled = false;
-    parent.add(points);
+    this.points = new Points(g, this.mat);
+    this.points.frustumCulled = false;
+    parent.add(this.points);
   }
 
   /** Ecliptic position in AU of star `i`. */
@@ -222,6 +224,27 @@ export class Stars3D {
 
   absmag(i: number) {
     return this.field[i * 5 + 3];
+  }
+
+  /** Takes out the catalogue's star in the direction `dir` within `within` light years of `ly`, for one drawn
+   * elsewhere at a better distance. */
+  hideNear(dir: Vec, ly: number, within: number) {
+    const f = this.field;
+    const abs = this.points.geometry.attributes.aAbs as BufferAttribute;
+    for (let i = 0; i < this.count; i++) {
+      const x = f[i * 5];
+      const y = f[i * 5 + 1];
+      const z = f[i * 5 + 2];
+      const d = Math.hypot(x, y, z);
+      if (
+        Math.abs(d - ly) < within &&
+        (x * dir[0] + y * dir[1] + z * dir[2]) / d > Math.cos(0.01 * MathUtils.DEG2RAD)
+      ) {
+        f[i * 5 + 3] = 99;
+        abs.setX(i, 99);
+        abs.needsUpdate = true;
+      }
+    }
   }
 
   /** 0..1: how far the camera is into interstellar distances. */

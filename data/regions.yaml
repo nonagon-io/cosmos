@@ -858,6 +858,29 @@
     - { title: "Zieba et al. 2023 (Nature), JWST on TRAPPIST-1c", url: "https://arxiv.org/abs/2306.10150" }
     - { title: "Kopparapu et al. 2013 (ApJ), habitable zones", url: "https://arxiv.org/abs/1301.6674" }
 
+# A young A star and the four giant planets imaged round it, at SIMBAD's position and Gaia DR3's parallax
+# (24.462 mas); the planets are drawn in src/scene/hr8799.ts.
+- id: hr-8799
+  name: HR 8799 ดาวเคราะห์ยักษ์สี่ดวงที่ถ่ายภาพได้
+  en: HR 8799 and its four imaged giants
+  at: { type: planetary, ra: 346.86965, dec: 21.13425, ly: 133.3, radius: 0.0012 }
+  view: 400
+  desc: >-
+    ดาวฤกษ์ชนิด A อายุน้อยในกลุ่มดาวม้าบิน ห่างราว 133 ปีแสง อายุราว 40 ล้านปี หนักราว 1.5 เท่าของดวงอาทิตย์
+    สว่างกว่าราวห้าเท่า และพอมองเห็นด้วยตาเปล่าในที่มืดจัด มีดาวเคราะห์ยักษ์สี่ดวง หนักดวงละราว 6 ถึง 7 เท่าของดาวพฤหัสบดี
+    โคจรห่างดาวตั้งแต่ราว 16 ถึง 71 AU ไกลกว่าดาวยูเรนัสถึงดาวพลูโตเมื่อเทียบกับระบบสุริยะ ดาวเคราะห์ยังร้อนราว 1,000 เคลวิน
+    จากความร้อนที่เหลือตอนก่อตัว จึงเรืองแสงอินฟราเรดเองจนถ่ายภาพแยกจากแสงดาวได้ ปี 2008 Marois และคณะประกาศการพบ b c d
+    ซึ่งเป็นภาพถ่ายระบบดาวเคราะห์หลายดวงชุดแรก แล้วพบ e ในปี 2010 ภาพที่ถ่ายต่อกันมากว่าสิบปีเห็นดาวเคราะห์ทั้งสี่ค่อยๆ
+    เคลื่อนบนวงโคจร คาบโคจรใกล้เคียงอัตรา 1:2:4:8 ซึ่งทำให้ระบบที่มีดาวเคราะห์มวลมากอยู่ใกล้กันขนาดนี้คงตัวอยู่ได้ วงในสุด e
+    โคจรรอบละราว 50 ปี วงนอกสุด b ราว 490 ปี ด้านในและด้านนอกวงโคจรมีแถบเศษฝุ่นอีกสองแถบ ในปี 2026 มีงานที่ยังไม่ผ่านการตรวจทาน
+    เสนอว่ายังมีวัตถุมวลราว 10 ถึง 14 เท่าของดาวพฤหัสบดีโคจรอยู่ใกล้ดาวราว 2 ถึง 3 AU
+  sources:
+    - { title: "Wang et al. 2018 (AJ), orbits of HR 8799 bcde from GPI", url: "https://arxiv.org/abs/1809.04107" }
+    - { title: "Marois et al. 2008 (Science), b, c and d imaged", url: "https://arxiv.org/abs/0811.2606" }
+    - { title: "Marois et al. 2010 (Nature), a fourth planet, e", url: "https://arxiv.org/abs/1011.4918" }
+    - { title: "Gaia DR3 (2023), parallax", url: "https://www.cosmos.esa.int/web/gaia/dr3" }
+    - { title: "Lagrange et al. 2026 (preprint), a fifth companion from Gaia", url: "https://arxiv.org/abs/2609.20996" }
+
 # A young star in its planet-forming disk, at ALMA's position and the 140 pc ALMA Partnership 2015 took for
 # Taurus; the disk is drawn in src/scene/hltau.ts.
 - id: hl-tau

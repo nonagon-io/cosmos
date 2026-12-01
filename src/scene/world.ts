@@ -40,6 +40,7 @@ import { HaloStars } from './halostars';
 import { Heliosphere } from './heliosphere';
 import { HlTau } from './hltau';
 import { type Hole, skyAxes } from './hole';
+import { HR_8799 } from './hr8799';
 import { type LabelEntry, Labels } from './labels';
 import { LensPass } from './lens';
 import { LocalGroup, type LocalGroupRow, M31_SYSTEM } from './localgroup';
@@ -50,6 +51,7 @@ import { integrate, moved } from './magorbit';
 import { type IrPhoto, Nebulae } from './nebulae';
 import { ellipseHead, ellipseLoop, OrbitLine, pathLine, sampleLoop } from './orbits';
 import { type ElementSets, OORT_GONE, OortCloud, SmallBodies } from './particles';
+import { PlanetSystem } from './planets';
 import { PULSARS, Pulsar } from './pulsar';
 import { QUASARS, Quasar } from './quasar';
 import { SgrA } from './sgra';
@@ -58,7 +60,7 @@ import { AU_PER_LY, eclipticDir, type StarData, type StarField, Stars3D, skyStar
 import { Survey, type SurveyManifest, type SurveyName } from './survey';
 import { CometTails } from './tails';
 import { haze } from './textures';
-import { Trappist1 } from './trappist1';
+import { TRAPPIST_1 } from './trappist1';
 import { Wr140 } from './wr140';
 
 const LY_PER_PC = 3.26156;
@@ -213,7 +215,7 @@ export class World {
   }
 
   private readonly areas: Area[] = [];
-  private trappist1?: Trappist1;
+  private readonly planetSystems: PlanetSystem[] = [];
   private hlTau?: HlTau;
   private clockQueue: { id: string; dist: number } | null = null;
 
@@ -530,10 +532,17 @@ export class World {
         this.areas.push(new Area(this.world, o.id, (r.area === true ? r.at.radius : r.area) * AU_PER_LY));
       }
     }
-    const tr = store.regionById.get('trappist-1');
-    const trPos = this.deepSky.find((o) => o.id === 'region:trappist-1')?.pos;
-    if (tr?.at && trPos) {
-      this.trappist1 = new Trappist1(this.world, trPos, tr.at.ra, tr.at.dec);
+    for (const spec of [TRAPPIST_1, HR_8799]) {
+      const r = store.regionById.get(spec.id);
+      const pos = this.deepSky.find((o) => o.id === `region:${spec.id}`)?.pos;
+      if (r?.at && pos) {
+        this.planetSystems.push(new PlanetSystem(this.world, pos, r.at.ra, r.at.dec, spec));
+        if (spec.mv !== undefined) {
+          // the catalogue's own point for it, if it has one, at an older distance
+          const ly = Math.hypot(...pos) / AU_PER_LY;
+          this.stars3d.hideNear(pos.map((v) => v / (ly * AU_PER_LY)) as Vec, ly, 10);
+        }
+      }
     }
     const hl = store.regionById.get('hl-tau');
     const hlPos = this.deepSky.find((o) => o.id === 'region:hl-tau')?.pos;
@@ -614,7 +623,7 @@ export class World {
   }
 
   planetsLook(id: string): Vec | undefined {
-    return this.trappist1 && id === this.trappist1.id ? this.trappist1.look() : undefined;
+    return this.planetSystems.find((s) => s.id === id)?.look();
   }
 
   binaryLook(id: string, distance: number): Vec | undefined {
@@ -1057,7 +1066,7 @@ export class World {
       ...this.holes,
       ...this.pulsars,
       ...(this.wr140 ? [this.wr140] : []),
-      ...(this.trappist1 ? [this.trappist1] : []),
+      ...this.planetSystems,
       ...(this.hlTau ? [this.hlTau] : []),
       ...(this.sn1987a ? [this.sn1987a] : []),
       ...(this.gw170817 ? [this.gw170817] : []),
@@ -1231,14 +1240,13 @@ export class World {
         this.height / (2 * Math.tan(MathUtils.degToRad(cam.fov / 2))),
       );
     }
-    if (this.trappist1) {
+    for (const s of this.planetSystems) {
       // from the focus: 40 light years out, the camera's own position can't be told from the planets' to the km
-      this.trappist1.update(
-        clocked === this.trappist1 ? store.hole.day : day,
-        rel(this.trappist1.group.position),
+      s.update(
+        clocked === s ? store.hole.day : day,
+        rel(s.group.position),
         (d) => this.rig.pxPerAu(d, this.height),
         pr,
-        layers.orbits,
         layers.orbits,
         Stars3D.exposure(sunDist),
       );
@@ -1684,10 +1692,9 @@ export class World {
         });
       }
     }
-    for (const l of this.trappist1?.labels(
-      this.origin,
-      this.store.layers.orbits ? t.habitableZone : undefined,
-    ) ?? []) {
+    for (const l of this.planetSystems.flatMap((s) =>
+      s.labels(this.origin, this.store.layers.orbits ? t.habitableZone : undefined),
+    )) {
       const s = this.screenOfRel(l.rel);
       if (s) {
         // planets' letters are lower case, not shouted like a region's name
