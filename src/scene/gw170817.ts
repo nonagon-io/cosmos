@@ -78,6 +78,11 @@ const TOUCH = (() => {
   return hi;
 })();
 
+// how long they take to sink in to one after they touch, in seconds: about a millisecond in simulations; and how
+// fast the orbit is turning, in radians a second, when they touch
+const PLUNGE = 1e-3;
+const SPIN_AT_TOUCH = (inspiral(TOUCH)[1] - inspiral(TOUCH + 1e-6)[1]) / 1e-6;
+
 const vert = /* glsl */ `
 ${LOGDEPTH_VERT_PARS}
 attribute vec3 aColor;
@@ -527,8 +532,12 @@ export class Gw170817 {
     const su = this.starMat.uniforms;
     su.scale.value = pixelRatio;
     su.pxk.value = pxk;
-    if (s < 0) {
-      const [sep, phase] = inspiral(-s + TOUCH);
+    if (s < PLUNGE) {
+      // after they touch, a millisecond more of the turn as they sink in to each other and swell in to one
+      const [sep0, phase0] = s < 0 ? inspiral(-s + TOUCH) : inspiral(TOUCH);
+      const into = s < 0 ? 0 : smooth(s / PLUNGE);
+      const sep = s < 0 ? sep0 : sep0 * (1 - into);
+      const phase = s < 0 ? phase0 : phase0 + SPIN_AT_TOUCH * s * (1 + into);
       const d = sep / AU_KM;
       const x = this.orbitX;
       const y = this.orbitY;
@@ -538,14 +547,14 @@ export class Gw170817 {
       const r2 = (d * M1) / M;
       sp.setXYZ(0, (x.x * c + y.x * n) * r1, (x.y * c + y.y * n) * r1, (x.z * c + y.z * n) * r1);
       sp.setXYZ(1, -(x.x * c + y.x * n) * r2, -(x.y * c + y.y * n) * r2, -(x.z * c + y.z * n) * r2);
-      su.radius.value = R_NS / AU_KM;
-      su.glow.value = 1;
+      su.radius.value = (R_NS * (1 + 0.4 * into)) / AU_KM;
+      su.glow.value = 1 + 5 * into;
       this.stars.geometry.setDrawRange(0, 2);
     } else {
       // what was left, a few tenths of a second as a single spinning star before it fell in to a black hole
       sp.setXYZ(0, 0, 0, 0);
       su.radius.value = (R_NS * 1.4) / AU_KM;
-      su.glow.value = Math.max(0, 1 - s / REMNANT_S) * 6;
+      su.glow.value = Math.max(0, 1 - (s - PLUNGE) / REMNANT_S) * 6;
       this.stars.geometry.setDrawRange(0, s < REMNANT_S ? 1 : 0);
     }
     sp.needsUpdate = true;
