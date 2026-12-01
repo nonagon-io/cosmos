@@ -212,6 +212,44 @@ async function start() {
     return Math.max(r * 6, b.kind === 'planet' ? r * 9 : r * 6);
   };
 
+  /** A region's own stops, or one framing it whole. */
+  const regionStops = (id: string): View[] => {
+    const own = store.data.views.filter((v) => v.ladder === id);
+    if (own.length) {
+      return own;
+    }
+    const r = store.regionById.get(id);
+    const frame = store.data.views.find((v) => v.ladder === 'region');
+    return r?.at && frame
+      ? [{ ...frame, relative: undefined, focus: id, name: r.name, distance: r.at.radius * AU_PER_LY * 3.5 }]
+      : [];
+  };
+  const regionAt = (id: string): [Vec, number] | null => {
+    const at = store.regionById.get(id)?.at;
+    if (!at) {
+      return null;
+    }
+    const d = eclipticDir(at.ra, at.dec);
+    return [[d[0] * at.ly, d[1] * at.ly, d[2] * at.ly], at.radius];
+  };
+  /** The regions `id` sits inside, and those inside it, the Milky Way and voids aside. */
+  const nested = (id: string) => {
+    const me = regionAt(id);
+    if (!me) {
+      return [];
+    }
+    return store.data.regions
+      .filter((o) => o.id !== id && o.id !== 'milky-way' && o.at && o.at.type !== 'void')
+      .filter((o) => {
+        const it = regionAt(o.id);
+        if (!it) {
+          return false;
+        }
+        const d = Math.hypot(it[0][0] - me[0][0], it[0][1] - me[0][1], it[0][2] - me[0][2]);
+        return (it[1] > me[1] && d < it[1]) || (it[1] < me[1] && d < me[1]);
+      })
+      .map((o) => o.id);
+  };
   // around a black hole, look the way we see it from Earth, so the S-star orbits look like the published ones;
   // Andromeda, Triangulum and the nebulae too, so they look as photographed
   const lineOfSight = (id: string, distance = Number.POSITIVE_INFINITY): [Vec | undefined, number] => {
@@ -383,11 +421,18 @@ async function start() {
       if (craft?.kind === 'spacecraft') {
         return [...this.craftStops(craft), ...all.filter((v) => !v.ladder)];
       }
-      const kind = !rid ? 'solar' : all.some((v) => v.ladder === rid) ? rid : 'region';
-      const own = all.filter((v) => v.ladder === kind).map((v) => this.resolveView(v));
-      if (kind === 'solar') {
-        return [...own, ...all.filter((v) => !v.ladder)];
+      if (!rid) {
+        return [...all.filter((v) => v.ladder === 'solar'), ...all.filter((v) => !v.ladder)];
       }
+      const group = [rid, ...nested(rid)];
+      const kind = group.some((id) => all.some((v) => v.ladder === id)) ? rid : 'region';
+      // what it sits in and what sits in it share their stops, nearest first: from the Homunculus out to the
+      // Carina Nebula, or from the whole Large Magellanic Cloud in to SN 1987A
+      const own = group
+        .flatMap((id) => regionStops(id))
+        // the same place framed twice, by a stop made for it and one framing a region whole: the one made for it
+        .filter((v, _, s) => v.id !== 'region' || !s.some((o) => o.id !== 'region' && o.name === v.name))
+        .sort((p, q) => p.distance - q.distance);
       const top = Math.max(...own.map((v) => v.distance)) * 1.5;
       // the stops from the Milky Way out to the Virgo Cluster are named after them; from a quasar billions of
       // light years off only the views of the whole universe make sense
