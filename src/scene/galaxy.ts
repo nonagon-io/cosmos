@@ -15,6 +15,7 @@ import {
 } from 'three';
 import type { Vec } from '../astro/kepler';
 import { LOGDEPTH_FRAG, LOGDEPTH_FRAG_PARS, LOGDEPTH_VERT, LOGDEPTH_VERT_PARS } from './glsl';
+import { type Satellite, satellite } from './magellanic';
 import { rng } from './particles';
 import { AU_PER_LY } from './stars';
 
@@ -53,6 +54,7 @@ export function minSizeAt(sunDist: number, from: number, to: number) {
 const GALAXY_RADIUS = 50000 * AU_PER_LY;
 
 interface Dwarf {
+  id: string;
   pos: Vec;
   radius: number;
   glow: Sprite | null;
@@ -287,10 +289,17 @@ export class Galaxy {
   grow = 1;
   /** How bright the disk is drawn, below 1 to step back behind something in front of it. */
   dim = 1;
-  private readonly dwarfs: (Dwarf & { group: Group; stars: Cloud; haze: Cloud; glowSize: number })[] = [];
+  private readonly dwarfs: (Dwarf & {
+    group: Group;
+    stars: Cloud;
+    haze: Cloud;
+    gas: Cloud | null;
+    glowSize: number;
+    model: Satellite | null;
+  })[] = [];
 
   /** `dwarfs` are satellite galaxies, drawn as loose clouds of points around their real positions. */
-  constructor(parent: Group, dwarfs: Dwarf[] = []) {
+  constructor(parent: Group, dwarfs: Dwarf[] = [], places = new Map<string, Vec>()) {
     const rand = rng(2019);
     const gauss = () => {
       const u = Math.max(rand(), 1e-9);
@@ -375,13 +384,31 @@ export class Galaxy {
     for (const d of dwarfs) {
       const ds = { pos: [] as number[], col: [] as number[], size: [] as number[], spin: [] as number[] };
       const dh = { pos: [] as number[], col: [] as number[], size: [] as number[], spin: [] as number[] };
-      const n = Math.round(4000 * (d.radius / (7000 * ly)));
-      for (let i = 0; i < n; i++) {
-        const s = d.radius * 0.45;
-        const p: Vec = [gauss() * s, gauss() * s, gauss() * s * 0.6];
-        push(ds, p, COLORS.arm, 60 * ly, 0.5);
-        if (i % 3 === 0) {
-          push(dh, p, COLORS.disk, 1500 * ly, 0.12);
+      const gs = { pos: [] as number[], col: [] as number[], size: [] as number[], spin: [] as number[] };
+      const model = satellite(d.id.slice(7), d.pos, places);
+      if (model) {
+        // as much light in all as the plain cloud of 4,000 points per 7,000 light years of radius had
+        const many = model.points.filter((q) => q.kind !== 2).length;
+        const share = ((4000 * (d.radius / (7000 * ly))) / many) * model.light;
+        for (const [k, q] of model.points.entries()) {
+          if (q.kind === 2) {
+            push(gs, q.p, q.c, 150 * ly, 3 * share);
+            continue;
+          }
+          push(ds, q.p, q.c, 60 * ly, (q.kind === 1 ? 30 : 24) * share);
+          if (k % 4 === 0) {
+            push(dh, q.p, q.c, 900 * ly, 0.07 * share);
+          }
+        }
+      } else {
+        const n = Math.round(4000 * (d.radius / (7000 * ly)));
+        for (let i = 0; i < n; i++) {
+          const s = d.radius * 0.45;
+          const p: Vec = [gauss() * s, gauss() * s, gauss() * s * 0.6];
+          push(ds, p, COLORS.arm, 60 * ly, 0.5);
+          if (i % 3 === 0) {
+            push(dh, p, COLORS.disk, 1500 * ly, 0.12);
+          }
         }
       }
       const group = new Group();
@@ -390,9 +417,26 @@ export class Galaxy {
       this.dwarfs.push({
         ...d,
         group,
-        stars: new Cloud(group, ds.pos, ds.col, ds.size, 1.5, 4, 0.45),
-        haze: new Cloud(group, dh.pos, dh.col, dh.size, 1.5, 120, 0.6, new Vector2(6, 24)),
+        // the Clouds' points grow as the camera nears, so their light per pixel holds, and fade once they would be
+        // blobs, where the made-up stars round the camera (localstars.ts) take over
+        stars: model
+          ? new Cloud(group, ds.pos, ds.col, ds.size, 1.5, 200, 0.45, new Vector2(12, 40))
+          : new Cloud(group, ds.pos, ds.col, ds.size, 1.5, 4, 0.45),
+        haze: new Cloud(
+          group,
+          dh.pos,
+          dh.col,
+          dh.size,
+          1.5,
+          120,
+          0.6,
+          new Vector2(model ? 20 : 6, model ? 100 : 24),
+        ),
+        gas: gs.size.length
+          ? new Cloud(group, gs.pos, gs.col, gs.size, 1.5, 40, 0.5, new Vector2(20, 80))
+          : null,
         glowSize: d.glow?.scale.x ?? 0,
+        model,
       });
     }
 
@@ -495,10 +539,15 @@ export class Galaxy {
       // at true size, a galaxy only a pixel or two across is not worth drawing
       // and zoomed in on something small, like Sgr A*, galaxies 160,000 light years off are out of the picture
       const seen = k * Galaxy.presence(zoom) * (trueSize ? MathUtils.smoothstep(px, 1.5, 6) : 1);
+      // in or beside one of the Clouds, it stays across the sky however close the camera is zoomed in, as the
+      // Milky Way's band does
+      const near = d.model ? 1 - MathUtils.smoothstep(dist / d.radius, 1.5, 3) : 0;
+      const stars = Math.max(seen, near * (0.6 + 0.4 * close));
       d.group.scale.setScalar(grow);
       for (const [c, o] of [
-        [d.stars, seen],
-        [d.haze, seen * MathUtils.smoothstep(lg, 3.9, 4.6)],
+        [d.stars, stars],
+        [d.haze, Math.max(seen * MathUtils.smoothstep(lg, 3.9, 4.6), near * 0.6)],
+        ...(d.gas ? ([[d.gas, stars]] as const) : []),
       ] as const) {
         c.mat.uniforms.scale.value = scale;
         c.mat.uniforms.grow.value = grow;
@@ -506,9 +555,20 @@ export class Galaxy {
       }
       if (d.glow) {
         d.glow.scale.setScalar(d.glowSize * grow);
-        (d.glow.material as SpriteMaterial).opacity *= seen;
+        // with stars enough to show its shape, a round glow over them would only hide it
+        (d.glow.material as SpriteMaterial).opacity *=
+          seen * (d.model ? 1 - MathUtils.smoothstep(px * grow, 40, 160) : 1);
       }
     }
+  }
+
+  /** Stars per cubic light year in the Magellanic Clouds at `p`, as a share of those round the Sun. */
+  satelliteDensity(p: Vec) {
+    let s = 0;
+    for (const d of this.dwarfs) {
+      s += d.model?.density(p) ?? 0;
+    }
+    return s;
   }
 
   /** 0..1, by the camera's distance from the Sun in AU: from about 2,000 to 15,000 light years. */

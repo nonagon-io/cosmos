@@ -362,11 +362,16 @@ export class World {
     this.galaxy = new Galaxy(
       this.world,
       this.deepSky.filter((o) => store.regionById.get(o.id.slice(7))?.at?.type === 'galaxy' && o.glow),
+      new Map(this.deepSky.map((o) => [o.id.slice(7), o.pos])),
     );
     this.dust = new Dust(this.scene);
     this.haloStars = new HaloStars(this.scene);
-    this.localStars = new LocalStars(this.world, this.galaxy.centre, this.galaxy.normal, () =>
-      this.pulsars.map((p) => [p.group.position.x, p.group.position.y, p.group.position.z] as Vec),
+    this.localStars = new LocalStars(
+      this.world,
+      this.galaxy.centre,
+      this.galaxy.normal,
+      () => this.pulsars.map((p) => [p.group.position.x, p.group.position.y, p.group.position.z] as Vec),
+      (p) => this.galaxy.satelliteDensity(p),
     );
     const spirals = this.deepSky.flatMap((o) => {
       const at = store.regionById.get(o.id.slice(7))?.at;

@@ -133,6 +133,7 @@ export class LocalStars {
     private readonly centre: Vec,
     private readonly normal: Vec,
     private readonly clear: () => Vec[],
+    private readonly satellites: (p: Vec) => number = () => 0,
   ) {
     this.mat = new ShaderMaterial({
       vertexShader: vert,
@@ -170,7 +171,7 @@ export class LocalStars {
   disk(p: Vec) {
     const [r, z] = this.where(p);
     // held below what the inner disk would give: the bulge and bar there are not a disk like ours
-    return DENSITY * Math.min(Math.exp(-(r - 8.178) / 2.6 - (z - 0.0208) / 0.3), 5);
+    return DENSITY * (Math.min(Math.exp(-(r - 8.178) / 2.6 - (z - 0.0208) / 0.3), 5) + this.satellites(p));
   }
 
   /** Halo stars per cubic light year at `p`, after Jurić et al. 2008: 0.51% of the disk's at the Sun, flattened
