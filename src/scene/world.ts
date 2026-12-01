@@ -24,6 +24,7 @@ import { type PeriElements, periodDays, type Vec } from '../astro/kepler';
 import type { Body, Kind } from '../data/schema';
 import { locale, t } from '../i18n';
 import { COSMIC_AGE, clockSpeeds, DEEP_RANGE, type Store, scaleFactor } from '../store';
+import { Area } from './area';
 import { BH_BINARIES, BhBinary } from './bhbinary';
 import { BodyVisual } from './bodies';
 import { CameraRig } from './camera';
@@ -209,6 +210,7 @@ export class World {
     this.clockQueue = null;
   }
 
+  private readonly areas: Area[] = [];
   private clockQueue: { id: string; dist: number } | null = null;
 
   private mergerStart(gw: Gw170817) {
@@ -517,6 +519,12 @@ export class World {
     const gwPos = this.deepSky.find((o) => o.id === 'region:gw170817')?.pos;
     if (gw?.at && gwPos) {
       this.gw170817 = new Gw170817(this.world, gwPos, gw.at.ra, gw.at.dec, gw.at.radius);
+    }
+    for (const r of store.data.regions) {
+      const o = this.deepSky.find((x) => x.id === `region:${r.id}`);
+      if (r.area && r.at && o) {
+        this.areas.push(new Area(this.world, o.id, r.at.radius * AU_PER_LY));
+      }
     }
     const eta = store.regionById.get('eta-carinae');
     const etaPos = this.deepSky.find((o) => o.id === 'region:eta-carinae')?.pos;
@@ -1197,6 +1205,13 @@ export class World {
         layers.orbits,
         this.height / (2 * Math.tan(MathUtils.degToRad(cam.fov / 2))),
       );
+    }
+    for (const area of this.areas) {
+      const o = this.deepSky.find((x) => x.id === area.id);
+      if (o) {
+        const p = new Vector3(...o.pos);
+        area.update(o.pos, o.expands ? scaleFactor(store.gyr) : 1, Math.hypot(...rel(p)), layers.area);
+      }
     }
     if (this.gw170817) {
       this.gw170817.showArea = layers.area;

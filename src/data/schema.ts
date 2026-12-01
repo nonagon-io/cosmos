@@ -106,6 +106,8 @@ const Region = z.object({
     })
     .optional(),
   view: z.number().positive(),
+  // its edge drawn as a faint sphere in the Areas layer
+  area: z.boolean().optional(),
   model: z.boolean().optional(),
   // the 3D star field: its card explains why it thins out with distance
   stars: z.boolean().optional(),

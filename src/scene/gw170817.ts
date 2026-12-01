@@ -8,7 +8,7 @@ import {
   Group,
   Line,
   LineBasicMaterial,
-  LineSegments,
+  type LineSegments,
   Matrix4,
   Mesh,
   Points,
@@ -17,6 +17,7 @@ import {
   Vector3,
 } from 'three';
 import type { Vec } from '../astro/kepler';
+import { sphereLines } from './area';
 import { Cloud } from './galaxy';
 import { LOGDEPTH_FRAG, LOGDEPTH_FRAG_PARS, LOGDEPTH_VERT, LOGDEPTH_VERT_PARS } from './glsl';
 import { skyAxes } from './hole';
@@ -837,40 +838,4 @@ function afterglowMag(t: number) {
   }
   const f = t < 150 ? (t / 150) ** 0.8 : (150 / t) ** 2.2;
   return -7 - 2.5 * Math.log10(f);
-}
-
-/** A faint sphere of lines of latitude and longitude, `radius` AU across from its centre. */
-function sphereLines(radius: number) {
-  const pts: number[] = [];
-  const seg = 96;
-  const ring = (f: (a: number) => [number, number, number]) => {
-    for (let i = 0; i < seg; i++) {
-      pts.push(...f((i / seg) * 2 * Math.PI), ...f(((i + 1) / seg) * 2 * Math.PI));
-    }
-  };
-  for (let k = 1; k < 6; k++) {
-    const lat = (k / 6) * Math.PI - Math.PI / 2;
-    ring((a) => [
-      Math.cos(lat) * Math.cos(a) * radius,
-      Math.cos(lat) * Math.sin(a) * radius,
-      Math.sin(lat) * radius,
-    ]);
-  }
-  for (let k = 0; k < 6; k++) {
-    const lon = (k / 6) * Math.PI;
-    ring((a) => [
-      Math.cos(a) * Math.cos(lon) * radius,
-      Math.cos(a) * Math.sin(lon) * radius,
-      Math.sin(a) * radius,
-    ]);
-  }
-  const g = new BufferGeometry();
-  g.setAttribute('position', new BufferAttribute(new Float32Array(pts), 3));
-  g.computeBoundingSphere();
-  const l = new LineSegments(
-    g,
-    new LineBasicMaterial({ color: '#8fb4ff', transparent: true, opacity: 0.32, depthWrite: false }),
-  );
-  l.frustumCulled = false;
-  return l;
 }
