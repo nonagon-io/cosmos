@@ -56,6 +56,7 @@ export const en: Dict = {
   timeline: 'Timeline',
   holeClock: 'Time at the Galactic Centre',
   quasarClock: (name: string) => `${name} as seen from Earth`,
+  mergerClock: (name: string) => `${name}, on the clock it was detected by on Earth`,
   holeSpeeds: ['Real time', '1 min/s', '1 hr/s', '1 day/s', '1 yr/s', '10 yr/s'],
   pulsarSpeeds: ['1/1000×', '1/100×', '1/10×', 'Real time'],
   orbitSpeeds: ['Real time', '1 day/s', '1 wk/s', '1 mo/s', '1 yr/s', '10 yr/s'],

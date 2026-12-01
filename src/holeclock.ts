@@ -132,7 +132,12 @@ export function setupHoleClock(store: Store) {
     }
     last = text;
     const r = store.regionById.get(h.id);
-    const name = r?.at && r.at.type !== 'blackhole' ? t.quasarClock(r.name) : t.holeClock;
+    const name =
+      h.kind === 'merger' && r
+        ? t.mergerClock(r.name)
+        : r?.at && r.at.type !== 'blackhole'
+          ? t.quasarClock(r.name)
+          : t.holeClock;
     setText(title, name);
     setAttr(panel, 'aria-label', name);
     if (playing !== h.playing) {
