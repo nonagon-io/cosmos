@@ -70,7 +70,7 @@ export const en: Dict = {
     found: 'The kilonova is found',
     afterglow: "The jet's afterglow at its brightest",
   },
-  mergerTicks: ['-100 s', '-1 s', 'merger', '1 s', '1 hr', '1 day', '1 mo', '1 yr', '10 yr'],
+  mergerTicks: ['-100 s', '-1 s', 'merger', '1 s', '1 hr', '1 day', '1 mo', '10 yr'],
   binarySpeeds: ['1/1000×', '1/100×', '1/10×', 'Real time', '1 min/s', '1 hr/s', '1 day/s', '1 wk/s'],
   play: 'Play',
   pause: 'Pause',

@@ -29,7 +29,7 @@ const MARKS = [
 // where the thumb's centre is at that moment: it runs 7px short of either end of the track
 const at = (s: number) => `calc(7px + ${fracOf(s).toFixed(4)} * (100% - 14px))`;
 
-const TICKS = [-100, -1, 0, 1, 3600, 86400, 30.44 * 86400, 365.25 * 86400, MERGER_END_S];
+const TICKS = [-100, -1, 0, 1, 3600, 86400, 30.44 * 86400, MERGER_END_S];
 const MINOR = new Set([-1, 3600, 30.44 * 86400]);
 
 const PLAY = '<path d="M2 1l9 5-9 5z" fill="currentColor"/>';
