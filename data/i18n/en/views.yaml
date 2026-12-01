@@ -81,6 +81,8 @@ sn1987a-ring: { name: The inner ring }
 sn1987a-rings: { name: All three rings }
 hltau-inner: { name: The inner rings }
 hltau-disk: { name: The whole disk }
+hltau-envelope: { name: The envelope }
+hltau-jet: { name: The jet }
 trappist-star: { name: The red dwarf }
 trappist-inner: { name: The inner planets }
 trappist-all: { name: All seven planets }

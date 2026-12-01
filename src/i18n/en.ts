@@ -59,6 +59,7 @@ export const en: Dict = {
   mergerClock: (name: string) => `${name}, on the clock it was detected by on Earth`,
   holeSpeeds: ['Real time', '1 min/s', '1 hr/s', '1 day/s', '1 yr/s', '10 yr/s'],
   pulsarSpeeds: ['1/1000×', '1/100×', '1/10×', 'Real time'],
+  diskSpeeds: ['Real time', '1 yr/s', '10 yr/s', '100 yr/s', '1,000 yr/s'],
   orbitSpeeds: ['Real time', '1 day/s', '1 wk/s', '1 mo/s', '1 yr/s', '10 yr/s'],
   mergerSpeeds: ['Auto', '1/100×', '1/10×', 'Real time', '1 min/s', '1 hr/s', '1 day/s', '1 mo/s', '1 yr/s'],
   mergerSlider: 'Time from the merger',
@@ -213,7 +214,7 @@ export const en: Dict = {
   habitableZone: 'Habitable zone',
   planetaryModels: {
     'hl-tau':
-      "A model, from ALMA's picture at about 1 mm, light no eye sees; the colours are false, like ALMA's own. The radii of the seven dark rings, the disk's 46.7-degree tilt and how it lies on the sky are ALMA Partnership 2015's, at 140 pc. How dark each gap is was measured only for the first (46 per cent fainter than the bright ring beside it) and the fifth (15 per cent); the others are guesses, and the brightness with radius is rough. The real rings are slightly oval and off-centre from the star; they are drawn as circles. Which side of the disk is nearer us is not known. The envelope of dust round it and the star's jet are not drawn.",
+      "A model. The disk is drawn from ALMA's picture at about 1 mm, light no eye sees, so its colours are false, like ALMA's own. The radii of the seven dark rings, the disk's 46.7-degree tilt, how it lies on the sky and how far each ring's centre sits off the star are ALMA Partnership 2015's, at 140 pc; the offsets were measured for four rings (1, 2, 5 and 6) and are filled in for the rest. How dark each gap is was measured only for the first (46 per cent fainter than the bright ring beside it) and the fifth (15 per cent); the others are guesses, and the brightness with radius is rough. The clumps in the disk are made up, there to show it turning: it goes round at the Keplerian speed about a star of 1.3 suns, the inner rings in about 40 years, the outer in about 750. The jet to the north-east comes toward us, which puts the disk's south-western side nearer. Its knots fly out at about 150 km/s as measured (Movsessian et al. 2012), but how far apart they are is made up, and the jet's bend is not drawn. The envelope round it, its size and shape and the width of the cone-shaped cavity the jet has cleared, is rough, not measured; it turns so slowly, once in tens of thousands of years, that it takes a thousand years a second to see.",
     'trappist-1':
       "A model. The planets' periods, sizes and distances from the star, and when each crosses the star as seen from Earth, are Agol et al. 2021's from Spitzer and other telescopes; the star's size and colour come from the same paper. Their orbits are drawn as perfect circles: the real ones are off by less than 1 per cent, and the planets tug each other, so a crossing can come some minutes early or late. Which way the orbits lie on the sky is not known, only that we see them almost edge on. The planets' colours are made up: no picture of their surfaces exists. The green band is the conservative habitable zone (Kopparapu et al. 2013), where a planet like Earth could keep liquid water.",
   } as Record<string, string>,

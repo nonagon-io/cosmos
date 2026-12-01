@@ -1058,6 +1058,7 @@ export class World {
       ...this.pulsars,
       ...(this.wr140 ? [this.wr140] : []),
       ...(this.trappist1 ? [this.trappist1] : []),
+      ...(this.hlTau ? [this.hlTau] : []),
       ...(this.sn1987a ? [this.sn1987a] : []),
       ...(this.gw170817 ? [this.gw170817] : []),
       ...(this.etaCar ? [this.etaCar] : []),
@@ -1244,7 +1245,13 @@ export class World {
     }
     if (this.hlTau) {
       const d = Math.hypot(...rel(this.hlTau.group.position));
-      this.hlTau.update(d, this.rig.pxPerAu(d, this.height), pr, Stars3D.exposure(sunDist));
+      this.hlTau.update(
+        clocked === this.hlTau ? store.hole.day : day,
+        d,
+        this.rig.pxPerAu(d, this.height),
+        pr,
+        Stars3D.exposure(sunDist),
+      );
     }
     for (const area of this.areas) {
       const o = this.deepSky.find((x) => x.id === area.id);

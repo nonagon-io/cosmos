@@ -506,6 +506,16 @@
   focus: hl-tau
   distance: 350
   ladder: hl-tau
+- id: hltau-envelope
+  name: เปลือกฝุ่น
+  focus: hl-tau
+  distance: 12000
+  ladder: hl-tau
+- id: hltau-jet
+  name: ลำเจ็ต
+  focus: hl-tau
+  distance: 30000
+  ladder: hl-tau
 # TRAPPIST-1
 - id: trappist-star
   name: ดาวแคระแดง

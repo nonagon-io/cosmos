@@ -116,7 +116,9 @@ export function setupHoleClock(store: Store) {
               ? t.orbitSpeeds
               : h.kind === 'merger'
                 ? t.mergerSpeeds
-                : t.holeSpeeds;
+                : h.kind === 'disk'
+                  ? t.diskSpeeds
+                  : t.holeSpeeds;
       speeds.innerHTML = names.map((s, i) => `<button type="button" data-s="${i}">${s}</button>`).join('');
     }
     setHidden(track, h.kind !== 'merger');
