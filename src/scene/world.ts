@@ -31,6 +31,7 @@ import { Cmb } from './cmb';
 import { Cosmicflows, SEEN, WEB_LAYER } from './cosmicflows';
 import { CraftScene, type Frame } from './craft';
 import { Dust } from './dust';
+import { EtaCar } from './etacar';
 import { ARMS, armBeta, Galaxy, galactic } from './galaxy';
 import { HaloStars } from './halostars';
 import { Heliosphere } from './heliosphere';
@@ -178,6 +179,7 @@ export class World {
   private readonly haloStars: HaloStars;
   private wr140: Wr140 | null = null;
   private sn1987a: Sn1987a | null = null;
+  private etaCar: EtaCar | null = null;
   private readonly bhBinaries: BhBinary[] = [];
   private lensBin: BhBinary | null = null;
   // globular clusters, drawn star by made-up star
@@ -417,6 +419,11 @@ export class World {
     const snPos = this.deepSky.find((o) => o.id === 'region:sn-1987a')?.pos;
     if (sn?.at && snPos) {
       this.sn1987a = new Sn1987a(this.world, snPos, sn.at.ra, sn.at.dec);
+    }
+    const eta = store.regionById.get('eta-carinae');
+    const etaPos = this.deepSky.find((o) => o.id === 'region:eta-carinae')?.pos;
+    if (eta?.at && etaPos) {
+      this.etaCar = new EtaCar(this.world, etaPos, eta.at.ra, eta.at.dec);
     }
     for (const r of store.data.regions) {
       const spec = BH_BINARIES[r.id];
@@ -889,6 +896,7 @@ export class World {
       ...this.pulsars,
       ...(this.wr140 ? [this.wr140] : []),
       ...(this.sn1987a ? [this.sn1987a] : []),
+      ...(this.etaCar ? [this.etaCar] : []),
       ...this.bhBinaries,
     ].find((o) => Math.hypot(...rel(o.group.position)) < o.clockReach);
     if ((store.hole.shown ? store.hole.id : '') !== (clocked?.id ?? '')) {
@@ -1061,6 +1069,16 @@ export class World {
         clocked === this.sn1987a ? store.hole.day : day,
         Math.hypot(cx - g.x, cy - g.y, cz - g.z),
         pr,
+        this.height / (2 * Math.tan(MathUtils.degToRad(cam.fov / 2))),
+      );
+    }
+    if (this.etaCar) {
+      const g = this.etaCar.group.position;
+      this.etaCar.update(
+        clocked === this.etaCar ? store.hole.day : day,
+        Math.hypot(cx - g.x, cy - g.y, cz - g.z),
+        pr,
+        layers.orbits,
         this.height / (2 * Math.tan(MathUtils.degToRad(cam.fov / 2))),
       );
     }

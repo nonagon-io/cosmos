@@ -70,6 +70,8 @@ cygx1-system: { name: The black hole and its giant }
 cygx1-jet: { name: The jet }
 gaiabh1-hole: { name: The black hole }
 gaiabh1-orbit: { name: The orbit }
+etacar-pair: { name: The pair }
+etacar-homunculus: { name: The Homunculus }
 sn1987a-ejecta: { name: The ejecta }
 sn1987a-ring: { name: The inner ring }
 sn1987a-rings: { name: All three rings }

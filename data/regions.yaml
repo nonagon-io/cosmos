@@ -608,6 +608,19 @@
     - { title: "Archibald et al. 2018 (Nature)", url: "https://arxiv.org/abs/1807.02059" }
     - { title: "Voisin et al. 2020 (A&A)", url: "https://arxiv.org/abs/2005.01388" }
     - { title: "ATNF Pulsar Catalogue: J0337+1715", url: "https://www.atnf.csiro.au/research/pulsar/psrcat/proc_form.php?version=2.6.1&F0=F0&F1=F1&startUserDefined=true&pulsar_names=J0337%2B1715&ephemeris=short&submit_ephemeris=Get+Ephemeris&style=Long+with+last+digit+error&state=query" }
+- id: eta-carinae
+  name: อีตาคารินี
+  en: Eta Carinae
+  at: { type: binary, ra: 161.264775, dec: -59.684425, ly: 7500, radius: 0.4 }
+  view: 110000
+  desc: ดาวคู่มวลมหาศาลกลางเนบิวลากระดูกงูเรือ ห่างราว 7,500 ปีแสง ดาวดวงใหญ่หนักราว 100 เท่าดวงอาทิตย์ สว่างกว่าราว 5 ล้านเท่า โคจรกับดาวคู่ทุก 5.5 ปี ในวงโคจรรีมาก ช่วงปี 1838–1858 ดาวดวงใหญ่ปะทุครั้งใหญ่ สว่างขึ้นจนเป็นดาวที่สว่างเป็นอันดับสองบนท้องฟ้าราวต้นปี 1845 พ่นมวลกว่าสิบเท่าดวงอาทิตย์ออกมาเป็นเมฆสองกลีบที่เรียกว่าโฮมุนคูลัส ฝุ่นในเมฆบังดาวจนมองด้วยตาเปล่าไม่เห็นอยู่หลายสิบปี ปี 1890 ปะทุอีกครั้งที่เล็กกว่า
+  sources:
+    - { title: "Smith 2006, the shape of the Homunculus (ApJ)", url: "https://arxiv.org/abs/astro-ph/0602464" }
+    - { title: "Smith & Frew 2011, its historical light curve (MNRAS)", url: "https://arxiv.org/abs/1010.3719" }
+    - { title: "Steffen et al. 2014, the Homunculus in 3D (MNRAS)", url: "https://arxiv.org/abs/1407.4096" }
+    - { title: "Madura et al. 2012, the orbit's orientation (MNRAS)", url: "https://arxiv.org/abs/1111.2226" }
+    - { title: "Damineli et al. 2008, the 5.54-year cycle (MNRAS)", url: "https://arxiv.org/abs/0806.4367" }
+
 - id: carina-nebula
   name: เนบิวลากระดูกงูเรือ
   en: Carina Nebula

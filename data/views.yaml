@@ -526,6 +526,16 @@
   focus: sn-1987a
   distance: 700000
   ladder: sn-1987a
+- id: etacar-pair
+  name: ดาวคู่
+  focus: eta-carinae
+  distance: 70
+  ladder: eta-carinae
+- id: etacar-homunculus
+  name: โฮมุนคูลัส
+  focus: eta-carinae
+  distance: 110000
+  ladder: eta-carinae
 # globular clusters
 - id: omegacen-inside
   name: กลางกระจุก

@@ -462,6 +462,16 @@
     - { title: "ESO: First successful test of general relativity near a black hole (eso1825)", url: https://www.eso.org/public/news/eso1825/ }
     - { title: "GRAVITY Collaboration 2018, A&A 615 L15 (arXiv:1807.09409)", url: https://arxiv.org/abs/1807.09409 }
 
+- id: eta-carinae-great-eruption
+  date: '1845-01-01'
+  title: อีตาคารินีปะทุครั้งใหญ่ สว่างเป็นอันดับสองบนท้องฟ้า
+  desc: ดาวสว่างขึ้นถึงแมกนิจูด −1.0 สว่างกว่าดาวคาโนปัส เป็นรองแค่ดาวซิริอุส ช่วงนี้มันพ่นมวลกว่าสิบเท่าดวงอาทิตย์ออกมาเป็นเมฆโฮมุนคูลัส
+  focus: eta-carinae
+  distance: 110000
+  importance: 2
+  sources:
+    - { title: "Smith & Frew 2011 (MNRAS)", url: "https://arxiv.org/abs/1010.3719" }
+
 - id: sn-1987a
   date: '1987-02-23'
   title: ซูเปอร์โนวา 1987A ระเบิดในเมฆแมเจลลันใหญ่
