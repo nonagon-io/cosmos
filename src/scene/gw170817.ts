@@ -1,0 +1,555 @@
+import {
+  AdditiveBlending,
+  BufferAttribute,
+  BufferGeometry,
+  Color,
+  Group,
+  Points,
+  ShaderMaterial,
+  Vector2,
+  Vector3,
+} from 'three';
+import type { Vec } from '../astro/kepler';
+import { Cloud } from './galaxy';
+import { LOGDEPTH_FRAG, LOGDEPTH_FRAG_PARS, LOGDEPTH_VERT, LOGDEPTH_VERT_PARS } from './glsl';
+import { skyAxes } from './hole';
+import { rng } from './particles';
+import { POINT_FRAG, POINT_VERT } from './sn1987a';
+import { AU_PER_LY } from './stars';
+
+const AU_KM = 1.495978707e8;
+const DEG = Math.PI / 180;
+const C_KMS = 299792.458;
+// light, in AU a day
+const C_AU_DAY = (C_KMS * 86400) / AU_KM;
+
+const ARCSEC = 40.7e6 * (Math.PI / 648000) * 206264.806;
+// the merger, 2017 August 17 12:41:04.4 UTC as LIGO and Virgo timed it, in days from J2000
+export const MERGER_DAY = (Date.UTC(2017, 7, 17, 12, 41, 4, 400) - Date.UTC(2000, 0, 1, 12, 0, 0)) / 86400000;
+// the gamma-ray burst Fermi saw 1.7 seconds later
+const GRB_S = 1.74;
+
+// the two neutron stars, in suns: their total, 2.73, is measured closely, the split between them less so, 1.36 to
+// 1.60 and 1.16 to 1.36 (Abbott et al. 2019); and their radius in km (Abbott et al. 2018)
+const M1 = 1.46;
+const M2 = 1.27;
+const M = M1 + M2;
+const ETA = (M1 * M2) / (M * M);
+const R_NS = 11.9;
+// G M / c^3 in seconds and G M / c^2 in km, for the whole mass
+const T_M = 4.925491e-6 * M;
+const L_M = 1.476625 * M;
+
+/** The stars' separation (km) and the orbit's angle (rad) `tau` seconds before they touch, to the lowest order
+ * in how gravitational waves carry the orbit off. */
+function inspiral(tau: number): [number, number] {
+  const theta = (ETA * Math.max(tau, 1e-6)) / (5 * T_M);
+  return [L_M * ((256 / 5) * ETA * (Math.max(tau, 1e-6) / T_M)) ** 0.25, -(theta ** 0.625) / ETA];
+}
+// the formula's separation at the moment of touching is a little off the stars' size; this is when it reaches it
+const TOUCH = (() => {
+  let lo = 0;
+  let hi = 1;
+  for (let i = 0; i < 60; i++) {
+    const m = (lo + hi) / 2;
+    if (inspiral(m)[0] < 2 * R_NS) {
+      lo = m;
+    } else {
+      hi = m;
+    }
+  }
+  return hi;
+})();
+
+const vert = /* glsl */ `
+${LOGDEPTH_VERT_PARS}
+attribute vec3 aColor;
+attribute float aKind;
+attribute vec3 aDir;
+uniform float tDay;
+uniform float scale;
+uniform float pxk;
+uniform vec4 light;
+uniform float jetAt;
+varying vec3 vColor;
+varying float vAlpha;
+void main() {
+  vec3 p = position;
+  float a = 0.0;
+  float size = 1.0;
+  if (tDay > 0.0) {
+    // each point flies out at its own speed, given in AU a day in aDir
+    p = aDir * tDay;
+    if (aKind < 0.5) {
+      a = light.x * 0.45;
+    } else if (aKind < 1.5) {
+      a = light.y;
+    } else if (aKind < 2.5) {
+      a = light.z;
+    } else {
+      // the jet's head, slowing as it sweeps up gas; its afterglow in light.w
+      p = aDir * jetAt;
+      a = light.w;
+    }
+  }
+  vec4 mv = modelViewMatrix * vec4(p, 1.0);
+  // the cloud is about as wide as the distance it has gone, so its points grow with it
+  // the jet's head is a tight knot, a few degrees across as seen from the merger
+  float spread = max(length(p), 1e-9) * (aKind > 2.5 ? 0.08 : 0.25);
+  float px = spread * pxk / max(-mv.z, 1e-12);
+  gl_PointSize = clamp(px, 1.5, 64.0) * scale;
+  // spread thin once large, but held as a point of light when far: it is no fainter for being small
+  vAlpha = a / max(1.0, px * px / (aKind > 2.5 ? 400.0 : 64.0));
+  vColor = aColor;
+  gl_Position = projectionMatrix * mv;
+  ${LOGDEPTH_VERT}
+}
+`;
+
+const frag = /* glsl */ `
+${LOGDEPTH_FRAG_PARS}
+varying vec3 vColor;
+varying float vAlpha;
+void main() {
+  ${LOGDEPTH_FRAG}
+  float d = length(gl_PointCoord - 0.5) * 2.0;
+  float a = exp(-d * d * 4.0) * vAlpha;
+  if (a < 0.002) discard;
+  gl_FragColor = vec4(vColor * a, a);
+}
+`;
+
+// the stars themselves, glowing balls of their true size
+const starVert = /* glsl */ `
+${LOGDEPTH_VERT_PARS}
+uniform float radius;
+uniform float scale;
+uniform float pxk;
+varying float vPx;
+void main() {
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  float px = 2.0 * radius * pxk / max(-mv.z, 1e-12);
+  vPx = px;
+  gl_PointSize = clamp(px * 3.0, 2.0, 512.0) * scale;
+  gl_Position = projectionMatrix * mv;
+  ${LOGDEPTH_VERT}
+}
+`;
+
+const starFrag = /* glsl */ `
+${LOGDEPTH_FRAG_PARS}
+uniform vec3 color;
+uniform float glow;
+varying float vPx;
+void main() {
+  ${LOGDEPTH_FRAG}
+  float d = length(gl_PointCoord - 0.5) * 2.0 * 3.0;
+  // a hard disk where it is big enough to see, and its glare round it
+  float disk = 1.0 - smoothstep(0.9, 1.0, d);
+  float halo = glow * 0.25 / (1.0 + d * d * 4.0);
+  float a = clamp(disk * step(3.0, vPx) + halo, 0.0, 1.0);
+  if (a < 0.002) discard;
+  gl_FragColor = vec4(color * a, a);
+}
+`;
+
+/**
+ * GW170817: two neutron stars spiralling together in NGC 4993, 130 million light years off, heard by LIGO and
+ * Virgo and seen by telescopes the world over. The clock runs from the last orbits, a few hundred km apart and
+ * hundreds a second, through the merger and the gamma-ray burst 1.7 s later, the kilonova's glowing debris
+ * flying out over days and weeks, and the jet's afterglow over months.
+ */
+export class Gw170817 {
+  readonly id = 'gw170817';
+  readonly group = new Group();
+  readonly clockReach = 40 * AU_PER_LY;
+  // real time
+  readonly clockSpeed = 2;
+  readonly clockKind = 'merger' as const;
+  private readonly mat: ShaderMaterial;
+  private readonly stars: Points;
+  private readonly starMat: ShaderMaterial;
+  private readonly axes: [Vec, Vec, Vec];
+  private readonly orbitX: Vector3;
+  private readonly orbitY: Vector3;
+  private readonly host: Cloud;
+  // the kilonova and the afterglow as points of light, as bright as they were
+  private readonly kilonova: Points;
+  private readonly afterglow: Points;
+  private readonly hostGroup = new Group();
+  private jetDir = new Vector3();
+
+  constructor(parent: Group, pos: Vec, ra: number, dec: number) {
+    this.axes = skyAxes(ra, dec);
+    this.group.position.set(...pos);
+    parent.add(this.group);
+    const r = rng(170817);
+    const gauss = () => Math.sqrt(-2 * Math.log(r() + 1e-9)) * Math.cos(2 * Math.PI * r());
+
+    // the jet, toward us and off to the east on the sky
+    const jet = this.toEcl(JET);
+    // the orbit turns round the jet's axis, its angular momentum pointing away from us, the other way from the jet
+    // we see, so clockwise on our sky
+    const side = new Vector3(...this.axes[0]).cross(jet).normalize();
+    this.orbitX = side;
+    this.orbitY = side.clone().cross(jet).normalize();
+
+    const pos3: number[] = [];
+    const col: number[] = [];
+    const kind: number[] = [];
+    const dir: number[] = [];
+    const c = new Color();
+    const add = (v: Vector3, hex: string, k: number, bright = 1) => {
+      pos3.push(0, 0, 0);
+      dir.push(v.x, v.y, v.z);
+      c.set(hex).multiplyScalar(bright);
+      col.push(c.r, c.g, c.b);
+      kind.push(k);
+    };
+    const randomDir = () => {
+      const v = new Vector3(gauss(), gauss(), gauss());
+      return v.normalize();
+    };
+    // the fast blue debris, light and poor in heavy elements, flung out most along the poles
+    for (let i = 0; i < 9000; i++) {
+      const u = randomDir();
+      const polar = Math.abs(u.dot(jet));
+      if (r() > 0.25 + 0.75 * polar) {
+        continue;
+      }
+      const v = KILONOVA.blue.v * (0.5 + 0.7 * r()) * C_AU_DAY;
+      add(u.multiplyScalar(v), r() < 0.5 ? '#9fc4ff' : '#dfe8ff', 0, 0.6 + 0.4 * r());
+    }
+    // the slower red debris, thick with lanthanides, in the orbit's plane
+    for (let i = 0; i < 12000; i++) {
+      const u = randomDir();
+      const polar = Math.abs(u.dot(jet));
+      if (r() > 1 - 0.8 * polar) {
+        continue;
+      }
+      const v = KILONOVA.red.v * (0.4 + 0.9 * r()) * C_AU_DAY;
+      add(u.multiplyScalar(v), r() < 0.5 ? '#ff7046' : '#ffa060', 1, 0.6 + 0.4 * r());
+    }
+    // the cocoon the jet blew through the debris, a wide cone at a third of the speed of light
+    for (let i = 0; i < 3000; i++) {
+      const u = jet
+        .clone()
+        .multiplyScalar(r() < 0.5 ? 1 : -1)
+        .add(randomDir().multiplyScalar(0.45))
+        .normalize();
+      add(u.multiplyScalar(0.35 * (0.6 + 0.6 * r()) * C_AU_DAY), '#fff4e0', 2, 0.5 + 0.5 * r());
+    }
+    // the jet's head, a narrow knot
+    for (let i = 0; i < 1500; i++) {
+      const u = jet
+        .clone()
+        .add(randomDir().multiplyScalar(JET_OPEN * r()))
+        .normalize();
+      add(u, '#ffe8c8', 3, 0.5 + 0.5 * r());
+    }
+
+    const g = new BufferGeometry();
+    g.setAttribute('position', new BufferAttribute(new Float32Array(pos3), 3));
+    g.setAttribute('aColor', new BufferAttribute(new Float32Array(col), 3));
+    g.setAttribute('aKind', new BufferAttribute(new Float32Array(kind), 1));
+    g.setAttribute('aDir', new BufferAttribute(new Float32Array(dir), 3));
+    this.mat = new ShaderMaterial({
+      vertexShader: vert,
+      fragmentShader: frag,
+      uniforms: {
+        tDay: { value: -1 },
+        scale: { value: 1 },
+        pxk: { value: 800 },
+        light: { value: [0, 0, 0, 0] },
+        jetAt: { value: 0 },
+      },
+      transparent: true,
+      depthWrite: false,
+      blending: AdditiveBlending,
+    });
+    const pts = new Points(g, this.mat);
+    pts.frustumCulled = false;
+    this.group.add(pts);
+
+    this.host = this.buildHost(r, gauss);
+    const point = () => {
+      const g = new BufferGeometry();
+      g.setAttribute('position', new BufferAttribute(new Float32Array(3), 3));
+      const p = new Points(
+        g,
+        new ShaderMaterial({
+          vertexShader: POINT_VERT,
+          fragmentShader: POINT_FRAG,
+          uniforms: { mv: { value: 0 }, scale: { value: 1 }, color: { value: new Color() } },
+          transparent: true,
+          depthWrite: false,
+          blending: AdditiveBlending,
+        }),
+      );
+      p.frustumCulled = false;
+      this.group.add(p);
+      return p;
+    };
+    this.kilonova = point();
+    this.afterglow = point();
+    this.jetDir = jet.clone();
+
+    const sg = new BufferGeometry();
+    sg.setAttribute('position', new BufferAttribute(new Float32Array(6), 3));
+    this.starMat = new ShaderMaterial({
+      vertexShader: starVert,
+      fragmentShader: starFrag,
+      uniforms: {
+        radius: { value: R_NS / AU_KM },
+        scale: { value: 1 },
+        pxk: { value: 800 },
+        color: { value: new Color('#cfe0ff') },
+        glow: { value: 1 },
+      },
+      transparent: true,
+      depthWrite: false,
+      blending: AdditiveBlending,
+    });
+    this.stars = new Points(sg, this.starMat);
+    this.stars.frustumCulled = false;
+    this.group.add(this.stars);
+  }
+
+  /**
+   * NGC 4993, a lenticular galaxy of old stars ringed by faint shells from some smaller galaxy it swallowed, an
+   * S-shaped lane of dust across its middle (Levan et al. 2017). Its size, 15.5 arcseconds to half its light
+   * (Hjorth et al. 2017), and where the merger is in it, 9.0 arcseconds north and 5.3 east of the nucleus
+   * (Coulter et al. 2017), are measured; how deep it lies along our line of sight, and the shells' and lane's
+   * shapes, are modelled.
+   */
+  private buildHost(r: () => number, gauss: () => number) {
+    // an arcsecond at 40.7 Mpc (Cantiello et al. 2018) is 197 pc; in AU
+    const arcsec = ARCSEC;
+    const kpc = 1000 * 206264.806;
+    this.hostGroup.position.copy(this.toEclRaw([-9.0 * arcsec, -5.3 * arcsec, 0]));
+    this.group.add(this.hostGroup);
+    const pos: number[] = [];
+    const col: number[] = [];
+    const size: number[] = [];
+    const c = new Color();
+    const a = (15.5 * arcsec) / 1.8153;
+    const push = (p: Vec, hex: string, k: number) => {
+      const v = this.toEclRaw(p);
+      pos.push(v.x, v.y, v.z);
+      c.set(hex).multiplyScalar(k);
+      col.push(c.r, c.g, c.b);
+      size.push(150 * AU_PER_LY);
+    };
+    for (let i = 0; i < 70000; i++) {
+      // a Hernquist sphere, near enough the de Vaucouleurs light of an old galaxy, a little flattened
+      const u = Math.sqrt(r());
+      const rad = (a * u) / (1 - u);
+      if (rad > 12 * kpc) {
+        continue;
+      }
+      const d = new Vector3(gauss(), gauss(), gauss()).normalize().multiplyScalar(rad);
+      const p: Vec = [d.x * 0.85, d.y, d.z * 0.9];
+      // the dust lane, an S across the middle a few kpc long, hides most of what is behind it
+      const s = Math.hypot(p[0], p[1]);
+      const lane = Math.abs(p[0] - 0.35 * p[1] - 0.25 * kpc * Math.sin(p[1] / (1.2 * kpc)));
+      if (s < 3 * kpc && lane < 0.12 * kpc && p[2] > 0 && r() < 0.8) {
+        continue;
+      }
+      push(p, r() < 0.5 ? '#ffd9a8' : '#ffe8cc', 1);
+    }
+    // the shells, thin arcs on alternate sides
+    for (const [rad, side] of [
+      [5.5, 1],
+      [7.5, -1],
+      [9.5, 1],
+      [11.5, -1],
+    ]) {
+      for (let i = 0; i < 2500; i++) {
+        const th = (r() - 0.5) * 2.2 + (side > 0 ? 0.6 : Math.PI + 0.6);
+        const ph = gauss() * 0.5;
+        const R = rad * kpc * (1 + gauss() * 0.01);
+        push(
+          [R * Math.cos(ph) * Math.cos(th), R * Math.cos(ph) * Math.sin(th), R * Math.sin(ph)],
+          '#ffe3c0',
+          0.5,
+        );
+      }
+    }
+    return new Cloud(this.hostGroup, pos, col, size, 1.5, 200, 0.35, new Vector2(24, 90));
+  }
+
+  private toEclRaw([nn, e, a]: Vec) {
+    const [N, E, A] = this.axes;
+    return new Vector3(...[0, 1, 2].map((c) => nn * N[c] + e * E[c] + a * A[c]));
+  }
+
+  private toEcl([nn, e, a]: Vec) {
+    const [N, E, A] = this.axes;
+    return new Vector3(...[0, 1, 2].map((c) => nn * N[c] + e * E[c] + a * A[c])).normalize();
+  }
+
+  /** `day` since J2000, the camera's distance in AU, `pxk` pixels per unit of size at unit distance. */
+  update(day: number, camDist: number, pixelRatio: number, pxk: number) {
+    const h = this.host;
+    h.mat.uniforms.scale.value = pxk;
+    h.mat.uniforms.grow.value = 1;
+    const ly = camDist / AU_PER_LY;
+    // shown from a few hundred light years, where the galaxy starts to fill the view, out to far beyond it
+    const seen =
+      Math.min(1, Math.max(0, (Math.log10(ly) - 2) / 1)) *
+      (1 - Math.min(1, Math.max(0, (Math.log10(ly) - 8) / 1)));
+    h.show(seen, (85 * ARCSEC * pxk) / camDist);
+    this.group.visible = camDist < 1e9 * AU_PER_LY;
+    const near = camDist < 60 * AU_PER_LY;
+    for (const c of this.group.children) {
+      if (c !== this.hostGroup) {
+        c.visible = near;
+      }
+    }
+    if (!near) {
+      return;
+    }
+    const s = (day - MERGER_DAY) * 86400;
+    const tDay = day - MERGER_DAY;
+    const u = this.mat.uniforms;
+    u.tDay.value = s > TOUCH ? tDay : -1;
+    u.scale.value = pixelRatio;
+    u.pxk.value = pxk;
+    u.light.value = lights(tDay);
+    u.jetAt.value = jetDistance(tDay);
+    const km = this.kilonova.material as ShaderMaterial;
+    const [mv, hex] = kilonovaMag(tDay);
+    km.uniforms.mv.value = mv;
+    km.uniforms.scale.value = pixelRatio;
+    km.uniforms.color.value.set(hex);
+    this.kilonova.visible = tDay > 0;
+    const am = this.afterglow.material as ShaderMaterial;
+    am.uniforms.mv.value = afterglowMag(tDay);
+    am.uniforms.scale.value = pixelRatio;
+    am.uniforms.color.value.set('#fff0dc');
+    this.afterglow.visible = tDay > 1;
+    this.afterglow.position.copy(this.jetDir).multiplyScalar(u.jetAt.value);
+
+    const sp = this.stars.geometry.getAttribute('position') as BufferAttribute;
+    const su = this.starMat.uniforms;
+    su.scale.value = pixelRatio;
+    su.pxk.value = pxk;
+    if (s < 0) {
+      const [sep, phase] = inspiral(-s + TOUCH);
+      const d = sep / AU_KM;
+      const x = this.orbitX;
+      const y = this.orbitY;
+      const c = Math.cos(phase);
+      const n = Math.sin(phase);
+      const r1 = (d * M2) / M;
+      const r2 = (d * M1) / M;
+      sp.setXYZ(0, (x.x * c + y.x * n) * r1, (x.y * c + y.y * n) * r1, (x.z * c + y.z * n) * r1);
+      sp.setXYZ(1, -(x.x * c + y.x * n) * r2, -(x.y * c + y.y * n) * r2, -(x.z * c + y.z * n) * r2);
+      su.radius.value = R_NS / AU_KM;
+      su.glow.value = 1;
+      this.stars.geometry.setDrawRange(0, 2);
+    } else {
+      // what was left, a few tenths of a second as a single spinning star before it fell in to a black hole
+      sp.setXYZ(0, 0, 0, 0);
+      su.radius.value = (R_NS * 1.4) / AU_KM;
+      su.glow.value = Math.max(0, 1 - s / REMNANT_S) * 6;
+      this.stars.geometry.setDrawRange(0, s < REMNANT_S ? 1 : 0);
+    }
+    sp.needsUpdate = true;
+  }
+}
+
+// how long the merged star lasted before it fell in to a black hole, in seconds (Gill et al. 2019)
+const REMNANT_S = 0.98;
+// the jet: 20 degrees off our line of sight toward us, moving on the sky at PA 86 degrees, under 5 degrees wide
+// (Mooley et al. 2018); as [north, east, away]
+const JET_ANGLE = 20 * DEG;
+const JET_PA = 86 * DEG;
+const JET: Vec = [
+  Math.sin(JET_ANGLE) * Math.cos(JET_PA),
+  Math.sin(JET_ANGLE) * Math.sin(JET_PA),
+  -Math.cos(JET_ANGLE),
+];
+const JET_OPEN = 4.6 * DEG;
+// the debris, as fractions of light speed: the blue 0.27, the red 0.14 to 0.15 (Villar et al. 2017)
+const KILONOVA = { blue: { v: 0.27 }, red: { v: 0.15 } };
+
+/** How bright the blue, red, cocoon and jet light are `t` days after the merger, 0..1. */
+function lights(t: number): [number, number, number, number] {
+  if (t <= 0) {
+    return [0, 0, 0, 0];
+  }
+  // blue at its brightest, about -16 in V, within half a day and fading about 1.1 magnitudes a day; the
+  // infrared at its brightest at 2.5 days and fading about 0.1 a day (Drout et al. 2017)
+  const blue = Math.min(1, t / 0.5) * Math.exp(-Math.max(0, t - 0.5) / 0.96);
+  const red = 0.7 * Math.min(1, t / 2.5) * Math.exp(-Math.max(0, t - 2.5) / 11);
+  const s = t * 86400;
+  const grb = s > GRB_S ? Math.exp(-(s - GRB_S) / 1.5) : 0;
+  const cocoon = grb + 0.15 * Math.min(1, t / 1) * Math.exp(-t / 5);
+  // the afterglow rose for about 150 days, then fell
+  const glow = t < 150 ? (t / 150) ** 0.8 : (150 / t) ** 2.2;
+  return [blue, red, Math.min(1, cocoon), Math.max(grb, 0.6 * glow)];
+}
+
+/**
+ * How far the jet's head is from the merger as we see it `t` days after, in AU. Coming toward us at nearly the
+ * speed of light, it nearly keeps up with its own light, so we see it where it got to much later than the date
+ * says: on the sky it seemed to move four times faster than light. Its Lorentz factor, 4.6 at day 75 and 4.0
+ * at day 230 here, is set so that it moves the 2.7 milliarcseconds between them Mooley et al. 2018 measured.
+ */
+const JET_TABLE = (() => {
+  const cos = Math.cos(JET_ANGLE);
+  const out: [number, number][] = [[0, 0]];
+  let d = 0;
+  let t = 0;
+  let dt = 1e-5;
+  while (t < 20000) {
+    const g = Math.min(10, 4.6 * (Math.max(t, 1e-3) / 75) ** -0.12);
+    const b = Math.sqrt(1 - 1 / (g * g));
+    d += (b / (1 - b * cos)) * dt * C_AU_DAY;
+    t += dt;
+    out.push([t, d]);
+    dt = Math.min(5, t * 0.02);
+  }
+  return out;
+})();
+
+function jetDistance(t: number) {
+  if (t <= 0) {
+    return 0;
+  }
+  let lo = 0;
+  let hi = JET_TABLE.length - 1;
+  while (hi - lo > 1) {
+    const m = (lo + hi) >> 1;
+    if (JET_TABLE[m][0] < t) {
+      lo = m;
+    } else {
+      hi = m;
+    }
+  }
+  const [t0, d0] = JET_TABLE[lo];
+  const [t1, d1] = JET_TABLE[hi];
+  return d0 + ((d1 - d0) * (t - t0)) / Math.max(t1 - t0, 1e-12);
+}
+
+/** The kilonova's absolute visual magnitude and colour `t` days after: about -16 within half a day, then
+ * fading 1.1 magnitudes a day for five days (Drout et al. 2017), slower after, from blue-white to deep red. */
+function kilonovaMag(t: number): [number, string] {
+  if (t <= 0) {
+    return [30, '#000'];
+  }
+  const m = t < 0.5 ? -16 + 4 * (1 - t / 0.5) ** 2 : t < 5 ? -16 + 1.1 * (t - 0.5) : -11 + 0.3 * (t - 5);
+  const hex = t < 1 ? '#cfe0ff' : t < 2.5 ? '#ffe2c4' : t < 5 ? '#ffb080' : '#ff7a50';
+  return [m, hex];
+}
+
+/** The afterglow's absolute visual magnitude: about -7 at its height near day 150, rising and falling as its
+ * radio and X-rays did (Mooley et al. 2018, Fong et al. 2019). */
+function afterglowMag(t: number) {
+  if (t <= 1) {
+    return 30;
+  }
+  const f = t < 150 ? (t / 150) ** 0.8 : (150 / t) ** 2.2;
+  return -7 - 2.5 * Math.log10(f);
+}

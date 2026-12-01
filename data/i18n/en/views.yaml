@@ -72,6 +72,10 @@ gaiabh1-hole: { name: The black hole }
 gaiabh1-orbit: { name: The orbit }
 etacar-pair: { name: The pair }
 etacar-homunculus: { name: The Homunculus }
+gw-pair: { name: The two neutron stars }
+gw-kilonova: { name: The kilonova }
+gw-jet: { name: The jet }
+gw-host: { name: NGC 4993 }
 sn1987a-ejecta: { name: The ejecta }
 sn1987a-ring: { name: The inner ring }
 sn1987a-rings: { name: All three rings }

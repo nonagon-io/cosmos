@@ -34,6 +34,7 @@ import { CraftScene, type Frame } from './craft';
 import { Dust } from './dust';
 import { EtaCar } from './etacar';
 import { ARMS, armBeta, Galaxy, galactic, toEcliptic } from './galaxy';
+import { Gw170817 } from './gw170817';
 import { HaloStars } from './halostars';
 import { Heliosphere } from './heliosphere';
 import { type Hole, skyAxes } from './hole';
@@ -187,6 +188,7 @@ export class World {
   private readonly haloStars: HaloStars;
   private wr140: Wr140 | null = null;
   private sn1987a: Sn1987a | null = null;
+  private gw170817: Gw170817 | null = null;
   private etaCar: EtaCar | null = null;
   private readonly bhBinaries: BhBinary[] = [];
   private lensBin: BhBinary | null = null;
@@ -473,6 +475,11 @@ export class World {
     if (sn?.at && snPos) {
       this.sn1987a = new Sn1987a(this.world, snPos, sn.at.ra, sn.at.dec);
     }
+    const gw = store.regionById.get('gw170817');
+    const gwPos = this.deepSky.find((o) => o.id === 'region:gw170817')?.pos;
+    if (gw?.at && gwPos) {
+      this.gw170817 = new Gw170817(this.world, gwPos, gw.at.ra, gw.at.dec);
+    }
     const eta = store.regionById.get('eta-carinae');
     const etaPos = this.deepSky.find((o) => o.id === 'region:eta-carinae')?.pos;
     if (eta?.at && etaPos) {
@@ -556,7 +563,10 @@ export class World {
       // stop short of the ring around a black hole
       return r?.type === 'blackhole' || r?.type === 'quasar' || r?.type === 'pulsar'
         ? r.radius * AU_PER_LY * 1.5
-        : 1e-6;
+        : // a neutron star is a dozen km across
+          id === 'region:gw170817'
+          ? 1e-7
+          : 1e-6;
     }
     return b.kind === 'spacecraft' && !b.model ? CRAFT_RADIUS_AU : (this.visuals.get(id)?.radiusAu ?? 1e-6);
   }
@@ -962,6 +972,7 @@ export class World {
       ...this.pulsars,
       ...(this.wr140 ? [this.wr140] : []),
       ...(this.sn1987a ? [this.sn1987a] : []),
+      ...(this.gw170817 ? [this.gw170817] : []),
       ...(this.etaCar ? [this.etaCar] : []),
       ...this.bhBinaries,
     ].find((o) => Math.hypot(...rel(o.group.position)) < o.clockReach);
@@ -1128,6 +1139,15 @@ export class World {
         Math.hypot(cx - g.x, cy - g.y, cz - g.z),
         pr,
         layers.orbits,
+        this.height / (2 * Math.tan(MathUtils.degToRad(cam.fov / 2))),
+      );
+    }
+    if (this.gw170817) {
+      const g = this.gw170817.group.position;
+      this.gw170817.update(
+        clocked === this.gw170817 ? store.hole.day : day,
+        Math.hypot(cx - g.x, cy - g.y, cz - g.z),
+        pr,
         this.height / (2 * Math.tan(MathUtils.degToRad(cam.fov / 2))),
       );
     }

@@ -950,6 +950,25 @@
     - { title: "Rosu et al. 2024, HST images 2009–2022 (ApJ)", url: "https://arxiv.org/abs/2403.14361" }
     - { title: "Fransson et al. 2024, a neutron star (Science)", url: "https://arxiv.org/abs/2403.04386" }
 
+- id: gw170817
+  name: GW170817 ดาวนิวตรอนชนกัน
+  en: GW170817
+  at: { type: nebula, ra: 197.450374, dec: -23.381485, ly: 132700000, radius: 1 }
+  view: 1000
+  desc: ดาวนิวตรอนสองดวงหนักราว 1.46 และ 1.27 เท่าดวงอาทิตย์ หมุนวนเข้าหากันจนชนกันในกาแล็กซี NGC 4993 ห่างราว 133 ล้านปีแสง คลื่นความโน้มถ่วงมาถึงโลกเมื่อ 17 สิงหาคม 2017 เวลา 12:41:04 UTC LIGO และ Virgo ได้ยินมันราว 100 วินาทีสุดท้าย ความถี่ไต่จาก 24 รอบต่อวินาทีขึ้นไปเป็นพัน ตอนนั้นดาวสองดวงห่างกันเพียงไม่กี่ร้อยกิโลเมตร 1.7 วินาทีต่อมากล้อง Fermi จับแสงแกมมาวาบได้ ครั้งแรกที่เห็นแสงจากสิ่งเดียวกับที่ได้ยินคลื่นความโน้มถ่วง ไม่ถึงวันต่อมากล้องทั่วโลกพบกิโลโนวา เศษดาวที่พุ่งออกเร็วหนึ่งในสี่ของแสง เรืองสีน้ำเงินแล้วแดงลงภายในไม่กี่วัน เพราะเต็มไปด้วยธาตุหนักอย่างทองและแพลทินัมที่เพิ่งเกิด ราวร้อยวันต่อมาลำเจ็ตที่พุ่งเกือบเข้าหาเรา ดูเหมือนเคลื่อนบนฟ้าเร็วกว่าแสงสี่เท่า
+  sources:
+    - { title: "Abbott et al. 2017, GW170817 (PRL)", url: "https://arxiv.org/abs/1710.05832" }
+    - { title: "Abbott et al. 2017, gravitational waves and the gamma-ray burst (ApJL)", url: "https://arxiv.org/abs/1710.05834" }
+    - { title: "Abbott et al. 2019, properties of GW170817 (PRX)", url: "https://arxiv.org/abs/1805.11579" }
+    - { title: "Abbott et al. 2018, neutron star radii (PRL)", url: "https://arxiv.org/abs/1805.11581" }
+    - { title: "Coulter et al. 2017, finding the kilonova (Science)", url: "https://arxiv.org/abs/1710.05452" }
+    - { title: "Drout et al. 2017, the kilonova's light (Science)", url: "https://arxiv.org/abs/1710.05443" }
+    - { title: "Villar et al. 2017, the kilonova's debris (ApJL)", url: "https://arxiv.org/abs/1710.11576" }
+    - { title: "Mooley et al. 2018, the jet moving faster than light on the sky (Nature)", url: "https://arxiv.org/abs/1806.09693" }
+    - { title: "Gill et al. 2019, when the remnant fell in (ApJL)", url: "https://arxiv.org/abs/1901.04138" }
+    - { title: "Cantiello et al. 2018, the distance to NGC 4993 (ApJL)", url: "https://arxiv.org/abs/1801.06080" }
+    - { title: "Hjorth et al. 2017, NGC 4993 (ApJL)", url: "https://arxiv.org/abs/1710.05856" }
+
 - id: lmc
   name: เมฆแมเจลลันใหญ่
   en: Large Magellanic Cloud

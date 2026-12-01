@@ -45,7 +45,9 @@ export function setupHoleClock(store: Store) {
             ? t.binarySpeeds
             : h.kind === 'orbit'
               ? t.orbitSpeeds
-              : t.holeSpeeds;
+              : h.kind === 'merger'
+                ? t.mergerSpeeds
+                : t.holeSpeeds;
       speeds.innerHTML = names.map((s, i) => `<button type="button" data-s="${i}">${s}</button>`).join('');
     }
     const speed = clockSpeeds(h.kind)[h.speedIndex];
@@ -53,7 +55,7 @@ export function setupHoleClock(store: Store) {
     const date = speed >= 365 ? t.yearOnly(d.getUTCFullYear()) : t.date(d);
     const slow = !h.playing || speed <= 1;
     // a pulsar turns in hundredths of a second, so its clock runs to the millisecond, till its orbit is played fast
-    const ms = h.kind === 'pulsar' || (h.kind === 'binary' && speed <= 1 / 86400);
+    const ms = h.kind === 'pulsar' || ((h.kind === 'binary' || h.kind === 'merger') && speed <= 1 / 86400);
     const time = ms ? `${d.toISOString().slice(11, 23)} UTC` : t.clock(d);
     const text = `${h.id}${h.playing}${h.speedIndex}${date}${slow || ms ? time : ''}`;
     if (text === last) {

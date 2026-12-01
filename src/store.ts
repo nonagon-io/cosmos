@@ -44,7 +44,7 @@ export interface HoleClock {
   speedIndex: number;
   // the region it belongs to, and whether that is a black hole or a pulsar, which turns far faster
   id: string;
-  kind: 'hole' | 'pulsar' | 'binary' | 'orbit';
+  kind: 'hole' | 'pulsar' | 'binary' | 'orbit' | 'merger';
 }
 
 /** Days per second for that clock: real time, a minute, an hour, a day, a year and ten years a second. */
@@ -66,6 +66,18 @@ export const BINARY_SPEEDS = [
 /** Days per second round a binary of long period, like WR 140's 7.9 years: real time, then a day, a week, a
  * month, a year and ten years a second. */
 export const ORBIT_SPEEDS = [1 / 86400, 1, 7, 30.44, 365.25, 3652.5] as const;
+/** Days per second round a merger, whose last orbits take a second and whose glow lasts years: a hundredth and a
+ * tenth of real time, real time, then a minute, an hour, a day, a month and a year a second. */
+export const MERGER_SPEEDS = [
+  1 / 8640000,
+  1 / 864000,
+  1 / 86400,
+  1 / 1440,
+  1 / 24,
+  1,
+  30.44,
+  365.25,
+] as const;
 export const clockSpeeds = (kind: HoleClock['kind']): readonly number[] =>
   kind === 'pulsar'
     ? PULSAR_SPEEDS
@@ -73,7 +85,9 @@ export const clockSpeeds = (kind: HoleClock['kind']): readonly number[] =>
       ? BINARY_SPEEDS
       : kind === 'orbit'
         ? ORBIT_SPEEDS
-        : HOLE_SPEEDS;
+        : kind === 'merger'
+          ? MERGER_SPEEDS
+          : HOLE_SPEEDS;
 
 /** Days per second of playback. */
 export const SPEEDS = [1 / 86400, 15 / 1440, 30 / 1440, 1 / 24, 1, 7, 30.44, 365.25, 3652.5] as const;

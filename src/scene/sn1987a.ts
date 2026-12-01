@@ -100,7 +100,7 @@ void main() {
 `;
 
 // The star, then the supernova, as a point as bright as it looks from the camera (glsl.ts)
-const starVert = /* glsl */ `
+export const POINT_VERT = /* glsl */ `
 ${LOGDEPTH_VERT_PARS}
 uniform float mv;
 uniform float scale;
@@ -120,7 +120,7 @@ void main() {
 }
 `;
 
-const starFrag = /* glsl */ `
+export const POINT_FRAG = /* glsl */ `
 ${LOGDEPTH_FRAG_PARS}
 uniform vec3 color;
 varying float vA;
@@ -298,8 +298,8 @@ export class Sn1987a {
     const sg = new BufferGeometry();
     sg.setAttribute('position', new BufferAttribute(new Float32Array(3), 3));
     this.starMat = new ShaderMaterial({
-      vertexShader: starVert,
-      fragmentShader: starFrag,
+      vertexShader: POINT_VERT,
+      fragmentShader: POINT_FRAG,
       uniforms: { mv: { value: -6.9 }, scale: { value: 1 }, color: { value: new Color('#cfdcff') } },
       transparent: true,
       depthWrite: false,
