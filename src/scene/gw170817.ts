@@ -657,7 +657,7 @@ export class Gw170817 {
     const r = (this.area.geometry.boundingSphere?.radius ?? AU_PER_LY) / AU_PER_LY;
     const out = camDist / AU_PER_LY / r;
     this.area.visible = this.showArea && out > 0.6 && camDist < 200 * AU_PER_LY;
-    (this.area.material as LineBasicMaterial).opacity = 0.11 * smooth((out - 0.6) / 0.8);
+    (this.area.material as LineBasicMaterial).opacity = 0.32 * smooth((out - 0.6) / 0.8);
     if (!near) {
       return;
     }
@@ -866,7 +866,7 @@ function sphereLines(radius: number) {
   g.computeBoundingSphere();
   const l = new LineSegments(
     g,
-    new LineBasicMaterial({ color: '#8fb4ff', transparent: true, opacity: 0.11, depthWrite: false }),
+    new LineBasicMaterial({ color: '#8fb4ff', transparent: true, opacity: 0.32, depthWrite: false }),
   );
   l.frustumCulled = false;
   return l;
