@@ -1008,8 +1008,9 @@ export class World {
       (p) => this.rig.pxPerAu(Math.max(1e-12, Math.hypot(p[0] - cx, p[1] - cy, p[2] - cz)), this.height),
       trueSize,
     );
-    // the sky sphere only holds stars with no distance; once we leave the Sun they would be in the wrong place
-    this.skyMat.uniforms.opacity.value = onVoid ? 0 : 1 - Stars3D.presence(camDist);
+    // the sky sphere only holds stars with no distance, nearly all far off: they stay put until the camera is
+    // some hundreds of light years from the Sun, wherever it is looking
+    this.skyMat.uniforms.opacity.value = onVoid ? 0 : 1 - Stars3D.away(sunDist);
     const galaxy = Galaxy.presence(sunDist);
     // set before the Galaxy, which scales and fades the glows of satellite galaxies on top
     for (const o of this.deepSky) {
@@ -1184,7 +1185,7 @@ export class World {
     // the measured stars reach only a few thousand light years, so from out where the whole Galaxy shows they
     // would only pile up into a blob at the Sun
     const starsGone = MathUtils.smoothstep(Math.log10(sunDist / AU_PER_LY), 4.3, 4.9);
-    this.stars3d.update(1, sunDist, camDist, onVoid ? 0 : (1 - 0.75 * galaxy) * (1 - starsGone));
+    this.stars3d.update(1, sunDist, onVoid ? 0 : (1 - 0.75 * galaxy) * (1 - starsGone));
     // past the catalogue, made-up stars round the camera until it is far enough out for the Galaxy model alone
     const sgr = this.sgr?.group.position;
     const nearSgr = sgr ? SgrA.nearness(Math.hypot(cx - sgr.x, cy - sgr.y, cz - sgr.z)) : 0;

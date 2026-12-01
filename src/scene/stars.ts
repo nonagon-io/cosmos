@@ -230,6 +230,15 @@ export class Stars3D {
   }
 
   /**
+   * 0..1: how far the camera itself is from the Sun, 100 to 500 light years. Closer in, the sky looks much as
+   * it does from here, whatever the camera is pointed at: flying 40 light years to TRAPPIST-1 the stars hardly
+   * move.
+   */
+  static away(sunDist: number) {
+    return MathUtils.smoothstep(Math.log10(Math.max(sunDist, 1) / AU_PER_LY), 2, 2.7);
+  }
+
+  /**
    * Out among the stars almost all of them are too faint for the eye; brighten them as a long exposure would,
    * by a magnitude shift that grows with the camera's distance from the Sun (in AU).
    */
@@ -237,11 +246,11 @@ export class Stars3D {
     return 3 * Math.log10(Math.max(1, sunDist / AU_PER_LY / 15));
   }
 
-  update(pixelRatio: number, sunDist: number, camDist: number, opacity = 1) {
+  update(pixelRatio: number, sunDist: number, opacity = 1) {
     this.mat.uniforms.scale.value = pixelRatio;
     this.mat.uniforms.opacity.value = opacity;
     this.mat.uniforms.exposure.value = Stars3D.exposure(sunDist);
     // tens of thousands of faint stars piled up read as a white wall; keep the faint ones quieter out there
-    this.mat.uniforms.floor.value = 0.25 * (1 - 0.65 * Stars3D.presence(camDist));
+    this.mat.uniforms.floor.value = 0.25 * (1 - 0.65 * Stars3D.away(sunDist));
   }
 }
