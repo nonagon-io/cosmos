@@ -514,17 +514,17 @@
 - id: gw-pair
   name: ดาวนิวตรอนคู่
   focus: gw170817
-  distance: 0.000004
+  distance: 0.000009
   ladder: gw170817
 - id: gw-kilonova
   name: กิโลโนวา
   focus: gw170817
-  distance: 1000
+  distance: 120
   ladder: gw170817
 - id: gw-jet
   name: ลำเจ็ต
   focus: gw170817
-  distance: 1200000
+  distance: 150000
   ladder: gw170817
 - id: gw-host
   name: กาแล็กซี NGC 4993

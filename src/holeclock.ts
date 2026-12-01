@@ -1,7 +1,7 @@
 import { dateOf, dayOf } from './astro/ephemeris';
 import { setAttr, setHidden, setText } from './dom';
 import { t } from './i18n';
-import { MERGER_DAY } from './scene/gw170817';
+import { MERGER_DAY, mergerRate } from './scene/gw170817';
 import { clockSpeeds, type Store } from './store';
 
 // The merger's slider runs on a log scale either side of the merger, from 100 seconds before, when LIGO started
@@ -26,12 +26,6 @@ const MARKS = [
   ['afterglow', 150 * 86400],
 ] as const;
 // the merger's own pin is labelled, so its tick is not; the ones marked minor give way on a phone
-/** A speed that suits a moment `s` seconds from the merger: real time for its last seconds, faster after. */
-function paceFor(s: number) {
-  const a = Math.abs(s);
-  return a < 120 ? 2 : a < 6 * 3600 ? 3 : a < 5 * 86400 ? 4 : a < 400 * 86400 ? 5 : 6;
-}
-
 const TICKS = [-100, -1, 0, 1, 3600, 86400, 30.44 * 86400, 365.25 * 86400];
 const MINOR = new Set([-1, 3600, 30.44 * 86400]);
 
@@ -62,14 +56,14 @@ export function setupHoleClock(store: Store) {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button');
     if (b) {
       const s = Number(b.dataset.s);
-      store.setHole({ day: MERGER_DAY + s / 86400, playing: false, speedIndex: paceFor(s) });
+      store.setHole({ day: MERGER_DAY + s / 86400, playing: false, speedIndex: 0, follow: true });
     }
   });
   let dragging = false;
   slider.addEventListener('input', () => {
     dragging = true;
     const s = secondsAt(Number(slider.value) / 10000);
-    store.setHole({ day: MERGER_DAY + s / 86400, playing: false, speedIndex: paceFor(s) });
+    store.setHole({ day: MERGER_DAY + s / 86400, playing: false, speedIndex: 0, follow: true });
   });
   slider.addEventListener('change', () => {
     dragging = false;
@@ -82,7 +76,12 @@ export function setupHoleClock(store: Store) {
       store.setHole({ speedIndex: Number(b.dataset.s), playing: true });
     }
   });
-  play.addEventListener('click', () => store.setHole({ playing: !store.hole.playing }));
+  play.addEventListener('click', () =>
+    store.setHole({
+      playing: !store.hole.playing,
+      ...(store.hole.kind === 'merger' ? { follow: true } : {}),
+    }),
+  );
   panel
     .querySelector('.ghost-btn')
     ?.addEventListener('click', () => store.setHole({ day: dayOf(new Date()) }));
@@ -114,7 +113,10 @@ export function setupHoleClock(store: Store) {
     if (h.kind === 'merger' && !dragging) {
       slider.value = String(Math.round(fracOf((h.day - MERGER_DAY) * 86400) * 10000));
     }
-    const speed = clockSpeeds(h.kind)[h.speedIndex];
+    const speed =
+      h.kind === 'merger' && h.speedIndex === 0
+        ? mergerRate((h.day - MERGER_DAY) * 86400) / 86400
+        : clockSpeeds(h.kind)[h.speedIndex];
     // a year a second or faster the day and month only flicker past; the year is all that can be read
     const date = speed >= 365 ? t.yearOnly(d.getUTCFullYear()) : t.date(d);
     const slow = !h.playing || speed <= 1;

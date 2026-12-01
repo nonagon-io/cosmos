@@ -73,6 +73,9 @@ export class CameraRig {
   /** ecliptic position of the point the camera looks at */
   readonly focusPos: Vec = [0, 0, 0];
   private targetDistance: number;
+  // how far the point looked at sits from the focus, for a view that keeps something long in frame
+  private shift: Vec = [0, 0, 0];
+  private shiftGoal: Vec = [0, 0, 0];
   private yawVel = 0;
   /** Turn of the picture about the look direction, radians; ecliptic north is up at 0. */
   private roll = 0;
@@ -162,6 +165,8 @@ export class CameraRig {
     };
     this.focusId = id;
     this.targetDistance = d1;
+    this.shift = [0, 0, 0];
+    this.shiftGoal = [0, 0, 0];
   }
 
   /** Turns to `id` from where the camera is, without moving it, and from then on turns round it. */
@@ -199,6 +204,22 @@ export class CameraRig {
     this.flight = null;
     this.focusId = id;
     this.distance = this.targetDistance = Math.max(distance, this.minDistanceOf(id) * 1.05);
+  }
+
+  /** Eases toward `distance` and to looking along `dir`, for a view that follows something as it changes. */
+  steer(distance: number, dir: Vec, dt: number, shift: Vec = [0, 0, 0]) {
+    if (this.flight) {
+      return;
+    }
+    this.shiftGoal = shift;
+    this.targetDistance = MathUtils.clamp(distance, this.minDistanceOf(this.focusId) * 1.05, MAX_DISTANCE);
+    const yaw = Math.atan2(-dir[0], dir[1]);
+    const pitch = MathUtils.clamp(Math.asin(MathUtils.clamp(-dir[2], -1, 1)), -1.55, 1.55);
+    const k = 1 - Math.exp(-dt * 2);
+    let dy = yaw - this.yaw;
+    dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+    this.yaw += dy * k;
+    this.pitch += (pitch - this.pitch) * k;
   }
 
   zoomBy(factor: number) {
@@ -259,9 +280,11 @@ export class CameraRig {
         f.done?.();
       }
     } else {
-      this.focusPos[0] = target[0];
-      this.focusPos[1] = target[1];
-      this.focusPos[2] = target[2];
+      const ks = 1 - Math.exp(-dt * 2);
+      for (let c = 0; c < 3; c++) {
+        this.shift[c] += (this.shiftGoal[c] - this.shift[c]) * ks;
+        this.focusPos[c] = target[c] + this.shift[c];
+      }
       const min = this.minDistanceOf(this.focusId) * 1.05;
       this.targetDistance = Math.max(this.targetDistance, min);
       // ease the zoom in log space so each wheel notch feels the same at every scale, coasting to a stop over

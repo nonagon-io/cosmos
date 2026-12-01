@@ -34,7 +34,7 @@ import { CraftScene, type Frame } from './craft';
 import { Dust } from './dust';
 import { EtaCar } from './etacar';
 import { ARMS, armBeta, Galaxy, galactic, toEcliptic } from './galaxy';
-import { Gw170817 } from './gw170817';
+import { Gw170817, MERGER_DAY, mergerRate } from './gw170817';
 import { HaloStars } from './halostars';
 import { Heliosphere } from './heliosphere';
 import { type Hole, skyAxes } from './hole';
@@ -195,6 +195,17 @@ export class World {
     if (this.gw170817 && id === this.gw170817.id && this.store.hole.shown && this.store.hole.id === id) {
       this.store.setHole({ ...this.gw170817.clockStart(dist), playing: true });
     }
+  }
+
+  /** On the merger's clock, the camera keeps to what is happening, till the user moves it themselves. */
+  private followMerger(dt: number) {
+    const h = this.store.hole;
+    const gw = this.gw170817;
+    if (!gw || !h.shown || h.id !== gw.id || !h.follow || this.rig.focusId !== `region:${gw.id}`) {
+      return;
+    }
+    const f = gw.frame(h.day);
+    this.rig.steer(f.distance, f.dir, dt, f.shift);
   }
   private etaCar: EtaCar | null = null;
   private readonly bhBinaries: BhBinary[] = [];
@@ -512,6 +523,11 @@ export class World {
       (id) => this.minDistance(id),
     );
     this.rig.zoomOnWheel(labelRoot);
+    this.rig.onUserMove = () => {
+      if (store.hole.follow) {
+        store.setHole({ follow: false });
+      }
+    };
   }
 
   /** For a nebula with an infrared model: whether it is shown, after setting it if `on` is given. */
@@ -806,7 +822,12 @@ export class World {
     }
     // ahead of the positions, so a view kept on a pulsar is where the pulsar is drawn
     if (store.hole.playing) {
-      store.setHole({ day: store.hole.day + clockSpeeds(store.hole.kind)[store.hole.speedIndex] * dt });
+      const h = store.hole;
+      const rate =
+        h.kind === 'merger' && h.speedIndex === 0
+          ? mergerRate((h.day - MERGER_DAY) * 86400) / 86400
+          : clockSpeeds(h.kind)[h.speedIndex];
+      store.setHole({ day: h.day + rate * dt });
     }
     const day = store.day;
     const time = MakeTime(day);
@@ -1155,6 +1176,7 @@ export class World {
       );
     }
     if (this.gw170817) {
+      this.followMerger(dt);
       const g = this.gw170817.group.position;
       this.gw170817.update(
         clocked === this.gw170817 ? store.hole.day : day,

@@ -57,7 +57,7 @@ export const en: Dict = {
   holeSpeeds: ['Real time', '1 min/s', '1 hr/s', '1 day/s', '1 yr/s', '10 yr/s'],
   pulsarSpeeds: ['1/1000×', '1/100×', '1/10×', 'Real time'],
   orbitSpeeds: ['Real time', '1 day/s', '1 wk/s', '1 mo/s', '1 yr/s', '10 yr/s'],
-  mergerSpeeds: ['1/100×', '1/10×', 'Real time', '1 min/s', '1 hr/s', '1 day/s', '1 mo/s', '1 yr/s'],
+  mergerSpeeds: ['Auto', '1/100×', '1/10×', 'Real time', '1 min/s', '1 hr/s', '1 day/s', '1 mo/s', '1 yr/s'],
   mergerSlider: 'Time from the merger',
   mergerMarks: {
     heard: 'LIGO starts to hear it, at 24 cycles a second',

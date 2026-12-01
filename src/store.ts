@@ -45,6 +45,8 @@ export interface HoleClock {
   // the region it belongs to, and whether that is a black hole or a pulsar, which turns far faster
   id: string;
   kind: 'hole' | 'pulsar' | 'binary' | 'orbit' | 'merger';
+  /** whether the camera follows the clock, for a merger */
+  follow?: boolean;
 }
 
 /** Days per second for that clock: real time, a minute, an hour, a day, a year and ten years a second. */
@@ -69,6 +71,8 @@ export const ORBIT_SPEEDS = [1 / 86400, 1, 7, 30.44, 365.25, 3652.5] as const;
 /** Days per second round a merger, whose last orbits take a second and whose glow lasts years: a hundredth and a
  * tenth of real time, real time, then a minute, an hour, a day, a month and a year a second. */
 export const MERGER_SPEEDS = [
+  // automatic, worked out from the moment by the merger itself
+  0,
   1 / 8640000,
   1 / 864000,
   1 / 86400,
@@ -286,6 +290,7 @@ export class Store {
       next.day = h.day ?? this.day;
       next.playing = true;
       next.speedIndex = h.speedIndex ?? 1;
+      next.follow = h.follow ?? false;
     }
     if (!next.shown) {
       next.playing = false;

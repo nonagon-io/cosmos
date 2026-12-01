@@ -30,6 +30,21 @@ const ARCSEC = 40.7e6 * (Math.PI / 648000) * 206264.806;
 export const MERGER_DAY = (Date.UTC(2017, 7, 17, 12, 41, 4, 400) - Date.UTC(2000, 0, 1, 12, 0, 0)) / 86400000;
 // the gamma-ray burst Fermi saw 1.7 seconds later
 const GRB_S = 1.74;
+// the camera follows the clock only this close, in AU; the galaxy's stop is left alone
+const FOLLOW_MAX = 3e6;
+const smooth = (x: number) => {
+  const c = Math.min(1, Math.max(0, x));
+  return c * c * (3 - 2 * c);
+};
+
+/**
+ * Seconds of the merger a second, on its automatic pace: slowing to a few thousandths of real time either side
+ * of the merger, real time at most in the last seconds before it, and speeding up as the glow lasts longer,
+ * to a month a second.
+ */
+export function mergerRate(s: number) {
+  return s < 0 ? Math.min(1, Math.max(0.003, 0.2 * -s)) : Math.min(30.44 * 86400, Math.max(0.003, 0.3 * s));
+}
 
 // the two neutron stars, in suns: their total, 2.73, is measured closely, the split between them less so, 1.36 to
 // 1.60 and 1.16 to 1.36 (Abbott et al. 2019); and their radius in km (Abbott et al. 2018)
@@ -165,19 +180,43 @@ export class Gw170817 {
   readonly id = 'gw170817';
   readonly group = new Group();
   readonly clockReach = 40 * AU_PER_LY;
-  // real time
-  readonly clockSpeed = 2;
+  // its own pace, set by how long from the merger
+  readonly clockSpeed = 0;
   readonly clockKind = 'merger' as const;
 
-  /** Nothing of it is left to see today, so its clock starts at the merger, at a pace that suits how close in. */
+  /**
+   * Nothing of it is left to see today, so its clock starts near the merger: the last seconds for the pair, half
+   * a day for the kilonova, a month for the jet. Out at the galaxy the camera is left where it is.
+   */
   clockStart(dist: number) {
-    if (dist < 1) {
-      return { day: MERGER_DAY - 15 / 86400, speedIndex: 2 };
-    }
-    if (dist < 1e5) {
-      return { day: MERGER_DAY, speedIndex: 4 };
-    }
-    return { day: MERGER_DAY, speedIndex: 5 };
+    const s = dist < 1 ? -10 : dist < 1e5 ? 0.5 * 86400 : 30 * 86400;
+    return { day: MERGER_DAY + s / 86400, speedIndex: 0, follow: dist < FOLLOW_MAX };
+  }
+
+  /**
+   * How far out the camera is and which way it looks at a moment, so the view keeps up with what happens: in on
+   * the pair as they close, out with the kilonova, then round to the side and further out as the jet grows.
+   */
+  frame(day: number): { distance: number; dir: Vec; shift: Vec } {
+    const s = (day - MERGER_DAY) * 86400;
+    const tDay = s / 86400;
+    const sep = s < 0 ? Math.max(inspiral(TOUCH - s)[0], 2 * R_NS) : 2 * R_NS;
+    const base = Math.max(6 * sep, 5 * KILONOVA.blue.v * C_KMS * Math.max(s, 0)) / AU_KM;
+    const jet = 2.4 * jetDistance(tDay);
+    const ramp = smooth((tDay - 3) / 27);
+    const distance = Math.min(
+      FOLLOW_MAX,
+      Math.exp(Math.log(base) + (Math.log(Math.max(base, jet)) - Math.log(base)) * ramp),
+    );
+    const a = this.toEclRaw([0, 0, 1]);
+    const side = this.look(Infinity) as Vec;
+    const d = new Vector3(...side)
+      .multiplyScalar(ramp)
+      .addScaledVector(a, 1 - ramp)
+      .normalize();
+    // centred half way along the jet, so its head stays in view
+    const mid = this.jetDir.clone().multiplyScalar(0.5 * jetDistance(tDay) * ramp);
+    return { distance, dir: [d.x, d.y, d.z], shift: [mid.x, mid.y, mid.z] };
   }
   private readonly mat: ShaderMaterial;
   private readonly stars: Points;
@@ -465,7 +504,10 @@ export class Gw170817 {
     u.jetAt.value = jetDistance(tDay);
     const km = this.kilonova.material as ShaderMaterial;
     const [mv, hex] = kilonovaMag(tDay);
-    km.uniforms.mv.value = mv;
+    // close enough to see the debris itself, its point of light gives way to it
+    const rKn = KILONOVA.blue.v * C_AU_DAY * Math.max(tDay, 1e-9);
+    const resolved = smooth((Math.log10(camDist / rKn) - 1.3) / 1.2);
+    km.uniforms.mv.value = mv + 12 * (1 - resolved);
     km.uniforms.scale.value = pixelRatio;
     km.uniforms.color.value.set(hex);
     this.kilonova.visible = tDay > 0;
