@@ -2,10 +2,14 @@ import {
   AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
+  CircleGeometry,
   Color,
+  DoubleSide,
   Group,
   Line,
   LineBasicMaterial,
+  Matrix4,
+  Mesh,
   Points,
   ShaderMaterial,
   Vector2,
@@ -63,6 +67,13 @@ function inspiral(tau: number): [number, number] {
   const theta = (ETA * Math.max(tau, 1e-6)) / (5 * T_M);
   return [L_M * ((256 / 5) * ETA * (Math.max(tau, 1e-6) / T_M)) ** 0.25, -(theta ** 0.625) / ETA];
 }
+/** The gravitational waves' wavelength `tau` seconds before touching, in km: they go at twice the orbit's rate. */
+function waveLength(tau: number) {
+  const dt = 1e-4 * tau;
+  const omega = (inspiral(tau - dt)[1] - inspiral(tau)[1]) / dt;
+  return (Math.PI * C_KMS) / Math.abs(omega);
+}
+
 // the formula's separation at the moment of touching is a little off the stars' size; this is when it reaches it
 const TOUCH = (() => {
   let lo = 0;
@@ -142,6 +153,96 @@ void main() {
 `;
 
 // the stars themselves, glowing balls of their true size
+// The gravitational waves, drawn on a sheet in the orbit's plane: a two-armed spiral going out at the speed of
+// light, each point showing the orbit as it was when the wave left, r/c earlier. Their pitch and how strong they
+// are follow the same orbit as the stars; how strong they look is greatly exaggerated, and the sheet and its grid
+// are only a way of showing them, in the plane, where space is stretched one way as it is squeezed the other.
+const waveVert = /* glsl */ `
+${LOGDEPTH_VERT_PARS}
+varying vec2 vPos;
+void main() {
+  vPos = position.xy;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  ${LOGDEPTH_VERT}
+}
+`;
+
+const waveFrag = /* glsl */ `
+${LOGDEPTH_FRAG_PARS}
+uniform float sNow;
+uniform float sizeKm;
+uniform float grid;
+uniform float fade;
+uniform float eta;
+uniform float tM;
+uniform float lM;
+uniform float touch;
+uniform float plunge;
+uniform float spin;
+uniform float phase0;
+uniform float rns;
+varying vec2 vPos;
+const float C = 299792.458;
+
+float gridLines(vec2 p, float step) {
+  vec2 g = abs(fract(p / step - 0.5) - 0.5) / fwidth(p / step);
+  return 1.0 - min(min(g.x, g.y), 1.0);
+}
+
+void main() {
+  ${LOGDEPTH_FRAG}
+  vec2 p = vPos * sizeKm;
+  float r = length(p);
+  float phi = atan(p.y, p.x);
+  // when the wave reaching here left, and what the orbit was doing then
+  float tr = sNow - r / C;
+  float since = tr + plunge;
+  float ph;
+  float amp;
+  if (since < 0.0) {
+    float tau = touch - since;
+    ph = -pow(eta * tau / (5.0 * tM), 0.625) / eta;
+    amp = 2.0 * rns / (lM * pow(51.2 * eta * tau / tM, 0.25));
+  } else if (tr < 0.0) {
+    float into = smoothstep(0.0, 1.0, since / plunge);
+    ph = phase0 + spin * since * (1.0 + into);
+    amp = 1.0;
+  } else {
+    // a ringing that dies away within a millisecond or so
+    ph = phase0 + spin * (2.0 * plunge + 2.0 * tr);
+    amp = exp(-tr / 0.0006);
+  }
+  // where the waves are finer than the screen can show, they give way rather than shimmer
+  // and once the merger is past, the earlier waves still going out beyond its ring are far too fine to show
+  float aa = (1.0 - smoothstep(0.3, 0.8, fwidth(ph))) * (1.0 - smoothstep(0.003, 0.02, sNow));
+  vec2 u = p / max(r, 1e-6);
+  // cos 2(ph - phi), without phi's jump at the back
+  float c2 = u.x * u.x - u.y * u.y;
+  float s2 = 2.0 * u.x * u.y;
+  float h = (cos(2.0 * ph) * c2 + sin(2.0 * ph) * s2) * aa;
+  float lam = max(r, 2.0 * rns);
+  // shown far stronger than it is, and falling off more gently than 1/r
+  float fall = sqrt(amp) * pow(min(1.0, 3.0 * grid / lam), 0.6);
+  // the grid stretched along the wave and squeezed across it
+  vec2 q = p + p / max(r, 1e-6) * h * min(1.0, 3.0 * grid / lam) * grid * 0.35;
+  float fine = fwidth(r);
+  float lines = gridLines(q, grid) * 0.12 * (1.0 - smoothstep(0.15, 0.4, fine / grid))
+    + gridLines(q, grid * 4.0) * 0.12 * (1.0 - smoothstep(0.6, 1.6, fine / grid));
+  vec3 col = h > 0.0 ? vec3(0.45, 0.7, 1.0) : vec3(1.0, 0.6, 0.35);
+  // the last wave, from the merger itself, as a ring going out at the speed of light
+  float px = fwidth(r);
+  float front = exp(-pow((r - C * max(sNow, 0.0)) / max(2.5 * px, 60.0), 2.0)) * step(0.0, sNow);
+  float glow = abs(h) * fall * 0.5;
+  float edge = 1.0 - smoothstep(0.6, 1.0, length(vPos));
+  float a = (lines + glow) * edge * fade;
+  if (a < 0.002) discard;
+  vec3 rgb = mix(vec3(0.6, 0.75, 1.0), col, min(1.0, glow * 4.0));
+  a += front * 0.5 * edge * fade;
+  rgb = mix(rgb, vec3(0.85, 0.92, 1.0), min(1.0, front * 2.0));
+  gl_FragColor = vec4(rgb, a);
+}
+`;
+
 const starVert = /* glsl */ `
 ${LOGDEPTH_VERT_PARS}
 uniform float radius;
@@ -209,7 +310,9 @@ export class Gw170817 {
     const s = (day - MERGER_DAY) * 86400;
     const tDay = s / 86400;
     const sep = s < -PLUNGE ? Math.max(inspiral(TOUCH - s - PLUNGE)[0], 2 * R_NS) : 2 * R_NS;
-    const base = Math.max(6 * sep, 5 * KILONOVA.blue.v * C_KMS * Math.max(s, 0)) / AU_KM;
+    // back far enough before the merger to take in a wavelength or so of the gravitational waves
+    const wavelength = s < -PLUNGE ? waveLength(TOUCH - s - PLUNGE) : 0;
+    const base = Math.max(6 * sep, 1.2 * wavelength, 5 * KILONOVA.blue.v * C_KMS * Math.max(s, 0)) / AU_KM;
     const jet = 2.4 * jetDistance(tDay);
     const ramp = smooth((tDay - 3) / 27);
     const distance = Math.min(
@@ -218,9 +321,20 @@ export class Gw170817 {
     );
     const a = this.toEclRaw([0, 0, 1]);
     const side = this.look(Infinity) as Vec;
+    // round the merger, low across the orbit's plane, so its waves are seen going away over it; then as we see
+    // it, for the kilonova; then from the side, for the jet
+    const n = this.orbitX.clone().cross(this.orbitY);
+    const up = n.dot(a) < 0 ? n.clone() : n.clone().negate();
+    const flat = a.clone().negate().addScaledVector(n, a.dot(n)).normalize();
+    const low = flat
+      .multiplyScalar(Math.cos(25 * DEG))
+      .addScaledVector(up, Math.sin(25 * DEG))
+      .negate();
+    const across = 1 - smooth((s - 0.01) / 0.5);
     const d = new Vector3(...side)
       .multiplyScalar(ramp)
-      .addScaledVector(a, 1 - ramp)
+      .addScaledVector(a, (1 - ramp) * (1 - across))
+      .addScaledVector(low, across)
       .normalize();
     // centred half way along the jet, so its head stays in view
     const mid = this.jetDir.clone().multiplyScalar(0.5 * jetDistance(tDay) * ramp);
@@ -228,6 +342,7 @@ export class Gw170817 {
   }
   private readonly mat: ShaderMaterial;
   private readonly stars: Points;
+  private readonly waves: Mesh;
   private readonly starMat: ShaderMaterial;
   private readonly axes: [Vec, Vec, Vec];
   private readonly orbitX: Vector3;
@@ -389,6 +504,37 @@ export class Gw170817 {
     this.stars = new Points(sg, this.starMat);
     this.stars.frustumCulled = false;
     this.group.add(this.stars);
+
+    const n = this.orbitX.clone().cross(this.orbitY);
+    this.waves = new Mesh(
+      new CircleGeometry(1, 192),
+      new ShaderMaterial({
+        vertexShader: waveVert,
+        fragmentShader: waveFrag,
+        uniforms: {
+          sNow: { value: 0 },
+          sizeKm: { value: 1 },
+          grid: { value: 1 },
+          fade: { value: 0 },
+          eta: { value: ETA },
+          tM: { value: T_M },
+          lM: { value: L_M },
+          touch: { value: TOUCH },
+          plunge: { value: PLUNGE },
+          spin: { value: SPIN_AT_TOUCH },
+          phase0: { value: inspiral(TOUCH)[1] },
+          rns: { value: R_NS },
+        },
+        transparent: true,
+        depthWrite: false,
+        side: DoubleSide,
+        blending: AdditiveBlending,
+      }),
+    );
+    this.waves.matrixAutoUpdate = false;
+    this.waves.userData.basis = new Matrix4().makeBasis(this.orbitX, this.orbitY, n);
+    this.waves.frustumCulled = false;
+    this.group.add(this.waves);
   }
 
   /**
@@ -531,6 +677,20 @@ export class Gw170817 {
     bp.needsUpdate = true;
     (this.beam.material as LineBasicMaterial).opacity = Math.min(0.6, u.light.value[3] * 2);
     this.beam.visible = tDay > 1;
+
+    // the sheet reaches well beyond the view, so the waves are seen going on out; its grid in steps of a power
+    // of two km, a few to the view
+    const wu = (this.waves.material as ShaderMaterial).uniforms;
+    const viewKm = camDist * AU_KM;
+    const sizeKm = viewKm * 40;
+    wu.sNow.value = s;
+    wu.sizeKm.value = sizeKm;
+    wu.grid.value = 2 ** Math.round(Math.log2(viewKm / 4));
+    wu.fade.value =
+      smooth((-Math.log10(camDist) - 1.5) / 1) * (1 - smooth((s - 0.05) / 1.5)) * (s > -110 ? 1 : 0);
+    this.waves.visible = wu.fade.value > 0;
+    this.waves.matrix.copy(this.waves.userData.basis).scale(new Vector3(sizeKm / AU_KM, sizeKm / AU_KM, 1));
+    this.waves.matrixWorldNeedsUpdate = true;
 
     const sp = this.stars.geometry.getAttribute('position') as BufferAttribute;
     const su = this.starMat.uniforms;

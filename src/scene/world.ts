@@ -1177,10 +1177,11 @@ export class World {
     }
     if (this.gw170817) {
       this.followMerger(dt);
-      const g = this.gw170817.group.position;
+      // from the focus, as for the clocks: 130 million light years out, the camera's own position can't be told
+      // from the merger's to the km
       this.gw170817.update(
         clocked === this.gw170817 ? store.hole.day : day,
-        Math.hypot(cx - g.x, cy - g.y, cz - g.z),
+        Math.hypot(...rel(this.gw170817.group.position)),
         pr,
         this.height / (2 * Math.tan(MathUtils.degToRad(cam.fov / 2))),
       );
