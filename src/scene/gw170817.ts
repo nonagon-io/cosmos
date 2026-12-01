@@ -4,6 +4,8 @@ import {
   BufferGeometry,
   Color,
   Group,
+  Line,
+  LineBasicMaterial,
   Points,
   ShaderMaterial,
   Vector2,
@@ -189,6 +191,8 @@ export class Gw170817 {
   private readonly afterglow: Points;
   private readonly hostGroup = new Group();
   private jetDir = new Vector3();
+  // the jet itself, from the merger to its head
+  private readonly beam: Line;
 
   constructor(parent: Group, pos: Vec, ra: number, dec: number) {
     this.axes = skyAxes(ra, dec);
@@ -304,6 +308,19 @@ export class Gw170817 {
     this.kilonova = point();
     this.afterglow = point();
     this.jetDir = jet.clone();
+    const bg = new BufferGeometry();
+    bg.setAttribute('position', new BufferAttribute(new Float32Array(6), 3));
+    this.beam = new Line(
+      bg,
+      new LineBasicMaterial({
+        color: '#ffd9a8',
+        transparent: true,
+        depthWrite: false,
+        blending: AdditiveBlending,
+      }),
+    );
+    this.beam.frustumCulled = false;
+    this.group.add(this.beam);
 
     const sg = new BufferGeometry();
     sg.setAttribute('position', new BufferAttribute(new Float32Array(6), 3));
@@ -389,6 +406,24 @@ export class Gw170817 {
     return new Cloud(this.hostGroup, pos, col, size, 1.5, 200, 0.35, new Vector2(24, 90));
   }
 
+  /**
+   * Coming nearly straight at us, the jet hardly moves across our sky, so its stop looks from the side: across
+   * the jet, turned 15 degrees back toward where we see it from.
+   */
+  look(dist: number): Vec | undefined {
+    if (dist < 1e5) {
+      return undefined;
+    }
+    const a = this.toEclRaw([0, 0, 1]);
+    const j = this.jetDir;
+    const side = a.clone().addScaledVector(j, -a.dot(j)).normalize();
+    const v = side
+      .multiplyScalar(Math.cos(15 * DEG))
+      .addScaledVector(a, Math.sin(15 * DEG))
+      .normalize();
+    return [v.x, v.y, v.z];
+  }
+
   private toEclRaw([nn, e, a]: Vec) {
     const [N, E, A] = this.axes;
     return new Vector3(...[0, 1, 2].map((c) => nn * N[c] + e * E[c] + a * A[c]));
@@ -440,6 +475,11 @@ export class Gw170817 {
     am.uniforms.color.value.set('#fff0dc');
     this.afterglow.visible = tDay > 1;
     this.afterglow.position.copy(this.jetDir).multiplyScalar(u.jetAt.value);
+    const bp = this.beam.geometry.getAttribute('position') as BufferAttribute;
+    bp.setXYZ(1, this.afterglow.position.x, this.afterglow.position.y, this.afterglow.position.z);
+    bp.needsUpdate = true;
+    (this.beam.material as LineBasicMaterial).opacity = Math.min(0.6, u.light.value[3] * 2);
+    this.beam.visible = tDay > 1;
 
     const sp = this.stars.geometry.getAttribute('position') as BufferAttribute;
     const su = this.starMat.uniforms;

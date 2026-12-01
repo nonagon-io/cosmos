@@ -551,6 +551,10 @@ export class World {
     return this.pulsars.find((p) => p.id === id)?.look();
   }
 
+  gwLook(id: string, distance: number): Vec | undefined {
+    return this.gw170817 && id === this.gw170817.id ? this.gw170817.look(distance) : undefined;
+  }
+
   binaryLook(id: string, distance: number): Vec | undefined {
     return this.bhBinaries.find((b) => b.id === id)?.look(distance);
   }
