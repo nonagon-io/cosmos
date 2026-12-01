@@ -1,16 +1,16 @@
 import { dateOf, dayOf } from './astro/ephemeris';
 import { setAttr, setHidden, setText } from './dom';
 import { t } from './i18n';
-import { MERGER_DAY, mergerRate } from './scene/gw170817';
+import { MERGER_DAY, MERGER_END_S, mergerRate } from './scene/gw170817';
 import { clockSpeeds, type Store } from './store';
 
 // The merger's slider runs on a log scale either side of the merger, from 100 seconds before, when LIGO started
-// to hear it, to 1,000 days after, so that both the last second and the months of the afterglow have room
+// to hear it, to ten years after, so that both the last second and the months of the afterglow have room
 const T0 = 1e-3;
 const pos = (s: number) => Math.sign(s) * Math.log10(1 + Math.abs(s) / T0);
 const LO = pos(-100);
-const HI = pos(1000 * 86400);
-const fracOf = (s: number) => (pos(Math.min(Math.max(s, -100), 1000 * 86400)) - LO) / (HI - LO);
+const HI = pos(MERGER_END_S);
+const fracOf = (s: number) => (pos(Math.min(Math.max(s, -100), MERGER_END_S)) - LO) / (HI - LO);
 const secondsAt = (f: number) => {
   const v = LO + f * (HI - LO);
   return Math.sign(v) * T0 * (10 ** Math.abs(v) - 1);
@@ -29,7 +29,7 @@ const MARKS = [
 // where the thumb's centre is at that moment: it runs 7px short of either end of the track
 const at = (s: number) => `calc(7px + ${fracOf(s).toFixed(4)} * (100% - 14px))`;
 
-const TICKS = [-100, -1, 0, 1, 3600, 86400, 30.44 * 86400, 365.25 * 86400];
+const TICKS = [-100, -1, 0, 1, 3600, 86400, 30.44 * 86400, 365.25 * 86400, MERGER_END_S];
 const MINOR = new Set([-1, 3600, 30.44 * 86400]);
 
 const PLAY = '<path d="M2 1l9 5-9 5z" fill="currentColor"/>';
@@ -62,14 +62,21 @@ export function setupHoleClock(store: Store) {
       store.setHole({ day: MERGER_DAY + s / 86400, playing: false, speedIndex: 0, follow: true });
     }
   });
+  // held while the thumb is pressed, not between input and change: let go where it started and no change comes,
+  // which would leave the thumb stuck while the clock plays on
   let dragging = false;
-  slider.addEventListener('input', () => {
+  slider.addEventListener('pointerdown', () => {
     dragging = true;
+  });
+  const release = () => {
+    dragging = false;
+  };
+  addEventListener('pointerup', release);
+  addEventListener('pointercancel', release);
+  slider.addEventListener('blur', release);
+  slider.addEventListener('input', () => {
     const s = secondsAt(Number(slider.value) / 10000);
     store.setHole({ day: MERGER_DAY + s / 86400, playing: false, speedIndex: 0, follow: true });
-  });
-  slider.addEventListener('change', () => {
-    dragging = false;
   });
 
   let kind = '';

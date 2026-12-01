@@ -35,6 +35,8 @@ const ARCSEC = 40.7e6 * (Math.PI / 648000) * 206264.806;
 export const MERGER_DAY = (Date.UTC(2017, 7, 17, 12, 41, 4, 400) - Date.UTC(2000, 0, 1, 12, 0, 0)) / 86400000;
 // the gamma-ray burst Fermi saw 1.7 seconds later
 const GRB_S = 1.74;
+// how far on its clock runs, in seconds from the merger: ten years, past the present
+export const MERGER_END_S = 10 * 365.25 * 86400;
 // the camera follows the clock only this close, in AU; the galaxy's stop is left alone
 const FOLLOW_MAX = 3e6;
 const smooth = (x: number) => {
@@ -289,7 +291,8 @@ void main() {
 export class Gw170817 {
   readonly id = 'gw170817';
   readonly group = new Group();
-  readonly clockReach = 40 * AU_PER_LY;
+  // wider than the camera goes out following the jet, FOLLOW_MAX, or the clock would close and start over
+  readonly clockReach = 80 * AU_PER_LY;
   // its own pace, set by how long from the merger
   readonly clockSpeed = 0;
   readonly clockKind = 'merger' as const;

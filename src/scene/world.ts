@@ -34,7 +34,7 @@ import { CraftScene, type Frame } from './craft';
 import { Dust } from './dust';
 import { EtaCar } from './etacar';
 import { ARMS, armBeta, Galaxy, galactic, toEcliptic } from './galaxy';
-import { Gw170817, MERGER_DAY, mergerRate } from './gw170817';
+import { Gw170817, MERGER_DAY, MERGER_END_S, mergerRate } from './gw170817';
 import { HaloStars } from './halostars';
 import { Heliosphere } from './heliosphere';
 import { type Hole, skyAxes } from './hole';
@@ -847,7 +847,10 @@ export class World {
         h.kind === 'merger' && h.speedIndex === 0
           ? mergerRate((h.day - MERGER_DAY) * 86400) / 86400
           : clockSpeeds(h.kind)[h.speedIndex];
-      store.setHole({ day: h.day + rate * dt });
+      const next = h.day + rate * dt;
+      // the merger's clock ends where its slider does
+      const end = MERGER_DAY + MERGER_END_S / 86400;
+      store.setHole(h.kind === 'merger' && next >= end ? { day: end, playing: false } : { day: next });
     }
     const day = store.day;
     const time = MakeTime(day);
