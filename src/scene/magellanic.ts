@@ -5,6 +5,8 @@ import { AU_PER_LY, eclipticDir } from './stars';
 
 const KPC = 3261.56 * AU_PER_LY;
 const DEG = Math.PI / 180;
+// km/s in pc per million years
+const KMS = 1.0227;
 
 const dot = (a: Vec, b: Vec) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const sub = (a: Vec, b: Vec): Vec => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -39,7 +41,9 @@ export interface Satellite {
   /** Stars per cubic light year at `p` (heliocentric ecliptic AU), as a share of those round the Sun. */
   density(p: Vec): number;
   /** Points relative to the centre, in AU: kind 0 stars, 1 young stars, 2 glowing gas. */
-  points: { p: Vec; c: Color; kind: 0 | 1 | 2 }[];
+  points: { p: Vec; c: Color; kind: 0 | 1 | 2; still?: boolean }[];
+  /** What it turns round, relative to the centre, and how fast at `p` (relative), in rad per million years. */
+  turn: { hub: Vec; axis: Vec; rate: (p: Vec) => number } | null;
   /** How bright each point is drawn, against the Large Cloud's. */
   light: number;
 }
@@ -122,7 +126,7 @@ function lmc(c: Vec, rand: () => number, gauss: () => number, tarantula: Vec | n
   for (let i = 0; i < 18000; i++) {
     const s = (rand() * 2 - 1) * barHalf * (0.6 + 0.4 * rand());
     const p = add(add(add(barMid, barDir, s), barSide, gauss() * 0.5 * barWide), n, gauss() * 0.2 * KPC);
-    points.push({ p, c: COLORS.old, kind: 0 });
+    points.push({ p, c: COLORS.old, kind: 0, still: true });
   }
   for (let i = 0; i < 25000; i++) {
     const u = rand() * (Arm.length - 1);
@@ -160,8 +164,22 @@ function lmc(c: Vec, rand: () => number, gauss: () => number, tarantula: Vec | n
   }
 
   const Peak = 3;
+  // clockwise on our sky, rising to 76 km/s at 1.18 kpc and flat beyond (van der Marel & Kallivayalil 2014);
+  // the bar barely turns at all (Jiménez-Arranz et al. 2024), so it is held still
+  const toward = dot(n, f.toward) < 0 ? n : mul(n, -1);
+  const turn = {
+    hub: shift,
+    axis: toward,
+    rate: (p: Vec) => {
+      const v = sub(p, shift);
+      const z = dot(v, n);
+      const r = Math.hypot(...sub(v, mul(n, z))) / KPC;
+      return (76 * KMS) / (Math.max(r, 1.18) * 1000);
+    },
+  };
   return {
     points,
+    turn,
     light: 1,
     density(p) {
       const v = sub(p, c);
@@ -230,6 +248,8 @@ function smc(c: Vec, rand: () => number, gauss: () => number): Satellite {
     points,
     // packed into a smaller patch of sky than the Large Cloud, with a tenth of its stars
     light: 0.4,
+    // how it turns, if it does, is still argued over: held still
+    turn: null,
     density(p) {
       const v = sub(p, c);
       const w = sub(v, wing);

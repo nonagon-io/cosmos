@@ -294,8 +294,10 @@ export class Galaxy {
     stars: Cloud;
     haze: Cloud;
     gas: Cloud | null;
+    sharp: Cloud | null;
     glowSize: number;
     model: Satellite | null;
+    origin: Vec;
   })[] = [];
 
   /** `dwarfs` are satellite galaxies, drawn as loose clouds of points around their real positions. */
@@ -385,19 +387,33 @@ export class Galaxy {
       const ds = { pos: [] as number[], col: [] as number[], size: [] as number[], spin: [] as number[] };
       const dh = { pos: [] as number[], col: [] as number[], size: [] as number[], spin: [] as number[] };
       const gs = { pos: [] as number[], col: [] as number[], size: [] as number[], spin: [] as number[] };
+      const sharp = { pos: [] as number[], col: [] as number[], size: [] as number[], spin: [] as number[] };
       const model = satellite(d.id.slice(7), d.pos, places);
       if (model) {
         // as much light in all as the plain cloud of 4,000 points per 7,000 light years of radius had
         const many = model.points.filter((q) => q.kind !== 2).length;
         const share = ((4000 * (d.radius / (7000 * ly))) / many) * model.light;
+        // shader turns by -rate about its axis, so the axis is flipped to turn the right way
+        // young stars are born where they are drawn now, drift off with the turning disk and die within about
+        // 40 million years, so the arm keeps its place instead of winding up
+        const turn = (to: typeof ds, p: Vec, still = false, young = false) => {
+          const w = !model.turn || still ? 0 : model.turn.rate(p);
+          to.spin.splice(to.spin.length - 3, 3, w, young && w ? 40 : 0, rand());
+        };
         for (const [k, q] of model.points.entries()) {
+          // glowing gas lasts only a few million years: it stays where it is and fades out of the past and future
           if (q.kind === 2) {
             push(gs, q.p, q.c, 150 * ly, 3 * share);
             continue;
           }
           push(ds, q.p, q.c, 60 * ly, (q.kind === 1 ? 30 : 24) * share);
+          turn(ds, q.p, q.still, q.kind === 1);
+          // the same points as stars, for when the camera is in among them
+          push(sharp, q.p, q.c, 20 * ly, (q.kind === 1 ? 0.9 : 0.6) * (0.3 + 0.7 * rand() ** 3));
+          turn(sharp, q.p, q.still, q.kind === 1);
           if (k % 4 === 0) {
             push(dh, q.p, q.c, 900 * ly, 0.07 * share);
+            turn(dh, q.p, q.still, q.kind === 1);
           }
         }
       } else {
@@ -420,8 +436,11 @@ export class Galaxy {
         // the Clouds' points grow as the camera nears, so their light per pixel holds, and fade once they would be
         // blobs, where the made-up stars round the camera (localstars.ts) take over
         stars: model
-          ? new Cloud(group, ds.pos, ds.col, ds.size, 1.5, 200, 0.45, new Vector2(12, 40))
+          ? new Cloud(group, ds.pos, ds.col, ds.size, 1.5, 200, 0.45, new Vector2(12, 40), ds.spin)
           : new Cloud(group, ds.pos, ds.col, ds.size, 1.5, 4, 0.45),
+        sharp: model
+          ? new Cloud(group, sharp.pos, sharp.col, sharp.size, 1.5, 3, 2.2, undefined, sharp.spin)
+          : null,
         haze: new Cloud(
           group,
           dh.pos,
@@ -431,12 +450,14 @@ export class Galaxy {
           120,
           0.6,
           new Vector2(model ? 20 : 6, model ? 100 : 24),
+          model ? dh.spin : undefined,
         ),
         gas: gs.size.length
-          ? new Cloud(group, gs.pos, gs.col, gs.size, 1.5, 40, 0.5, new Vector2(20, 80))
+          ? new Cloud(group, gs.pos, gs.col, gs.size, 1.5, 40, 0.5, new Vector2(20, 80), gs.spin)
           : null,
         glowSize: d.glow?.scale.x ?? 0,
         model,
+        origin: [...d.pos] as Vec,
       });
     }
 
@@ -481,6 +502,15 @@ export class Galaxy {
     this.shift = Galaxy.sunShift(myr);
     this.stars.mat.uniforms.myr.value = myr;
     this.haze.mat.uniforms.myr.value = myr;
+    for (const d of this.dwarfs) {
+      for (const c of [d.stars, d.haze, d.gas, d.sharp]) {
+        if (c && d.model?.turn) {
+          c.mat.uniforms.myr.value = myr;
+          c.mat.uniforms.centre.value.set(...d.model.turn.hub);
+          c.mat.uniforms.axis.value.set(...d.model.turn.axis).multiplyScalar(-1);
+        }
+      }
+    }
   }
 
   private placeFrame() {
@@ -541,13 +571,20 @@ export class Galaxy {
       const seen = k * Galaxy.presence(zoom) * (trueSize ? MathUtils.smoothstep(px, 1.5, 6) : 1);
       // in or beside one of the Clouds, it stays across the sky however close the camera is zoomed in, as the
       // Milky Way's band does
+      // in among the Cloud's stars, within a few thousand light years, they show one by one, and the soft
+      // points standing for many stars each step back
+      const inside = d.model ? 1 - MathUtils.smoothstep(Math.log10(dist / AU_PER_LY), 3.6, 4.2) : 0;
       const near = d.model ? 1 - MathUtils.smoothstep(dist / d.radius, 1.5, 3) : 0;
       const stars = Math.max(seen, near * (0.6 + 0.4 * close));
+      d.group.position.set(...d.pos);
       d.group.scale.setScalar(grow);
       for (const [c, o] of [
-        [d.stars, stars],
+        [d.stars, stars * (1 - 0.85 * inside)],
         [d.haze, Math.max(seen * MathUtils.smoothstep(lg, 3.9, 4.6), near * 0.6)],
-        ...(d.gas ? ([[d.gas, stars]] as const) : []),
+        ...(d.gas
+          ? ([[d.gas, stars * (1 - MathUtils.smoothstep(Math.abs(this.myr), 10, 30))]] as const)
+          : []),
+        ...(d.sharp ? ([[d.sharp, stars * inside]] as const) : []),
       ] as const) {
         c.mat.uniforms.scale.value = scale;
         c.mat.uniforms.grow.value = grow;
@@ -566,7 +603,10 @@ export class Galaxy {
   satelliteDensity(p: Vec) {
     let s = 0;
     for (const d of this.dwarfs) {
-      s += d.model?.density(p) ?? 0;
+      // the model was built where the Cloud is now; it has moved with the clock since
+      const g = d.group.position;
+      const o = d.origin;
+      s += d.model?.density([p[0] - g.x + o[0], p[1] - g.y + o[1], p[2] - g.z + o[2]]) ?? 0;
     }
     return s;
   }

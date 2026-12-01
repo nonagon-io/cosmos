@@ -2169,7 +2169,7 @@ export class Nebulae {
     const group = new Group();
     group.matrixAutoUpdate = false;
     const d = at.ly * AU_PER_LY;
-    const center: Vec = [z[0] * d, z[1] * d, z[2] * d];
+    const center: Vec = this.at.get(r.id) ?? [z[0] * d, z[1] * d, z[2] * d];
     const basis: [Vector3, Vector3, Vector3] = [ux, uy, new Vector3(...z)];
     group.matrix.makeBasis(...basis).setPosition(...center);
     group.add(points);
@@ -2190,6 +2190,21 @@ export class Nebulae {
       order,
       infrared,
     });
+  }
+
+  // where a nebula has been moved to, if it goes with a galaxy it sits in
+  private readonly at = new Map<string, Vec>();
+
+  /** Moves nebula `id` to `pos`, as the Large Magellanic Cloud carries the Tarantula. */
+  move(id: string, pos: Vec) {
+    this.at.set(id, [...pos]);
+    for (const n of this.list) {
+      if (n.id === id) {
+        n.center.splice(0, 3, ...pos);
+        n.group.matrix.setPosition(...pos);
+        n.group.matrixWorldNeedsUpdate = true;
+      }
+    }
   }
 
   /** Ids of the nebulae drawn plainly enough this frame to be worth a label. */

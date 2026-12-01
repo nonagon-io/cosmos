@@ -148,6 +148,8 @@ export class World {
     pos: Vec;
     base: Vec;
     galactic: boolean;
+    // sits in another galaxy and moves with it
+    inside?: boolean;
     // a void out in the Hubble flow, which moves with the expansion
     expands: boolean;
     radius: number;
@@ -358,6 +360,24 @@ export class World {
         radius: r.at.radius * AU_PER_LY,
         glow,
       });
+    }
+    // what sits in another galaxy, like the Tarantula in the Large Magellanic Cloud, goes where it goes
+    const galaxies = this.deepSky.filter(
+      (o) =>
+        o.galactic &&
+        o.id !== 'region:milky-way' &&
+        store.regionById.get(o.id.slice(7))?.at?.type === 'galaxy',
+    );
+    for (const o of this.deepSky) {
+      if (
+        !o.galactic &&
+        galaxies.some(
+          (g) => Math.hypot(o.base[0] - g.base[0], o.base[1] - g.base[1], o.base[2] - g.base[2]) < g.radius,
+        )
+      ) {
+        o.galactic = true;
+        o.inside = true;
+      }
     }
     this.galaxy = new Galaxy(
       this.world,
@@ -657,6 +677,12 @@ export class World {
           o.pos[i] = o.base[i] - shift[i] + (moves ? drift[i] : 0);
         }
         o.glow?.position.set(...o.pos);
+        if (o.inside) {
+          this.nebulae.move(o.id.slice(7), o.pos);
+          if (o.id === 'region:sn-1987a') {
+            this.sn1987a?.group.position.set(...o.pos);
+          }
+        }
       }
       this.positions.set(o.id, o.pos);
     }
