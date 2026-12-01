@@ -194,7 +194,9 @@ export class World {
   restartClock(id: string, dist: number) {
     if (this.gw170817 && id === this.gw170817.id && this.store.hole.shown && this.store.hole.id === id) {
       this.store.setHole({ ...this.gw170817.clockStart(dist), playing: true });
+      return true;
     }
+    return false;
   }
 
   /** On the merger's clock, the camera keeps to what is happening, till the user moves it themselves. */

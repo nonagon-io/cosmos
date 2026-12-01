@@ -369,7 +369,8 @@ async function start() {
       const day = store.eventDay(e);
       store.setDay(day);
       // a pulsar's own clock, if it is already running there, goes to the event too
-      if (store.hole.shown && store.hole.id === e.focus) {
+      // the merger's runs from its last seconds at a pace of its own, as on arriving there
+      if (store.hole.shown && store.hole.id === e.focus && !world.restartClock(e.focus, e.distance)) {
         store.setHole({ day, playing: true });
       }
       store.select({ kind: 'event', event: e });
