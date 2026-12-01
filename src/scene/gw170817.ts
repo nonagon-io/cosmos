@@ -162,6 +162,9 @@ const starFrag = /* glsl */ `
 ${LOGDEPTH_FRAG_PARS}
 uniform vec3 color;
 uniform float glow;
+// each star's share of the light as two lie one over the other, so together they are as bright as one: blended by
+// alpha as well, so 1/sqrt 2 of it each
+uniform float share;
 varying float vPx;
 void main() {
   ${LOGDEPTH_FRAG}
@@ -169,7 +172,7 @@ void main() {
   // a hard disk where it is big enough to see, and its glare round it
   float disk = 1.0 - smoothstep(0.9, 1.0, d);
   float halo = glow * 0.25 / (1.0 + d * d * 4.0);
-  float a = clamp(disk * step(3.0, vPx) + halo, 0.0, 1.0);
+  float a = clamp(disk * step(3.0, vPx) + halo, 0.0, 1.0) * share;
   if (a < 0.002) discard;
   gl_FragColor = vec4(color * a, a);
 }
@@ -205,7 +208,7 @@ export class Gw170817 {
   frame(day: number): { distance: number; dir: Vec; shift: Vec } {
     const s = (day - MERGER_DAY) * 86400;
     const tDay = s / 86400;
-    const sep = s < 0 ? Math.max(inspiral(TOUCH - s)[0], 2 * R_NS) : 2 * R_NS;
+    const sep = s < -PLUNGE ? Math.max(inspiral(TOUCH - s - PLUNGE)[0], 2 * R_NS) : 2 * R_NS;
     const base = Math.max(6 * sep, 5 * KILONOVA.blue.v * C_KMS * Math.max(s, 0)) / AU_KM;
     const jet = 2.4 * jetDistance(tDay);
     const ramp = smooth((tDay - 3) / 27);
@@ -377,6 +380,7 @@ export class Gw170817 {
         pxk: { value: 800 },
         color: { value: new Color('#cfe0ff') },
         glow: { value: 1 },
+        share: { value: 1 },
       },
       transparent: true,
       depthWrite: false,
@@ -532,12 +536,14 @@ export class Gw170817 {
     const su = this.starMat.uniforms;
     su.scale.value = pixelRatio;
     su.pxk.value = pxk;
-    if (s < PLUNGE) {
+    if (s < 0) {
       // after they touch, a millisecond more of the turn as they sink in to each other and swell in to one
-      const [sep0, phase0] = s < 0 ? inspiral(-s + TOUCH) : inspiral(TOUCH);
-      const into = s < 0 ? 0 : smooth(s / PLUNGE);
-      const sep = s < 0 ? sep0 : sep0 * (1 - into);
-      const phase = s < 0 ? phase0 : phase0 + SPIN_AT_TOUCH * s * (1 + into);
+      // they touch a millisecond before the merger LIGO timed, and are one at it
+      const since = s + PLUNGE;
+      const [sep0, phase0] = since < 0 ? inspiral(-since + TOUCH) : inspiral(TOUCH);
+      const into = since < 0 ? 0 : smooth(since / PLUNGE);
+      const sep = since < 0 ? sep0 : sep0 * (1 - into);
+      const phase = since < 0 ? phase0 : phase0 + SPIN_AT_TOUCH * since * (1 + into);
       const d = sep / AU_KM;
       const x = this.orbitX;
       const y = this.orbitY;
@@ -549,12 +555,14 @@ export class Gw170817 {
       sp.setXYZ(1, -(x.x * c + y.x * n) * r2, -(x.y * c + y.y * n) * r2, -(x.z * c + y.z * n) * r2);
       su.radius.value = (R_NS * (1 + 0.4 * into)) / AU_KM;
       su.glow.value = 1 + 5 * into;
+      su.share.value = 1 - 0.293 * into * into;
       this.stars.geometry.setDrawRange(0, 2);
     } else {
       // what was left, a few tenths of a second as a single spinning star before it fell in to a black hole
       sp.setXYZ(0, 0, 0, 0);
       su.radius.value = (R_NS * 1.4) / AU_KM;
-      su.glow.value = Math.max(0, 1 - (s - PLUNGE) / REMNANT_S) * 6;
+      su.glow.value = Math.max(0, 1 - s / REMNANT_S) * 6;
+      su.share.value = 1;
       this.stars.geometry.setDrawRange(0, s < REMNANT_S ? 1 : 0);
     }
     sp.needsUpdate = true;
