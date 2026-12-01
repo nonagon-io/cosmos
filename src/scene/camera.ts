@@ -111,6 +111,11 @@ export class CameraRig {
     this.bindInput();
   }
 
+  /** Where the camera is headed: how far from its focus it will stop. */
+  get goal() {
+    return this.targetDistance;
+  }
+
   get flying() {
     return this.flight !== null;
   }

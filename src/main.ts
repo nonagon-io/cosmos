@@ -497,6 +497,7 @@ async function start() {
         rig.flyTo(v.focus, v.distance, undefined, craftLook(v.focus));
         return;
       }
+      world.restartClock(v.focus, v.distance);
       const id =
         v.also || v.on ? `view:${v.id}` : store.regionById.has(v.focus) ? `region:${v.focus}` : v.focus;
       rig.flyTo(

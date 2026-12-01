@@ -189,6 +189,13 @@ export class World {
   private wr140: Wr140 | null = null;
   private sn1987a: Sn1987a | null = null;
   private gw170817: Gw170817 | null = null;
+
+  /** Going to another of its stops, the merger's clock starts over at a pace for that stop. */
+  restartClock(id: string, dist: number) {
+    if (this.gw170817 && id === this.gw170817.id && this.store.hole.shown && this.store.hole.id === id) {
+      this.store.setHole({ ...this.gw170817.clockStart(dist), playing: true });
+    }
+  }
   private etaCar: EtaCar | null = null;
   private readonly bhBinaries: BhBinary[] = [];
   private lensBin: BhBinary | null = null;
@@ -984,6 +991,7 @@ export class World {
               id: clocked.id,
               kind: 'clockKind' in clocked ? clocked.clockKind : 'hole',
               speedIndex: clocked.clockSpeed,
+              ...('clockStart' in clocked ? { ...clocked.clockStart(this.rig.goal), playing: true } : {}),
             }
           : { shown: false },
       );

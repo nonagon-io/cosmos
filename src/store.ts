@@ -283,7 +283,7 @@ export class Store {
     const next = { ...this.hole, ...h };
     // it starts from the Solar System's date and runs at once, at a minute a second, where the disk visibly turns
     if (h.shown && (!this.hole.shown || h.id !== this.hole.id)) {
-      next.day = this.day;
+      next.day = h.day ?? this.day;
       next.playing = true;
       next.speedIndex = h.speedIndex ?? 1;
     }

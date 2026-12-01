@@ -166,6 +166,17 @@ export class Gw170817 {
   // real time
   readonly clockSpeed = 2;
   readonly clockKind = 'merger' as const;
+
+  /** Nothing of it is left to see today, so its clock starts at the merger, at a pace that suits how close in. */
+  clockStart(dist: number) {
+    if (dist < 1) {
+      return { day: MERGER_DAY - 15 / 86400, speedIndex: 2 };
+    }
+    if (dist < 1e5) {
+      return { day: MERGER_DAY, speedIndex: 4 };
+    }
+    return { day: MERGER_DAY, speedIndex: 5 };
+  }
   private readonly mat: ShaderMaterial;
   private readonly stars: Points;
   private readonly starMat: ShaderMaterial;
