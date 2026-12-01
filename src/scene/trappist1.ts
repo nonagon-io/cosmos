@@ -19,6 +19,8 @@ import type { Vec } from '../astro/kepler';
 import { LOGDEPTH_FRAG, LOGDEPTH_FRAG_PARS, LOGDEPTH_VERT, LOGDEPTH_VERT_PARS } from './glsl';
 import { skyAxes } from './hole';
 import { type Companion, orbitAt } from './pulsar';
+import { POINT_FRAG, POINT_VERT } from './sn1987a';
+import { AU_PER_LY } from './stars';
 
 const AU_KM = 1.495978707e8;
 const R_SUN_AU = 0.00465047;
@@ -32,6 +34,8 @@ const BJD_TO_MJD = 49999.5;
 // not known, so they share one made-up node.
 const R_STAR = 0.1192 * R_SUN_AU;
 const LUMINOSITY = 0.000553;
+// absolute visual magnitude, from V = 18.8 at Gaia's distance: a red dwarf this cool gives out little visible light
+const MV = 18.3;
 const NODE = 0;
 const PLANETS: [string, number, number, number, number, number, string][] = [
   // name, period (d), transit time (BJD - 2,450,000), radius (Earths), a (AU), inclination, colour (made up)
@@ -164,6 +168,8 @@ export class Trappist1 {
   private readonly markMat: ShaderMaterial;
   private readonly lineMat = new LineBasicMaterial({ color: 0x8aa0c8, transparent: true, opacity: 0.4 });
   private readonly zone: Mesh;
+  // the star as a point of light, from far off until its disc shows
+  private readonly point: Points;
   private visibleLabels = false;
   // where on the band its name goes: the side nearest the camera, so the name isn't behind the star
   private readonly zoneAt = new Vector3();
@@ -179,6 +185,21 @@ export class Trappist1 {
       new ShaderMaterial({ vertexShader: starVert, fragmentShader: starFrag }),
     );
     this.group.add(this.star);
+    const pg = new BufferGeometry();
+    pg.setAttribute('position', new BufferAttribute(new Float32Array(3), 3));
+    this.point = new Points(
+      pg,
+      new ShaderMaterial({
+        vertexShader: POINT_VERT,
+        fragmentShader: POINT_FRAG,
+        uniforms: { mv: { value: MV }, scale: { value: 1 }, color: { value: new Color('#ffad78') } },
+        transparent: true,
+        depthWrite: false,
+        blending: AdditiveBlending,
+      }),
+    );
+    this.point.frustumCulled = false;
+    this.group.add(this.point);
 
     for (const p of PLANETS) {
       const c = orbitOf(p);
@@ -264,9 +285,10 @@ export class Trappist1 {
     pixelRatio: number,
     orbits: boolean,
     zone: boolean,
+    exposure: number,
   ) {
     const camDist = Math.hypot(...toCam);
-    this.group.visible = camDist < 2000;
+    this.group.visible = camDist < AU_PER_LY;
     if (!this.group.visible) {
       this.visibleLabels = false;
       return;
@@ -274,7 +296,10 @@ export class Trappist1 {
     const pos = this.marks.geometry.attributes.position as BufferAttribute;
     const alpha = this.marks.geometry.attributes.alpha as BufferAttribute;
     const starPx = 2 * R_STAR * pxPerAu(camDist) * pixelRatio;
-    alpha.setX(0, 1 - smooth((starPx - 2) / 4));
+    alpha.setX(0, 0);
+    const pu = (this.point.material as ShaderMaterial).uniforms;
+    pu.mv.value = MV - exposure + 12 * smooth((starPx - 2) / 4);
+    pu.scale.value = pixelRatio;
     const orbitPx = 2 * PLANETS[PLANETS.length - 1][4] * pxPerAu(camDist) * pixelRatio;
     const open = smooth((orbitPx - 8) / 22);
     for (const [k, p] of this.planets.entries()) {

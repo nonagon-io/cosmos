@@ -1229,6 +1229,7 @@ export class World {
         pr,
         layers.orbits,
         layers.orbits,
+        Stars3D.exposure(sunDist),
       );
     }
     for (const area of this.areas) {
