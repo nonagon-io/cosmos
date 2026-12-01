@@ -1662,7 +1662,10 @@ export class World {
         });
       }
     }
-    for (const l of this.trappist1?.labels(this.origin) ?? []) {
+    for (const l of this.trappist1?.labels(
+      this.origin,
+      this.store.layers.orbits ? t.habitableZone : undefined,
+    ) ?? []) {
       const s = this.screenOfRel(l.rel);
       if (s) {
         // planets' letters are lower case, not shouted like a region's name

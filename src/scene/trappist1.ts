@@ -165,6 +165,8 @@ export class Trappist1 {
   private readonly lineMat = new LineBasicMaterial({ color: 0x8aa0c8, transparent: true, opacity: 0.4 });
   private readonly zone: Mesh;
   private visibleLabels = false;
+  // where on the band its name goes: the side nearest the camera, so the name isn't behind the star
+  private readonly zoneAt = new Vector3();
   /** across the orbits from above, not along them as from Earth, where they would lie on one line */
   readonly normal: Vector3;
 
@@ -291,26 +293,49 @@ export class Trappist1 {
     this.markMat.uniforms.size.value = 7 * pixelRatio;
     this.lineMat.opacity = 0.4 * open;
     this.zone.visible = zone;
+    const c = new Vector3(...toCam);
+    c.addScaledVector(this.normal, -c.dot(this.normal));
+    if (c.lengthSq() > 0) {
+      this.zoneAt.copy(c.normalize()).multiplyScalar((HZ_IN + HZ_OUT) / 2);
+    }
     (this.zone.material as MeshBasicMaterial).opacity = 0.1 * open;
     this.visibleLabels = orbitPx > 60;
   }
 
-  /** Names for the planets, placed from `focus`: added to where the system is, they would lose the km. */
-  labels(focus: Vec): { id: string; text: string; rel: Vec; color: string }[] {
+  /** Names for the planets and, if `zoneName`, the habitable zone, placed from `focus`: added to where the
+   * system is, they would lose the km. */
+  labels(focus: Vec, zoneName?: string): { id: string; text: string; rel: Vec; color: string }[] {
     if (!this.visibleLabels) {
       return [];
     }
     const g = this.group.position;
-    return this.planets.map((p, i) => ({
-      id: `${this.id}:${i}`,
-      text: PLANETS[i][0],
-      rel: [
-        g.x - focus[0] + p.body.position.x,
-        g.y - focus[1] + p.body.position.y,
-        g.z - focus[2] + p.body.position.z,
-      ] as Vec,
-      color: p.c.color,
-    }));
+    const zone = zoneName
+      ? [
+          {
+            id: `${this.id}:zone`,
+            text: zoneName,
+            rel: [
+              g.x - focus[0] + this.zoneAt.x,
+              g.y - focus[1] + this.zoneAt.y,
+              g.z - focus[2] + this.zoneAt.z,
+            ] as Vec,
+            color: '#7fd9a0',
+          },
+        ]
+      : [];
+    return [
+      ...zone,
+      ...this.planets.map((p, i) => ({
+        id: `${this.id}:${i}`,
+        text: PLANETS[i][0],
+        rel: [
+          g.x - focus[0] + p.body.position.x,
+          g.y - focus[1] + p.body.position.y,
+          g.z - focus[2] + p.body.position.z,
+        ] as Vec,
+        color: p.c.color,
+      })),
+    ];
   }
 }
 
