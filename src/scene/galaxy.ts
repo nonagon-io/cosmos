@@ -83,7 +83,7 @@ const OBLIQUITY = 23.4392911 * MathUtils.DEG2RAD;
  * Heliocentric galactic kpc (X toward the centre, Y toward l = 90°, the way the Sun orbits, Z to the north
  * pole) to heliocentric ecliptic AU.
  */
-function toEcliptic(x: number, y: number, z: number): Vec {
+export function toEcliptic(x: number, y: number, z: number): Vec {
   const ex = G2E[0][0] * x + G2E[0][1] * y + G2E[0][2] * z;
   const ey = G2E[1][0] * x + G2E[1][1] * y + G2E[1][2] * z;
   const ez = G2E[2][0] * x + G2E[2][1] * y + G2E[2][2] * z;

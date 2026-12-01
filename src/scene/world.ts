@@ -6,6 +6,7 @@ import {
   CanvasTexture,
   Group,
   Line,
+  LineBasicMaterial,
   LineDashedMaterial,
   MathUtils,
   PerspectiveCamera,
@@ -22,7 +23,7 @@ import { type Ephemeris, J2000, leoPeriod, type OrbitData, type Path } from '../
 import { type PeriElements, periodDays, type Vec } from '../astro/kepler';
 import type { Body, Kind } from '../data/schema';
 import { locale, t } from '../i18n';
-import { COSMIC_AGE, clockSpeeds, type Store, scaleFactor } from '../store';
+import { COSMIC_AGE, clockSpeeds, DEEP_RANGE, type Store, scaleFactor } from '../store';
 import { BH_BINARIES, BhBinary } from './bhbinary';
 import { BodyVisual } from './bodies';
 import { CameraRig } from './camera';
@@ -32,7 +33,7 @@ import { Cosmicflows, SEEN, WEB_LAYER } from './cosmicflows';
 import { CraftScene, type Frame } from './craft';
 import { Dust } from './dust';
 import { EtaCar } from './etacar';
-import { ARMS, armBeta, Galaxy, galactic } from './galaxy';
+import { ARMS, armBeta, Galaxy, galactic, toEcliptic } from './galaxy';
 import { HaloStars } from './halostars';
 import { Heliosphere } from './heliosphere';
 import { type Hole, skyAxes } from './hole';
@@ -42,6 +43,7 @@ import { LocalGroup, type LocalGroupRow, M31_SYSTEM } from './localgroup';
 import { LocalStars } from './localstars';
 import { LocalVolume, type LocalVolumeRow } from './localvolume';
 import { LowResPass } from './lowres';
+import { integrate, moved } from './magorbit';
 import { type IrPhoto, Nebulae } from './nebulae';
 import { ellipseHead, ellipseLoop, OrbitLine, pathLine, sampleLoop } from './orbits';
 import { type ElementSets, OORT_GONE, OortCloud, SmallBodies } from './particles';
@@ -143,6 +145,9 @@ export class World {
   // `pos` is where it is drawn; for things fixed to the Galaxy rather than near the Sun it moves with the
   // Galaxy's timeline, away from `base`, where it is now
   private readonly crafts = new CraftScene();
+  // where the Magellanic Clouds go through the clock's span, integrated once (magorbit.ts)
+  private readonly cloudPaths = integrate(DEEP_RANGE + 10);
+  private readonly cloudTrails = new Group();
   private readonly deepSky: {
     id: string;
     pos: Vec;
@@ -150,6 +155,7 @@ export class World {
     galactic: boolean;
     // sits in another galaxy and moves with it
     inside?: boolean;
+    host?: string;
     // a void out in the Hubble flow, which moves with the expansion
     expands: boolean;
     radius: number;
@@ -377,8 +383,30 @@ export class World {
       ) {
         o.galactic = true;
         o.inside = true;
+        o.host = galaxies.find(
+          (g) => Math.hypot(o.base[0] - g.base[0], o.base[1] - g.base[1], o.base[2] - g.base[2]) < g.radius,
+        )?.id;
       }
     }
+    // the Magellanic Clouds' paths past the Milky Way, drawn in its frame
+    for (const id of ['lmc', 'smc'] as const) {
+      const at = this.deepSky.find((o) => o.id === `region:${id}`)?.base;
+      if (!at) {
+        continue;
+      }
+      const pts: number[] = [];
+      for (let m = -DEEP_RANGE; m <= DEEP_RANGE; m += 2) {
+        const d = toEcliptic(...moved(this.cloudPaths, id, m));
+        pts.push(at[0] + d[0], at[1] + d[1], at[2] + d[2]);
+      }
+      const line = new Line(
+        new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array(pts), 3)),
+        new LineBasicMaterial({ color: '#9fb3d1', transparent: true, opacity: 0.35, depthWrite: false }),
+      );
+      line.frustumCulled = false;
+      this.cloudTrails.add(line);
+    }
+    this.world.add(this.cloudTrails);
     this.galaxy = new Galaxy(
       this.world,
       this.deepSky.filter((o) => store.regionById.get(o.id.slice(7))?.at?.type === 'galaxy' && o.glow),
@@ -665,6 +693,13 @@ export class World {
     for (const s of this.surveys) {
       s.setExpansion(a, fade);
     }
+    const clouds = new Map(
+      (['lmc', 'smc'] as const).map((id) => [
+        `region:${id}`,
+        toEcliptic(...moved(this.cloudPaths, id, this.store.myr)),
+      ]),
+    );
+    this.cloudTrails.position.set(-shift[0], -shift[1], -shift[2]);
     for (const o of this.deepSky) {
       if (o.expands) {
         for (let i = 0; i < 3; i++) {
@@ -674,7 +709,7 @@ export class World {
       if (o.galactic) {
         const moves = M31_SYSTEM.has(o.id.slice(7));
         for (let i = 0; i < 3; i++) {
-          o.pos[i] = o.base[i] - shift[i] + (moves ? drift[i] : 0);
+          o.pos[i] = o.base[i] - shift[i] + (moves ? drift[i] : 0) + (clouds.get(o.host ?? o.id)?.[i] ?? 0);
         }
         o.glow?.position.set(...o.pos);
         if (o.inside) {
@@ -1064,6 +1099,8 @@ export class World {
     // past the catalogue, made-up stars round the camera until it is far enough out for the Galaxy model alone
     const sgr = this.sgr?.group.position;
     const nearSgr = sgr ? SgrA.nearness(Math.hypot(cx - sgr.x, cy - sgr.y, cz - sgr.z)) : 0;
+    // the Clouds' paths, from out where the Galaxy is seen whole
+    this.cloudTrails.visible = layers.orbits && !onVoid && sunDist > 3e4 * AU_PER_LY;
     this.localStars.update(
       [cx, cy, cz],
       sunDist,

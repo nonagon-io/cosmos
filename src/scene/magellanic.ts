@@ -213,6 +213,27 @@ function smc(c: Vec, rand: () => number, gauss: () => number): Satellite {
   const T = 0.6 * KPC;
   const onSky = (ra: number, dec: number, ly: number) => sub(mul(eclipticDir(ra, dec), ly * AU_PER_LY), c);
   const wing = onSky(18.6, -73.3, 190000);
+  // Its hydrogen turns as a disk tilted 51°, its receding side at PA 66° to the north-east, rising to 56 km/s at
+  // 1.1 kpc, round (15.24°, -72.27°) (Di Teodoro et al. 2019). Its stars show little of that, and whether it is
+  // a turning disk at all or two pieces the Large Cloud pulled apart is still argued; it is turned as the gas is
+  const nodes = along(f, 66);
+  const away = mul(f.toward, -1);
+  const tilt = 51 * DEG;
+  let axis = unit(add(mul(f.toward, Math.cos(tilt)), along(f, 66 - 90), Math.sin(tilt)));
+  // the north-east end of the nodes moves away from us
+  if (dot(axis, cross(nodes, away)) < 0) {
+    axis = mul(axis, -1);
+  }
+  const hub = onSky(15.237, -72.273, 200000);
+  const turn = {
+    hub,
+    axis,
+    rate: (p: Vec) => {
+      const v = sub(p, hub);
+      const r = Math.hypot(...sub(v, mul(axis, dot(v, axis)))) / KPC;
+      return (56 * KMS) / (Math.max(r, 1.1) * 1000);
+    },
+  };
   const points: Satellite['points'] = [];
   for (let i = 0; i < 50000; i++) {
     const p = add(add(mul(long, gauss() * L), wide, gauss() * W), third, gauss() * T);
@@ -248,8 +269,7 @@ function smc(c: Vec, rand: () => number, gauss: () => number): Satellite {
     points,
     // packed into a smaller patch of sky than the Large Cloud, with a tenth of its stars
     light: 0.4,
-    // how it turns, if it does, is still argued over: held still
-    turn: null,
+    turn,
     density(p) {
       const v = sub(p, c);
       const w = sub(v, wing);
