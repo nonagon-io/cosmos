@@ -38,6 +38,7 @@ import { ARMS, armBeta, Galaxy, galactic, toEcliptic } from './galaxy';
 import { Gw170817, MERGER_DAY, MERGER_END_S, mergerRate } from './gw170817';
 import { HaloStars } from './halostars';
 import { Heliosphere } from './heliosphere';
+import { HlTau } from './hltau';
 import { type Hole, skyAxes } from './hole';
 import { type LabelEntry, Labels } from './labels';
 import { LensPass } from './lens';
@@ -213,6 +214,7 @@ export class World {
 
   private readonly areas: Area[] = [];
   private trappist1?: Trappist1;
+  private hlTau?: HlTau;
   private clockQueue: { id: string; dist: number } | null = null;
 
   private mergerStart(gw: Gw170817) {
@@ -533,6 +535,11 @@ export class World {
     if (tr?.at && trPos) {
       this.trappist1 = new Trappist1(this.world, trPos, tr.at.ra, tr.at.dec);
     }
+    const hl = store.regionById.get('hl-tau');
+    const hlPos = this.deepSky.find((o) => o.id === 'region:hl-tau')?.pos;
+    if (hl?.at && hlPos) {
+      this.hlTau = new HlTau(this.world, hlPos, hl.at.ra, hl.at.dec);
+    }
     const eta = store.regionById.get('eta-carinae');
     const etaPos = this.deepSky.find((o) => o.id === 'region:eta-carinae')?.pos;
     if (eta?.at && etaPos) {
@@ -634,7 +641,9 @@ export class World {
           ? 1e-7
           : r?.type === 'planetary'
             ? 0.0008
-            : 1e-6;
+            : r?.type === 'disk'
+              ? 2
+              : 1e-6;
     }
     return b.kind === 'spacecraft' && !b.model ? CRAFT_RADIUS_AU : (this.visuals.get(id)?.radiusAu ?? 1e-6);
   }
@@ -1232,6 +1241,10 @@ export class World {
         layers.orbits,
         Stars3D.exposure(sunDist),
       );
+    }
+    if (this.hlTau) {
+      const d = Math.hypot(...rel(this.hlTau.group.position));
+      this.hlTau.update(d, this.rig.pxPerAu(d, this.height), pr, Stars3D.exposure(sunDist));
     }
     for (const area of this.areas) {
       const o = this.deepSky.find((x) => x.id === area.id);

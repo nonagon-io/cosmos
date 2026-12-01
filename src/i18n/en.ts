@@ -124,7 +124,7 @@ export const en: Dict = {
     nebulae: 'Nebulae',
     pulsars: 'Pulsars and neutron stars',
     binaries: 'Binary stars',
-    planetary: 'Other planetary systems',
+    planetary: 'Other planetary systems and disks',
     galaxies: 'Galaxies and black holes',
     events: 'Events',
   },
@@ -161,6 +161,7 @@ export const en: Dict = {
     quasar: 'Quasar',
     binary: 'Binary star',
     planetary: 'Planetary system',
+    disk: 'Planet-forming disk',
     pulsar: 'Pulsar',
     void: 'Cosmic void',
   },
@@ -211,6 +212,8 @@ export const en: Dict = {
   } as Record<string, string>,
   habitableZone: 'Habitable zone',
   planetaryModels: {
+    'hl-tau':
+      "A model, from ALMA's picture at about 1 mm, light no eye sees; the colours are false, like ALMA's own. The radii of the seven dark rings, the disk's 46.7-degree tilt and how it lies on the sky are ALMA Partnership 2015's, at 140 pc. How dark each gap is was measured only for the first (46 per cent fainter than the bright ring beside it) and the fifth (15 per cent); the others are guesses, and the brightness with radius is rough. The real rings are slightly oval and off-centre from the star; they are drawn as circles. Which side of the disk is nearer us is not known. The envelope of dust round it and the star's jet are not drawn.",
     'trappist-1':
       "A model. The planets' periods, sizes and distances from the star, and when each crosses the star as seen from Earth, are Agol et al. 2021's from Spitzer and other telescopes; the star's size and colour come from the same paper. Their orbits are drawn as perfect circles: the real ones are off by less than 1 per cent, and the planets tug each other, so a crossing can come some minutes early or late. Which way the orbits lie on the sky is not known, only that we see them almost edge on. The planets' colours are made up: no picture of their surfaces exists. The green band is the conservative habitable zone (Kopparapu et al. 2013), where a planet like Earth could keep liquid water.",
   } as Record<string, string>,

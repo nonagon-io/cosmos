@@ -263,6 +263,15 @@ gw170817:
   desc: Two neutron stars of about 1.46 and 1.27 suns spiralled together and merged in the galaxy NGC 4993, about 133 million light years away. Their gravitational waves reached Earth on 17 August 2017 at 12:41:04 UTC. LIGO and Virgo heard the last 100 seconds or so, the pitch climbing from 24 cycles a second into the thousands, when the two were only a few hundred km apart. 1.7 seconds later Fermi caught a flash of gamma rays, the first light ever seen from something whose gravitational waves were heard. Within a day telescopes around the world found the kilonova, debris flying out at a quarter of the speed of light, glowing blue and then red within days, full of newly made heavy elements like gold and platinum. About a hundred days on, the jet, pointed nearly at us, seemed to cross the sky at four times the speed of light.
 sn-1987a:
   desc: The blue supergiant Sk −69° 202 in the Large Magellanic Cloud exploded on 23 February 1987, the nearest supernova seen since the telescope, bright enough to see by eye, and the first whose neutrinos were caught. Some 20,000 years before, the star had blown off gas in three rings, the inner one about 0.6 light years across. In 1995 the blast hit the inner ring and lit it spot by spot, and from about 2009 it has been wearing the ring away. In 2024 JWST found signs of a neutron star at its centre.
+hl-tau:
+  desc: >-
+    A young star in Taurus some 450 light years away, less than a million years old and about the Sun's mass,
+    in the disk of dust and gas some 240 AU across that it formed from. The dust is so thick that visible light
+    hardly gets through. In 2014 the ALMA radio telescope, which sees millimetre light that passes through dust,
+    pictured the disk to within a few AU and found some seven pairs of dark and bright rings. The dark rings are
+    gaps where the dust thins, some of them in resonance like planets' orbits, so they may be lanes cleared by
+    planets forming, though other causes are possible. It showed that planets may start forming sooner than was
+    thought.
 trappist-1:
   desc: >-
     An ultracool red dwarf in Aquarius some 40 light years away, less than 1.2 times Jupiter's size and about 9

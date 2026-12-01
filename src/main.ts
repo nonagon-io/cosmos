@@ -294,6 +294,7 @@ async function start() {
         at.type === 'pulsar' ||
         at.type === 'nebula' ||
         at.type === 'binary' ||
+        at.type === 'disk' ||
         M31_SYSTEM.has(id))
         ? eclipticDir(at.ra, at.dec)
         : undefined,

@@ -79,6 +79,8 @@ gw-host: { name: NGC 4993 }
 sn1987a-ejecta: { name: The ejecta }
 sn1987a-ring: { name: The inner ring }
 sn1987a-rings: { name: All three rings }
+hltau-inner: { name: The inner rings }
+hltau-disk: { name: The whole disk }
 trappist-star: { name: The red dwarf }
 trappist-inner: { name: The inner planets }
 trappist-all: { name: All seven planets }

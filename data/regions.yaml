@@ -858,6 +858,23 @@
     - { title: "Zieba et al. 2023 (Nature), JWST on TRAPPIST-1c", url: "https://arxiv.org/abs/2306.10150" }
     - { title: "Kopparapu et al. 2013 (ApJ), habitable zones", url: "https://arxiv.org/abs/1301.6674" }
 
+# A young star in its planet-forming disk, at ALMA's position and the 140 pc ALMA Partnership 2015 took for
+# Taurus; the disk is drawn in src/scene/hltau.ts.
+- id: hl-tau
+  name: HL Tauri จานก่อกำเนิดดาวเคราะห์
+  en: HL Tauri, a planet-forming disk
+  at: { type: disk, ra: 67.910106, dec: 18.232567, ly: 456.6, radius: 0.0019 }
+  view: 350
+  desc: >-
+    ดาวอายุน้อยในกลุ่มดาววัว ห่างราว 450 ปีแสง อายุยังไม่ถึงล้านปี มวลราวดวงอาทิตย์ ล้อมรอบด้วยจานฝุ่นและแก๊สกว้างราว 240 AU
+    ที่ดาวก่อตัวขึ้นมา ฝุ่นหนาจนแสงที่ตามองเห็นแทบผ่านไม่ได้ ในปี 2014 กล้องวิทยุ ALMA ซึ่งเห็นแสงช่วงมิลลิเมตรที่ทะลุฝุ่นได้
+    ถ่ายจานนี้ได้ละเอียดถึงไม่กี่ AU และพบวงมืดสลับวงสว่างราวเจ็ดคู่ วงมืดเป็นช่องที่ฝุ่นบางลง ส่วนหนึ่งอยู่ในจังหวะสั่นพ้องกัน
+    เหมือนวงโคจรของดาวเคราะห์ จึงเชื่อกันว่าอาจเป็นร่องที่ดาวเคราะห์ซึ่งกำลังก่อตัวกวาดฝุ่นออกไป แต่ก็อาจเกิดจากกลไกอื่นได้
+    ภาพนี้ทำให้รู้ว่าดาวเคราะห์อาจเริ่มก่อตัวเร็วกว่าที่เคยคิด
+  sources:
+    - { title: "ALMA Partnership et al. 2015 (ApJL)", url: "https://arxiv.org/abs/1503.02649" }
+    - { title: "Kwon et al. 2011 (ApJ), the disk at 1.3 mm", url: "https://arxiv.org/abs/1107.5275" }
+
 - id: cassiopeia-a
   name: แคสซิโอเปีย เอ
   en: Cassiopeia A
