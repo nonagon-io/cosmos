@@ -523,7 +523,7 @@ export class World {
     for (const r of store.data.regions) {
       const o = this.deepSky.find((x) => x.id === `region:${r.id}`);
       if (r.area && r.at && o) {
-        this.areas.push(new Area(this.world, o.id, r.at.radius * AU_PER_LY));
+        this.areas.push(new Area(this.world, o.id, (r.area === true ? r.at.radius : r.area) * AU_PER_LY));
       }
     }
     const eta = store.regionById.get('eta-carinae');
