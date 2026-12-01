@@ -281,8 +281,12 @@ export class CameraRig {
       }
     } else {
       const ks = 1 - Math.exp(-dt * 2);
+      // eased, but never left further from where it is going than the camera is from the focus, so coming in
+      // from a wide view to a small one it is not left off to one side
+      const r = [0, 1, 2].map((c) => (this.shift[c] - this.shiftGoal[c]) * (1 - ks));
+      const over = Math.max(1, Math.hypot(...r) / (this.distance * 0.05));
       for (let c = 0; c < 3; c++) {
-        this.shift[c] += (this.shiftGoal[c] - this.shift[c]) * ks;
+        this.shift[c] = this.shiftGoal[c] + r[c] / over;
         this.focusPos[c] = target[c] + this.shift[c];
       }
       const min = this.minDistanceOf(this.focusId) * 1.05;

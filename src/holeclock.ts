@@ -26,6 +26,9 @@ const MARKS = [
   ['afterglow', 150 * 86400],
 ] as const;
 // the merger's own pin is labelled, so its tick is not; the ones marked minor give way on a phone
+// where the thumb's centre is at that moment: it runs 7px short of either end of the track
+const at = (s: number) => `calc(7px + ${fracOf(s).toFixed(4)} * (100% - 14px))`;
+
 const TICKS = [-100, -1, 0, 1, 3600, 86400, 30.44 * 86400, 365.25 * 86400];
 const MINOR = new Set([-1, 3600, 30.44 * 86400]);
 
@@ -45,12 +48,12 @@ export function setupHoleClock(store: Store) {
   const slider = track.querySelector<HTMLInputElement>('.m-slider') as HTMLInputElement;
   (track.querySelector('.m-marks') as HTMLElement).innerHTML = MARKS.map(
     ([k, s]) =>
-      `<button type="button" class="${k === 'merge' ? 'big' : ''}" data-s="${s}" title="${t.mergerMarks[k]}" aria-label="${t.mergerMarks[k]}" style="left:${(fracOf(s) * 100).toFixed(2)}%">${k === 'merge' ? `<span>${t.mergerMarks[k]}</span>` : ''}</button>`,
+      `<button type="button" class="${k === 'merge' ? 'big' : ''}" data-s="${s}" title="${t.mergerMarks[k]}" aria-label="${t.mergerMarks[k]}" style="left:${at(s)}">${k === 'merge' ? `<span>${t.mergerMarks[k]}</span>` : ''}</button>`,
   ).join('');
   (track.querySelector('.m-ticks') as HTMLElement).innerHTML = TICKS.map((s, i) =>
     s === 0
       ? ''
-      : `<span class="${MINOR.has(s) ? 'minor' : ''}${i === 0 ? ' first' : ''}${i === TICKS.length - 1 ? ' last' : ''}" style="left:${(fracOf(s) * 100).toFixed(2)}%">${t.mergerTicks[i]}</span>`,
+      : `<span class="${MINOR.has(s) ? 'minor' : ''}${i === 0 ? ' first' : ''}${i === TICKS.length - 1 ? ' last' : ''}" style="left:${at(s)}">${t.mergerTicks[i]}</span>`,
   ).join('');
   track.querySelector('.m-marks')?.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button');
