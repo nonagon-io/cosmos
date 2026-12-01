@@ -1074,6 +1074,139 @@ select:focus-visible {
   flex-shrink: 0;
 }
 
+/* the merger's own slider, on a log scale either side of the merger */
+.m-track {
+  position: relative;
+  flex-basis: 100%;
+  min-width: min(560px, calc(100vw - 64px));
+  height: 58px;
+}
+
+.m-marks {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 26px;
+}
+
+.m-marks button {
+  position: absolute;
+  bottom: 0;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.m-marks button::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.m-marks button:hover::after {
+  background: var(--fg);
+  transform: scale(1.4);
+}
+
+.m-marks button.big::after {
+  left: 1px;
+  top: 1px;
+  width: 10px;
+  height: 10px;
+  background: var(--accent);
+}
+
+.m-marks button span {
+  position: absolute;
+  bottom: 13px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.m-slider {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 24px;
+  width: 100%;
+  margin: 0;
+  height: 18px;
+  background: none;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+.m-slider::-webkit-slider-runnable-track {
+  height: 2px;
+  background: var(--line-strong);
+}
+
+.m-slider::-moz-range-track {
+  height: 2px;
+  background: var(--line-strong);
+}
+
+.m-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--on-accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.m-slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--on-accent);
+}
+
+.m-ticks {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 42px;
+  height: 16px;
+}
+
+.m-ticks span {
+  position: absolute;
+  transform: translateX(-50%);
+  font: 10.5px var(--f-mono);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.m-ticks span.first {
+  transform: none;
+}
+
+.m-ticks span.last {
+  transform: translateX(-100%);
+}
+
+@media (max-width: 560px) {
+  .m-ticks span.minor {
+    display: none;
+  }
+}
+
 .hole-title {
   font-size: 12px;
   color: var(--muted);

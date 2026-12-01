@@ -1,7 +1,33 @@
 import { dateOf, dayOf } from './astro/ephemeris';
 import { setAttr, setHidden, setText } from './dom';
 import { t } from './i18n';
+import { MERGER_DAY } from './scene/gw170817';
 import { clockSpeeds, type Store } from './store';
+
+// The merger's slider runs on a log scale either side of the merger, from 100 seconds before, when LIGO started
+// to hear it, to 1,000 days after, so that both the last second and the months of the afterglow have room
+const T0 = 1e-3;
+const pos = (s: number) => Math.sign(s) * Math.log10(1 + Math.abs(s) / T0);
+const LO = pos(-100);
+const HI = pos(1000 * 86400);
+const fracOf = (s: number) => (pos(Math.min(Math.max(s, -100), 1000 * 86400)) - LO) / (HI - LO);
+const secondsAt = (f: number) => {
+  const v = LO + f * (HI - LO);
+  return Math.sign(v) * T0 * (10 ** Math.abs(v) - 1);
+};
+// seconds from the merger: the GRB from Abbott et al. 2017, the collapse from Gill et al. 2019, the kilonova's
+// discovery at 23:33 UT from Coulter et al. 2017, the afterglow's peak from Mooley et al. 2018
+const MARKS = [
+  ['heard', -100],
+  ['merge', 0],
+  ['collapse', 0.98],
+  ['gamma', 1.74],
+  ['found', 10.87 * 3600],
+  ['afterglow', 150 * 86400],
+] as const;
+// the merger's own pin is labelled, so its tick is not; the ones marked minor give way on a phone
+const TICKS = [-100, -1, 0, 1, 3600, 86400, 30.44 * 86400, 365.25 * 86400];
+const MINOR = new Set([-1, 3600, 30.44 * 86400]);
 
 const PLAY = '<path d="M2 1l9 5-9 5z" fill="currentColor"/>';
 const PAUSE = '<path d="M2 1h3v10H2zM7 1h3v10H7z" fill="currentColor"/>';
@@ -14,6 +40,32 @@ export function setupHoleClock(store: Store) {
   const main = panel.querySelector<HTMLElement>('strong') as HTMLElement;
   const alt = panel.querySelector<HTMLElement>('.date span') as HTMLElement;
   const title = panel.querySelector<HTMLElement>('.hole-title') as HTMLElement;
+
+  const track = panel.querySelector<HTMLElement>('.m-track') as HTMLElement;
+  const slider = track.querySelector<HTMLInputElement>('.m-slider') as HTMLInputElement;
+  (track.querySelector('.m-marks') as HTMLElement).innerHTML = MARKS.map(
+    ([k, s]) =>
+      `<button type="button" class="${k === 'merge' ? 'big' : ''}" data-s="${s}" title="${t.mergerMarks[k]}" aria-label="${t.mergerMarks[k]}" style="left:${(fracOf(s) * 100).toFixed(2)}%">${k === 'merge' ? `<span>${t.mergerMarks[k]}</span>` : ''}</button>`,
+  ).join('');
+  (track.querySelector('.m-ticks') as HTMLElement).innerHTML = TICKS.map((s, i) =>
+    s === 0
+      ? ''
+      : `<span class="${MINOR.has(s) ? 'minor' : ''}${i === 0 ? ' first' : ''}${i === TICKS.length - 1 ? ' last' : ''}" style="left:${(fracOf(s) * 100).toFixed(2)}%">${t.mergerTicks[i]}</span>`,
+  ).join('');
+  track.querySelector('.m-marks')?.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button');
+    if (b) {
+      store.setHole({ day: MERGER_DAY + Number(b.dataset.s) / 86400, playing: false });
+    }
+  });
+  let dragging = false;
+  slider.addEventListener('input', () => {
+    dragging = true;
+    store.setHole({ day: MERGER_DAY + secondsAt(Number(slider.value) / 10000) / 86400, playing: false });
+  });
+  slider.addEventListener('change', () => {
+    dragging = false;
+  });
 
   let kind = '';
   speeds.addEventListener('click', (e) => {
@@ -49,6 +101,10 @@ export function setupHoleClock(store: Store) {
                 ? t.mergerSpeeds
                 : t.holeSpeeds;
       speeds.innerHTML = names.map((s, i) => `<button type="button" data-s="${i}">${s}</button>`).join('');
+    }
+    setHidden(track, h.kind !== 'merger');
+    if (h.kind === 'merger' && !dragging) {
+      slider.value = String(Math.round(fracOf((h.day - MERGER_DAY) * 86400) * 10000));
     }
     const speed = clockSpeeds(h.kind)[h.speedIndex];
     // a year a second or faster the day and month only flicker past; the year is all that can be read
