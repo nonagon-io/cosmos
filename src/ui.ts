@@ -10,6 +10,7 @@ import type { IrPhoto } from './scene/nebulae';
 import { AU_PER_LY } from './scene/stars';
 import type { Layers, Store } from './store';
 import { ScaleWheel } from './wheel';
+import { eventWhen } from './when';
 
 const EARTH_RADIUS_KM = 6378.137;
 
@@ -407,7 +408,7 @@ export function setupUI(store: Store, act: Actions) {
   const eventCard = (e: SpaceEvent) => {
     const target = store.bodyById.get(e.focus);
     return `
-      <header class="info-head"><p class="eyebrow">${t.event} · ${t.date(dateOf(store.eventDay(e)))}</p>
+      <header class="info-head"><p class="eyebrow">${t.event} · ${eventWhen(store, e)}</p>
       <h2>${esc(e.title)}</h2>
       <p class="sub">${target ? esc(target.name) : ''}</p></header>
       ${e.desc ? `<p>${esc(e.desc)}</p>` : ''}
@@ -504,7 +505,7 @@ export function setupUI(store: Store, act: Actions) {
   });
   const showToast = (e: SpaceEvent) => {
     toastEvent = e;
-    toast.innerHTML = `<b>${t.dateShort(dateOf(store.eventDay(e)))}</b>${esc(e.title)}`;
+    toast.innerHTML = `<b>${eventWhen(store, e, true)}</b>${esc(e.title)}`;
     toast.hidden = false;
     clearTimeout(toastTimer);
     toastTimer = window.setTimeout(() => {

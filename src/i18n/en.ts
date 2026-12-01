@@ -34,6 +34,8 @@ export const en: Dict = {
   smallBodiesTip:
     'About 61,000 objects from JPL; positions are truest around the present and drift away from it',
   oort: 'Oort cloud',
+  area: 'Areas',
+  areaTip: 'A faint sphere round where something happened, like the neutron star merger',
   spacecraft: 'Spacecraft',
   trueSize: 'True size',
   sdssTip:

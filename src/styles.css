@@ -1527,8 +1527,11 @@ select:focus-visible {
   color: var(--accent);
 }
 
-/* zoomed out to the Galaxy the timeline counts millions of years, and the events have no place on it */
-.timeline.deep .ev-marks {
+/* zoomed out to the Galaxy the timeline counts millions of years: only the events placed on those show, and
+   only on those; out at billions of years, none */
+.timeline.deep .ev-marks button:not(.myr),
+.timeline:not(.deep) .ev-marks button.myr,
+.timeline.cosmic .ev-marks button {
   visibility: hidden;
 }
 

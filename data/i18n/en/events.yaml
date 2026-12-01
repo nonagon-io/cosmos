@@ -111,9 +111,13 @@ s2-pericentre-2018:
 eta-carinae-great-eruption:
   title: Eta Carinae's Great Eruption makes it the second brightest star
   desc: The star reached magnitude −1.0, brighter than Canopus and second only to Sirius. Around then it threw off more than ten suns' worth of gas in the Homunculus.
+gw170817-merger:
+  title: Two neutron stars merge
+  desc: Two neutron stars in the galaxy NGC 4993 spiralled together and merged, making a kilonova that forged heavy elements like gold, and a jet going at nearly the speed of light. Its gravitational waves and light took about 133 million years more to reach Earth, in 2017. When they merged, Earth was in the Cretaceous, the time of the dinosaurs.
+  uncertain: Give or take about 8 million years, from the uncertainty in the distance (40.7 ± 2.4 Mpc), which the light and gravitational waves took that long to cross.
 gw170817:
-  title: A neutron star merger is heard, then seen
-  desc: LIGO and Virgo caught the gravitational waves of two neutron stars merging in the galaxy NGC 4993, and 1.7 seconds later Fermi saw a flash of gamma rays. Within a day telescopes around the world found the kilonova, which made heavy elements such as gold.
+  title: Earth detects a neutron star merger
+  desc: LIGO and Virgo caught the gravitational waves of two neutron stars that merged in the galaxy NGC 4993 about 133 million years ago, and 1.7 seconds later Fermi saw a flash of gamma rays. Within a day telescopes around the world found the kilonova, which made heavy elements such as gold.
 sn-1987a:
   title: Supernova 1987A explodes in the Large Magellanic Cloud
   desc: Neutrinos from the explosion reached Earth before its light; 25 were caught, the first from a supernova. The star brightened enough to see by eye in the southern sky, at its brightest in May.

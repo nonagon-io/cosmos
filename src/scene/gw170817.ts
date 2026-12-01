@@ -8,6 +8,7 @@ import {
   Group,
   Line,
   LineBasicMaterial,
+  LineSegments,
   Matrix4,
   Mesh,
   Points,
@@ -356,10 +357,16 @@ export class Gw170817 {
   // the jet itself, from the merger to its head
   private readonly beam: Line;
 
-  constructor(parent: Group, pos: Vec, ra: number, dec: number) {
+  /** whether to show the faint sphere round where it happened (the Areas layer) */
+  showArea = true;
+  private readonly area: LineSegments;
+
+  constructor(parent: Group, pos: Vec, ra: number, dec: number, radiusLy = 1) {
     this.axes = skyAxes(ra, dec);
     this.group.position.set(...pos);
     parent.add(this.group);
+    this.area = sphereLines(radiusLy * AU_PER_LY);
+    this.group.add(this.area);
     const r = rng(170817);
     const gauss = () => Math.sqrt(-2 * Math.log(r() + 1e-9)) * Math.cos(2 * Math.PI * r());
 
@@ -646,6 +653,11 @@ export class Gw170817 {
         c.visible = near;
       }
     }
+    // the sphere, from a little way out, when the layer is on
+    const r = (this.area.geometry.boundingSphere?.radius ?? AU_PER_LY) / AU_PER_LY;
+    const out = camDist / AU_PER_LY / r;
+    this.area.visible = this.showArea && out > 0.6 && camDist < 200 * AU_PER_LY;
+    (this.area.material as LineBasicMaterial).opacity = 0.11 * smooth((out - 0.6) / 0.8);
     if (!near) {
       return;
     }
@@ -822,4 +834,40 @@ function afterglowMag(t: number) {
   }
   const f = t < 150 ? (t / 150) ** 0.8 : (150 / t) ** 2.2;
   return -7 - 2.5 * Math.log10(f);
+}
+
+/** A faint sphere of lines of latitude and longitude, `radius` AU across from its centre. */
+function sphereLines(radius: number) {
+  const pts: number[] = [];
+  const seg = 96;
+  const ring = (f: (a: number) => [number, number, number]) => {
+    for (let i = 0; i < seg; i++) {
+      pts.push(...f((i / seg) * 2 * Math.PI), ...f(((i + 1) / seg) * 2 * Math.PI));
+    }
+  };
+  for (let k = 1; k < 6; k++) {
+    const lat = (k / 6) * Math.PI - Math.PI / 2;
+    ring((a) => [
+      Math.cos(lat) * Math.cos(a) * radius,
+      Math.cos(lat) * Math.sin(a) * radius,
+      Math.sin(lat) * radius,
+    ]);
+  }
+  for (let k = 0; k < 6; k++) {
+    const lon = (k / 6) * Math.PI;
+    ring((a) => [
+      Math.cos(a) * Math.cos(lon) * radius,
+      Math.cos(a) * Math.sin(lon) * radius,
+      Math.sin(a) * radius,
+    ]);
+  }
+  const g = new BufferGeometry();
+  g.setAttribute('position', new BufferAttribute(new Float32Array(pts), 3));
+  g.computeBoundingSphere();
+  const l = new LineSegments(
+    g,
+    new LineBasicMaterial({ color: '#8fb4ff', transparent: true, opacity: 0.11, depthWrite: false }),
+  );
+  l.frustumCulled = false;
+  return l;
 }

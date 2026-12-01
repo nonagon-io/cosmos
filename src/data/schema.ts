@@ -154,27 +154,32 @@ const View = z.object({
   ladder: z.string().optional(),
 });
 
-const Event = z.object({
-  id,
-  date,
-  title: z.string(),
-  desc: z.string().optional(),
-  sources,
-  focus: id,
-  distance: z.number().positive(),
-  importance: z.union([z.literal(1), z.literal(2), z.literal(3)]).default(1),
-  uncertain: z.string().optional(),
-  // UTC, when noon (the default) is the wrong side of what happened, as for a launch
-  time: z
-    .string()
-    .regex(/^\d{2}:\d{2}(:\d{2})?$/)
-    .optional(),
-  // days a second to play on at from the event instead of stopping there: a speed the timeline offers
-  play: z.number().positive().optional(),
-  // 'side' looks across the line from the Sun through the focus, a little from above, rather than from
-  // wherever the camera is
-  look: z.literal('side').optional(),
-});
+const Event = z
+  .object({
+    id,
+    // a date, or for something too long ago for one, millions of years from now (negative for the past), placed on
+    // the timeline only when it counts in millions of years
+    date: date.optional(),
+    myr: z.number().optional(),
+    title: z.string(),
+    desc: z.string().optional(),
+    sources,
+    focus: id,
+    distance: z.number().positive(),
+    importance: z.union([z.literal(1), z.literal(2), z.literal(3)]).default(1),
+    uncertain: z.string().optional(),
+    // UTC, when noon (the default) is the wrong side of what happened, as for a launch
+    time: z
+      .string()
+      .regex(/^\d{2}:\d{2}(:\d{2})?$/)
+      .optional(),
+    // days a second to play on at from the event instead of stopping there: a speed the timeline offers
+    play: z.number().positive().optional(),
+    // 'side' looks across the line from the Sun through the focus, a little from above, rather than from
+    // wherever the camera is
+    look: z.literal('side').optional(),
+  })
+  .refine((e) => (e.date === undefined) !== (e.myr === undefined), 'เหตุการณ์ต้องมี date หรือ myr อย่างใดอย่างหนึ่ง');
 
 const Timeline = z.object({
   start: date,
@@ -310,7 +315,12 @@ export function buildDataset(raw: Record<string, string>): Dataset {
   if (problems.length) {
     throw new DataError(problems);
   }
-  d.events.sort((a, b) => a.date.localeCompare(b.date));
+  // the long-ago ones first, oldest first, then by date
+  d.events.sort((a, b) =>
+    a.myr !== undefined || b.myr !== undefined
+      ? (a.myr ?? 0) - (b.myr ?? 0)
+      : (a.date ?? '').localeCompare(b.date ?? ''),
+  );
   return d;
 }
 

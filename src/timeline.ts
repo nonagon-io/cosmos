@@ -3,6 +3,7 @@ import type { SpaceEvent } from './data/schema';
 import { esc } from './format';
 import { t } from './i18n';
 import { COSMIC_AGE, COSMIC_RANGE, DEEP_RANGE, type Store, scaleFactor } from './store';
+import { eventWhen } from './when';
 
 const SLIDER_MAX = 10000;
 const IMPORTANCE_COLOR = { 1: 'var(--event-1)', 2: 'var(--nebula)', 3: 'var(--accent)' } as const;
@@ -68,6 +69,9 @@ export function setupTimeline(store: Store, goToEvent: (e: SpaceEvent) => void) 
   const nextBtn = $<HTMLButtonElement>('next-ev');
 
   const pct = (day: number) => `${(scale.toPos(day) * 100).toFixed(3)}%`;
+  // where an event sits on its track: on the years, or for one long ago, on the millions of years
+  const posOf = (e: (typeof store.data.events)[number]) =>
+    e.myr !== undefined ? (e.myr / DEEP_RANGE + 1) / 2 : scale.toPos(store.eventDay(e));
 
   // ticks, with the current year highlighted
   const nowYear = new Date().getUTCFullYear();
@@ -96,9 +100,9 @@ export function setupTimeline(store: Store, goToEvent: (e: SpaceEvent) => void) 
   // important ones keeping the lowest lanes.
   marks.innerHTML = store.data.events
     .map((e, i) => {
-      const cls = e.uncertain ? ' class="unc"' : '';
-      const style = `left:${pct(store.eventDay(e))};--c:${IMPORTANCE_COLOR[e.importance]}`;
-      return `<button type="button" data-i="${i}"${cls} style="${style}" aria-label="${esc(e.title)}"></button>`;
+      const cls = [e.uncertain ? 'unc' : '', e.myr !== undefined ? 'myr' : ''].filter(Boolean).join(' ');
+      const style = `left:${(posOf(e) * 100).toFixed(3)}%;--c:${IMPORTANCE_COLOR[e.importance]}`;
+      return `<button type="button" data-i="${i}"${cls ? ` class="${cls}"` : ''} style="${style}" aria-label="${esc(e.title)}"></button>`;
     })
     .join('');
   const layoutMarks = () => {
@@ -106,11 +110,13 @@ export function setupTimeline(store: Store, goToEvent: (e: SpaceEvent) => void) 
     // on a narrow track the lanes would climb out of the strip and over the speed buttons, so they stop at
     // what fits; past that a mark takes the lane where it crowds the others least
     const maxLanes = Math.max(1, Math.floor((marks.clientHeight - IMPORTANCE_HEIGHT[3] - 6) / LANE_STEP) + 1);
-    const lanes: number[][] = [];
+    // the years and the millions of years are never on show together, so each has lanes of its own
+    const tracks: Record<string, number[][]> = { day: [], myr: [] };
     const order = store.data.events.map((e, i) => ({ e, i })).sort((a, b) => b.e.importance - a.e.importance);
     const buttons = marks.querySelectorAll<HTMLElement>('[data-i]');
     for (const { e, i } of order) {
-      const x = scale.toPos(store.eventDay(e)) * width;
+      const lanes = tracks[e.myr !== undefined ? 'myr' : 'day'];
+      const x = posOf(e) * width;
       let lane = lanes.findIndex((xs) => xs.every((o) => Math.abs(o - x) >= MARK_GAP));
       if (lane < 0 && lanes.length < maxLanes) {
         lane = lanes.push([]) - 1;
@@ -154,7 +160,7 @@ export function setupTimeline(store: Store, goToEvent: (e: SpaceEvent) => void) 
       return;
     }
     const r = (e.target as HTMLElement).getBoundingClientRect();
-    tip.innerHTML = `<b>${t.dateShort(dateOf(store.eventDay(ev)))}</b>${esc(ev.title)}`;
+    tip.innerHTML = `<b>${eventWhen(store, ev, true)}</b>${esc(ev.title)}`;
     tip.hidden = false;
     const w = tip.offsetWidth;
     tip.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2))}px`;
@@ -186,10 +192,12 @@ export function setupTimeline(store: Store, goToEvent: (e: SpaceEvent) => void) 
     speeds.innerHTML = labels.map((l, i) => `<button type="button" data-s="${i}">${l}</button>`).join('');
   };
   renderSpeeds();
-  // zoomed out to the Galaxy, days stand still: the timeline counts millions of years and the events go
+  // zoomed out to the Galaxy, days stand still: the timeline counts millions of years, with its own events
   const modeChanged = () => {
     const on = store.deep;
     panel.classList.toggle('deep', on);
+    panel.classList.toggle('cosmic', store.cosmic);
+    layoutMarks();
     ticks.innerHTML = store.cosmic ? cosmicTicks : on ? deepTicks : yearTicks;
     layoutTicks();
     stopOpt.hidden = on;
@@ -248,8 +256,9 @@ export function setupTimeline(store: Store, goToEvent: (e: SpaceEvent) => void) 
   });
 
   const step = (dir: 1 | -1) => {
-    const now = store.day;
-    const list = store.data.events;
+    // on the millions of years, only the events placed on them
+    const now = store.deep ? store.day + store.myr * 1e6 * 365.25 : store.day;
+    const list = store.data.events.filter((e) => (e.myr !== undefined) === store.deep);
     const ev =
       dir > 0
         ? list.find((e) => store.eventDay(e) > now + 0.5)

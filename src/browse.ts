@@ -1,8 +1,8 @@
-import { dateOf } from './astro/ephemeris';
 import { esc } from './format';
 import { t } from './i18n';
 import type { Hit } from './search';
 import type { Store } from './store';
+import { eventWhen } from './when';
 
 interface Category {
   key: keyof typeof t.browseCats;
@@ -74,7 +74,7 @@ export function setupBrowse(store: Store, choose: (h: Hit) => void) {
       return `<button type="button" data-i="${i}"><i style="background:var(--label-region)"></i><span>${esc(r.name)}</span><small>${r.en !== r.name ? esc(r.en) : ''}</small></button>`;
     }
     const e = h.item;
-    return `<button type="button" data-i="${i}"><i style="background:var(--accent)"></i><span>${esc(e.title)}</span><small>${t.dateShort(dateOf(store.eventDay(e)))}</small></button>`;
+    return `<button type="button" data-i="${i}"><i style="background:var(--accent)"></i><span>${esc(e.title)}</span><small>${eventWhen(store, e, true)}</small></button>`;
   };
 
   const render = () => {

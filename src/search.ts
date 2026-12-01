@@ -1,8 +1,8 @@
-import { dateOf } from './astro/ephemeris';
 import type { Body, Region, SpaceEvent } from './data/schema';
 import { esc } from './format';
 import { t } from './i18n';
 import type { Store } from './store';
+import { eventWhen } from './when';
 
 type Hit =
   | { kind: 'body'; item: Body }
@@ -87,7 +87,7 @@ export function setupSearch(store: Store, choose: (h: Hit) => void) {
     }
     return {
       name: esc(h.item.title),
-      detail: `${t.event} · ${t.dateShort(dateOf(store.eventDay(h.item)))}`,
+      detail: `${t.event} · ${eventWhen(store, h.item, true)}`,
       color: 'var(--accent)',
     };
   };

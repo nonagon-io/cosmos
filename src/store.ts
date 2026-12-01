@@ -17,6 +17,7 @@ export interface Layers {
   sdss: boolean;
   desi: boolean;
   quaia: boolean;
+  area: boolean;
 }
 
 interface Events {
@@ -190,6 +191,7 @@ export class Store {
     sdss: true,
     desi: true,
     quaia: true,
+    area: true,
   };
   private readonly handlers: { [K in keyof Events]?: Handler<Events[K]>[] } = {};
 
@@ -288,7 +290,7 @@ export class Store {
     // it starts from the Solar System's date and runs at once, at a minute a second, where the disk visibly turns
     if (h.shown && (!this.hole.shown || h.id !== this.hole.id)) {
       next.day = h.day ?? this.day;
-      next.playing = true;
+      next.playing = h.playing ?? true;
       next.speedIndex = h.speedIndex ?? 1;
       next.follow = h.follow ?? false;
     }
@@ -374,6 +376,9 @@ export class Store {
   }
 
   eventDay(e: SpaceEvent) {
+    if (e.myr !== undefined) {
+      return dayOf(new Date()) + e.myr * 1e6 * 365.25;
+    }
     const t = e.time ?? '12:00';
     return dayOf(new Date(`${e.date}T${t.length === 5 ? `${t}:00` : t}Z`));
   }

@@ -192,11 +192,29 @@ export class World {
 
   /** Going to another of its stops, the merger's clock starts over at a pace for that stop. */
   restartClock(id: string, dist: number) {
-    if (this.gw170817 && id === this.gw170817.id && this.store.hole.shown && this.store.hole.id === id) {
-      this.store.setHole({ ...this.gw170817.clockStart(dist), playing: true });
-      return true;
+    if (!this.gw170817 || id !== this.gw170817.id) {
+      return false;
     }
-    return false;
+    if (this.store.hole.shown && this.store.hole.id === id) {
+      this.store.setHole({ ...this.gw170817.clockStart(dist), playing: true });
+    } else {
+      // not there yet: its clock starts so on arriving
+      this.clockQueue = { id, dist };
+    }
+    return true;
+  }
+
+  /** Arriving anywhere but by one of the merger's own stops or its event, its clock waits at the timeline's date. */
+  clearClockQueue() {
+    this.clockQueue = null;
+  }
+
+  private clockQueue: { id: string; dist: number } | null = null;
+
+  private mergerStart(gw: Gw170817) {
+    const q = this.clockQueue?.id === gw.id ? this.clockQueue : null;
+    this.clockQueue = null;
+    return q ? { ...gw.clockStart(q.dist), playing: true } : { playing: false, follow: false };
   }
 
   /** On the merger's clock, the camera keeps to what is happening, till the user moves it themselves. */
@@ -498,7 +516,7 @@ export class World {
     const gw = store.regionById.get('gw170817');
     const gwPos = this.deepSky.find((o) => o.id === 'region:gw170817')?.pos;
     if (gw?.at && gwPos) {
-      this.gw170817 = new Gw170817(this.world, gwPos, gw.at.ra, gw.at.dec);
+      this.gw170817 = new Gw170817(this.world, gwPos, gw.at.ra, gw.at.dec, gw.at.radius);
     }
     const eta = store.regionById.get('eta-carinae');
     const etaPos = this.deepSky.find((o) => o.id === 'region:eta-carinae')?.pos;
@@ -1018,7 +1036,7 @@ export class World {
               id: clocked.id,
               kind: 'clockKind' in clocked ? clocked.clockKind : 'hole',
               speedIndex: clocked.clockSpeed,
-              ...('clockStart' in clocked ? { ...clocked.clockStart(this.rig.goal), playing: true } : {}),
+              ...('clockStart' in clocked ? this.mergerStart(clocked) : {}),
             }
           : { shown: false },
       );
@@ -1178,6 +1196,7 @@ export class World {
       );
     }
     if (this.gw170817) {
+      this.gw170817.showArea = layers.area;
       this.followMerger(dt);
       // from the focus, as for the clocks: 130 million light years out, the camera's own position can't be told
       // from the merger's to the km

@@ -356,6 +356,11 @@ async function start() {
     },
     goToRegion(r: Region) {
       store.select({ kind: 'region', region: r });
+      // a place with a clock of its own, like the merger, is shown at the timeline's date, waiting for play
+      world.clearClockQueue();
+      if (store.hole.shown && store.hole.id === r.id) {
+        store.setHole({ day: store.day, playing: false, follow: false });
+      }
       // edge on, the whole disk piles up in one line of sight; look at the Galaxy and its centre from above
       rig.flyTo(
         r.at ? `region:${r.id}` : 'sun',
@@ -366,11 +371,16 @@ async function start() {
     },
     goToEvent(e: SpaceEvent) {
       store.setPlaying(false);
-      const day = store.eventDay(e);
-      store.setDay(day);
-      // a pulsar's own clock, if it is already running there, goes to the event too
-      // the merger's runs from its last seconds at a pace of its own, as on arriving there
-      if (store.hole.shown && store.hole.id === e.focus && !world.restartClock(e.focus, e.distance)) {
+      // one long ago moves the millions of years, not the date
+      const day = e.myr !== undefined ? store.day : store.eventDay(e);
+      if (e.myr !== undefined) {
+        store.setMyr(e.myr);
+      } else {
+        store.setDay(day);
+      }
+      // a pulsar's own clock, if it is already running there, goes to the event too; the merger's runs from its
+      // last seconds at a pace of its own
+      if (!world.restartClock(e.focus, e.distance) && store.hole.shown && store.hole.id === e.focus) {
         store.setHole({ day, playing: true });
       }
       store.select({ kind: 'event', event: e });
