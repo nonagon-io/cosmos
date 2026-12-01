@@ -836,6 +836,28 @@
     - { title: "Williams et al. 2009 (MNRAS), when the dust forms", url: "https://arxiv.org/abs/0902.4540" }
     - { title: "Lieb et al. 2025 (ApJL), the shells a year on", url: "https://arxiv.org/abs/2502.02738" }
 
+# A red dwarf and its seven planets, placed by 2MASS's position and Gaia's parallax (80.45 mas); the planets
+# themselves are drawn in src/scene/trappist1.ts.
+- id: trappist-1
+  name: TRAPPIST-1 ดาวแคระแดงกับดาวเคราะห์เจ็ดดวง
+  en: TRAPPIST-1 and its seven planets
+  at: { type: planetary, ra: 346.622, dec: -5.04125, ly: 40.54, radius: 0.000001 }
+  view: 0.15
+  desc: >-
+    ดาวแคระแดงเย็นจัดในกลุ่มดาวคนแบกหม้อน้ำ ห่างราว 40 ปีแสง ใหญ่กว่าดาวพฤหัสบดีไม่ถึง 1.2 เท่า หนักราว 9% ของดวงอาทิตย์
+    ผิวร้อนราว 2,570 เคลวิน และสว่างแค่ราว 0.06% ของดวงอาทิตย์ มีดาวเคราะห์ขนาดใกล้เคียงโลกเจ็ดดวง
+    ทั้งหมดอยู่ใกล้ดาวกว่าที่ดาวพุธอยู่จากดวงอาทิตย์ ดวงในสุด b โคจรทุก 1.5 วัน ดวงนอกสุด h ทุก 18.8 วัน คาบของดวงที่อยู่ติดกัน
+    เป็นอัตราส่วนจำนวนเต็มเล็กๆ ใกล้กันมาก เช่น 3:2 ทุกดวงผ่านหน้าดาวเมื่อมองจากโลก จนแสงดาวหรี่ลงเป็นจังหวะ กล้อง TRAPPIST
+    ในชิลีพบสามดวงแรกในปี 2016 และกล้อง Spitzer พบครบเจ็ดดวงในปี 2017 จังหวะที่ผ่านหน้าดาวเร็วช้าไปตามแรงดึงของดวงอื่น
+    ทำให้ชั่งมวลได้ละเอียดถึงไม่กี่เปอร์เซ็นต์ e f และ g อยู่ในเขตที่น้ำอาจเป็นของเหลวได้ กล้องเว็บบ์วัดความร้อนจาก b และ c
+    แล้วไม่พบชั้นบรรยากาศหนา
+  sources:
+    - { title: "Agol et al. 2021 (PSJ), masses, radii and ephemerides", url: "https://arxiv.org/abs/2010.01074" }
+    - { title: "Gillon et al. 2017 (Nature), seven planets", url: "https://arxiv.org/abs/1703.01424" }
+    - { title: "Greene et al. 2023 (Nature), JWST on TRAPPIST-1b", url: "https://arxiv.org/abs/2303.14849" }
+    - { title: "Zieba et al. 2023 (Nature), JWST on TRAPPIST-1c", url: "https://arxiv.org/abs/2306.10150" }
+    - { title: "Kopparapu et al. 2013 (ApJ), habitable zones", url: "https://arxiv.org/abs/1301.6674" }
+
 - id: cassiopeia-a
   name: แคสซิโอเปีย เอ
   en: Cassiopeia A

@@ -263,6 +263,16 @@ gw170817:
   desc: Two neutron stars of about 1.46 and 1.27 suns spiralled together and merged in the galaxy NGC 4993, about 133 million light years away. Their gravitational waves reached Earth on 17 August 2017 at 12:41:04 UTC. LIGO and Virgo heard the last 100 seconds or so, the pitch climbing from 24 cycles a second into the thousands, when the two were only a few hundred km apart. 1.7 seconds later Fermi caught a flash of gamma rays, the first light ever seen from something whose gravitational waves were heard. Within a day telescopes around the world found the kilonova, debris flying out at a quarter of the speed of light, glowing blue and then red within days, full of newly made heavy elements like gold and platinum. About a hundred days on, the jet, pointed nearly at us, seemed to cross the sky at four times the speed of light.
 sn-1987a:
   desc: The blue supergiant Sk −69° 202 in the Large Magellanic Cloud exploded on 23 February 1987, the nearest supernova seen since the telescope, bright enough to see by eye, and the first whose neutrinos were caught. Some 20,000 years before, the star had blown off gas in three rings, the inner one about 0.6 light years across. In 1995 the blast hit the inner ring and lit it spot by spot, and from about 2009 it has been wearing the ring away. In 2024 JWST found signs of a neutron star at its centre.
+trappist-1:
+  desc: >-
+    An ultracool red dwarf in Aquarius some 40 light years away, less than 1.2 times Jupiter's size and about 9
+    per cent of the Sun's mass, at about 2,570 K and giving out only some 0.06 per cent of the Sun's light. Seven
+    planets about Earth's size go round it, all closer to it than Mercury is to the Sun: the innermost, b, every
+    1.5 days, the outermost, h, every 18.8. Neighbours' periods are very nearly in small whole-number ratios like
+    3:2. Every one of them crosses the star as seen from Earth, dimming it in turn. The TRAPPIST telescope in
+    Chile found the first three in 2016 and Spitzer all seven in 2017. The crossings come early or late as the
+    planets tug each other, which weighs them to within a few per cent. e, f and g are where water could be
+    liquid. JWST has measured the heat of b and c and found no thick atmosphere.
 wr-140:
   desc: >-
     A binary in Cygnus some 5,350 light years away: a Wolf-Rayet star that has shed its outer layers and an O

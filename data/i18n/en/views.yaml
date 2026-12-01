@@ -79,6 +79,9 @@ gw-host: { name: NGC 4993 }
 sn1987a-ejecta: { name: The ejecta }
 sn1987a-ring: { name: The inner ring }
 sn1987a-rings: { name: All three rings }
+trappist-star: { name: The red dwarf }
+trappist-inner: { name: The inner planets }
+trappist-all: { name: All seven planets }
 wr140-orbit: { name: The pair's orbit }
 wr140-newest: { name: The newest dust shell }
 wr140-shells: { name: All the dust shells }

@@ -57,6 +57,7 @@ import { AU_PER_LY, eclipticDir, type StarData, type StarField, Stars3D, skyStar
 import { Survey, type SurveyManifest, type SurveyName } from './survey';
 import { CometTails } from './tails';
 import { haze } from './textures';
+import { Trappist1 } from './trappist1';
 import { Wr140 } from './wr140';
 
 const LY_PER_PC = 3.26156;
@@ -211,6 +212,7 @@ export class World {
   }
 
   private readonly areas: Area[] = [];
+  private trappist1?: Trappist1;
   private clockQueue: { id: string; dist: number } | null = null;
 
   private mergerStart(gw: Gw170817) {
@@ -526,6 +528,11 @@ export class World {
         this.areas.push(new Area(this.world, o.id, (r.area === true ? r.at.radius : r.area) * AU_PER_LY));
       }
     }
+    const tr = store.regionById.get('trappist-1');
+    const trPos = this.deepSky.find((o) => o.id === 'region:trappist-1')?.pos;
+    if (tr?.at && trPos) {
+      this.trappist1 = new Trappist1(this.world, trPos, tr.at.ra, tr.at.dec);
+    }
     const eta = store.regionById.get('eta-carinae');
     const etaPos = this.deepSky.find((o) => o.id === 'region:eta-carinae')?.pos;
     if (eta?.at && etaPos) {
@@ -599,6 +606,10 @@ export class World {
     return this.gw170817 && id === this.gw170817.id ? this.gw170817.look(distance) : undefined;
   }
 
+  planetsLook(id: string): Vec | undefined {
+    return this.trappist1 && id === this.trappist1.id ? this.trappist1.look() : undefined;
+  }
+
   binaryLook(id: string, distance: number): Vec | undefined {
     return this.bhBinaries.find((b) => b.id === id)?.look(distance);
   }
@@ -621,7 +632,9 @@ export class World {
         : // a neutron star is a dozen km across
           id === 'region:gw170817'
           ? 1e-7
-          : 1e-6;
+          : r?.type === 'planetary'
+            ? 0.0008
+            : 1e-6;
     }
     return b.kind === 'spacecraft' && !b.model ? CRAFT_RADIUS_AU : (this.visuals.get(id)?.radiusAu ?? 1e-6);
   }
@@ -1034,6 +1047,7 @@ export class World {
       ...this.holes,
       ...this.pulsars,
       ...(this.wr140 ? [this.wr140] : []),
+      ...(this.trappist1 ? [this.trappist1] : []),
       ...(this.sn1987a ? [this.sn1987a] : []),
       ...(this.gw170817 ? [this.gw170817] : []),
       ...(this.etaCar ? [this.etaCar] : []),
@@ -1204,6 +1218,17 @@ export class World {
         pr,
         layers.orbits,
         this.height / (2 * Math.tan(MathUtils.degToRad(cam.fov / 2))),
+      );
+    }
+    if (this.trappist1) {
+      // from the focus: 40 light years out, the camera's own position can't be told from the planets' to the km
+      this.trappist1.update(
+        clocked === this.trappist1 ? store.hole.day : day,
+        rel(this.trappist1.group.position),
+        (d) => this.rig.pxPerAu(d, this.height),
+        pr,
+        layers.orbits,
+        layers.orbits,
       );
     }
     for (const area of this.areas) {
@@ -1635,6 +1660,13 @@ export class World {
           className: 'region',
           offset: -(t.l2.length * 6.6 + 8) / 2,
         });
+      }
+    }
+    for (const l of this.trappist1?.labels(this.origin) ?? []) {
+      const s = this.screenOfRel(l.rel);
+      if (s) {
+        // planets' letters are lower case, not shouted like a region's name
+        entries.push({ ...l, x: s.x, y: s.y, priority: 40, className: 'exo', offset: 8 });
       }
     }
     for (const p of this.pulsars) {

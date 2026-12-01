@@ -281,7 +281,9 @@ async function start() {
         ? world.pulsarLook(id)
         : at?.type === 'binary'
           ? world.binaryLook(id, distance)
-          : world.gwLook(id, distance);
+          : at?.type === 'planetary'
+            ? world.planetsLook(id)
+            : world.gwLook(id, distance);
     if (tilted) {
       return [tilted, 0];
     }
