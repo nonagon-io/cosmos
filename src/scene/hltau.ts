@@ -141,11 +141,12 @@ export class HlTau {
     }
     // the disk takes over from the point once it is a few pixels across
     const px = 2 * 100 * pxPerAu * pixelRatio;
-    const shown = smooth((px - 3) / 12);
+    const shown = smooth((px - 2) / 8);
     (this.disk.material as ShaderMaterial).uniforms.opacity.value = shown;
     this.disk.visible = shown > 0.001;
     const u = (this.point.material as ShaderMaterial).uniforms;
-    u.mv.value = MV - exposure + 12 * shown;
+    // and the point goes only once the disk is there to take its place
+    u.mv.value = MV - exposure + 12 * smooth((px - 8) / 24);
     u.scale.value = pixelRatio;
   }
 }
