@@ -245,6 +245,7 @@ export class Quasar implements Hole {
   close = false;
   private readonly clouds: Points;
   private readonly glow: Points;
+  private readonly hostDot: Points | null = null;
   readonly unbent: Object3D[];
   private readonly dust: Points;
   private readonly jet: Points | null = null;
@@ -320,6 +321,24 @@ export class Quasar implements Hole {
     this.glow.renderOrder = 999;
     this.group.add(this.glow);
     this.unbent = [this.glow];
+    // and its galaxy a smudge of starlight, till there is room for the stars themselves
+    if (m.host) {
+      this.hostDot = new Points(
+        new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array(3), 3)),
+        new PointsMaterial({
+          color: '#ffdcae',
+          map: haze(),
+          size: 2,
+          sizeAttenuation: false,
+          transparent: true,
+          depthWrite: false,
+          blending: AdditiveBlending,
+        }),
+      );
+      this.hostDot.frustumCulled = false;
+      this.group.add(this.hostDot);
+      this.unbent.push(this.hostDot);
+    }
   }
 
   /** Whether anything of it is drawn this frame. */
@@ -663,11 +682,21 @@ export class Quasar implements Hole {
     // nothing of it is a pixel across from further out; the label is all there is. Not held back till the
     // camera is close, or it all switched on at once part way in
     const span = 2 * this.reach * pxPerAu * pr;
-    this.group.visible = span > 1;
+    // the particles wait for `spread` below, so this costs only the points of light
+    this.group.visible = span > 0.2;
     this.disk.quad.visible = this.group.visible && this.close;
     // A hundred thousand particles each held to at least 1.5 px, piled on the few pixels a far quasar covers,
     // made every frame (Sgr A* included) twice as slow; till they can spread out the glow stands in for them
     const spread = span > 24;
+    // and come in gradually from there, or the whole galaxy round a near one, like M87's, pops up at once
+    const fade = MathUtils.smoothstep(span, 24, 160);
+    if (this.hostDot && this.m.host) {
+      const px = 2 * this.m.host.reLy * AU_PER_LY * pxPerAu * pr;
+      const dot = this.hostDot.material as PointsMaterial;
+      // the haze texture fades to its edge, so under 4 px it hardly shows
+      dot.size = MathUtils.clamp(px * 1.5, 4, 48);
+      dot.opacity = 0.9 * MathUtils.smoothstep(px, 0.1, 2) * (1 - fade);
+    }
     // the point of light grows with the ring of dust on screen, from a dot to a haze, and gives way to the disk
     // by the size the shadow would be on screen, not the disk grown to stay visible
     const ring = 2 * this.m.torusOutLy * AU_PER_LY * pxPerAu * pr;
@@ -679,6 +708,7 @@ export class Quasar implements Hole {
     for (const pts of this.split) {
       pts.visible = spread;
       const u = (pts.material as ShaderMaterial).uniforms;
+      u.gain.value = fade;
       u.year.value = year;
       // pixels across of one AU one AU away, for the size of a cloud on screen
       u.scale.value = pxPerAu * camDist * pr;
