@@ -186,10 +186,13 @@ export class PlanetSystem {
           uniforms: {
             mv: { value: spec.mv },
             scale: { value: 1 },
+            fade: { value: 0 },
             color: { value: new Color(spec.pointColor ?? '#ffffff') },
           },
           transparent: true,
           depthWrite: false,
+          // at the star's centre, inside its own sphere, which would hide the middle of the glow
+          depthTest: false,
           blending: AdditiveBlending,
         }),
       );
@@ -292,8 +295,16 @@ export class PlanetSystem {
     if (this.point) {
       const starPx = 2 * this.spec.starRadius * pxPerAu(camDist) * pixelRatio;
       const pu = (this.point.material as ShaderMaterial).uniforms;
-      pu.mv.value = (this.spec.mv ?? 0) - exposure + 12 * smooth((starPx - 2) / 4);
+      const mv = (this.spec.mv ?? 0) - exposure;
+      pu.mv.value = mv;
       pu.scale.value = pixelRatio;
+      // the point's bright core, as the shader draws it; it gives way once the disc is as big, so a bright star
+      // close by is not seen to shrink to its disc and then grow
+      const flux = 10 ** (-0.4 * (mv + 5 * Math.log10(Math.max(camDist / 206264.806, 1e-9)) - 5));
+      const size =
+        flux < 42 ? Math.max(1.6 + 2.4 * flux ** 0.3, 1.6) : Math.min(9 * (flux / 42) ** 0.12, 240);
+      const core = Math.max(2 * Math.max(2.2, 0.08 * size), Math.min(size, 6)) * pixelRatio;
+      pu.fade.value = smooth((starPx - core) / (core * 4));
     }
     // the point of light stands for the star in the sky from anywhere; the rest only from close by
     const near = camDist < AU_PER_LY;

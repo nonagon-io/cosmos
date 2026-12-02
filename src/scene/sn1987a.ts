@@ -104,6 +104,8 @@ export const POINT_VERT = /* glsl */ `
 ${LOGDEPTH_VERT_PARS}
 uniform float mv;
 uniform float scale;
+// 0..1, how far it has faded out without dimming, as a star's disc takes over from its point; unset, 0
+uniform float fade;
 varying float vA;
 varying float vSize;
 ${STAR_SIZE}
@@ -115,7 +117,7 @@ void main() {
   float flux = pow(10.0, -0.4 * m);
   vSize = starSize(flux);
   gl_PointSize = vSize * scale;
-  vA = clamp(0.1 + flux * 3.0, 0.1, 1.0) * (1.0 - smoothstep(6.2, 7.0, m));
+  vA = clamp(0.1 + flux * 3.0, 0.1, 1.0) * (1.0 - smoothstep(6.2, 7.0, m)) * (1.0 - fade);
   ${LOGDEPTH_VERT}
 }
 `;
