@@ -16,6 +16,7 @@ import {
   Vector3,
 } from 'three';
 import type { Vec } from '../astro/kepler';
+import { type Belt, debrisMesh } from './debris';
 import { LOGDEPTH_FRAG, LOGDEPTH_FRAG_PARS, LOGDEPTH_VERT, LOGDEPTH_VERT_PARS } from './glsl';
 import { skyAxes } from './hole';
 import { type Companion, orbitAt } from './pulsar';
@@ -41,6 +42,8 @@ export interface SystemSpec {
   planets: { letter: string; orbit: Companion }[];
   /** a habitable zone, inner and outer edge in AU */
   zone?: [number, number];
+  /** belts of dust in the planets' plane, round a star of `mass` suns */
+  debris?: { mass: number; belts: Belt[] };
   clockSpeed: number;
   /** how far out its clock shows, in AU */
   clockReach: number;
@@ -148,6 +151,7 @@ export class PlanetSystem {
   private readonly markMat: ShaderMaterial;
   private readonly lineMat = new LineBasicMaterial({ color: 0x8aa0c8, transparent: true, opacity: 0.4 });
   private readonly zone?: Mesh;
+  private readonly debris?: Mesh;
   // the star as a point of light, from far off until its disc shows
   private readonly point?: Points;
   private readonly widest: number;
@@ -245,6 +249,17 @@ export class PlanetSystem {
       this.group.add(this.zone);
     }
 
+    if (spec.debris) {
+      this.debris = debrisMesh(
+        spec.debris.belts,
+        spec.debris.mass,
+        x,
+        new Vector3().crossVectors(this.normal, x),
+        this.normal,
+      );
+      this.group.add(this.debris);
+    }
+
     // the planets far too small to see from where the orbits show: points of light marking them
     const n = this.planets.length;
     const mg = new BufferGeometry();
@@ -326,6 +341,9 @@ export class PlanetSystem {
     }
     pos.needsUpdate = true;
     alpha.needsUpdate = true;
+    if (this.debris) {
+      (this.debris.material as ShaderMaterial).uniforms.years.value = day / 365.25;
+    }
     this.markMat.uniforms.size.value = 7 * pixelRatio;
     this.lineMat.opacity = 0.4 * open;
     if (this.zone && this.spec.zone) {

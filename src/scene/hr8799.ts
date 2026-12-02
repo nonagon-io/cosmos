@@ -60,4 +60,16 @@ export const HR_8799: SystemSpec = {
   clockSpeed: 4,
   clockReach: 3000,
   lookAbove: 0,
+  // its dust, in the planets' plane, as Faramaz et al. 2021 assumed in fitting it. The cold belt's profile is
+  // their preferred fit to ALMA's picture; the warm belt and the halo of fine grains are from Su et al. 2009's
+  // fit to the infrared spectrum, their edges and slopes inside a guess. How bright each looks is made up, so
+  // the faint ones can be seen at all
+  debris: {
+    mass: M_STAR,
+    belts: [
+      { peak: [6, 15], soft: [1.5, 2], slope: -1, bright: 0.7, color: [1, 0.78, 0.55] },
+      { peak: [172, 206], soft: [37, 118], slope: 1.2, bright: 1, color: [0.9, 0.8, 0.68] },
+      { peak: [300, 1000], soft: [60, 150], slope: -1.5, bright: 0.07, color: [0.7, 0.72, 0.85] },
+    ],
+  },
 };

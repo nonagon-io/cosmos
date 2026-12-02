@@ -920,6 +920,8 @@
     โคจรรอบละราว 50 ปี วงนอกสุด b ราว 490 ปี ด้านในและด้านนอกวงโคจรมีแถบเศษฝุ่นอีกสองแถบ ในปี 2026 มีงานที่ยังไม่ผ่านการตรวจทาน
     เสนอว่ายังมีวัตถุมวลราว 10 ถึง 14 เท่าของดาวพฤหัสบดีโคจรอยู่ใกล้ดาวราว 2 ถึง 3 AU
   sources:
+    - { title: "Faramaz et al. 2021 (AJ), the cold belt with ALMA", url: "https://arxiv.org/abs/2104.02088" }
+    - { title: "Su et al. 2009 (ApJ), the warm belt and halo", url: "https://arxiv.org/abs/0909.2687" }
     - { title: "Wang et al. 2018 (AJ), orbits of HR 8799 bcde from GPI", url: "https://arxiv.org/abs/1809.04107" }
     - { title: "Marois et al. 2008 (Science), b, c and d imaged", url: "https://arxiv.org/abs/0811.2606" }
     - { title: "Marois et al. 2010 (Nature), a fourth planet, e", url: "https://arxiv.org/abs/1011.4918" }
