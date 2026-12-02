@@ -441,14 +441,15 @@ async function start() {
         .filter((v, _, s) => v.id !== 'region' || !s.some((o) => o.id !== 'region' && o.name === v.name))
         .sort((p, q) => p.distance - q.distance);
       const top = Math.max(...own.map((v) => v.distance)) * 1.5;
-      // the stops from the Milky Way out to the Virgo Cluster are named after them; from a quasar billions of
-      // light years off only the views of the whole universe make sense
-      const remote = store.regionById.get(rid)?.at?.type === 'quasar';
+      // the shared stops are named after what they take in round us, the Milky Way, the Local Group and on out:
+      // kept on a place only when they are wide enough to take it in too, so M87, 55 million light years off,
+      // gets no "Milky Way", and a quasar billions off only the views of the whole universe
+      const far = (store.regionById.get(rid)?.at?.ly ?? 0) * AU_PER_LY;
       const shared = all.filter(
         (v) =>
           !v.ladder &&
           v.distance > top &&
-          (!remote || v.distance >= 1e14) &&
+          v.distance > far &&
           // a pair framed together only when the region is one of them, or inside the Galaxy
           (!v.also || kind !== 'region' || v.focus === rid || v.also === rid),
       );
