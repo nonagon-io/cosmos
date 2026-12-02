@@ -14,6 +14,7 @@ import {
   Vector3,
 } from 'three';
 import type { Vec } from '../astro/kepler';
+import { BETELGEUSE_V } from './betelgeuse-v';
 import { LOGDEPTH_FRAG, LOGDEPTH_FRAG_PARS, LOGDEPTH_VERT, LOGDEPTH_VERT_PARS } from './glsl';
 import { skyAxes } from './hole';
 import { pointFade } from './planets';
@@ -31,30 +32,33 @@ const dayOf = (iso: string) => (Date.parse(`${iso}T00:00:00Z`) - J2000_MS) / 864
 export const R_STAR = 782 * R_SUN_AU;
 const M_STAR = 17.5;
 const M_COMPANION = 0.6;
-// its usual brightness, V about 0.5, at 172 pc
-const MV = 0.5 - 5 * Math.log10(17.2);
-// the light curve of the Great Dimming, V by date, after the AAVSO's: down from its usual 0.5 in October 2019 to
-// 1.614 in the week of 7 February 2020 (Montargès et al. 2021), and back by April. The ~400-day pulsation and the
-// slow swing with the companion's orbit, a few tenths of a magnitude, are left out.
-const DIMMING: [number, number][] = [
-  [dayOf('2019-10-01'), 0.5],
-  [dayOf('2019-12-01'), 1.0],
-  [dayOf('2020-01-01'), 1.35],
-  [dayOf('2020-02-10'), 1.614],
-  [dayOf('2020-03-01'), 1.25],
-  [dayOf('2020-04-15'), 0.6],
-  [dayOf('2020-05-15'), 0.5],
-];
-const BASE_V = 0.5;
+// its brightness outside the years measured: the median of Ogane et al. 2022's, at 172 pc
+const BASE_V = 0.545;
+const MV = BASE_V - 5 * Math.log10(17.2);
+// the faintest they measured, on 13 February 2020, in the Great Dimming
+const FAINTEST = 1.593;
+// when the dust cloud of the Great Dimming covered the southern half; the star's other dips are its own pulsation
+const CLOUD = [dayOf('2019-10-15'), dayOf('2020-05-01')];
 
-/** V on `day` since J2000. */
+/** V on `day` since J2000: Ogane et al. 2022's measurements, joined by straight lines over the gaps when the star
+ * is too near the Sun to be seen, each northern summer. */
 export function brightness(day: number) {
-  if (day <= DIMMING[0][0] || day >= DIMMING[DIMMING.length - 1][0]) {
+  const v = BETELGEUSE_V;
+  const n = v.length / 2;
+  if (day <= v[0] || day >= v[(n - 1) * 2]) {
     return BASE_V;
   }
-  const k = DIMMING.findIndex(([d]) => d > day);
-  const [d0, v0] = DIMMING[k - 1];
-  const [d1, v1] = DIMMING[k];
+  let lo = 0;
+  let hi = n - 1;
+  while (hi - lo > 1) {
+    const m = (lo + hi) >> 1;
+    if (v[m * 2] <= day) {
+      lo = m;
+    } else {
+      hi = m;
+    }
+  }
+  const [d0, v0, d1, v1] = [v[lo * 2], v[lo * 2 + 1], v[hi * 2], v[hi * 2 + 1]];
   return v0 + ((v1 - v0) * (day - d0)) / (d1 - d0);
 }
 
@@ -410,7 +414,10 @@ export class Betelgeuse {
     (this.companionMark.geometry.attributes.position as BufferAttribute).setXYZ(0, at.x, at.y, at.z);
     this.companionMark.geometry.attributes.position.needsUpdate = true;
     this.starMat.uniforms.years.value = day / 365.25;
-    this.starMat.uniforms.dim.value = Math.max(0, (v - BASE_V) / (1.614 - BASE_V));
+    const inCloud = day > CLOUD[0] && day < CLOUD[1];
+    this.starMat.uniforms.dim.value = inCloud
+      ? Math.min(1, Math.max(0, (v - BASE_V) / (FAINTEST - BASE_V)))
+      : 0;
 
     const orbitPx = 2 * A_REL * pxPerAu(camDist) * pixelRatio;
     const open = smooth((orbitPx - 10) / 30);

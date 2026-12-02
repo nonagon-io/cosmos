@@ -878,6 +878,7 @@
     - { title: "MacLeod et al. 2024 (ApJ), a close companion from RV and astrometry", url: "https://arxiv.org/abs/2409.11332" }
     - { title: "NASA JPL 2025, Siwarha imaged with Gemini (Howell et al.)", url: "https://www.jpl.nasa.gov/news/nasa-scientist-finds-predicted-companion-star-to-betelgeuse/" }
     - { title: "Montargès et al. 2021 (Nature), the Great Dimming", url: "https://arxiv.org/abs/2201.10551" }
+    - { title: "Ogane et al. 2022 (OEJV), UBVRI photometry since 1999", url: "https://arxiv.org/abs/2211.04512" }
     - { title: "Joyce et al. 2020 (ApJ), mass, radius and distance", url: "https://ui.adsabs.harvard.edu/abs/2020ApJ...902...63J" }
     - { title: "Dupree et al. 2026 (preprint), the companion's wake", url: "https://arxiv.org/abs/2601.00470" }
 
