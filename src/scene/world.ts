@@ -1738,6 +1738,11 @@ export class World {
       if (reg.at?.type === 'galaxy' && !reg.at.home && Galaxy.presence(camDist) < 0.3) {
         continue;
       }
+      // a void is named, like its sphere, only once the zoom reaches its scale: from inside the Galaxy, one
+      // hundreds of millions of light years off would seem to hang among the stars
+      if (reg.at?.type === 'void' && camDist < 0.05 * reg.at.radius * AU_PER_LY) {
+        continue;
+      }
       if (at) {
         const pz = reg.at?.type === 'pulsar' ? this.pulsars.find((q) => q.id === reg.id) : undefined;
         const s = pz ? this.screenOfRel(pz.centreFrom(this.origin)) : place(at.pos);
