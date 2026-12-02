@@ -258,6 +258,7 @@ async function start() {
     // way the film pictures show it; the S-star views further out keep our line of sight
     // about 100 AU for Sgr A*
     const holeIn = world.minDistance(`region:${id}`) * 320;
+    // M87* is shown as the Event Horizon Telescope pictured it, from Earth's side
     if (
       (at?.type === 'blackhole' || at?.type === 'quasar') &&
       (distance < holeIn || distance === store.regionById.get(id)?.view)
@@ -291,6 +292,7 @@ async function start() {
       at &&
       (at.type === 'blackhole' ||
         at.type === 'quasar' ||
+        at.type === 'agn' ||
         at.type === 'pulsar' ||
         at.type === 'nebula' ||
         at.type === 'binary' ||

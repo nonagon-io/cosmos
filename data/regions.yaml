@@ -1246,6 +1246,23 @@
     - { title: "Li et al. 2021 (ApJL)", url: "https://arxiv.org/abs/2111.06409" }
     - { title: "Li et al. 2023 (ApJ), SUPERCOLD-CGM I", url: "https://arxiv.org/abs/2304.02041" }
 
+- id: m87
+  name: M87 และหลุมดำ M87*
+  en: M87 and its black hole M87*
+  at: { type: agn, ra: 187.70593, dec: 12.39112, ly: 54800000, radius: 0.00527 }
+  view: 14000
+  desc: >-
+    กาแล็กซีรูปไข่ยักษ์ใจกลางกระจุกกาแล็กซีหญิงสาว ห่างราว 55 ล้านปีแสง ใจกลางคือหลุมดำ M87* หนักราว 6,500 ล้านเท่าดวงอาทิตย์
+    มากกว่า Sgr A* ของเราราว 1,500 เท่า มันกลืนก๊าซช้าๆ จึงไม่สว่างเท่าเควซาร์ แต่พ่นเจ็ตของอนุภาคเร็วเกือบเท่าแสงยาวหลายพันปีแสง
+    ซึ่งเห็นได้ในภาพถ่ายตั้งแต่ปี 1918 วันที่ 10 เมษายน 2019 กล้อง Event Horizon Telescope ซึ่งรวมกล้องวิทยุทั่วโลกเป็นกล้องขนาดเท่าโลก
+    เผยภาพแรกของเงาหลุมดำ เป็นวงแหวนแสงกว้าง 42 ไมโครฟิลิปดา ล้อมเงามืดที่ใหญ่กว่าระบบสุริยะถึงวงโคจรดาวพลูโต ฝั่งใต้ของวงสว่างกว่า
+    เพราะก๊าซฝั่งนั้นวิ่งเข้าหาเรา
+  sources:
+    - { title: "Event Horizon Telescope Collaboration 2019 (ApJL), paper I", url: "https://arxiv.org/abs/1906.11238" }
+    - { title: "Walker et al. 2018 (ApJ), the inner jet", url: "https://arxiv.org/abs/1802.06166" }
+    - { title: "Mertens et al. 2016 (A&A), the jet's angle", url: "https://arxiv.org/abs/1608.05063" }
+    - { title: "Liepold et al. 2023 (ApJL), the galaxy's shape", url: "https://arxiv.org/abs/2302.07884" }
+
 - id: 3c-273
   name: เควซาร์ 3C 273
   en: Quasar 3C 273

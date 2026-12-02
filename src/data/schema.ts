@@ -101,6 +101,8 @@ const Region = z.object({
         'galaxy',
         'blackhole',
         'quasar',
+        // a galaxy's black hole feeding and throwing out a jet, but nowhere near a quasar's brightness
+        'agn',
         'pulsar',
         'binary',
         'planetary',

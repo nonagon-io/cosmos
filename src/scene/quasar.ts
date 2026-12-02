@@ -48,12 +48,39 @@ interface QuasarModel {
   nebula?: { radiusLy: number; axisRatio: number; pa: number };
   /** Galaxies near it, by how far off on the sky in light years and the position angle they lie at. */
   companions?: { ly: number; pa: number }[];
+  /** A hole feeding slowly, with no broad-line region or ring of dust to speak of, its gas too thin and hot to
+   * glow as a disk: drawn as Sgr A* is, with only the ring round its shadow. */
+  quiet?: boolean;
   /** The clock's starting speed, as an index into the black-hole speeds. */
   clockSpeed: number;
   seed: number;
 }
 
 export const QUASARS: Record<string, QuasarModel> = {
+  // The Event Horizon Telescope's 6.5 billion suns and 16.8 Mpc (2019), so a Schwarzschild radius of some 130 AU.
+  // The jet at position angle 288 degrees and 17 degrees off our line of sight (Walker et al. 2018, Mertens
+  // et al. 2016), the disk turned square to it. The optical jet runs some 20 arcseconds, 1.6 kpc on the sky, so
+  // about 18,000 light years along its slant. The inner edge laps in a few weeks, so the clock starts at a day
+  // a second
+  m87: {
+    mass: 6.5e9,
+    z: 0.00428,
+    tIn: 0,
+    outer: 14,
+    blrLy: 0,
+    torusInLy: 0.05,
+    torusOutLy: 0.1,
+    inclination: 17,
+    tiltPa: 288,
+    jetLy: 18000,
+    quiet: true,
+    // a giant elliptical, very nearly round, its isophotes at about -25 degrees (Liepold et al. 2023); half its
+    // light within about 90 arcseconds, some 23,000 light years, though estimates run to twice that, its halo
+    // fading out so slowly
+    host: { reLy: 23000, axisRatio: 0.92, pa: 335 },
+    clockSpeed: 3,
+    seed: 87,
+  },
   // 66 billion suns (Shemmer et al. 2004, from the width of its hydrogen lines; other estimates run nearer
   // 40 billion), so a Schwarzschild radius of some 1,300 AU. About 20,000 K at the inner edge for a hole this
   // big at a tenth of the rate it could swallow at. The broad-line region from the radius-luminosity
@@ -249,7 +276,7 @@ export class Quasar implements Hole {
     this.disk = new HoleDisk({
       rs: this.rs,
       outer: m.outer,
-      hot: true,
+      hot: !m.quiet,
       tIn: m.tIn,
       inclination: m.inclination,
       tiltPa: m.tiltPa,
@@ -260,8 +287,8 @@ export class Quasar implements Hole {
     });
     this.group.add(this.disk.quad);
     const n = this.disk.normal;
-    this.clouds = this.makeClouds(n);
-    this.dust = this.makeDust(n);
+    this.clouds = m.quiet ? this.points([], [], [], [], [], [], true) : this.makeClouds(n);
+    this.dust = m.quiet ? this.points([], [], [], [], [], [], true) : this.makeDust(n);
     this.group.add(this.clouds, this.dust);
     if (m.jetLy) {
       this.jet = this.makeJet(n, m.jetLy);

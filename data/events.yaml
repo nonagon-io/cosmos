@@ -547,6 +547,16 @@
   sources:
     - { title: "Gáspár et al. 2023 (Nature Astronomy)", url: "https://arxiv.org/abs/2305.03789" }
 
+- id: m87-black-hole-image
+  date: '2019-04-10'
+  title: ภาพแรกของเงาหลุมดำ M87*
+  desc: Event Horizon Telescope ซึ่งรวมกล้องวิทยุทั่วโลกเป็นกล้องขนาดเท่าโลก เผยภาพวงแหวนแสงรอบเงาของหลุมดำใจกลางกาแล็กซี M87 ที่ถ่ายไว้ตั้งแต่เมษายน 2017
+  focus: m87
+  distance: 14000
+  importance: 2
+  sources:
+    - { title: "Event Horizon Telescope Collaboration 2019 (ApJL), paper I", url: "https://arxiv.org/abs/1906.11238" }
+
 - id: sn-1987a
   date: '1987-02-23'
   title: ซูเปอร์โนวา 1987A ระเบิดในเมฆแมเจลลันใหญ่

@@ -500,7 +500,7 @@ export class World {
     }
     for (const r of store.data.regions) {
       const p = this.deepSky.find((o) => o.id === `region:${r.id}`)?.pos;
-      if (r.at?.type === 'quasar' && p && QUASARS[r.id]) {
+      if ((r.at?.type === 'quasar' || r.at?.type === 'agn') && p && QUASARS[r.id]) {
         this.holes.push(new Quasar(r.id, this.world, p, r.at.ra, r.at.dec));
       }
       if (r.at?.type === 'pulsar' && p && PULSARS[r.id]) {
@@ -666,7 +666,7 @@ export class World {
     if (!b) {
       const r = id.startsWith('region:') ? this.store.regionById.get(id.slice(7))?.at : undefined;
       // stop short of the ring around a black hole
-      return r?.type === 'blackhole' || r?.type === 'quasar' || r?.type === 'pulsar'
+      return r?.type === 'blackhole' || r?.type === 'quasar' || r?.type === 'agn' || r?.type === 'pulsar'
         ? r.radius * AU_PER_LY * 1.5
         : // a neutron star is a dozen km across
           id === 'region:gw170817'
@@ -1646,7 +1646,7 @@ export class World {
             : reg.view * 20
           : reg.at?.type === 'blackhole'
             ? 1e9
-            : reg.at?.type === 'quasar'
+            : reg.at?.type === 'quasar' || reg.at?.type === 'agn'
               ? Number.POSITIVE_INFINITY
               : // inside its nebula only, whose label it would sit on from further, unless it has a halo of its
                 // own, drawn and seen from far off
@@ -1663,7 +1663,10 @@ export class World {
                     : reg.view * 6;
       if (
         d <
-          (reg.at?.type === 'blackhole' || reg.at?.type === 'quasar' || reg.at?.type === 'pulsar'
+          (reg.at?.type === 'blackhole' ||
+          reg.at?.type === 'quasar' ||
+          reg.at?.type === 'agn' ||
+          reg.at?.type === 'pulsar'
             ? 0
             : reg.view / 9) ||
         d > far
@@ -1671,7 +1674,7 @@ export class World {
         continue;
       }
       // a quasar is named near it or out at the scale of the galaxy maps, not over the sky from anywhere else
-      if (reg.at?.type === 'quasar' && d > 1e12 && camDist < 1e13) {
+      if ((reg.at?.type === 'quasar' || reg.at?.type === 'agn') && d > 1e12 && camDist < 1e13) {
         continue;
       }
       // out on a void the Galaxy is a speck; what lies inside it is not labelled
