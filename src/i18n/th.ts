@@ -405,6 +405,9 @@ export const th = {
   twoBody: 'นอกช่วงข้อมูล JPL ตำแหน่งนี้คำนวณจากวงโคจรสองวัตถุ',
   goTo: 'ไปดู',
   sources: 'แหล่งข้อมูล',
+  // headings on the built pages
+  seeAlso: 'ที่เกี่ยวข้อง',
+  photos: 'ภาพถ่าย',
   companionGalaxy: 'กาแล็กซีข้างเคียง',
   centerOn: 'ตั้งเป็นศูนย์กลาง',
   centerNow: 'ศูนย์กลาง',

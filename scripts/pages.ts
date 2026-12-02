@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { parse } from 'yaml';
 import { localize, type Translations } from '../src/data/localize.ts';
 import { buildDataset, type Dataset } from '../src/data/schema.ts';
+import { formats } from '../src/fmt.ts';
 import { en } from '../src/i18n/en.ts';
 import { th } from '../src/i18n/th.ts';
 import { type Lang, routeUrl } from '../src/route.ts';
@@ -67,18 +68,121 @@ interface Page {
   name?: string;
   desc: string;
   image?: string;
+  // what the card shows besides the description, kept in the page for search and for readers without WebGL
+  kind?: string;
+  rows?: [string, string][];
+  notes?: string[];
+  sources?: { title: string; url: string }[];
+  photos?: string[];
+  related?: string[];
 }
+
+const AU_PER_LY = 63241.077;
 
 function pages(lang: Lang): Page[] {
   const d = data[lang];
+  const t = dict[lang];
+  const f = formats(t);
   const photo = (r: Dataset['regions'][number]) =>
     (r.photos?.find((p) => p.kind === 'visible') ?? r.photos?.[0])?.file;
-  return [
-    { id: null, desc: dict[lang].metaDesc },
-    ...d.bodies.map((b) => ({ id: b.id, name: b.name, desc: b.desc ?? '' })),
-    ...d.regions.map((r) => ({ id: r.id, name: r.name, desc: r.desc ?? '', image: photo(r) })),
-    ...d.events.map((e) => ({ id: e.id, name: e.title, desc: e.desc ?? '' })),
+  const nameOf = new Map<string, string>([
+    ...d.bodies.map((b) => [b.id, b.name] as const),
+    ...d.regions.map((r) => [r.id, r.name] as const),
+    ...d.events.map((e) => [e.id, e.title] as const),
+  ]);
+  const when = (e: Dataset['events'][number]) =>
+    e.myr !== undefined ? t.myr(e.myr) : t.date(new Date(`${e.date}T00:00:00Z`));
+  const eventsOn = (id: string) => d.events.filter((e) => e.focus === id).map((e) => e.id);
+  // the model notes a region's card shows, whichever list it is in
+  const modelNote = (id: string) =>
+    [t.pulsarModels, t.quasarModels, t.clusterModels, t.planetaryModels, t.binaryModels, t.remnantModels]
+      .map((m) => (m as Record<string, string>)[id])
+      .find(Boolean);
+
+  const bodyPage = (b: Dataset['bodies'][number]): Page => {
+    const rows: [string, string][] = [];
+    if (b.shape) {
+      const dims = b.shape.axes.map((a) => a * 2);
+      rows.push([t.size, dims[0] >= 2 ? t.dimensionsKm(dims) : t.dimensionsM(dims.map((x) => x * 1000))]);
+    } else if (b.radius && b.kind !== 'spacecraft') {
+      rows.push([t.radius, t.km(b.radius)]);
+    }
+    if (b.mass) {
+      rows.push([t.mass, f.fmtMass(b.mass)]);
+    }
+    if (b.period) {
+      rows.push([t.orbitPeriod, f.fmtPeriod(b.period)]);
+    }
+    if (b.rotation) {
+      const days = Math.abs(b.rotation) / 24;
+      rows.push([t.day, days < 2 ? t.hours(Math.abs(b.rotation)) : t.days(days)]);
+    }
+    if (b.moons) {
+      rows.push([t.moons, `${b.moons}`]);
+    }
+    if (b.launch) {
+      rows.push([t.launched, t.date(new Date(`${b.launch}T00:00:00Z`))]);
+    }
+    const parent = b.parent ? d.bodies.find((x) => x.id === b.parent) : undefined;
+    return {
+      id: b.id,
+      name: b.name,
+      desc: b.desc ?? '',
+      kind: parent && b.kind === 'moon' ? t.moonOf(parent.name) : t.kinds[b.kind],
+      rows,
+      sources: b.sources,
+      related: [
+        ...(parent ? [parent.id] : []),
+        ...d.bodies.filter((x) => x.parent === b.id).map((x) => x.id),
+        ...eventsOn(b.id),
+      ],
+    };
+  };
+
+  const regionPage = (r: Dataset['regions'][number]): Page => {
+    const at = r.at;
+    const rows: [string, string][] = at
+      ? [
+          [at.home ? t.distCentre : t.distSun, f.fmtDistance(at.ly * AU_PER_LY)],
+          [t.size, f.fmtDistance(at.radius * 2 * AU_PER_LY)],
+        ]
+      : [[t.span, `${f.fmtDistance(r.inner ?? 0)} – ${f.fmtDistance(r.outer ?? 0)}`]];
+    const note = modelNote(r.id);
+    return {
+      id: r.id,
+      name: r.name,
+      desc: r.desc ?? '',
+      image: photo(r),
+      kind: at ? t.dsoKinds[at.type] : t.region,
+      rows,
+      notes: note ? [note] : [],
+      sources: r.sources,
+      photos: r.photos?.map((p) => `${t.photoKind[p.kind]} · ${p.by} ${p.year} · ${p.credit}`),
+      related: eventsOn(r.id),
+    };
+  };
+
+  const eventPage = (e: Dataset['events'][number]): Page => ({
+    id: e.id,
+    name: e.title,
+    desc: e.desc ?? '',
+    kind: `${t.event} · ${when(e)}`,
+    notes: e.uncertain ? [e.uncertain] : [],
+    sources: e.sources,
+    related: [e.focus, ...d.events.filter((x) => x.focus === e.focus && x.id !== e.id).map((x) => x.id)],
+  });
+
+  const all: Page[] = [
+    { id: null, desc: t.metaDesc },
+    ...d.bodies.map(bodyPage),
+    ...d.regions.map(regionPage),
+    ...d.events.map(eventPage),
   ];
+  // links only to objects that have pages of their own, under their names
+  for (const p of all) {
+    p.related = [...new Set(p.related?.filter((id) => nameOf.has(id)))];
+  }
+  return all;
 }
 
 // an id named like one of the site's own folders would overwrite or shadow it
@@ -141,7 +245,30 @@ function render(lang: Lang, p: Page, all: Page[], extraHead = '') {
         .filter((x) => x.id)
         .map((x) => `<li><a href="${routeUrl(lang, x.id)}">${esc(x.name ?? '')}</a></li>`)
         .join('')}</ul>`;
-  const about = `<div id="about" class="sr-only"><h2>${esc(p.name ?? t.metaTitle)}</h2><p>${esc(p.desc || t.metaDesc)}</p>${links}</div>`;
+  const nameOf = new Map(all.map((x) => [x.id, x.name]));
+  const list = (head: string, items: string[]) =>
+    items.length ? `<h3>${esc(head)}</h3><ul>${items.map((x) => `<li>${x}</li>`).join('')}</ul>` : '';
+  const body = [
+    p.kind ? `<p>${esc(p.kind)}</p>` : '',
+    p.rows?.length
+      ? `<dl>${p.rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`
+      : '',
+    ...(p.desc || t.metaDesc)
+      .split('\n')
+      .filter(Boolean)
+      .map((x) => `<p>${esc(x)}</p>`),
+    ...(p.notes ?? []).map((x) => `<p>${esc(x)}</p>`),
+    list(t.photos, (p.photos ?? []).map(esc)),
+    list(
+      t.sources,
+      (p.sources ?? []).map((s) => `<a href="${esc(s.url)}" rel="noopener">${esc(s.title)}</a>`),
+    ),
+    list(
+      t.seeAlso,
+      (p.related ?? []).map((id) => `<a href="${routeUrl(lang, id)}">${esc(nameOf.get(id) ?? id)}</a>`),
+    ),
+  ].join('');
+  const about = `<div id="about" class="sr-only"><h2>${esc(p.name ?? t.metaTitle)}</h2>${body}${links}</div>`;
   return template
     .replace('<html lang="th"', `<html lang="${lang}"`)
     .replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
