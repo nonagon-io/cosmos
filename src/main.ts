@@ -9,6 +9,7 @@ import { dropdown } from './dropdown';
 import { setupHoleClock } from './holeclock';
 import { applyStatic, LOCALES, type Locale, locale, routeId, switchLocale, t, takeResume } from './i18n';
 import { routeUrl } from './route';
+import { sensibleDay } from './scene/historicsn';
 import { type LocalGroupRow, M31_SYSTEM } from './scene/localgroup';
 import type { LocalVolumeRow } from './scene/localvolume';
 import type { ElementSets } from './scene/particles';
@@ -346,6 +347,8 @@ async function start() {
     },
     goToRegion(r: Region) {
       store.select({ kind: 'region', region: r });
+      // not left on a date before there was anything there, like the Large Magellanic Cloud before 1987
+      store.setDay(sensibleDay(r.id, store.day));
       // a place with a clock of its own, like the merger, is shown at the timeline's date, waiting for play
       world.clearClockQueue();
       if (store.hole.shown && store.hole.id === r.id) {

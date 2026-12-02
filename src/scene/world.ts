@@ -41,7 +41,7 @@ import { ARMS, armBeta, Galaxy, galactic, toEcliptic } from './galaxy';
 import { Gw170817, MERGER_DAY, MERGER_END_S, mergerRate } from './gw170817';
 import { HaloStars } from './halostars';
 import { Heliosphere } from './heliosphere';
-import { HistoricSupernovae, remnantGrowth } from './historicsn';
+import { HistoricSupernovae, remnantGrowth, sensibleDay } from './historicsn';
 import { HlTau } from './hltau';
 import { type Hole, skyAxes } from './hole';
 import { HR_8799 } from './hr8799';
@@ -1124,7 +1124,10 @@ export class World {
               id: clocked.id,
               kind: 'clockKind' in clocked ? clocked.clockKind : 'hole',
               speedIndex: clocked.clockSpeed,
-              ...('clockStart' in clocked ? this.mergerStart(clocked) : {}),
+              // from the timeline's date, not wherever a clock somewhere else was left
+              ...('clockStart' in clocked
+                ? this.mergerStart(clocked)
+                : { day: sensibleDay(clocked.id, store.day) }),
             }
           : { shown: false },
       );

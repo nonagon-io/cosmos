@@ -9,7 +9,7 @@ import {
 } from 'three';
 import { dayOf } from '../astro/ephemeris';
 import type { Vec } from '../astro/kepler';
-import { POINT_FRAG, POINT_VERT } from './sn1987a';
+import { POINT_FRAG, POINT_VERT, SN1987A_DAY } from './sn1987a';
 import { AU_PER_LY, eclipticDir } from './stars';
 
 const LY_PER_PC = 3.26156;
@@ -39,6 +39,23 @@ const UNSEEN: { id: string; seen: number }[] = [{ id: 'cassiopeia-a', seen: day(
 
 // the models are of the remnants about now
 const NOW = day('2020-01-01');
+
+/** When the light of what made `id` reached us, for the places there is nothing of before then. */
+function appears(id: string) {
+  if (id === 'sn-1987a') {
+    return SN1987A_DAY;
+  }
+  const s =
+    SUPERNOVAE.find((x) => x.id === (id === 'crab-pulsar' ? 'crab-nebula' : id)) ??
+    UNSEEN.find((x) => x.id === id);
+  return s?.seen;
+}
+
+/** The date to show `id` at, going there on `d`: today, if `d` is before there is anything of it to see. */
+export function sensibleDay(id: string, d: number) {
+  const a = appears(id);
+  return a !== undefined && d < a ? dayOf(new Date()) : d;
+}
 
 /**
  * How large remnant `id` is on `d`, as a share of the model's size: 0 before its light reaches us. A young
