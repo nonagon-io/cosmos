@@ -301,14 +301,17 @@ export function setupTimeline(store: Store, goToEvent: (e: SpaceEvent) => void) 
     }
     const day = store.day;
     const d = dateOf(day);
-    const minute = `${Math.floor(day * 1440)}`;
+    const speed = store.playing ? Math.abs(store.speed) : 0;
+    const minute = `${Math.floor(day * 1440)}${speed}`;
     if (minute === shown) {
       return;
     }
     shown = minute;
-    dMain.textContent = t.date(d);
+    // running a month a second or faster the day only flickers past, and a year a second the month too
+    dMain.textContent =
+      speed >= 365 ? t.yearOnly(d.getUTCFullYear()) : speed >= 30 ? t.monthYear(d) : t.date(d);
     // the clock only means something when time moves slowly enough to read it
-    const slow = !store.playing || Math.abs(store.speed) <= 1;
+    const slow = speed <= 1;
     dAlt.textContent = [t.dateAlt(d), slow ? t.clock(d) : ''].filter(Boolean).join(' · ');
     if (document.activeElement !== slider) {
       slider.value = String(Math.round(scale.toPos(day) * SLIDER_MAX));
@@ -319,6 +322,8 @@ export function setupTimeline(store: Store, goToEvent: (e: SpaceEvent) => void) 
     }
   };
   store.on('day', render);
+  store.on('play', render);
+  store.on('speed', render);
   store.on('myr', render);
   store.on('gyr', render);
   store.on('select', () => {

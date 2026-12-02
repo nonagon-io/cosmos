@@ -422,6 +422,7 @@ export const en: Dict = {
     `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')} UTC`,
   year: (y: number) => String(y),
   yearOnly: (y: number) => `Year ${y}`,
+  monthYear: (d: Date) => `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`,
 
   dataError: (k: number) => `${k} problem${k === 1 ? '' : 's'} in the data`,
   dataErrorHint: 'Fix the files in data/ and this page reloads by itself.',

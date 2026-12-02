@@ -188,8 +188,14 @@ export function setupHoleClock(store: Store) {
       h.kind === 'merger' && h.speedIndex === 0
         ? mergerRate((h.day - MERGER_DAY) * 86400) / 86400
         : clockSpeeds(h.kind)[h.speedIndex];
-    // a year a second or faster the day and month only flicker past; the year is all that can be read
-    const date = speed >= 365 ? t.yearOnly(d.getUTCFullYear()) : t.date(d);
+    // while it runs a month a second or faster the day only flickers past, and a year a second the month too
+    const date = !h.playing
+      ? t.date(d)
+      : speed >= 365
+        ? t.yearOnly(d.getUTCFullYear())
+        : speed >= 30
+          ? t.monthYear(d)
+          : t.date(d);
     const slow = !h.playing || speed <= 1;
     // a pulsar turns in hundredths of a second, so its clock runs to the millisecond, till its orbit is played fast
     const ms = h.kind === 'pulsar' || ((h.kind === 'binary' || h.kind === 'merger') && speed <= 1 / 86400);

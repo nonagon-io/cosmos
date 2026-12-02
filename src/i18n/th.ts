@@ -453,6 +453,7 @@ export const th = {
     `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')} UTC`,
   year: (y: number) => String(y),
   yearOnly: (y: number) => `ปี ค.ศ. ${y}`,
+  monthYear: (d: Date) => `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`,
 
   dataError: (k: number) => `ข้อมูลมีปัญหา ${k} จุด`,
   dataErrorHint: 'แก้ไฟล์ใน data/ แล้วหน้านี้จะโหลดใหม่เอง',
