@@ -1355,7 +1355,13 @@ export class World {
       const o = this.deepSky.find((x) => x.id === area.id);
       if (o) {
         const p = new Vector3(...o.pos);
-        area.update(o.pos, o.expands ? scaleFactor(store.gyr) : 1, Math.hypot(...rel(p)), layers.area);
+        area.update(
+          o.pos,
+          o.expands ? scaleFactor(store.gyr) : 1,
+          Math.hypot(...rel(p)),
+          this.rig.distance,
+          layers.area,
+        );
       }
     }
     if (this.gw170817) {

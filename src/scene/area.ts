@@ -1,4 +1,11 @@
-import { BufferAttribute, BufferGeometry, type Group, LineBasicMaterial, LineSegments } from 'three';
+import {
+  BufferAttribute,
+  BufferGeometry,
+  type Group,
+  LineBasicMaterial,
+  LineSegments,
+  MathUtils,
+} from 'three';
 import type { Vec } from '../astro/kepler';
 
 /** A faint sphere of lines of latitude and longitude, `radius` AU across from its centre. */
@@ -50,13 +57,18 @@ export class Area {
     parent.add(this.lines);
   }
 
-  /** `scale` is how much bigger space is than now, for one that moves apart with it. */
-  update(pos: Vec, scale: number, camDist: number, show: boolean) {
+  /**
+   * `scale` is how much bigger space is than now, for one that moves apart with it; `zoom` how far the camera is
+   * from what it is centred on. Zoomed in on a star, a void hundreds of millions of light years off would still
+   * fill part of the sky, but with nothing else at its scale in view it looks near, so it waits for the zoom.
+   */
+  update(pos: Vec, scale: number, camDist: number, zoom: number, show: boolean) {
     const r = this.radius * scale;
     this.lines.position.set(...pos);
     this.lines.scale.setScalar(r);
     const out = camDist / r;
-    this.lines.visible = show && out > 0.6 && out < 200;
-    (this.lines.material as LineBasicMaterial).opacity = 0.32 * Math.min(1, Math.max(0, (out - 0.6) / 0.8));
+    const k = Math.min(1, Math.max(0, (out - 0.6) / 0.8)) * MathUtils.smoothstep(zoom / r, 0.05, 0.2);
+    this.lines.visible = show && out < 200 && k > 0;
+    (this.lines.material as LineBasicMaterial).opacity = 0.32 * k;
   }
 }
