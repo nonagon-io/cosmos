@@ -723,6 +723,91 @@ async function constellations(seen: [number, number, number][]) {
   save('constellations.json', out);
 }
 
+// The inner edge of the Local Bubble's shell, from Pelgrims et al. 2020's fit to Lallement et al. 2019's 3D dust
+// map (CC0): its distance from the Sun on a HEALPix map, smoothed to multipole 10. Sampled to a 5° grid in
+// galactic longitude and latitude, in light years.
+const BUBBLE_STEP = 5;
+
+async function localBubble() {
+  console.log('local bubble');
+  const res = await fetch('https://dataverse.harvard.edu/api/access/datafile/6477817');
+  const buf = Buffer.from(await res.arrayBuffer());
+  // past the primary header to the table's, then past that to the rows
+  let at = 0;
+  const header = () => {
+    const cards: Record<string, string> = {};
+    for (;;) {
+      const card = buf.toString('latin1', at, at + 80);
+      at += 80;
+      const k = card.slice(0, 8).trim();
+      if (k === 'END') {
+        break;
+      }
+      cards[k] = card.slice(10, 80).split('/')[0].trim().replace(/'/g, '').trim();
+    }
+    at = Math.ceil(at / 2880) * 2880;
+    return cards;
+  };
+  header();
+  const h = header();
+  const nside = Number(h.NSIDE);
+  const width = Number(h.NAXIS1);
+  const rows = Number(h.NAXIS2);
+  const col = Object.keys(h).find((k) => /^TTYPE\d+$/.test(k) && h[k] === 'r_in_lmax-10');
+  if (h.ORDERING !== 'RING' || !col) {
+    throw new Error('local bubble: unexpected table');
+  }
+  const off = (Number(col.slice(5)) - 1) * 8;
+  const nLon = 360 / BUBBLE_STEP;
+  const nLat = 180 / BUBBLE_STEP + 1;
+  const sum = new Float64Array(nLon * nLat);
+  const n = new Float64Array(nLon * nLat);
+  const ncap = 2 * nside * (nside - 1);
+  for (let p = 0; p < rows; p++) {
+    let z: number;
+    let phi: number;
+    if (p < ncap) {
+      const i = Math.floor((1 + Math.sqrt(1 + 2 * p)) / 2);
+      z = 1 - (i * i) / (3 * nside * nside);
+      phi = ((p + 1 - 2 * i * (i - 1) - 0.5) * Math.PI) / (2 * i);
+    } else if (p < rows - ncap) {
+      const q = p - ncap;
+      const i = Math.floor(q / (4 * nside)) + nside;
+      z = ((2 * nside - i) * 2) / (3 * nside);
+      phi = (((q % (4 * nside)) + 1 - ((i + nside) % 2 ? 1 : 0.5)) * Math.PI) / (2 * nside);
+    } else {
+      const q = rows - p;
+      const i = Math.floor((1 + Math.sqrt(2 * q - 1)) / 2);
+      z = -1 + (i * i) / (3 * nside * nside);
+      phi = ((4 * i + 1 - (q - 2 * i * (i - 1)) - 0.5) * Math.PI) / (2 * i);
+    }
+    const r = buf.readDoubleBE(at + p * width + off);
+    if (!(r > 0)) {
+      continue;
+    }
+    const lat = 90 - Math.acos(z) / DEG;
+    const j = Math.round((lat + 90) / BUBBLE_STEP);
+    const k = Math.round(phi / DEG / BUBBLE_STEP) % nLon;
+    sum[j * nLon + k] += r;
+    n[j * nLon + k]++;
+  }
+  const r: number[] = [];
+  for (let j = 0; j < nLat; j++) {
+    // the poles are one point, every longitude of them alike
+    const pole = j === 0 || j === nLat - 1;
+    const row = sum.slice(j * nLon, (j + 1) * nLon);
+    const rn = n.slice(j * nLon, (j + 1) * nLon);
+    for (let k = 0; k < nLon; k++) {
+      const v = pole
+        ? row.reduce((a, b) => a + b, 0) / rn.reduce((a, b) => a + b, 0)
+        : sum[j * nLon + k] / n[j * nLon + k];
+      r.push(Math.round(v * LY_PER_PC));
+    }
+  }
+  console.log(`  ${Math.min(...r)}–${Math.max(...r)} light years`);
+  save('local-bubble.json', { step: BUBBLE_STEP, r });
+}
+
 // ---- textures ----
 
 // Solar System Scope, CC BY 4.0 (https://www.solarsystemscope.com/textures/)
@@ -1562,6 +1647,7 @@ const STEPS: Record<string, () => Promise<void>> = {
   desi,
   quaia,
   cmb,
+  localBubble,
   textures,
 };
 const pick = process.argv.slice(2);

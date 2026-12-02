@@ -38,7 +38,8 @@ export const en: Dict = {
   constellationsTip:
     'The constellation figures joining their stars at their real distances: fly away and they come apart',
   area: 'Areas',
-  areaTip: 'A faint sphere round where something happened, like the neutron star merger',
+  areaTip:
+    'A faint sphere round where something happened, like the neutron star merger, and the wall of the Local Bubble',
   spacecraft: 'Spacecraft',
   trueSize: 'True size',
   sdssTip:

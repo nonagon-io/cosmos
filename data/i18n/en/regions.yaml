@@ -10,6 +10,15 @@ oort-cloud:
   desc: A spherical shell of perhaps trillions of icy bodies, the source of long-period comets. No object in the Oort cloud has ever been observed directly, so what you see is a model based on theory. How bright each dot is comes from a random draw on the measured size spread of comet nuclei, so a few big ones stand out and the many small ones make a haze, but no dot is a known object. At true size each is far too small to see and the haze only shows the shape. Zooming out, the inner part looks its brightest from about 11,000 AU and the outer from about 4 light years, then it fades away, since from further off none of it could be seen. The inner part is a thick disk from about 2,000 to 20,000 AU; the outer part is a sphere reaching about 100,000 AU, or 1.6 light years, nearly halfway to the next star. Voyager 1 will take about 300 years just to reach its inner edge.
 star-field:
   desc: About 108,000 stars with measured distances within some 3,000 light years, every one at its real position. From inside the Solar System they are the night sky we see; fly out and the constellations come apart, their stars at very different distances. All of this is a small corner of the Milky Way, which is about 100,000 light years across.
+local-bubble:
+  desc: >-
+    The Sun sits in a cavity about 1,000 light years across of very thin hot gas, walled in by cold gas and dust.
+    Some 15 supernovae blew it out starting about 14 million years ago; the wall they pushed out squeezed the gas
+    into new stars, and every star-forming region near us, Rho Ophiuchi among them, lies on its surface. The Sun
+    drifted in only about 5 million years ago, and iron-60 from supernovae a few million years back is still found
+    in the crust of the deep sea floor. Drawn is the inner edge of the wall, its distance measured in every
+    direction from a 3D map of the dust: about 260 light years at the nearest, stretching to almost 1,000 towards
+    the Galaxy's poles.
 hyades:
   desc: The nearest open cluster, about 153 light years away, the V at the head of Taurus. It is some 600–700 million years old. Aldebaran seems to sit in the middle of it but is much closer (65 light years), just in the same direction; fly round to the side to see it.
 coma-cluster:

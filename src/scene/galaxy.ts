@@ -22,7 +22,7 @@ import { AU_PER_LY } from './stars';
 // Measured: the Sun's distance from the centre (GRAVITY 2019) and its height above the plane (Bennett & Bovy 2019)
 const R0 = 8.178;
 const Z_SUN = 0.0208;
-const LY_PER_KPC = 3261.56;
+export const LY_PER_KPC = 3261.56;
 
 // How the Galaxy turns, in radians per million years (1 km/s is 1.0227 pc per million years). The Sun goes
 // round at the circular speed, about 233 km/s (Eilers 2019), so once in some 220 million years. The spiral

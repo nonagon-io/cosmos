@@ -71,6 +71,25 @@
   sources:
     - { title: "HYG database (Astronomy Nexus)", url: "https://www.astronexus.com/projects/hyg" }
 
+# The inner edge of its wall is drawn in src/scene/localbubble.ts from scripts' localBubble step
+- id: local-bubble
+  name: ฟองท้องถิ่น
+  en: Local Bubble
+  inner: 16250000
+  outer: 64000000
+  view: 130000000
+  desc: >-
+    ดวงอาทิตย์อยู่ในโพรงกว้างราว 1,000 ปีแสงที่มีแก๊สร้อนเบาบางมาก ล้อมด้วยผนังของแก๊สเย็นและฝุ่น
+    ซูเปอร์โนวาราว 15 ครั้งเป่ามันออกมาตั้งแต่ราว 14 ล้านปีก่อน ผนังที่ถูกดันออกบีบแก๊สจนเกิดดาวใหม่ บริเวณเกิดดาวใกล้ๆ เราทุกแห่ง
+    เช่น กลุ่มดาวคนแบกงู (Rho Ophiuchi) ล้วนอยู่บนผิวของมัน ดวงอาทิตย์เพิ่งเข้ามาอยู่ในฟองนี้เมื่อราว 5 ล้านปีก่อน
+    และเหล็ก-60 จากซูเปอร์โนวาเมื่อไม่กี่ล้านปีก่อนยังพบได้ในเปลือกโลกใต้ทะเลลึก ที่วาดไว้คือขอบด้านในของผนัง
+    ซึ่งวัดระยะได้ในทุกทิศจากแผนที่ฝุ่นสามมิติ ใกล้สุดราว 260 ปีแสง และยืดออกไปเกือบ 1,000 ปีแสงทางขั้วกาแล็กซี
+  sources:
+    - { title: "Zucker et al. 2022 (Nature)", url: "https://arxiv.org/abs/2201.05124" }
+    - { title: "Pelgrims et al. 2020 (A&A), the shape of the wall", url: "https://arxiv.org/abs/1911.09691" }
+    - { title: "Data: Pelgrims, the shell of the Local Bubble (CC0)", url: "https://doi.org/10.7910/DVN/RHPVNC" }
+    - { title: "Wallner et al. 2016 (Nature), iron-60 on the sea floor", url: "https://doi.org/10.1038/nature17196" }
+
 - id: hyades
   name: กระจุกดาวไฮยาดีส
   en: Hyades

@@ -48,6 +48,7 @@ import { HR_8799 } from './hr8799';
 import { KEPLER_16 } from './kepler16';
 import { type LabelEntry, Labels } from './labels';
 import { LensPass } from './lens';
+import { LocalBubble } from './localbubble';
 import { LocalGroup, type LocalGroupRow, M31_SYSTEM } from './localgroup';
 import { LocalStars } from './localstars';
 import { LocalVolume, type LocalVolumeRow } from './localvolume';
@@ -189,6 +190,7 @@ export class World {
   private readonly smallBodies: SmallBodies;
   private readonly oort: OortCloud;
   private readonly heliosphere: Heliosphere;
+  private readonly localBubble: LocalBubble;
   // the empty point JWST loops round, and the Sun–Earth line it lies on
   private readonly l2 = new Group();
   private readonly l2Line: Line;
@@ -347,6 +349,7 @@ export class World {
     this.smallBodies = new SmallBodies(this.world, elementSets);
     this.oort = new OortCloud(this.world);
     this.heliosphere = new Heliosphere(this.world);
+    this.localBubble = new LocalBubble(this.world);
     this.l2Line = new Line(
       new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array(6), 3)),
       new LineDashedMaterial({
@@ -1048,6 +1051,7 @@ export class World {
     );
     this.oort.update(pr, layers.oort && !onVoid, sunDist, trueSize);
     this.heliosphere.update(!onVoid && (layers.oort || layers.spacecraft), camDist);
+    this.localBubble.update(!onVoid && layers.area, sunDist, this.rig.focusId === 'region:local-bubble');
     this.tails.update(
       (id) => this.positions.get(id),
       (id) => this.eph.velocity(id, day),
