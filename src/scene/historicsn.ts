@@ -77,6 +77,21 @@ export function sensibleDay(id: string, d: number) {
 }
 
 /**
+ * Where the middle of remnant `id`, modelled about `now` (heliocentric ecliptic AU), is on `d`: it grows out of
+ * the point the star went off at, where one is known, so the model's middle runs from there to where it is now.
+ */
+export function remnantCentre(id: string, now: Vec, d: number): Vec {
+  const s = SUPERNOVAE.find((x) => x.id === id);
+  if (!s?.at) {
+    return now;
+  }
+  const r = Math.hypot(...now);
+  const dir = eclipticDir(...s.at);
+  const k = remnantGrowth(id, d);
+  return [0, 1, 2].map((i) => dir[i] * r + (now[i] - dir[i] * r) * k) as Vec;
+}
+
+/**
  * How large remnant `id` is on `d`, as a share of the model's size: 0 before its light reaches us. A young
  * remnant grows more slowly than its age, about as its 0.7th power; 1 for the nebulae this doesn't cover.
  */

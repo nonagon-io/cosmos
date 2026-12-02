@@ -41,7 +41,7 @@ import { ARMS, armBeta, Galaxy, galactic, toEcliptic } from './galaxy';
 import { Gw170817, MERGER_DAY, MERGER_END_S, mergerRate } from './gw170817';
 import { HaloStars } from './halostars';
 import { Heliosphere } from './heliosphere';
-import { HistoricSupernovae, pulsarAt, remnantGrowth, sensibleDay } from './historicsn';
+import { HistoricSupernovae, pulsarAt, remnantCentre, remnantGrowth, sensibleDay } from './historicsn';
 import { HlTau } from './hltau';
 import { type Hole, skyAxes } from './hole';
 import { HR_8799 } from './hr8799';
@@ -850,8 +850,17 @@ export class World {
           }
         }
       }
-      // a pulsar back where it was then, when known: the camera on it, and the pulsar drawn, go with it
       const rid = o.id.slice(7);
+      // a young remnant grows out of the point its star went off at
+      const mid = remnantCentre(rid, o.base, day);
+      if (mid !== o.base) {
+        for (let i = 0; i < 3; i++) {
+          o.pos[i] = mid[i] - shift[i];
+        }
+        o.glow?.position.set(...o.pos);
+        this.nebulae.move(rid, o.pos);
+      }
+      // a pulsar back where it was then, when known: the camera on it, and the pulsar drawn, go with it
       const h = this.store.hole;
       const was = pulsarAt(rid, o.base, h.shown && h.id === rid ? h.day : day);
       if (was) {
