@@ -119,22 +119,8 @@ async function start() {
   let field: StarField;
   let localGroup: LocalGroupRow[];
   let localVolume: LocalVolumeRow[];
-  let cosmicflows: Uint16Array;
   try {
-    const [
-      moons,
-      named,
-      craft,
-      planets,
-      small,
-      starData,
-      lgData,
-      lvData,
-      fieldData,
-      cfData,
-      zData,
-      sixdfData,
-    ] = await Promise.all([
+    const [moons, named, craft, planets, small, starData, lgData, lvData, fieldData] = await Promise.all([
       json<OrbitData['moons']>('moons.json'),
       json<OrbitData['named']>('named.json'),
       json<OrbitData['craft']>('spacecraft.json'),
@@ -144,17 +130,12 @@ async function start() {
       json<LocalGroupRow[]>('localgroup.json'),
       json<LocalVolumeRow[]>('localvolume.json'),
       bin('field.bin'),
-      bin('cosmicflows.bin'),
-      bin('redshifts.bin'),
-      bin('sixdf.bin'),
     ]);
     orbitData = { moons, named, craft, planets };
     sets = small;
     stars = starData;
     localGroup = lgData;
     localVolume = lvData;
-    // galaxies with measured distances, then those placed by redshift: drawn alike
-    cosmicflows = new Uint16Array([cfData, zData, sixdfData].flatMap((b) => [...new Uint16Array(b)]));
     field = new Float32Array(fieldData);
   } catch (e) {
     showError(t.loadError, [(e as Error).message]);
@@ -178,10 +159,14 @@ async function start() {
     field,
     localGroup,
     localVolume,
-    cosmicflows,
     (id) => pickLabel(id),
   );
   const rig = world.rig;
+  // galaxies with measured distances, then those placed by redshift, drawn alike; only seen from far out, so
+  // they follow the scene rather than hold it up
+  void Promise.all([bin('cosmicflows.bin'), bin('redshifts.bin'), bin('sixdf.bin')])
+    .then((bins) => world.loadGalaxies(new Uint16Array(bins.flatMap((b) => [...new Uint16Array(b)]))))
+    .catch((e) => console.warn('galaxies', e));
   void sleep(1500).then(() => {
     void streamSurvey(world, store, 'sdss', 1e8);
     void streamSurvey(world, store, 'desi', 1e9);

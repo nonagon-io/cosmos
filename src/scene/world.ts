@@ -310,7 +310,6 @@ export class World {
     field: StarField,
     localGroup: LocalGroupRow[],
     localVolume: LocalVolumeRow[],
-    cosmicflows: Uint16Array,
     onPick: (id: string) => void,
   ) {
     this.renderer = new WebGLRenderer({ canvas, antialias: true, logarithmicDepthBuffer: true });
@@ -492,7 +491,7 @@ export class World {
     this.otherGalaxies = new Set(
       store.data.regions.filter((r) => r.at?.type === 'galaxy' && !r.at.home).map((r) => `region:${r.id}`),
     );
-    this.cosmicflows = new Cosmicflows(this.world, cosmicflows);
+    this.cosmicflows = new Cosmicflows(this.world);
     this.cmb = new Cmb(this.world, `${import.meta.env.BASE_URL}textures/cmb_planck.png`);
     this.localVolume = new LocalVolume(
       this.world,
@@ -789,6 +788,10 @@ export class World {
   }
 
   /** A survey's galaxies, which arrive after the rest. `name` is its layer. */
+  loadGalaxies(data: Uint16Array) {
+    this.cosmicflows.load(data);
+  }
+
   addSurvey(name: SurveyName, manifest: SurveyManifest) {
     const s = new Survey(this.world, name, manifest);
     this.surveys.push(s);

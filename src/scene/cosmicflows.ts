@@ -96,18 +96,11 @@ export class Cosmicflows {
     return { id: c.id, at: d.map((x) => x * c.mpc * AU_PER_MPC) as Vec };
   });
 
-  constructor(parent: Group, data: Uint16Array) {
-    const n = data.length / 3;
-    const pos = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) {
-      const ra = (data[i * 3] / 65535) * 360;
-      const dec = (data[i * 3 + 1] / 65535) * 180 - 90;
-      const r = data[i * 3 + 2] * MPC_UNIT * AU_PER_MPC;
-      const d = eclipticDir(ra, dec);
-      pos.set([d[0] * r, d[1] * r, d[2] * r], i * 3);
-    }
-    const geo = new BufferGeometry();
-    geo.setAttribute('position', new BufferAttribute(pos, 3));
+  private readonly geo = new BufferGeometry();
+
+  /** Empty until `load`, which start-up leaves till after the scene shows, as they are seen only from far out. */
+  constructor(parent: Group) {
+    this.geo.setAttribute('position', new BufferAttribute(new Float32Array(0), 3));
     this.mat = new ShaderMaterial({
       vertexShader: POINT_VERT,
       fragmentShader: POINT_FRAG,
@@ -121,11 +114,24 @@ export class Cosmicflows {
       depthWrite: false,
       blending: AdditiveBlending,
     });
-    const points = new Points(geo, this.mat);
+    const points = new Points(this.geo, this.mat);
     points.frustumCulled = false;
     points.layers.set(WEB_LAYER);
     this.group.add(points);
     parent.add(this.group);
+  }
+
+  load(data: Uint16Array) {
+    const n = data.length / 3;
+    const pos = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      const ra = (data[i * 3] / 65535) * 360;
+      const dec = (data[i * 3 + 1] / 65535) * 180 - 90;
+      const r = data[i * 3 + 2] * MPC_UNIT * AU_PER_MPC;
+      const d = eclipticDir(ra, dec);
+      pos.set([d[0] * r, d[1] * r, d[2] * r], i * 3);
+    }
+    this.geo.setAttribute('position', new BufferAttribute(pos, 3));
   }
 
   /**
