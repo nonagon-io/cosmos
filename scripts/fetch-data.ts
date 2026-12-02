@@ -620,6 +620,8 @@ async function stars() {
   const field: number[] = [];
   // [index into the field, name]: nearby stars by any catalogue name, farther ones only by a proper name
   const labels: [number, string][] = [];
+  // where each star of the field is on the sky, to find the ones the constellation figures join
+  const seen: [number, number, number][] = [];
   const eps = (23.4392911 * Math.PI) / 180;
   for (const line of lines.slice(2)) {
     const f = line.split(',').map((s) => s.replace(/"/g, ''));
@@ -655,6 +657,7 @@ async function stars() {
     }
     const absmag = mag - 5 * (Math.log10(pc) - 1);
     const i = field.length / 5;
+    seen.push([ra, dec, mag]);
     field.push(x, y * Math.cos(eps) + z * Math.sin(eps), -y * Math.sin(eps) + z * Math.cos(eps), absmag, ci);
     let name = f[cProper];
     if (!name && ly < NEAR_LY) {
@@ -669,6 +672,55 @@ async function stars() {
   console.log(`  ${field.length / 5} stars in 3D, ${sky.length / 4} on the sky only, ${labels.length} named`);
   writeFileSync(join(DATA, 'field.bin'), Buffer.from(new Float32Array(field).buffer));
   save('stars.json', { sky, labels });
+  await constellations(seen);
+}
+
+// The IAU constellations' usual figures from d3-celestial (Olaf Frohn, BSD licence), as lines between the
+// field's stars, so they come apart in 3D as the camera leaves the Sun. A point of a figure is the brightest
+// field star within 0.3 degrees; a line to a star with no distance in the catalogue is left out.
+async function constellations(seen: [number, number, number][]) {
+  const res = await fetch(
+    'https://raw.githubusercontent.com/ofrohn/d3-celestial/master/data/constellations.lines.json',
+  );
+  const json = (await res.json()) as {
+    features: { id: string; geometry: { coordinates: [number, number][][] } }[];
+  };
+  const near = Math.cos(0.3 * DEG);
+  const find = ([lon, lat]: [number, number]) => {
+    const ra = (lon + 360) % 360;
+    let best = -1;
+    for (let i = 0; i < seen.length; i++) {
+      const [r, d, m] = seen[i];
+      if (m > 6.5) {
+        continue;
+      }
+      const c =
+        Math.sin(lat * DEG) * Math.sin(d * DEG) +
+        Math.cos(lat * DEG) * Math.cos(d * DEG) * Math.cos((ra - r) * DEG);
+      if (c > near && (best < 0 || m < seen[best][2])) {
+        best = i;
+      }
+    }
+    return best;
+  };
+  const out: { id: string; seg: number[] }[] = [];
+  let lost = 0;
+  for (const f of json.features) {
+    const seg: number[] = [];
+    for (const line of f.geometry.coordinates) {
+      const ids = line.map(find);
+      for (let k = 1; k < ids.length; k++) {
+        if (ids[k - 1] < 0 || ids[k] < 0) {
+          lost++;
+        } else if (ids[k - 1] !== ids[k]) {
+          seg.push(ids[k - 1], ids[k]);
+        }
+      }
+    }
+    out.push({ id: f.id, seg });
+  }
+  console.log(`  ${out.reduce((n, c) => n + c.seg.length / 2, 0)} constellation lines, ${lost} left out`);
+  save('constellations.json', out);
 }
 
 // ---- textures ----

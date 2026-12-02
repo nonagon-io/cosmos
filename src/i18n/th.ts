@@ -46,6 +46,8 @@ export const th = {
   smallBodies: 'ดาวเคราะห์น้อย',
   smallBodiesTip: 'วัตถุราว 61,000 ดวงจาก JPL ตำแหน่งตรงที่สุดช่วงปีปัจจุบัน ยิ่งห่างออกไปยิ่งคลาด',
   oort: 'เมฆออร์ต',
+  constellations: 'เส้นกลุ่มดาว',
+  constellationsTip: 'เส้นโยงดาวในกลุ่มดาวตามระยะจริงของแต่ละดวง บินออกไปไกลแล้วจะเห็นรูปกลุ่มดาวบิดเบี้ยว',
   area: 'บริเวณ',
   areaTip: 'ทรงกลมโปร่งรอบบริเวณที่เกิดเหตุการณ์ เช่น ดาวนิวตรอนชนกัน',
   spacecraft: 'ยานอวกาศ',
@@ -450,7 +452,7 @@ export const th = {
   codeLicense: 'โค้ด MIT',
   photoLicense: 'CC BY 4.0',
   credits:
-    'ข้อมูล: NASA/JPL Horizons, JPL SBDB, astronomy-engine, HYG (CC BY-SA 4.0, แปลงรูปแบบ), CelesTrak · ภาพพื้นผิว: Solar System Scope (CC BY 4.0), NASA/JHUAPL/SwRI · โมเดลยาน: NASA 3D Resources · กาแล็กซีแคระ: Local Volume Database (Pace 2024) · กาแล็กซีใกล้เคียง: UNGC (Karachentsev 2013), PGC (Paturel 2003) · ระยะกาแล็กซี: Cosmicflows-4 (Tully 2023), 2MRS (Huchra 2012), 6dFGS (Jones 2009), กลุ่มกาแล็กซี (Tully 2015, Tempel 2017), SDSS DR17, DESI DR1, Quaia (Storey-Fisher 2024) · CMB: Planck 2018 (ESA)',
+    'ข้อมูล: NASA/JPL Horizons, JPL SBDB, astronomy-engine, HYG (CC BY-SA 4.0, แปลงรูปแบบ), เส้นกลุ่มดาว d3-celestial (Olaf Frohn, BSD), CelesTrak · ภาพพื้นผิว: Solar System Scope (CC BY 4.0), NASA/JHUAPL/SwRI · โมเดลยาน: NASA 3D Resources · กาแล็กซีแคระ: Local Volume Database (Pace 2024) · กาแล็กซีใกล้เคียง: UNGC (Karachentsev 2013), PGC (Paturel 2003) · ระยะกาแล็กซี: Cosmicflows-4 (Tully 2023), 2MRS (Huchra 2012), 6dFGS (Jones 2009), กลุ่มกาแล็กซี (Tully 2015, Tempel 2017), SDSS DR17, DESI DR1, Quaia (Storey-Fisher 2024) · CMB: Planck 2018 (ESA)',
 };
 
 export type Dict = typeof th;

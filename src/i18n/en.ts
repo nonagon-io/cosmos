@@ -34,6 +34,9 @@ export const en: Dict = {
   smallBodiesTip:
     'About 61,000 objects from JPL; positions are truest around the present and drift away from it',
   oort: 'Oort cloud',
+  constellations: 'Constellation lines',
+  constellationsTip:
+    'The constellation figures joining their stars at their real distances: fly away and they come apart',
   area: 'Areas',
   areaTip: 'A faint sphere round where something happened, like the neutron star merger',
   spacecraft: 'Spacecraft',
@@ -418,5 +421,5 @@ export const en: Dict = {
   codeLicense: 'code MIT',
   photoLicense: 'CC BY 4.0',
   credits:
-    'Data: NASA/JPL Horizons, JPL SBDB, astronomy-engine, HYG (CC BY-SA 4.0, converted), CelesTrak · Textures: Solar System Scope (CC BY 4.0), NASA/JHUAPL/SwRI · Spacecraft models: NASA 3D Resources · Dwarf galaxies: Local Volume Database (Pace 2024) · Nearby galaxies: UNGC (Karachentsev 2013), PGC (Paturel 2003) · Galaxy distances: Cosmicflows-4 (Tully 2023), 2MRS (Huchra 2012), 6dFGS (Jones 2009), groups (Tully 2015, Tempel 2017), SDSS DR17, DESI DR1, Quaia (Storey-Fisher 2024) · CMB: Planck 2018 (ESA)',
+    'Data: NASA/JPL Horizons, JPL SBDB, astronomy-engine, HYG (CC BY-SA 4.0, converted), constellation lines d3-celestial (Olaf Frohn, BSD), CelesTrak · Textures: Solar System Scope (CC BY 4.0), NASA/JHUAPL/SwRI · Spacecraft models: NASA 3D Resources · Dwarf galaxies: Local Volume Database (Pace 2024) · Nearby galaxies: UNGC (Karachentsev 2013), PGC (Paturel 2003) · Galaxy distances: Cosmicflows-4 (Tully 2023), 2MRS (Huchra 2012), 6dFGS (Jones 2009), groups (Tully 2015, Tempel 2017), SDSS DR17, DESI DR1, Quaia (Storey-Fisher 2024) · CMB: Planck 2018 (ESA)',
 };

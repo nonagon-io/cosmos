@@ -18,6 +18,7 @@ export interface Layers {
   desi: boolean;
   quaia: boolean;
   area: boolean;
+  constellations: boolean;
 }
 
 interface Events {
@@ -197,6 +198,7 @@ export class Store {
     desi: true,
     quaia: true,
     area: true,
+    constellations: false,
   };
   private readonly handlers: { [K in keyof Events]?: Handler<Events[K]>[] } = {};
 

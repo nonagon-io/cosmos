@@ -31,6 +31,7 @@ import { BodyVisual } from './bodies';
 import { CameraRig } from './camera';
 import { Cluster, GLOBULARS } from './cluster';
 import { Cmb } from './cmb';
+import { Constellations } from './constellations';
 import { Cosmicflows, SEEN, WEB_LAYER } from './cosmicflows';
 import { CraftScene, type Frame } from './craft';
 import { Dust } from './dust';
@@ -195,6 +196,7 @@ export class World {
   private l2Pos: Vec | null = null;
   private readonly tails: CometTails;
   private readonly stars3d: Stars3D;
+  private readonly constellations: Constellations;
   private readonly localStars: LocalStars;
   private readonly haloStars: HaloStars;
   private wr140: Wr140 | null = null;
@@ -383,6 +385,7 @@ export class World {
     this.world.add(this.l2);
     this.tails = new CometTails(this.world, store.data.bodies, (id) => eph.perihelion(id));
     this.stars3d = new Stars3D(this.world, field);
+    this.constellations = new Constellations(this.world, this.stars3d);
     const gl = this.renderer.getContext();
     this.nebulae = new Nebulae(
       this.world,
@@ -1237,6 +1240,7 @@ export class World {
     // the measured stars reach only a few thousand light years, so from out where the whole Galaxy shows they
     // would only pile up into a blob at the Sun
     const starsGone = MathUtils.smoothstep(Math.log10(sunDist / AU_PER_LY), 4.3, 4.9);
+    this.constellations.update(layers.constellations && !onVoid, sunDist);
     this.stars3d.update(1, sunDist, onVoid ? 0 : (1 - 0.75 * galaxy) * (1 - starsGone));
     // past the catalogue, made-up stars round the camera until it is far enough out for the Galaxy model alone
     const sgr = this.sgr?.group.position;
