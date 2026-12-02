@@ -35,6 +35,7 @@ import { Cosmicflows, SEEN, WEB_LAYER } from './cosmicflows';
 import { CraftScene, type Frame } from './craft';
 import { Dust } from './dust';
 import { EtaCar } from './etacar';
+import { FOMALHAUT } from './fomalhaut';
 import { ARMS, armBeta, Galaxy, galactic, toEcliptic } from './galaxy';
 import { Gw170817, MERGER_DAY, MERGER_END_S, mergerRate } from './gw170817';
 import { HaloStars } from './halostars';
@@ -543,7 +544,7 @@ export class World {
         this.areas.push(new Area(this.world, o.id, (r.area === true ? r.at.radius : r.area) * AU_PER_LY));
       }
     }
-    for (const spec of [TRAPPIST_1, HR_8799, PROXIMA, PEG_51]) {
+    for (const spec of [TRAPPIST_1, HR_8799, PROXIMA, PEG_51, FOMALHAUT]) {
       const r = store.regionById.get(spec.id);
       const pos = this.deepSky.find((o) => o.id === `region:${spec.id}`)?.pos;
       if (r?.at && pos) {

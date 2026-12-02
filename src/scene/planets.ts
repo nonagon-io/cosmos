@@ -44,6 +44,9 @@ export interface SystemSpec {
   zone?: [number, number];
   /** belts of dust in the planets' plane, round a star of `mass` suns */
   debris?: { mass: number; belts: Belt[] };
+  /** the plane, for a system with no planets to take it from: inclination, node and the argument of periapsis
+   * of its eccentric belts, in degrees as for an orbit */
+  plane?: { i: number; node: number; omega: number };
   clockSpeed: number;
   /** how far out its clock shows, in AU */
   clockReach: number;
@@ -137,6 +140,22 @@ interface Planet {
   line: LineLoop;
 }
 
+// an orbit standing for a plane: only its tilt and turn are used
+const PLANE: Companion = {
+  name: '',
+  en: '',
+  period: 1,
+  a: 1,
+  e: 0,
+  omega: 0,
+  t0: 0,
+  i: 0,
+  node: 0,
+  share: 0,
+  radiusKm: 0,
+  color: '#000000',
+};
+
 /** A star with its planets going round on the clock, their orbits, and a habitable zone if it has one. */
 export class PlanetSystem {
   readonly id: string;
@@ -226,10 +245,15 @@ export class PlanetSystem {
       this.group.add(body, line);
       this.planets.push({ letter, c, body, mat, line });
     }
-    this.widest = Math.max(...this.planets.map((p) => p.c.a * (1 + p.c.e)));
+    this.widest = Math.max(
+      ...this.planets.map((p) => p.c.a * (1 + p.c.e)),
+      ...(spec.debris?.belts.map((b) => b.peak[1]) ?? []),
+    );
 
     // the planets' plane, from the outermost orbit
-    const h = this.planets.reduce((a, b) => (b.c.a > a.c.a ? b : a)).c;
+    const h: Companion = spec.plane
+      ? { ...PLANE, i: spec.plane.i, node: spec.plane.node, omega: spec.plane.omega - 180 }
+      : this.planets.reduce((a, b) => (b.c.a > a.c.a ? b : a)).c;
     const x = this.toEcl(orbitAt(h, 0, 0)).normalize();
     const y = this.toEcl(orbitAt(h, 0, 90 * DEG)).normalize();
     this.normal = new Vector3().crossVectors(x, y).normalize();

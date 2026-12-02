@@ -91,6 +91,8 @@ betelgeuse-scale: { name: Against the Solar System }
 betelgeuse-companion: { name: Its companion Siwarha }
 peg51-star: { name: The star and its planet }
 peg51-zone: { name: Against the habitable zone }
+fomalhaut-inner: { name: The inner belts }
+fomalhaut-ring: { name: The outer ring }
 proxima-star: { name: The red dwarf }
 proxima-planets: { name: Both planets }
 hr8799-inner: { name: The inner planets }

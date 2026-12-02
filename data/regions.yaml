@@ -922,6 +922,25 @@
     - { title: "Birkby et al. 2017 (AJ), the orbit and true mass", url: "https://arxiv.org/abs/1701.07257" }
     - { title: "NASA Exoplanet Archive: 51 Peg", url: "https://exoplanetarchive.ipac.caltech.edu/overview/51Peg" }
 
+# A young A star and its belts of debris, at SIMBAD's position and Hipparcos's parallax (129.81 mas); the belts are
+# drawn in src/scene/fomalhaut.ts.
+- id: fomalhaut
+  name: โฟมัลฮอต ดาวที่มีวงแหวนเศษฝุ่น
+  en: Fomalhaut and its rings of debris
+  at: { type: planetary, ra: 344.41269, dec: -29.62224, ly: 25.13, radius: 0.0024 }
+  view: 450
+  desc: >-
+    ดาวสว่างอันดับ 18 บนท้องฟ้า ห่างราว 25 ปีแสงในกลุ่มดาวปลาใต้ เป็นดาวสีขาวอายุแค่ราว 440 ล้านปี ใหญ่ราว 1.8 เท่าดวงอาทิตย์
+    และสว่างกว่าราว 17 เท่า รอบตัวมีวงแหวนเศษน้ำแข็งและหินที่ชนกันจนเป็นฝุ่น ห่างดาวราว 140 AU และกว้างแค่ราว 14 AU คมจนเชื่อว่ามี
+    ดาวเคราะห์คอยต้อนไว้ วงแหวนนี้ไม่ได้มีดาวอยู่ตรงกลางพอดี เพราะเป็นวงรี ปี 2023 กล้อง JWST เห็นฝุ่นอุ่นด้านในอีกชั้น และแถบอีกแถบ
+    ที่ราว 80 AU คั่นด้วยช่องว่าง ส่วนจุดที่ภาพจาก Hubble เคยประกาศว่าเป็นดาวเคราะห์ Fomalhaut b ในปี 2008 กลับจางและขยายออก
+    เรื่อยๆ จนน่าจะเป็นกลุ่มฝุ่นจากการชนกันของวัตถุสองชิ้น ยังไม่มีดาวเคราะห์ที่ยืนยันได้
+  sources:
+    - { title: "MacGregor et al. 2017 (ApJ), the ring with ALMA", url: "https://arxiv.org/abs/1705.05867" }
+    - { title: "Gáspár et al. 2023 (Nature Astronomy), the inner belts with JWST", url: "https://arxiv.org/abs/2305.03789" }
+    - { title: "Gáspár & Rieke 2020 (PNAS), Fomalhaut b as a dust cloud", url: "https://arxiv.org/abs/2004.08736" }
+    - { title: "Mamajek 2012 (ApJL), the star's age", url: "https://arxiv.org/abs/1206.6353" }
+
 # A young A star and the four giant planets imaged round it, at SIMBAD's position and Gaia DR3's parallax
 # (24.462 mas); the planets are drawn in src/scene/hr8799.ts.
 - id: hr-8799

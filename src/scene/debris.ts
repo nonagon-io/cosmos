@@ -4,12 +4,14 @@ import { LOGDEPTH_FRAG, LOGDEPTH_FRAG_PARS, LOGDEPTH_VERT, LOGDEPTH_VERT_PARS } 
 /**
  * A belt of dust in a planet system's plane, its density across it as Faramaz et al. 2021 fit HR 8799's: a
  * Gaussian rise to `peak[0]` AU, a power law of index `slope` to `peak[1]`, then a Gaussian fall, the Gaussians
- * `soft` AU wide. `bright` is its share of the brightest belt's glow.
+ * `soft` AU wide. `bright` is its share of the brightest belt's glow. An eccentric belt, `e`, is a set of
+ * ellipses sharing a focus at the star and their periapsis, along the plane's x axis, its radii semi-major axes.
  */
 export interface Belt {
   peak: [number, number];
   soft: [number, number];
   slope: number;
+  e?: number;
   bright: number;
   color: [number, number, number];
 }
@@ -31,8 +33,9 @@ ${LOGDEPTH_FRAG_PARS}
 #define MAX ${MAX}
 #define LIFE 40.0
 uniform int count;
-// per belt: two peaks, two softnesses, slope, brightness, then colour
+// per belt: two peaks, two softnesses, slope, brightness
 uniform float shape[MAX * 6];
+uniform float ecc[MAX];
 uniform vec3 colors[MAX];
 uniform float opacity;
 uniform float years;
@@ -49,10 +52,13 @@ float noise(vec2 p) {
 }
 void main() {
   ${LOGDEPTH_FRAG}
-  float r = length(vPos);
+  float rho = length(vPos);
   vec3 col = vec3(0.0);
   for (int k = 0; k < MAX; k++) {
     if (k >= count) break;
+    // the semi-major axis of the ellipse of this belt's shape through here
+    float e = ecc[k];
+    float r = rho * (1.0 + e * vPos.x / max(rho, 1e-6)) / (1.0 - e * e);
     float r1 = shape[k * 6];
     float r2 = shape[k * 6 + 1];
     float s1 = shape[k * 6 + 2];
@@ -87,8 +93,8 @@ export function debrisMesh(belts: Belt[], mass: number, x: Vector3, y: Vector3, 
   belts.forEach((b, k) => {
     shape.splice(k * 6, 6, b.peak[0], b.peak[1], b.soft[0], b.soft[1], b.slope, b.bright);
   });
-  const inner = Math.max(0.1, Math.min(...belts.map((b) => b.peak[0] - 3 * b.soft[0])));
-  const outer = Math.max(...belts.map((b) => b.peak[1] + 3 * b.soft[1]));
+  const inner = Math.max(0.1, Math.min(...belts.map((b) => (b.peak[0] - 3 * b.soft[0]) * (1 - (b.e ?? 0)))));
+  const outer = Math.max(...belts.map((b) => (b.peak[1] + 3 * b.soft[1]) * (1 + (b.e ?? 0))));
   const mesh = new Mesh(
     new RingGeometry(inner, outer, 256, 64),
     new ShaderMaterial({
@@ -96,6 +102,7 @@ export function debrisMesh(belts: Belt[], mass: number, x: Vector3, y: Vector3, 
       fragmentShader: frag,
       uniforms: {
         count: { value: belts.length },
+        ecc: { value: Array.from({ length: MAX }, (_, k) => belts[k]?.e ?? 0) },
         shape: { value: shape },
         colors: {
           value: Array.from({ length: MAX }, (_, k) => new Vector3(...(belts[k]?.color ?? [0, 0, 0]))),

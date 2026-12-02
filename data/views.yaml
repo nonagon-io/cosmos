@@ -557,6 +557,16 @@
   focus: 51-pegasi
   distance: 4
   ladder: 51-pegasi
+- id: fomalhaut-inner
+  name: แถบฝุ่นด้านใน
+  focus: fomalhaut
+  distance: 180
+  ladder: fomalhaut
+- id: fomalhaut-ring
+  name: วงแหวนรอบนอก
+  focus: fomalhaut
+  distance: 450
+  ladder: fomalhaut
 - id: proxima-star
   name: ดาวแคระแดง
   focus: proxima-centauri

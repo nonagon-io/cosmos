@@ -537,6 +537,16 @@
     - { title: "Mayor & Queloz 1995 (Nature)", url: "https://doi.org/10.1038/378355a0" }
     - { title: "Nobel Prize in Physics 2019", url: "https://www.nobelprize.org/prizes/physics/2019/summary/" }
 
+- id: fomalhaut-jwst
+  date: '2023-05-08'
+  title: JWST เห็นแถบฝุ่นสามชั้นรอบโฟมัลฮอต
+  desc: ภาพอินฟราเรดจาก JWST เผยฝุ่นอุ่นด้านใน แถบใหม่ที่ราว 80 AU คั่นด้วยช่องว่าง และวงแหวนรอบนอก ช่องว่างนี้อาจเป็นร่องรอยของดาวเคราะห์ที่ยังไม่มีใครเห็น
+  focus: fomalhaut
+  distance: 450
+  importance: 1
+  sources:
+    - { title: "Gáspár et al. 2023 (Nature Astronomy)", url: "https://arxiv.org/abs/2305.03789" }
+
 - id: sn-1987a
   date: '1987-02-23'
   title: ซูเปอร์โนวา 1987A ระเบิดในเมฆแมเจลลันใหญ่

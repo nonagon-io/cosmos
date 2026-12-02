@@ -293,6 +293,15 @@ betelgeuse:
     the Sun, at about 1,200 K. No one then thought a giant planet could orbit so close; it was the first hot
     Jupiter, and made astronomers rethink how planets move inward. It does not cross its star, so its true size
     is not known.
+fomalhaut:
+  desc: >-
+    The 18th brightest star in the sky, some 25 light years away in Piscis Austrinus: a white star only about 440
+    million years old, some 1.8 times the Sun's size and about 17 times as bright. Round it is a ring of icy and
+    rocky debris ground to dust by collisions, about 140 AU out and only some 14 AU wide, so sharp that planets
+    are thought to herd it. The ring is an ellipse, so the star is off its centre. In 2023 JWST saw warm dust
+    further in, and another belt at about 80 AU set off by a gap. The spot Hubble pictures showed in 2008 as the
+    planet Fomalhaut b has faded and spread, and is most likely a cloud of dust from two bodies colliding. No
+    planet round it is confirmed.
 proxima-centauri:
   desc: >-
     The nearest star to the Sun, some 4.25 light years away in Centaurus: a red dwarf about a seventh of the Sun's
