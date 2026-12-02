@@ -136,6 +136,9 @@ fomalhaut-jwst:
 m87-black-hole-image:
   title: The first picture of a black hole's shadow, M87*
   desc: The Event Horizon Telescope, radio dishes round the world linked into one the size of Earth, showed the ring of light round the shadow of the black hole at the heart of M87, taken in April 2017.
+kepler-16b-found:
+  title: Kepler-16b, a planet with two suns
+  desc: The Kepler team announced the first planet confirmed to orbit a pair of stars, seen crossing both of them.
 sn-1987a:
   title: Supernova 1987A explodes in the Large Magellanic Cloud
   desc: Neutrinos from the explosion reached Earth before its light; 25 were caught, the first from a supernova. The star brightened enough to see by eye in the southern sky, at its brightest in May.

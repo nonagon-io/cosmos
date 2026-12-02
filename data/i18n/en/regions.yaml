@@ -302,6 +302,14 @@ fomalhaut:
     further in, and another belt at about 80 AU set off by a gap. The spot Hubble pictures showed in 2008 as the
     planet Fomalhaut b has faded and spread, and is most likely a cloud of dust from two bodies colliding. No
     planet round it is confirmed.
+kepler-16:
+  desc: >-
+    A pair of stars some 245 light years away in Cygnus: an orange dwarf about 70% of the Sun's mass and a red
+    dwarf of about 20%, going round each other every 41 days and eclipsing each other as we see them each time.
+    About 0.7 AU out, a planet about Saturn's size goes round both every 229 days. In 2011 Kepler saw it cross both
+    stars, which pinned down the sizes and masses of all three: the first planet confirmed to orbit a pair of
+    stars. People call it Tatooine, after the planet in the film; from it you would see two suns set, but it is too
+    cold for liquid water.
 proxima-centauri:
   desc: >-
     The nearest star to the Sun, some 4.25 light years away in Centaurus: a red dwarf about a seventh of the Sun's

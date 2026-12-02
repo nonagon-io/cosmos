@@ -567,6 +567,16 @@
   focus: fomalhaut
   distance: 450
   ladder: fomalhaut
+- id: kepler16-pair
+  name: ดาวคู่
+  focus: kepler-16
+  distance: 0.6
+  ladder: kepler-16
+- id: kepler16-planet
+  name: วงโคจรดาวเคราะห์
+  focus: kepler-16
+  distance: 2
+  ladder: kepler-16
 - id: proxima-star
   name: ดาวแคระแดง
   focus: proxima-centauri

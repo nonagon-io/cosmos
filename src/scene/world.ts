@@ -44,6 +44,7 @@ import { HistoricSupernovae, remnantGrowth } from './historicsn';
 import { HlTau } from './hltau';
 import { type Hole, skyAxes } from './hole';
 import { HR_8799 } from './hr8799';
+import { KEPLER_16 } from './kepler16';
 import { type LabelEntry, Labels } from './labels';
 import { LensPass } from './lens';
 import { LocalGroup, type LocalGroupRow, M31_SYSTEM } from './localgroup';
@@ -544,7 +545,7 @@ export class World {
         this.areas.push(new Area(this.world, o.id, (r.area === true ? r.at.radius : r.area) * AU_PER_LY));
       }
     }
-    for (const spec of [TRAPPIST_1, HR_8799, PROXIMA, PEG_51, FOMALHAUT]) {
+    for (const spec of [TRAPPIST_1, HR_8799, PROXIMA, PEG_51, FOMALHAUT, KEPLER_16]) {
       const r = store.regionById.get(spec.id);
       const pos = this.deepSky.find((o) => o.id === `region:${spec.id}`)?.pos;
       if (r?.at && pos) {

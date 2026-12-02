@@ -44,6 +44,14 @@ export interface SystemSpec {
   zone?: [number, number];
   /** belts of dust in the planets' plane, round a star of `mass` suns */
   debris?: { mass: number; belts: Belt[] };
+  /** a second star the first goes round with, the planets circling both: its orbit (its share of the pair's
+   * mass setting how far the first swings the other way), radius in AU and colours as the first's */
+  pair?: {
+    orbit: Companion;
+    radius: number;
+    centre: [number, number, number];
+    edge: [number, number, number];
+  };
   /** the plane, for a system with no planets to take it from: inclination, node and the argument of periapsis
    * of its eccentric belts, in degrees as for an orbit */
   plane?: { i: number; node: number; omega: number };
@@ -170,6 +178,8 @@ export class PlanetSystem {
   private readonly markMat: ShaderMaterial;
   private readonly lineMat = new LineBasicMaterial({ color: 0x8aa0c8, transparent: true, opacity: 0.4 });
   private readonly zone?: Mesh;
+  private readonly star: Mesh;
+  private readonly star2?: Mesh;
   private readonly debris?: Mesh;
   // the star as a point of light, from far off until its disc shows
   private readonly point?: Points;
@@ -188,16 +198,21 @@ export class PlanetSystem {
     this.axes = skyAxes(ra, dec);
     this.group.position.set(...pos);
     parent.add(this.group);
-    this.group.add(
+    const star = (radius: number, centre: [number, number, number], edge: [number, number, number]) =>
       new Mesh(
-        new SphereGeometry(spec.starRadius, 48, 24),
+        new SphereGeometry(radius, 48, 24),
         new ShaderMaterial({
           vertexShader: starVert,
           fragmentShader: starFrag,
-          uniforms: { centre: { value: spec.starCentre }, edge: { value: spec.starEdge } },
+          uniforms: { centre: { value: centre }, edge: { value: edge } },
         }),
-      ),
-    );
+      );
+    this.star = star(spec.starRadius, spec.starCentre, spec.starEdge);
+    this.group.add(this.star);
+    if (spec.pair) {
+      this.star2 = star(spec.pair.radius, spec.pair.centre, spec.pair.edge);
+      this.group.add(this.star2);
+    }
     if (spec.mv !== undefined) {
       const pg = new BufferGeometry();
       pg.setAttribute('position', new BufferAttribute(new Float32Array(3), 3));
@@ -348,6 +363,12 @@ export class PlanetSystem {
       this.visibleLabels = false;
       return;
     }
+    if (this.star2 && this.spec.pair) {
+      const rel = this.toEcl(orbitAt(this.spec.pair.orbit, day));
+      const k = this.spec.pair.orbit.share;
+      this.star.position.copy(rel).multiplyScalar(-k);
+      this.star2.position.copy(rel).multiplyScalar(1 - k);
+    }
     const pos = this.marks.geometry.attributes.position as BufferAttribute;
     const alpha = this.marks.geometry.attributes.alpha as BufferAttribute;
     const orbitPx = 2 * this.widest * pxPerAu(camDist) * pixelRatio;
@@ -394,8 +415,13 @@ export class PlanetSystem {
       zoneName && this.zone
         ? [{ id: `${this.id}:zone`, text: zoneName, rel: rel(this.zoneAt), color: '#7fd9a0' }]
         : [];
+    const pair =
+      this.star2 && this.spec.pair
+        ? [{ id: `${this.id}:B`, text: 'B', rel: rel(this.star2.position), color: '#ffb38a' }]
+        : [];
     return [
       ...zone,
+      ...pair,
       ...this.planets.map((p, i) => ({
         id: `${this.id}:${i}`,
         text: p.letter,

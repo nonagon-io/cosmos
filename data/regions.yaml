@@ -941,6 +941,23 @@
     - { title: "Gáspár & Rieke 2020 (PNAS), Fomalhaut b as a dust cloud", url: "https://arxiv.org/abs/2004.08736" }
     - { title: "Mamajek 2012 (ApJL), the star's age", url: "https://arxiv.org/abs/1206.6353" }
 
+# Two dwarf stars that eclipse each other and the planet that goes round both, at the Exoplanet Archive's
+# position and distance (75.09 pc); drawn in src/scene/kepler16.ts.
+- id: kepler-16
+  name: Kepler-16 ดาวเคราะห์ที่มีดวงอาทิตย์สองดวง
+  en: Kepler-16, a planet with two suns
+  at: { type: planetary, ra: 289.07583, dec: 51.75723, ly: 244.9, radius: 0.0000127 }
+  view: 2
+  desc: >-
+    ดาวคู่ห่างราว 245 ปีแสงในกลุ่มดาวหงส์ ดาวแคระสีส้มหนักราว 70% ของดวงอาทิตย์ กับดาวแคระแดงหนักราว 20% โคจรรอบกันทุก 41 วัน
+    และบังกันให้เราเห็นทุกรอบ ห่างออกไปราว 0.7 AU มีดาวเคราะห์ขนาดราวดาวเสาร์โคจรรอบทั้งคู่ทุก 229 วัน ปี 2011 กล้อง Kepler เห็นมัน
+    ผ่านหน้าดาวทั้งสองดวง จึงวัดขนาดและมวลของทั้งสามดวงได้แม่นยำ เป็นดาวเคราะห์ดวงแรกที่ยืนยันได้ว่าโคจรรอบดาวคู่
+    คนทั่วไปเรียกมันว่า "ทาทูอีน" ตามดาวในภาพยนตร์ บนดาวดวงนี้จะเห็นดวงอาทิตย์สองดวงตกดิน แต่มันเย็นเกินกว่าน้ำจะเป็นของเหลว
+  sources:
+    - { title: "Doyle et al. 2011 (Science)", url: "https://arxiv.org/abs/1109.3432" }
+    - { title: "Sebastian et al. 2025 (MNRAS), the stars' masses and orbit", url: "https://arxiv.org/abs/2505.19718" }
+    - { title: "NASA Exoplanet Archive: Kepler-16", url: "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-16" }
+
 # A young A star and the four giant planets imaged round it, at SIMBAD's position and Gaia DR3's parallax
 # (24.462 mas); the planets are drawn in src/scene/hr8799.ts.
 - id: hr-8799

@@ -93,6 +93,8 @@ peg51-star: { name: The star and its planet }
 peg51-zone: { name: Against the habitable zone }
 fomalhaut-inner: { name: The inner belts }
 fomalhaut-ring: { name: The outer ring }
+kepler16-pair: { name: The pair of stars }
+kepler16-planet: { name: The planet's orbit }
 proxima-star: { name: The red dwarf }
 proxima-planets: { name: Both planets }
 hr8799-inner: { name: The inner planets }
