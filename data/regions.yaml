@@ -858,6 +858,29 @@
     - { title: "Zieba et al. 2023 (Nature), JWST on TRAPPIST-1c", url: "https://arxiv.org/abs/2306.10150" }
     - { title: "Kopparapu et al. 2013 (ApJ), habitable zones", url: "https://arxiv.org/abs/1301.6674" }
 
+# A red supergiant and its close companion, at its J2000 position and MacLeod et al. 2024's 172 pc; drawn in
+# src/scene/betelgeuse.ts.
+- id: betelgeuse
+  name: บีเทลจุส ดาวยักษ์ใหญ่แดง
+  en: Betelgeuse, the red supergiant
+  at: { type: star, ra: 88.792939, dec: 7.407064, ly: 561, radius: 0.0000576 }
+  view: 40
+  desc: >-
+    ดาวสีแดงที่ไหล่ของกลุ่มดาวนายพราน ห่างราว 550 ปีแสง (ค่าที่วัดได้ยังต่างกันพอสมควร) เป็นดาวยักษ์ใหญ่แดงหนักราว 17 ถึง 18
+    เท่าของดวงอาทิตย์ อายุราว 10 ล้านปี และใกล้หมดเชื้อเพลิงแล้ว ใหญ่ราว 780 เท่าของดวงอาทิตย์ ถ้าวางไว้ตรงดวงอาทิตย์ ผิวของมันจะเลย
+    วงโคจรของดาวอังคารไปจนเกือบถึงดาวพฤหัสบดี สว่างราวแสนเท่าของดวงอาทิตย์ แต่ผิวเย็นเพียงราว 3,600 เคลวิน
+    ผิวของมันเดือดเป็นเซลล์พาความร้อนไม่กี่เซลล์ แต่ละเซลล์ใหญ่หลายเท่าของวงโคจรโลก ปลายปี 2019 ถึงต้นปี 2020
+    มันหรี่ลงเหลือราวหนึ่งในสามจนเห็นได้ด้วยตาเปล่า ซึ่งเรียกว่า การหรี่ครั้งใหญ่ ภาพจากกล้อง VLT
+    แสดงว่าครึ่งใต้ของดาวมืดลง เพราะก้อนแก๊สที่มันพ่นออกมาเย็นตัวลงจนกลายเป็นฝุ่นบังแสงไว้ ในปี 2025 มีภาพที่น่าจะเป็นดาวคู่ขนาดเล็ก
+    ชื่อซิวาร์ฮา ซึ่งโคจรอยู่ในชั้นบรรยากาศชั้นนอกของมันทุกราว 5.8 ปี และอาจเป็นต้นเหตุของการแกว่งสว่างคาบยาวราวหกปีที่เห็นมานาน
+    อีกราวแสนปีมันน่าจะระเบิดเป็นซูเปอร์โนวา ซึ่งจะสว่างพอเห็นได้ตอนกลางวัน แต่ไม่ได้ใกล้พอจะทำอันตรายโลก
+  sources:
+    - { title: "MacLeod et al. 2024 (ApJ), a close companion from RV and astrometry", url: "https://arxiv.org/abs/2409.11332" }
+    - { title: "NASA JPL 2025, Siwarha imaged with Gemini (Howell et al.)", url: "https://www.jpl.nasa.gov/news/nasa-scientist-finds-predicted-companion-star-to-betelgeuse/" }
+    - { title: "Montargès et al. 2021 (Nature), the Great Dimming", url: "https://arxiv.org/abs/2201.10551" }
+    - { title: "Joyce et al. 2020 (ApJ), mass, radius and distance", url: "https://ui.adsabs.harvard.edu/abs/2020ApJ...902...63J" }
+    - { title: "Dupree et al. 2026 (preprint), the companion's wake", url: "https://arxiv.org/abs/2601.00470" }
+
 # The nearest star and its two planets, at its J2000 position and Gaia DR3's parallax (768.07 mas); the planets
 # are drawn in src/scene/proxima.ts.
 - id: proxima-centauri

@@ -125,6 +125,7 @@ export const en: Dict = {
     nebulae: 'Nebulae',
     pulsars: 'Pulsars and neutron stars',
     binaries: 'Binary stars',
+    stars: 'Stars',
     planetary: 'Other planetary systems and disks',
     galaxies: 'Galaxies and black holes',
     events: 'Events',
@@ -163,6 +164,7 @@ export const en: Dict = {
     binary: 'Binary star',
     planetary: 'Planetary system',
     disk: 'Planet-forming disk',
+    star: 'Red supergiant',
     pulsar: 'Pulsar',
     void: 'Cosmic void',
   },
@@ -215,6 +217,8 @@ export const en: Dict = {
   planetaryModels: {
     'hl-tau':
       "A model. The disk is drawn from ALMA's picture at about 1 mm, light no eye sees, so its colours are false, like ALMA's own. The radii of the seven dark rings, the disk's 46.7-degree tilt, how it lies on the sky and how far each ring's centre sits off the star are ALMA Partnership 2015's, at 140 pc; the offsets were measured for four rings (1, 2, 5 and 6) and are filled in for the rest. How dark each gap is was measured only for the first (46 per cent fainter than the bright ring beside it) and the fifth (15 per cent); the others are guesses, and the brightness with radius is rough. The clumps in the disk are made up, there to show it turning: it goes round at the Keplerian speed about a star of 1.3 suns, the inner rings in about 40 years, the outer in about 750. The jet to the north-east comes toward us, which puts the disk's south-western side nearer. Its knots fly out at about 150 km/s as measured (Movsessian et al. 2012), but how far apart they are is made up, and the jet's bend is not drawn. The envelope round it, its size and shape and the width of the cone-shaped cavity the jet has cleared, is rough, not measured; it turns so slowly, once in tens of thousands of years, that it takes a thousand years a second to see.",
+    betelgeuse:
+      "A model. Its size, mass and distance (172 pc) are MacLeod et al. 2024's; other measurements differ by up to about 20 per cent. The cells on its surface are made up, after the look of interferometric pictures and convection models, not drawn from real pictures cell by cell. Its brightness through the Great Dimming follows the AAVSO's light curve, faintest at magnitude 1.614 in the week of 7 February 2020, with the southern half of the side facing us darkened after Montargès et al. 2021's pictures. Its swings over about 400 days and about six years are left out. The companion Siwarha goes round with MacLeod et al. 2024's period, time in front of the star and tilt (98 degrees), but the orbit is turned on the sky to where Howell et al. 2025 saw it, a detection that is not yet firm. Siwarha's size and colour are made up. The orbits of Earth, Mars, Jupiter and Saturn drawn round the star are there for scale. The faint glow of its outer atmosphere is rough.",
     'proxima-centauri':
       "A model. The planets' periods, distances from the star and when each passes in front of it as seen from Earth are Suárez Mascareño et al. 2025's, from the star's wobble. They do not cross the star, so their tilt is not known; they are drawn at 47 degrees, the tilt of the star's spin axis (Klein et al. 2021), as if they went round over its equator, and which way the orbits lie on the sky is made up. The planets' sizes are guessed from their masses for rocky worlds, not measured, and their colours are made up. The habitable zone is Kopparapu et al. 2013's conservative one.",
     'hr-8799':

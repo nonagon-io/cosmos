@@ -105,6 +105,7 @@ const Region = z.object({
         'binary',
         'planetary',
         'disk',
+        'star',
         'void',
       ]),
       ra: z.number(),

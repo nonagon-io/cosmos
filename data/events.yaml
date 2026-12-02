@@ -496,6 +496,16 @@
   sources:
     - { title: "Hirata et al. 1987, Kamiokande neutrinos (PRL)", url: "https://doi.org/10.1103/PhysRevLett.58.1490" }
 
+- id: betelgeuse-great-dimming
+  date: '2020-02-10'
+  title: บีเทลจุสหรี่ลงมากที่สุดในการหรี่ครั้งใหญ่
+  desc: ดาวสีแดงที่ไหล่นายพรานหรี่ลงจากความสว่างปกติราวโชติมาตร 0.5 เหลือ 1.6 คือเหลือราวหนึ่งในสาม จนผู้คนสงสัยว่าจะระเบิด ภาพจาก VLT แสดงว่าครึ่งใต้ของดาวมืดลงเพราะฝุ่นที่ก่อตัวจากก้อนแก๊สที่ดาวพ่นออกมา ไม่ใช่สัญญาณของซูเปอร์โนวา
+  focus: betelgeuse
+  distance: 14
+  importance: 2
+  sources:
+    - { title: "Montargès et al. 2021 (Nature)", url: https://arxiv.org/abs/2201.10551 }
+
 - id: wr140-periastron-2024
   date: '2024-11-22'
   title: ดาวคู่ WR 140 เฉียดกัน เริ่มเปลือกฝุ่นชั้นใหม่

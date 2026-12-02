@@ -532,6 +532,21 @@
   focus: trappist-1
   distance: 0.15
   ladder: trappist-1
+- id: betelgeuse-surface
+  name: ผิวดาว
+  focus: betelgeuse
+  distance: 14
+  ladder: betelgeuse
+- id: betelgeuse-scale
+  name: เทียบกับระบบสุริยะ
+  focus: betelgeuse
+  distance: 24
+  ladder: betelgeuse
+- id: betelgeuse-companion
+  name: ดาวคู่ซิวาร์ฮา
+  focus: betelgeuse
+  distance: 40
+  ladder: betelgeuse
 - id: proxima-star
   name: ดาวแคระแดง
   focus: proxima-centauri

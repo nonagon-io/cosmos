@@ -25,6 +25,7 @@ import type { Body, Kind } from '../data/schema';
 import { locale, t } from '../i18n';
 import { COSMIC_AGE, clockSpeeds, DEEP_RANGE, type Store, scaleFactor } from '../store';
 import { Area } from './area';
+import { R_STAR as BETELGEUSE_R, Betelgeuse } from './betelgeuse';
 import { BH_BINARIES, BhBinary } from './bhbinary';
 import { BodyVisual } from './bodies';
 import { CameraRig } from './camera';
@@ -217,6 +218,7 @@ export class World {
 
   private readonly areas: Area[] = [];
   private readonly planetSystems: PlanetSystem[] = [];
+  private betelgeuse?: Betelgeuse;
   private hlTau?: HlTau;
   private clockQueue: { id: string; dist: number } | null = null;
 
@@ -545,6 +547,14 @@ export class World {
         }
       }
     }
+    const be = store.regionById.get('betelgeuse');
+    const bePos = this.deepSky.find((o) => o.id === 'region:betelgeuse')?.pos;
+    if (be?.at && bePos) {
+      this.betelgeuse = new Betelgeuse(this.world, bePos, be.at.ra, be.at.dec);
+      // the catalogue has it at Hipparcos's 152 pc
+      const ly = Math.hypot(...bePos) / AU_PER_LY;
+      this.stars3d.hideNear(bePos.map((v) => v / (ly * AU_PER_LY)) as Vec, ly, 100);
+    }
     const hl = store.regionById.get('hl-tau');
     const hlPos = this.deepSky.find((o) => o.id === 'region:hl-tau')?.pos;
     if (hl?.at && hlPos) {
@@ -624,7 +634,10 @@ export class World {
   }
 
   planetsLook(id: string): Vec | undefined {
-    return this.planetSystems.find((s) => s.id === id)?.look();
+    return (
+      this.planetSystems.find((s) => s.id === id)?.look() ??
+      (this.betelgeuse && id === this.betelgeuse.id ? this.betelgeuse.look() : undefined)
+    );
   }
 
   binaryLook(id: string, distance: number): Vec | undefined {
@@ -651,9 +664,11 @@ export class World {
           ? 1e-7
           : r?.type === 'planetary'
             ? 0.0008
-            : r?.type === 'disk'
-              ? 2
-              : 1e-6;
+            : r?.type === 'star'
+              ? BETELGEUSE_R * 1.15
+              : r?.type === 'disk'
+                ? 2
+                : 1e-6;
     }
     return b.kind === 'spacecraft' && !b.model ? CRAFT_RADIUS_AU : (this.visuals.get(id)?.radiusAu ?? 1e-6);
   }
@@ -1068,6 +1083,7 @@ export class World {
       ...this.pulsars,
       ...(this.wr140 ? [this.wr140] : []),
       ...this.planetSystems,
+      ...(this.betelgeuse ? [this.betelgeuse] : []),
       ...(this.hlTau ? [this.hlTau] : []),
       ...(this.sn1987a ? [this.sn1987a] : []),
       ...(this.gw170817 ? [this.gw170817] : []),
@@ -1239,6 +1255,17 @@ export class World {
         pr,
         layers.orbits,
         this.height / (2 * Math.tan(MathUtils.degToRad(cam.fov / 2))),
+      );
+    }
+    if (this.betelgeuse) {
+      const b = this.betelgeuse;
+      b.update(
+        clocked === b ? store.hole.day : day,
+        rel(b.group.position),
+        (d) => this.rig.pxPerAu(d, this.height),
+        pr,
+        layers.orbits,
+        Stars3D.exposure(sunDist),
       );
     }
     for (const s of this.planetSystems) {
@@ -1699,6 +1726,12 @@ export class World {
       const s = this.screenOfRel(l.rel);
       if (s) {
         // planets' letters are lower case, not shouted like a region's name
+        entries.push({ ...l, x: s.x, y: s.y, priority: 40, className: 'exo', offset: 8 });
+      }
+    }
+    for (const l of this.betelgeuse?.labels(locale, this.origin) ?? []) {
+      const s = this.screenOfRel(l.rel);
+      if (s) {
         entries.push({ ...l, x: s.x, y: s.y, priority: 40, className: 'exo', offset: 8 });
       }
     }
