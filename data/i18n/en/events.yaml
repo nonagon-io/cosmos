@@ -115,6 +115,18 @@ gw170817-merger:
   title: Two neutron stars merge
   desc: Two neutron stars in the galaxy NGC 4993 spiralled together and merged, making a kilonova that forged heavy elements like gold, and a jet going at nearly the speed of light. When they merged, Earth was in the Cretaceous, the time of the dinosaurs. Their gravitational waves and light took about 133 million years to reach Earth. LIGO and Virgo caught the gravitational waves on 17 August 2017 at 12:41:04 UTC, and 1.7 seconds later Fermi saw a flash of gamma rays. Within a day telescopes around the world found the kilonova. It was the first time gravitational waves were heard and light seen from the same thing.
   uncertain: Give or take about 8 million years, from the uncertainty in the distance (40.7 ± 2.4 Mpc), which the light and gravitational waves took that long to cross.
+sn-1006:
+  title: SN 1006, the brightest star on record
+  desc: A new star of about magnitude −7.5 in Lupus, recorded in China, Egypt, Iraq, Japan and Europe, on 30 April in the Julian calendar then in use. Its brightness in the app is a generic type Ia light curve peaking on the day it was first seen.
+sn-1054:
+  title: The supernova of 1054 that left the Crab Nebula
+  desc: Chinese astronomers recorded a guest star in Taurus, seen by day for 23 days and at night for about two years, from 4 July in the Julian calendar. Estimates of its peak run from magnitude −4 to −6; the app's generic light curve peaks at −6.
+sn-1572:
+  title: Tycho Brahe sees a new star in Cassiopeia
+  desc: About magnitude −4, as bright as Venus, and seen by eye for 16 months. Tycho measured that it did not move at all, so it lay beyond the Moon and the heavens could change. He dated it 11 November in the Julian calendar Denmark still used.
+sn-1604:
+  title: Kepler's supernova, the last seen in our Galaxy
+  desc: A new star of about magnitude −2.5 in Ophiuchus, near Jupiter and Saturn as they drew together in the sky. Kepler followed it for about a year. No supernova in our Galaxy has been seen by eye since.
 sn-1987a:
   title: Supernova 1987A explodes in the Large Magellanic Cloud
   desc: Neutrinos from the explosion reached Earth before its light; 25 were caught, the first from a supernova. The star brightened enough to see by eye in the southern sky, at its brightest in May.

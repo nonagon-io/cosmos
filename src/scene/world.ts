@@ -39,6 +39,7 @@ import { ARMS, armBeta, Galaxy, galactic, toEcliptic } from './galaxy';
 import { Gw170817, MERGER_DAY, MERGER_END_S, mergerRate } from './gw170817';
 import { HaloStars } from './halostars';
 import { Heliosphere } from './heliosphere';
+import { HistoricSupernovae, remnantGrowth } from './historicsn';
 import { HlTau } from './hltau';
 import { type Hole, skyAxes } from './hole';
 import { HR_8799 } from './hr8799';
@@ -195,6 +196,7 @@ export class World {
   private readonly haloStars: HaloStars;
   private wr140: Wr140 | null = null;
   private sn1987a: Sn1987a | null = null;
+  private historicSn!: HistoricSupernovae;
   private gw170817: Gw170817 | null = null;
 
   /** Going to another of its stops, the merger's clock starts over at a pace for that stop. */
@@ -524,6 +526,11 @@ export class World {
     if (sn?.at && snPos) {
       this.sn1987a = new Sn1987a(this.world, snPos, sn.at.ra, sn.at.dec);
     }
+    this.historicSn = new HistoricSupernovae(this.world, (id) => {
+      const o = this.deepSky.find((x) => x.id === `region:${id}`);
+      const ly = store.regionById.get(id)?.at?.ly;
+      return o && ly ? { pos: o.pos, ly } : undefined;
+    });
     const gw = store.regionById.get('gw170817');
     const gwPos = this.deepSky.find((o) => o.id === 'region:gw170817')?.pos;
     if (gw?.at && gwPos) {
@@ -1054,9 +1061,15 @@ export class World {
         const ours = onVoid && !o.galactic;
         (o.glow.material as SpriteMaterial).opacity = ours
           ? 0
-          : 0.6 * MathUtils.smoothstep(d / o.radius, 1.5, 4);
+          : 0.6 *
+            MathUtils.smoothstep(d / o.radius, 1.5, 4) *
+            Math.min(1, remnantGrowth(o.id.slice(7), day) * 5);
       }
     }
+    for (const id of this.nebulae.ids()) {
+      this.nebulae.setGrowth(id, remnantGrowth(id, day));
+    }
+    this.historicSn.update(day, pr);
     this.nebulae.update([cx, cy, cz], this.height, cam.fov, pr, !onVoid, trueSize);
     if (this.sgr) {
       const g = this.sgr.group.position;

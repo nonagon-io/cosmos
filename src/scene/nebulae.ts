@@ -1848,6 +1848,60 @@ const MODELS: Record<string, Model> = {
     build: (b) => cassiopeiaA(b, CASA_EYE),
     infrared: (b) => cassiopeiaA(b, CASA_WEBB),
   },
+  'sn-1006-snr': {
+    // x east, y north
+    pa: 90,
+    build: (b) => {
+      // in visible light only thin threads of hydrogen where the blast meets thicker gas, on the north-west rim
+      filaments(b, {
+        axes: [31, 31, 31],
+        count: 500,
+        steps: 60,
+        r: [0.96, 1],
+        width: 0.9,
+        bright: 0.35,
+        patch: (d) =>
+          (1 - 0.85 * Math.abs(d[2])) * (0.05 + MathUtils.smoothstep(-d[0] * 0.7 + d[1] * 0.7, 0.4, 0.9)),
+        color: (b) => mix(PAL.ha, PAL.pink, b.rand() * 0.4),
+      });
+      bubble(b, [30, 30, 30], 1200, () => new Color(PAL.pink), 0.01, 0.04);
+    },
+  },
+  'tycho-snr': {
+    pa: 90,
+    build: (b) => {
+      // a round shell, its faint hydrogen threads mostly on the north-east rim
+      filaments(b, {
+        axes: [11.4, 11.4, 11.4],
+        count: 500,
+        steps: 40,
+        r: [0.95, 1],
+        width: 0.35,
+        bright: 0.4,
+        patch: (d) =>
+          (1 - 0.85 * Math.abs(d[2])) * (0.08 + MathUtils.smoothstep(d[0] * 0.7 + d[1] * 0.7, 0.3, 0.9)),
+        color: (b) => mix(PAL.ha, PAL.pink, b.rand() * 0.4),
+      });
+      bubble(b, [11, 11, 11], 1200, () => new Color(PAL.pink), 0.012, 0.04);
+    },
+  },
+  'kepler-snr': {
+    pa: 90,
+    build: (b) => {
+      // knots of hydrogen and nitrogen, brightest across the north where the blast runs into the star's old wind
+      filaments(b, {
+        axes: [7.3, 7.3, 7.3],
+        count: 600,
+        steps: 12,
+        r: [0.85, 1],
+        width: 0.3,
+        bright: 0.5,
+        patch: (d) => (1 - 0.7 * Math.abs(d[2])) * (0.06 + MathUtils.smoothstep(d[1], 0.1, 0.8)),
+        color: (b) => mix(PAL.nii, PAL.pink, b.rand() * 0.6),
+      });
+      bubble(b, [7, 7, 7], 1000, () => new Color(PAL.pink), 0.015, 0.05);
+    },
+  },
   'tarantula-nebula': {
     pa: 90,
     eyePhoto: true,
@@ -2194,6 +2248,16 @@ export class Nebulae {
 
   // where a nebula has been moved to, if it goes with a galaxy it sits in
   private readonly at = new Map<string, Vec>();
+  // a supernova remnant's size on the day shown, as a share of the model's: 0 before the star blew up
+  private readonly growth = new Map<string, number>();
+
+  ids() {
+    return this.regions.keys();
+  }
+
+  setGrowth(id: string, k: number) {
+    this.growth.set(id, k);
+  }
 
   /** Moves nebula `id` to `pos`, as the Large Magellanic Cloud carries the Tarantula. */
   move(id: string, pos: Vec) {
@@ -2289,6 +2353,11 @@ export class Nebulae {
         }
         continue;
       }
+      const k = this.growth.get(n.id) ?? 1;
+      if (k <= 0) {
+        n.group.visible = false;
+        continue;
+      }
       const dist = Math.hypot(cam[0] - n.center[0], cam[1] - n.center[1], cam[2] - n.center[2]);
       // from far enough out to take in the Galaxy they are lost in it anyway, and drawing them all costs a lot
       const far =
@@ -2300,9 +2369,9 @@ export class Nebulae {
         continue;
       }
       n.mat.uniforms.scale.value = scale;
-      const px = (n.radius * scale) / Math.max(dist, 1);
+      const px = (k * n.radius * scale) / Math.max(dist, 1);
       const across = (2 * px) / pixelRatio;
-      const grow = trueSize ? 1 : Math.max(1, hold / across);
+      const grow = k * (trueSize ? 1 : Math.max(1, hold / across));
       const seen = far * (trueSize ? MathUtils.smoothstep(across, 1, 4) : 1);
       n.mat.uniforms.seen.value = seen;
       if (seen > 0.3) {
