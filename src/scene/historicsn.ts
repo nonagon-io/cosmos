@@ -10,6 +10,7 @@ import {
 import { dayOf } from '../astro/ephemeris';
 import type { Vec } from '../astro/kepler';
 import { POINT_FRAG, POINT_VERT } from './sn1987a';
+import { AU_PER_LY, eclipticDir } from './stars';
 
 const LY_PER_PC = 3.26156;
 const day = (d: string) => dayOf(new Date(`${d}T00:00:00Z`));
@@ -19,11 +20,13 @@ const day = (d: string) => dayOf(new Date(`${d}T00:00:00Z`));
  * light reached us, in the Gregorian calendar the app counts in, which runs 6 days ahead of the Julian
  * calendar of the 11th century and 10 ahead in the 16th. Peaks are put on the first sighting.
  */
-const SUPERNOVAE: { id: string; seen: number; peak: number }[] = [
+const SUPERNOVAE: { id: string; seen: number; peak: number; at?: [number, number] }[] = [
   // first seen 30 April 1006 (Julian), the brightest star on record, about −7.5 (Winkler et al. 2003)
   { id: 'sn-1006-snr', seen: day('1006-05-06'), peak: -7.5 },
   // first seen 4 July 1054 (Julian), seen by day for 23 days; estimates of its peak run −4 to −6
-  { id: 'crab-nebula', seen: day('1054-07-10'), peak: -6 },
+  // the flash where the pulsar was then, not at the nebula's centre: the pulsar has since moved about 11" to the
+  // west-north-west, some 0.35 light years (Kaplan et al. 2008, its proper motion run back to 1054)
+  { id: 'crab-nebula', seen: day('1054-07-10'), peak: -6, at: [83.636417, 22.013306] },
   // Tycho's: seen by him on 11 November 1572 (Julian), −4.0 at peak (Ruiz-Lapuente 2004)
   { id: 'tycho-snr', seen: day('1572-11-21'), peak: -4 },
   // Kepler's: first seen 9 October 1604, in Italy, by then on the Gregorian calendar; about −2.5 (Baade 1943)
@@ -78,6 +81,10 @@ export class HistoricSupernovae {
       const a = at(s.id);
       if (!a) {
         continue;
+      }
+      if (s.at) {
+        const dir = eclipticDir(...s.at);
+        a.pos = [dir[0] * a.ly * AU_PER_LY, dir[1] * a.ly * AU_PER_LY, dir[2] * a.ly * AU_PER_LY];
       }
       const g = new BufferGeometry();
       g.setAttribute('position', new BufferAttribute(new Float32Array(3), 3));

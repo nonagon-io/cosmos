@@ -537,7 +537,7 @@ export class World {
     this.historicSn = new HistoricSupernovae(this.world, (id) => {
       const o = this.deepSky.find((x) => x.id === `region:${id}`);
       const ly = store.regionById.get(id)?.at?.ly;
-      return o && ly ? { pos: o.pos, ly } : undefined;
+      return o && ly ? { pos: [...o.pos] as Vec, ly } : undefined;
     });
     const gw = store.regionById.get('gw170817');
     const gwPos = this.deepSky.find((o) => o.id === 'region:gw170817')?.pos;
