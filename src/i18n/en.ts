@@ -397,6 +397,7 @@ export const en: Dict = {
     `In ${y} this supernova's light has not reached Earth yet, so there is nothing to see. Press "Now" on the timeline to see it as it is today.`,
   remnantYoung: (y: number) =>
     `In ${y} this remnant is far smaller than now; the app grows it with age as an estimate. Press "Now" on the timeline to see it as it is today.`,
+  yearSlider: 'Year',
   eventGo: 'Go to event',
 
   km: (x: number) => (x < 1 ? `${n(x * 1000)} m` : `${n(x)} km`),

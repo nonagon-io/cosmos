@@ -46,6 +46,9 @@ const PULSAR_OF: Record<string, string> = { 'crab-pulsar': 'crab-nebula' };
 const entry = (id: string) =>
   SUPERNOVAE.find((x) => x.id === (PULSAR_OF[id] ?? id)) ?? UNSEEN.find((x) => x.id === id);
 
+/** The remnant a pulsar was born in, for the events about it. */
+export const remnantOf = (id: string) => PULSAR_OF[id];
+
 /** When the light of what made `id` reached us, for the places there is nothing of before then. */
 export function appears(id: string) {
   return id === 'sn-1987a' ? SN1987A_DAY : entry(id)?.seen;

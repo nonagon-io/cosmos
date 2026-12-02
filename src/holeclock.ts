@@ -1,8 +1,11 @@
 import { dateOf, dayOf } from './astro/ephemeris';
 import { setAttr, setHidden, setText } from './dom';
+import { esc } from './format';
 import { t } from './i18n';
 import { MERGER_DAY, MERGER_END_S, mergerRate } from './scene/gw170817';
+import { remnantOf } from './scene/historicsn';
 import { clockSpeeds, type Store } from './store';
+import { DayScale } from './timeline';
 
 // The merger's slider runs on a log scale either side of the merger, from 100 seconds before, when LIGO started
 // to hear it, to ten years after, so that both the last second and the months of the afterglow have room
@@ -79,6 +82,45 @@ export function setupHoleClock(store: Store) {
     store.setHole({ day: MERGER_DAY + s / 86400, playing: false, speedIndex: 0, follow: true });
   });
 
+  // every other clock has the timeline's years to move along: dragging it moves the timeline's date too
+  const years = panel.querySelector<HTMLElement>('.y-track') as HTMLElement;
+  const ySlider = years.querySelector<HTMLInputElement>('.m-slider') as HTMLInputElement;
+  const scale = new DayScale(store.data.timeline.scale);
+  const yAt = (day: number) => `calc(7px + ${scale.toPos(day).toFixed(4)} * (100% - 14px))`;
+  // the centuries before 1900 are squeezed into the first few per cent: only the first year is labelled there
+  const yTicks = store.data.timeline.ticks.filter(
+    (y, i, all) => i === 0 || i === all.length - 1 || y === 1950 || y === 2000,
+  );
+  (years.querySelector('.m-ticks') as HTMLElement).innerHTML = yTicks
+    .map(
+      (y, i) =>
+        `<span class="${i === 0 ? 'first' : ''}${i === yTicks.length - 1 ? ' last' : ''}" style="left:${yAt(dayOf(new Date(Date.UTC(y, 0, 1))))}">${y}</span>`,
+    )
+    .join('');
+  const yMarks = years.querySelector('.m-marks') as HTMLElement;
+  let marksFor = '';
+  const setYear = (day: number) => {
+    store.setDay(day);
+    store.setHole({ day, playing: false });
+  };
+  yMarks.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button');
+    if (b) {
+      setYear(Number(b.dataset.d));
+    }
+  });
+  let yDragging = false;
+  ySlider.addEventListener('pointerdown', () => {
+    yDragging = true;
+  });
+  const yRelease = () => {
+    yDragging = false;
+  };
+  addEventListener('pointerup', yRelease);
+  addEventListener('pointercancel', yRelease);
+  ySlider.addEventListener('blur', yRelease);
+  ySlider.addEventListener('input', () => setYear(scale.toDay(Number(ySlider.value) / 10000)));
+
   let kind = '';
   speeds.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button');
@@ -122,6 +164,23 @@ export function setupHoleClock(store: Store) {
       speeds.innerHTML = names.map((s, i) => `<button type="button" data-s="${i}">${s}</button>`).join('');
     }
     setHidden(track, h.kind !== 'merger');
+    setHidden(years, h.kind === 'merger');
+    if (h.kind !== 'merger') {
+      if (marksFor !== h.id) {
+        marksFor = h.id;
+        const about = new Set([h.id, remnantOf(h.id)]);
+        yMarks.innerHTML = store.data.events
+          .filter((e) => e.date && about.has(e.focus))
+          .map((e) => {
+            const day = store.eventDay(e);
+            return `<button type="button" data-d="${day}" title="${esc(e.title)}" aria-label="${esc(e.title)}" style="left:${yAt(day)}"></button>`;
+          })
+          .join('');
+      }
+      if (!yDragging) {
+        ySlider.value = String(Math.round(scale.toPos(h.day) * 10000));
+      }
+    }
     if (h.kind === 'merger' && !dragging) {
       slider.value = String(Math.round(fracOf((h.day - MERGER_DAY) * 86400) * 10000));
     }
