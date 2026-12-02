@@ -41,7 +41,14 @@ import { ARMS, armBeta, Galaxy, galactic, toEcliptic } from './galaxy';
 import { Gw170817, MERGER_DAY, MERGER_END_S, mergerRate } from './gw170817';
 import { HaloStars } from './halostars';
 import { Heliosphere } from './heliosphere';
-import { HistoricSupernovae, pulsarAt, remnantCentre, remnantGrowth, sensibleDay } from './historicsn';
+import {
+  appears,
+  HistoricSupernovae,
+  pulsarAt,
+  remnantCentre,
+  remnantGrowth,
+  sensibleDay,
+} from './historicsn';
 import { HlTau } from './hltau';
 import { type Hole, skyAxes } from './hole';
 import { HR_8799 } from './hr8799';
@@ -918,9 +925,15 @@ export class World {
     if (store.deep ? out < DEEP_OUT : out > DEEP_IN) {
       store.setDeep(!store.deep);
     }
-    // the days only mean something in the Solar System, and the millions of years only out among the
-    // galaxies; close on a nebula or star there is nothing to run
-    const shown = store.deep || (this.inSolarSystem(this.rig.focusId) && this.rig.distance < SOLAR_OUT);
+    // the days only mean something in the Solar System, and on a supernova's remnant, which grows out of the
+    // flash over the years; the millions of years only out among the galaxies. Close on any other nebula or
+    // star there is nothing to run, and a place with a clock of its own shows that instead
+    const remnant =
+      this.rig.focusId.startsWith('region:') &&
+      appears(this.rig.focusId.slice(7)) !== undefined &&
+      !store.hole.shown;
+    const shown =
+      store.deep || remnant || (this.inSolarSystem(this.rig.focusId) && this.rig.distance < SOLAR_OUT);
     if (shown !== store.timeline) {
       store.setTimeline(shown);
     }
