@@ -532,6 +532,16 @@
   focus: trappist-1
   distance: 0.15
   ladder: trappist-1
+- id: proxima-star
+  name: ดาวแคระแดง
+  focus: proxima-centauri
+  distance: 0.005
+  ladder: proxima-centauri
+- id: proxima-planets
+  name: ดาวเคราะห์ทั้งสอง
+  focus: proxima-centauri
+  distance: 0.2
+  ladder: proxima-centauri
 - id: hr8799-inner
   name: ดาวเคราะห์วงใน
   focus: hr-8799

@@ -858,6 +858,27 @@
     - { title: "Zieba et al. 2023 (Nature), JWST on TRAPPIST-1c", url: "https://arxiv.org/abs/2306.10150" }
     - { title: "Kopparapu et al. 2013 (ApJ), habitable zones", url: "https://arxiv.org/abs/1301.6674" }
 
+# The nearest star and its two planets, at its J2000 position and Gaia DR3's parallax (768.07 mas); the planets
+# are drawn in src/scene/proxima.ts.
+- id: proxima-centauri
+  name: พร็อกซิมาคนครึ่งม้า ดาวที่ใกล้ที่สุด
+  en: Proxima Centauri, the nearest star
+  at: { type: planetary, ra: 217.42894, dec: -62.67949, ly: 4.2465, radius: 0.000001 }
+  view: 0.2
+  desc: >-
+    ดาวฤกษ์ที่อยู่ใกล้ดวงอาทิตย์ที่สุด ห่างราว 4.25 ปีแสง ในกลุ่มดาวคนครึ่งม้า เป็นดาวแคระแดงขนาดราว 1 ใน 7 ของดวงอาทิตย์
+    หนักราว 12% ผิวร้อนราว 2,900 เคลวิน และสว่างแค่ราว 0.15% ของดวงอาทิตย์ จางเกินกว่าจะเห็นด้วยตาเปล่า มันโคจรรอบดาวคู่
+    แอลฟาคนครึ่งม้า A และ B ห่างออกไปราว 13,000 AU รอบละกว่า 500,000 ปี ดาวเคราะห์ b หนักอย่างน้อยราวโลก โคจรรอบละ 11.2 วัน
+    อยู่ในเขตที่น้ำอาจเป็นของเหลวได้ ประกาศการพบในปี 2016 ส่วน d เล็กกว่าราวสี่เท่า โคจรรอบละ 5.1 วัน พบในปี 2022
+    ทั้งสองดวงพบจากการที่ดาวแกว่งเข้าออกตามแรงดึงของดาวเคราะห์ ไม่ได้ผ่านหน้าดาว จึงยังไม่รู้ขนาดจริง ดาวดวงนี้ลุกจ้า
+    บ่อยและแรง ซึ่งอาจพัดบรรยากาศของ b ไปได้ ดาวเคราะห์ c ที่เคยเสนอว่าโคจรรอบละราว 5 ปี ยังไม่ได้รับการยืนยัน
+  sources:
+    - { title: "Suárez Mascareño et al. 2025 (A&A), Proxima b and d with NIRPS", url: "https://arxiv.org/abs/2507.21751" }
+    - { title: "Anglada-Escudé et al. 2016 (Nature), Proxima b", url: "https://arxiv.org/abs/1609.03449" }
+    - { title: "Faria et al. 2022 (A&A), Proxima d", url: "https://arxiv.org/abs/2202.05188" }
+    - { title: "Klein et al. 2021 (MNRAS), the tilt of Proxima's spin axis", url: "https://arxiv.org/abs/2103.10199" }
+    - { title: "Kopparapu et al. 2013 (ApJ), habitable zones", url: "https://arxiv.org/abs/1301.6674" }
+
 # A young A star and the four giant planets imaged round it, at SIMBAD's position and Gaia DR3's parallax
 # (24.462 mas); the planets are drawn in src/scene/hr8799.ts.
 - id: hr-8799
