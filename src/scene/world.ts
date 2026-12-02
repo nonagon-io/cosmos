@@ -53,6 +53,7 @@ import { integrate, moved } from './magorbit';
 import { type IrPhoto, Nebulae } from './nebulae';
 import { ellipseHead, ellipseLoop, OrbitLine, pathLine, sampleLoop } from './orbits';
 import { type ElementSets, OORT_GONE, OortCloud, SmallBodies } from './particles';
+import { PEG_51 } from './peg51';
 import { PlanetSystem } from './planets';
 import { PROXIMA } from './proxima';
 import { PULSARS, Pulsar } from './pulsar';
@@ -542,7 +543,7 @@ export class World {
         this.areas.push(new Area(this.world, o.id, (r.area === true ? r.at.radius : r.area) * AU_PER_LY));
       }
     }
-    for (const spec of [TRAPPIST_1, HR_8799, PROXIMA]) {
+    for (const spec of [TRAPPIST_1, HR_8799, PROXIMA, PEG_51]) {
       const r = store.regionById.get(spec.id);
       const pos = this.deepSky.find((o) => o.id === `region:${spec.id}`)?.pos;
       if (r?.at && pos) {

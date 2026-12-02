@@ -284,6 +284,15 @@ betelgeuse:
     pictured, going round inside its outer atmosphere every 5.8 years, and may be behind the six-year swing in its
     brightness seen for a century. In about a hundred thousand years it is likely to explode as a supernova,
     bright enough to see by day, but too far off to harm Earth.
+51-pegasi:
+  desc: >-
+    A Sun-like star some 50 light years away in Pegasus, just visible to the eye. In 1995 Michel Mayor and Didier
+    Queloz found it swaying toward and away from us at about 55 metres a second every 4.23 days, tugged by a
+    planet: the first found round a star like the Sun, for which they shared the 2019 Nobel Prize. 51 Pegasi b is
+    about half as massive as Jupiter yet only 0.053 AU from its star, some seven times closer than Mercury is to
+    the Sun, at about 1,200 K. No one then thought a giant planet could orbit so close; it was the first hot
+    Jupiter, and made astronomers rethink how planets move inward. It does not cross its star, so its true size
+    is not known.
 proxima-centauri:
   desc: >-
     The nearest star to the Sun, some 4.25 light years away in Centaurus: a red dwarf about a seventh of the Sun's

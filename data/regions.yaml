@@ -903,6 +903,25 @@
     - { title: "Klein et al. 2021 (MNRAS), the tilt of Proxima's spin axis", url: "https://arxiv.org/abs/2103.10199" }
     - { title: "Kopparapu et al. 2013 (ApJ), habitable zones", url: "https://arxiv.org/abs/1301.6674" }
 
+# A Sun-like star and the first planet found round one, at Hipparcos's position and Gaia DR3's parallax
+# (64.649 mas); the planet is drawn in src/scene/peg51.ts.
+- id: 51-pegasi
+  name: 51 เพกาซัส ดาวเคราะห์ดวงแรกรอบดาวแบบดวงอาทิตย์
+  en: 51 Pegasi, the first planet round a Sun-like star
+  at: { type: planetary, ra: 344.36658, dec: 20.76883, ly: 50.45, radius: 0.000001 }
+  view: 0.25
+  desc: >-
+    ดาวฤกษ์คล้ายดวงอาทิตย์ห่างราว 50 ปีแสงในกลุ่มดาวม้าบิน มองเห็นด้วยตาเปล่าได้จางๆ ปี 1995 มีแชล มายอร์ และดีดีเยร์ เกโลซ
+    พบว่ามันแกว่งเข้าออกด้วยความเร็วราว 55 เมตรต่อวินาที ทุก 4.23 วัน เพราะถูกดาวเคราะห์ดึง เป็นดาวเคราะห์ดวงแรกที่พบรอบดาวแบบ
+    ดวงอาทิตย์ และได้รางวัลโนเบลปี 2019 ดาวเคราะห์ 51 Pegasi b หนักราวครึ่งหนึ่งของดาวพฤหัสบดี แต่อยู่ห่างดาวแค่ 0.053 AU
+    ใกล้กว่าที่ดาวพุธอยู่จากดวงอาทิตย์ราวเจ็ดเท่า ร้อนราว 1,200 เคลวิน นักดาราศาสตร์ตอนนั้นไม่คิดว่าดาวเคราะห์ยักษ์จะอยู่ใกล้ดาว
+    ขนาดนี้ได้ มันจึงเปิดให้รู้จักดาวพฤหัสบดีร้อนกลุ่มแรก และทำให้ต้องคิดใหม่ว่าดาวเคราะห์ย้ายวงโคจรเข้ามาได้อย่างไร มันไม่ผ่านหน้าดาว
+    จึงยังไม่รู้ขนาดจริง
+  sources:
+    - { title: "Mayor & Queloz 1995 (Nature)", url: "https://doi.org/10.1038/378355a0" }
+    - { title: "Birkby et al. 2017 (AJ), the orbit and true mass", url: "https://arxiv.org/abs/1701.07257" }
+    - { title: "NASA Exoplanet Archive: 51 Peg", url: "https://exoplanetarchive.ipac.caltech.edu/overview/51Peg" }
+
 # A young A star and the four giant planets imaged round it, at SIMBAD's position and Gaia DR3's parallax
 # (24.462 mas); the planets are drawn in src/scene/hr8799.ts.
 - id: hr-8799

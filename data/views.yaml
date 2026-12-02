@@ -547,6 +547,16 @@
   focus: betelgeuse
   distance: 40
   ladder: betelgeuse
+- id: peg51-star
+  name: ดาวฤกษ์และดาวเคราะห์
+  focus: 51-pegasi
+  distance: 0.25
+  ladder: 51-pegasi
+- id: peg51-zone
+  name: เทียบกับเขตเอื้อต่อชีวิต
+  focus: 51-pegasi
+  distance: 4
+  ladder: 51-pegasi
 - id: proxima-star
   name: ดาวแคระแดง
   focus: proxima-centauri

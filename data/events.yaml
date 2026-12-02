@@ -526,6 +526,17 @@
   sources:
     - { title: "Smith & Frew 2011 (MNRAS)", url: "https://arxiv.org/abs/1010.3719" }
 
+- id: 51-pegasi-b-found
+  date: '1995-10-06'
+  title: พบดาวเคราะห์ดวงแรกรอบดาวแบบดวงอาทิตย์
+  desc: มีแชล มายอร์ และดีดีเยร์ เกโลซ ประกาศที่การประชุมในฟลอเรนซ์ว่าพบดาวเคราะห์ยักษ์รอบดาว 51 เพกาซัส โคจรรอบละแค่ 4.2 วัน ได้รางวัลโนเบลปี 2019
+  focus: 51-pegasi
+  distance: 0.25
+  importance: 2
+  sources:
+    - { title: "Mayor & Queloz 1995 (Nature)", url: "https://doi.org/10.1038/378355a0" }
+    - { title: "Nobel Prize in Physics 2019", url: "https://www.nobelprize.org/prizes/physics/2019/summary/" }
+
 - id: sn-1987a
   date: '1987-02-23'
   title: ซูเปอร์โนวา 1987A ระเบิดในเมฆแมเจลลันใหญ่
