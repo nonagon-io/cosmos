@@ -24,6 +24,7 @@ import { dayOf } from '../astro/ephemeris';
 import type { Vec } from '../astro/kepler';
 import { Cluster, type ClusterSpec } from './cluster';
 import { LOGDEPTH_FRAG, LOGDEPTH_FRAG_PARS, LOGDEPTH_VERT, LOGDEPTH_VERT_PARS } from './glsl';
+import { appears, remnantGrowth } from './historicsn';
 import { skyAxes } from './hole';
 import { rng } from './particles';
 import { dot } from './textures';
@@ -1073,6 +1074,7 @@ export class Pulsar {
   readonly clockKind: 'pulsar' | 'binary';
   private readonly star: NeutronStar;
   private readonly windMat: ShaderMaterial;
+  private wind: Points | null = null;
   private shockMat: ShaderMaterial | null = null;
   private haloMat: ShaderMaterial | null = null;
   private flare: { day: number; tail: number; flash: Points; fireMat: ShaderMaterial } | null = null;
@@ -1179,7 +1181,8 @@ export class Pulsar {
     }
     if (this.spec.rings.length || this.spec.jets.length) {
       const side = new Vector3().crossVectors(spin, new Vector3(0, 0, 1)).normalize();
-      this.inner.add(this.makeWind(spin, side, new Vector3().crossVectors(spin, side).normalize()));
+      this.wind = this.makeWind(spin, side, new Vector3().crossVectors(spin, side).normalize());
+      this.inner.add(this.wind);
     }
 
     // a point of light while the star is too small to see, flashing as a beam sweeps past the camera
@@ -1767,8 +1770,16 @@ export class Pulsar {
       const f = 0.25 + 0.75 * MathUtils.smoothstep(camDist / (this.spec.halo.rd * AU_PER_LY), 0.4, 1.5);
       this.haloMat.uniforms.tint.value.setRGB(0.75 * f, 0.45 * f, f);
     }
-    // the whole of it under a few pixels: the nebula round it, if any, is all there is to see
-    this.group.visible = this.reach * AU_PER_LY * pxPerAu * pr > 4;
+    // the whole of it under a few pixels: the nebula round it, if any, is all there is to see; and nothing
+    // before the supernova that made it
+    const born = appears(this.id);
+    this.group.visible = this.reach * AU_PER_LY * pxPerAu * pr > 4 && (born === undefined || day >= born);
+    if (this.wind) {
+      // a young one's wind has had less time to blow out its rings and jets: taken to grow as the nebula does
+      const k = remnantGrowth(this.id, day);
+      this.wind.visible = k > 0.001;
+      this.wind.scale.setScalar(Math.max(k, 0.001));
+    }
     const mat = this.mark.material as PointsMaterial;
     mat.opacity = (0.35 + 0.65 * flash) * (1 - MathUtils.smoothstep(starPx, 2, 6));
     mat.size = 7 + 9 * flash;

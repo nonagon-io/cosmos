@@ -1,6 +1,6 @@
 import { galaxyLook } from './scene/galaxy';
 import './styles.css';
-import { Ephemeris, type OrbitData } from './astro/ephemeris';
+import { dayOf, Ephemeris, type OrbitData } from './astro/ephemeris';
 import type { Vec } from './astro/kepler';
 import { setupBrowse } from './browse';
 import { loadLocalized } from './data/load';
@@ -9,7 +9,7 @@ import { dropdown } from './dropdown';
 import { setupHoleClock } from './holeclock';
 import { applyStatic, LOCALES, type Locale, locale, routeId, switchLocale, t, takeResume } from './i18n';
 import { routeUrl } from './route';
-import { sensibleDay } from './scene/historicsn';
+import { appears } from './scene/historicsn';
 import { type LocalGroupRow, M31_SYSTEM } from './scene/localgroup';
 import type { LocalVolumeRow } from './scene/localvolume';
 import type { ElementSets } from './scene/particles';
@@ -347,8 +347,11 @@ async function start() {
     },
     goToRegion(r: Region) {
       store.select({ kind: 'region', region: r });
-      // not left on a date before there was anything there, like the Large Magellanic Cloud before 1987
-      store.setDay(sensibleDay(r.id, store.day));
+      // a supernova's remnant is modelled as it is now, so it is shown now, not on the date of some event
+      // before, like 1054's, when there was next to nothing of it
+      if (appears(r.id) !== undefined) {
+        store.setDay(dayOf(new Date()));
+      }
       // a place with a clock of its own, like the merger, is shown at the timeline's date, waiting for play
       world.clearClockQueue();
       if (store.hole.shown && store.hole.id === r.id) {

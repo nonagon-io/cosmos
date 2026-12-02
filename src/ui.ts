@@ -5,6 +5,7 @@ import { setAttr, setHidden } from './dom';
 import { dropdown } from './dropdown';
 import { esc, fmtDistance, fmtLightTime, fmtMass, fmtPeriod } from './format';
 import { t } from './i18n';
+import { appears, remnantGrowth } from './scene/historicsn';
 import { M31_SYSTEM } from './scene/localgroup';
 import type { IrPhoto } from './scene/nebulae';
 import { AU_PER_LY } from './scene/stars';
@@ -336,6 +337,7 @@ export function setupUI(store: Store, act: Actions) {
       <header class="info-head"><p class="eyebrow">${at ? t.dsoKinds[at.type] : t.region}${r.model ? ` · ${t.model}` : ''}</p>
       <h2>${esc(r.name)}</h2><p class="sub"></p></header>
       <dl>${rows}</dl>
+      <p class="note" data-young hidden></p>
       ${r.stars ? `<p class="note">${esc(t.starField)}</p>` : ''}
       ${r.galaxies ? `<p class="note">${esc(t.galaxyField)}</p>` : ''}
       ${at?.home ? `<p class="note">${esc(t.galaxyModel)}</p>` : ''}
@@ -490,6 +492,32 @@ export function setupUI(store: Store, act: Actions) {
     }
   };
 
+  // a supernova's remnant on a date it was not yet there, or far smaller than modelled
+  const renderYoung = () => {
+    const s = store.selection;
+    const el = body.querySelector<HTMLElement>('[data-young]');
+    if (!el || s?.kind !== 'region') {
+      return;
+    }
+    const id = s.region.id;
+    const born = appears(id);
+    const h = store.hole;
+    const d = h.shown && h.id === id ? h.day : store.day;
+    const year = dateOf(d).getUTCFullYear();
+    const text =
+      born === undefined
+        ? ''
+        : d < born
+          ? t.remnantNotYet(year)
+          : remnantGrowth(id, d) < 0.3
+            ? t.remnantYoung(year)
+            : '';
+    if (el.textContent !== text) {
+      el.textContent = text;
+    }
+    setHidden(el, !text);
+  };
+
   store.on('select', renderSelection);
   renderSelection();
 
@@ -535,6 +563,7 @@ export function setupUI(store: Store, act: Actions) {
       if (acc > 0.2) {
         acc = 0;
         renderLive();
+        renderYoung();
         renderCamera();
       }
     },

@@ -40,15 +40,31 @@ const UNSEEN: { id: string; seen: number }[] = [{ id: 'cassiopeia-a', seen: day(
 // the models are of the remnants about now
 const NOW = day('2020-01-01');
 
+// the neutron stars left by them, under their own ids
+const PULSAR_OF: Record<string, string> = { 'crab-pulsar': 'crab-nebula' };
+
+const entry = (id: string) =>
+  SUPERNOVAE.find((x) => x.id === (PULSAR_OF[id] ?? id)) ?? UNSEEN.find((x) => x.id === id);
+
 /** When the light of what made `id` reached us, for the places there is nothing of before then. */
-function appears(id: string) {
-  if (id === 'sn-1987a') {
-    return SN1987A_DAY;
+export function appears(id: string) {
+  return id === 'sn-1987a' ? SN1987A_DAY : entry(id)?.seen;
+}
+
+/**
+ * Where pulsar `id`, at `now` (heliocentric ecliptic AU, its position at J2000), was on `d`: run back in a
+ * straight line to where its supernova went off. Undefined for any it isn't known for.
+ */
+export function pulsarAt(id: string, now: Vec, d: number): Vec | undefined {
+  const s = PULSAR_OF[id] ? SUPERNOVAE.find((x) => x.id === PULSAR_OF[id]) : undefined;
+  if (!s?.at) {
+    return undefined;
   }
-  const s =
-    SUPERNOVAE.find((x) => x.id === (id === 'crab-pulsar' ? 'crab-nebula' : id)) ??
-    UNSEEN.find((x) => x.id === id);
-  return s?.seen;
+  const r = Math.hypot(...now);
+  const dir = eclipticDir(...s.at);
+  // its share of the way from there to here; day 0 is J2000
+  const k = (d - s.seen) / -s.seen;
+  return [0, 1, 2].map((i) => dir[i] * r + (now[i] - dir[i] * r) * k) as Vec;
 }
 
 /** The date to show `id` at, going there on `d`: today, if `d` is before there is anything of it to see. */
@@ -62,7 +78,7 @@ export function sensibleDay(id: string, d: number) {
  * remnant grows more slowly than its age, about as its 0.7th power; 1 for the nebulae this doesn't cover.
  */
 export function remnantGrowth(id: string, d: number) {
-  const s = SUPERNOVAE.find((x) => x.id === id) ?? UNSEEN.find((x) => x.id === id);
+  const s = entry(id);
   if (!s) {
     return 1;
   }
