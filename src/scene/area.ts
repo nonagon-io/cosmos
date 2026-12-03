@@ -7,34 +7,43 @@ import {
   MathUtils,
 } from 'three';
 import type { Vec } from '../astro/kepler';
+import { AU_PER_LY } from './stars';
+
+/** Lines of latitude and longitude round a centre, each point `reach` of its direction out from it. */
+function linePoints(reach: (d: Vec) => number, n = 6) {
+  const pts: number[] = [];
+  const seg = 96;
+  const at = (d: Vec) => {
+    const r = reach(d);
+    pts.push(d[0] * r, d[1] * r, d[2] * r);
+  };
+  const ring = (f: (a: number) => Vec) => {
+    for (let i = 0; i < seg; i++) {
+      at(f((i / seg) * 2 * Math.PI));
+      at(f(((i + 1) / seg) * 2 * Math.PI));
+    }
+  };
+  for (let k = 1; k < n; k++) {
+    const lat = (k / n) * Math.PI - Math.PI / 2;
+    ring((a) => [Math.cos(lat) * Math.cos(a), Math.cos(lat) * Math.sin(a), Math.sin(lat)]);
+  }
+  for (let k = 0; k < n; k++) {
+    const lon = (k / n) * Math.PI;
+    ring((a) => [Math.cos(a) * Math.cos(lon), Math.cos(a) * Math.sin(lon), Math.sin(a)]);
+  }
+  return new Float32Array(pts);
+}
 
 /** A faint sphere of lines of latitude and longitude, `radius` AU across from its centre. */
 export function sphereLines(radius: number) {
-  const pts: number[] = [];
-  const seg = 96;
-  const ring = (f: (a: number) => [number, number, number]) => {
-    for (let i = 0; i < seg; i++) {
-      pts.push(...f((i / seg) * 2 * Math.PI), ...f(((i + 1) / seg) * 2 * Math.PI));
-    }
-  };
-  for (let k = 1; k < 6; k++) {
-    const lat = (k / 6) * Math.PI - Math.PI / 2;
-    ring((a) => [
-      Math.cos(lat) * Math.cos(a) * radius,
-      Math.cos(lat) * Math.sin(a) * radius,
-      Math.sin(lat) * radius,
-    ]);
-  }
-  for (let k = 0; k < 6; k++) {
-    const lon = (k / 6) * Math.PI;
-    ring((a) => [
-      Math.cos(a) * Math.cos(lon) * radius,
-      Math.cos(a) * Math.sin(lon) * radius,
-      Math.sin(a) * radius,
-    ]);
-  }
   const g = new BufferGeometry();
-  g.setAttribute('position', new BufferAttribute(new Float32Array(pts), 3));
+  g.setAttribute(
+    'position',
+    new BufferAttribute(
+      linePoints(() => radius),
+      3,
+    ),
+  );
   g.computeBoundingSphere();
   const l = new LineSegments(
     g,
@@ -44,17 +53,58 @@ export function sphereLines(radius: number) {
   return l;
 }
 
-/** The edge of a region drawn as such a sphere, for the Areas layer: a void, say, that has nothing else to show it. */
+const OBLIQUITY = 23.4392911 * MathUtils.DEG2RAD;
+
+/**
+ * The edge of a region drawn as such a sphere, for the Areas layer: a void, say, that has nothing else to show it.
+ * With an `outline` its measured shape instead, from data/<outline>.json: its reach in light years on a grid of RA
+ * (fast) and Dec from the south pole up, loaded the first time it shows.
+ */
 export class Area {
   private readonly lines: LineSegments;
+  private loading = false;
 
   constructor(
     parent: Group,
     readonly id: string,
     private readonly radius: number,
+    private readonly outline?: string,
   ) {
     this.lines = sphereLines(1);
     parent.add(this.lines);
+  }
+
+  private async load() {
+    this.loading = true;
+    const res = await fetch(`${import.meta.env.BASE_URL}data/${this.outline}.json`);
+    if (!res.ok) {
+      return;
+    }
+    const { step, r } = (await res.json()) as { step: number; r: number[] };
+    const nLon = 360 / step;
+    const nLat = 180 / step + 1;
+    const unit = this.radius / AU_PER_LY;
+    const cell = (j: number, k: number) => r[Math.min(j, nLat - 1) * nLon + (k % nLon)];
+    const reach = (d: Vec) => {
+      // the scene's ecliptic frame back to the RA and Dec of the grid
+      const y = d[1] * Math.cos(OBLIQUITY) - d[2] * Math.sin(OBLIQUITY);
+      const z = d[1] * Math.sin(OBLIQUITY) + d[2] * Math.cos(OBLIQUITY);
+      const ra = (Math.atan2(y, d[0]) * MathUtils.RAD2DEG + 360) % 360;
+      const dec = Math.asin(MathUtils.clamp(z, -1, 1)) * MathUtils.RAD2DEG;
+      const fj = (dec + 90) / step;
+      const fk = ra / step;
+      const j = Math.floor(fj);
+      const k = Math.floor(fk);
+      const u = fk - k;
+      const v = fj - j;
+      const lo = cell(j, k) * (1 - u) + cell(j, k + 1) * u;
+      const hi = cell(j + 1, k) * (1 - u) + cell(j + 1, k + 1) * u;
+      return (lo * (1 - v) + hi * v) / unit;
+    };
+    // more lines than a sphere's, or the lumps fall between them
+    const g = this.lines.geometry;
+    g.setAttribute('position', new BufferAttribute(linePoints(reach, 8), 3));
+    g.computeBoundingSphere();
   }
 
   /**
@@ -63,6 +113,9 @@ export class Area {
    * fill part of the sky, but with nothing else at its scale in view it looks near, so it waits for the zoom.
    */
   update(pos: Vec, scale: number, camDist: number, zoom: number, show: boolean) {
+    if (this.outline && show && !this.loading) {
+      void this.load();
+    }
     const r = this.radius * scale;
     this.lines.position.set(...pos);
     this.lines.scale.setScalar(r);

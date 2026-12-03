@@ -122,6 +122,8 @@ const Region = z.object({
   view: z.number().positive(),
   // its edge drawn as a faint sphere in the Areas layer: `true` at its radius, or another radius in light years
   area: z.union([z.boolean(), z.number().positive()]).optional(),
+  // its measured shape for that edge, data/<outline>.json, in place of the sphere
+  outline: z.string().optional(),
   model: z.boolean().optional(),
   // the 3D star field: its card explains why it thins out with distance
   stars: z.boolean().optional(),

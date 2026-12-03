@@ -808,6 +808,74 @@ async function localBubble() {
   save('local-bubble.json', { step: BUBBLE_STEP, r });
 }
 
+// The Boötes Void's shape, from the VoidFinder catalogue of SDSS DR7 voids (Douglass et al. 2023, Planck 2018
+// cosmology). It has no one void there but several touching ones, each a union of spheres; those whose largest
+// sphere is centred within 30 Mpc/h of the region's centre are taken as the Boötes Void. Then, on a 5° grid of RA
+// and Dec from that centre, how far out the last of their spheres reaches, in light years.
+const VAST_URL = 'https://zenodo.org/records/11043278/files';
+const VAST = 'VoidFinder-nsa_v1_0_1_Planck2018_comoving';
+const BOOTES = { ra: 218, dec: 46, ly: 670e6 };
+const PLANCK_H = 0.6766;
+const VOID_STEP = 5;
+
+async function bootesVoid() {
+  console.log('bootes void');
+  // Zenodo often turns away scripts; then download the two files in a browser and pass their folder as VAST_DIR
+  const rows = async (kind: string) => {
+    const name = `${VAST}_${kind}.txt`;
+    let text: string;
+    if (process.env.VAST_DIR) {
+      text = readFileSync(join(process.env.VAST_DIR, name), 'utf8');
+    } else {
+      const res = await fetch(`${VAST_URL}/${name}?download=1`, {
+        headers: { 'User-Agent': 'cosmos-demo/1.0' },
+      });
+      if (!res.ok) {
+        throw new Error(`bootes void: ${res.status}; download ${name} from ${VAST_URL} and set VAST_DIR`);
+      }
+      text = await res.text();
+    }
+    return text
+      .split('\n')
+      .filter((l) => l.trim() && !l.startsWith('#'))
+      .map((l) => l.trim().split(/\s+/).map(Number));
+  };
+  const lyPerUnit = (LY_PER_PC * 1e6) / PLANCK_H;
+  const dir = (ra: number, dec: number) => [
+    Math.cos(dec * DEG) * Math.cos(ra * DEG),
+    Math.cos(dec * DEG) * Math.sin(ra * DEG),
+    Math.sin(dec * DEG),
+  ];
+  const c = dir(BOOTES.ra, BOOTES.dec).map((v) => (v * BOOTES.ly) / lyPerUnit);
+  const ids = new Set(
+    (await rows('maximal'))
+      .filter((m) => Math.hypot(m[0] - c[0], m[1] - c[1], m[2] - c[2]) < 30)
+      .map((m) => m[4]),
+  );
+  const holes = (await rows('holes')).filter((h) => ids.has(h[4]));
+  const nLon = 360 / VOID_STEP;
+  const nLat = 180 / VOID_STEP + 1;
+  const r: number[] = [];
+  for (let j = 0; j < nLat; j++) {
+    for (let k = 0; k < nLon; k++) {
+      const u = dir(k * VOID_STEP, j * VOID_STEP - 90);
+      let far = 0;
+      for (let s = 0; s <= 200; s++) {
+        const d = s * 0.5;
+        const p = [c[0] + u[0] * d, c[1] + u[1] * d, c[2] + u[2] * d];
+        if (holes.some((h) => (p[0] - h[0]) ** 2 + (p[1] - h[1]) ** 2 + (p[2] - h[2]) ** 2 < h[3] * h[3])) {
+          far = d;
+        }
+      }
+      r.push(Math.round((far * lyPerUnit) / 1e5) * 1e5);
+    }
+  }
+  console.log(
+    `  voids ${[...ids].join(', ')}: ${Math.min(...r) / 1e6}–${Math.max(...r) / 1e6} million light years`,
+  );
+  save('bootes-void.json', { step: VOID_STEP, voids: [...ids], r });
+}
+
 // ---- textures ----
 
 // Solar System Scope, CC BY 4.0 (https://www.solarsystemscope.com/textures/)
@@ -1648,6 +1716,7 @@ const STEPS: Record<string, () => Promise<void>> = {
   quaia,
   cmb,
   localBubble,
+  bootesVoid,
   textures,
 };
 const pick = process.argv.slice(2);
