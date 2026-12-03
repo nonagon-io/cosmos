@@ -817,6 +817,7 @@ const VAST = 'VoidFinder-nsa_v1_0_1_Planck2018_comoving';
 const BOOTES = { ra: 218, dec: 46, ly: 670e6 };
 const PLANCK_H = 0.6766;
 const VOID_STEP = 5;
+const VOID_SMOOTH = Number(process.env.VOID_SMOOTH ?? 18);
 
 async function bootesVoid() {
   console.log('bootes void');
@@ -867,9 +868,31 @@ async function bootesVoid() {
           far = d;
         }
       }
-      r.push(Math.round((far * lyPerUnit) / 1e5) * 1e5);
+      r.push(far * lyPerUnit);
     }
   }
+  // Each sphere's own bulge is detail the catalogue doesn't vouch for, and drawn it is a tangle: each direction
+  // takes the average of those round it, weighted by a Gaussian of VOID_SMOOTH degrees on the sky
+  const dirs: number[][] = [];
+  for (let j = 0; j < nLat; j++) {
+    for (let k = 0; k < nLon; k++) {
+      dirs.push(dir(k * VOID_STEP, j * VOID_STEP - 90));
+    }
+  }
+  const area = dirs.map((_, i) => Math.max(Math.cos((Math.floor(i / nLon) * VOID_STEP - 90) * DEG), 0.02));
+  const s2 = 2 * (VOID_SMOOTH * DEG) ** 2;
+  const smooth = dirs.map((u) => {
+    let sum = 0;
+    let w = 0;
+    dirs.forEach((v, i) => {
+      const a = Math.acos(Math.max(-1, Math.min(1, u[0] * v[0] + u[1] * v[1] + u[2] * v[2])));
+      const g = Math.exp(-(a * a) / s2) * area[i];
+      sum += g * r[i];
+      w += g;
+    });
+    return Math.round(sum / w / 1e5) * 1e5;
+  });
+  r.splice(0, r.length, ...smooth);
   console.log(
     `  voids ${[...ids].join(', ')}: ${Math.min(...r) / 1e6}–${Math.max(...r) / 1e6} million light years`,
   );
