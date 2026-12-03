@@ -1201,6 +1201,30 @@
     - { title: "Patel et al. 2017, orbits of the Clouds", url: "https://arxiv.org/abs/1609.04823" }
     - { title: "Erkal et al. 2019, the LMC's mass", url: "https://arxiv.org/abs/1812.08192" }
 
+# The model's particles and the path of what is left of the dwarf (scripts/fetch-data.ts, sagittarius); the
+# position is M54's, at the dwarf's centre, and the distance Vasiliev & Belokurov 2020's 26.5 kpc. The radius
+# takes in most of the stream, which is what there is to see
+- id: sagittarius-dwarf
+  name: ดาราจักรแคระคนยิงธนูและสายดาวของมัน
+  en: Sagittarius Dwarf Galaxy and its stream
+  at: { type: galaxy, ra: 283.764, dec: -30.48, ly: 86400, radius: 50000 }
+  view: 11000000000
+  desc: >-
+    กาแล็กซีบริวารที่กำลังถูกทางช้างเผือกฉีกออก อยู่อีกฟากของใจกลางกาแล็กซีจากเรา ห่างราว 86,000 ปีแสง ค้นพบในปี 1994
+    (Ibata, Gilmore & Irwin) เพราะมันซ่อนอยู่หลังดาวและฝุ่นหนาแน่นของใจกลางกาแล็กซี ทุกครั้งที่มันโคจรผ่านใกล้ แรงไทดัลของทางช้างเผือกดึงดาวออกไปเป็นสายยาว
+    ทั้งสายที่นำหน้าและตามหลัง พันรอบกาแล็กซีจนเห็นได้เกือบรอบฟ้า กระจุกดาวทรงกลม M54 อยู่ที่ใจกลางของมัน
+    ในแอปเป็นแบบจำลอง N-body ของ Vasiliev, Belokurov & Erkal 2021 ซึ่งปรับให้เข้ากับตำแหน่งและความเร็วของดาวในสายที่ Gaia วัดได้
+    โดยคำนวณผ่านแรงโน้มถ่วงของทางช้างเผือกและเมฆแมเจลลันใหญ่ แต่ละจุดแทนดาวหลายพันดวง ของจริงจางกว่านี้มาก จึงทำให้สว่างขึ้น
+    จุดที่สว่างกว่าคือส่วนที่ยังเกาะกันอยู่ สายที่หลุดออกไปนานแล้วจางกว่า แบบจำลองให้แค่ปัจจุบัน
+    เมื่อเลื่อนเวลา แต่ละจุดถูกคำนวณวงโคจรต่อผ่านทางช้างเผือกและเมฆแมเจลลันใหญ่แบบเดียวกับที่ใช้กับเมฆแมเจลลัน
+    ส่วนที่ยังเกาะกันเคลื่อนตามเส้นทางของดาราจักรแคระในแบบจำลองเดิม ดาวที่หลุดออกในช่วงเวลาที่เลื่อนได้ถูกค่อยๆ ดึงกลับเข้าไปอยู่ในดาราจักรแคระ ณ เวลาที่แบบจำลองบอกว่ามันหลุด
+    ซึ่งต้องขยับเฉลี่ยราว 20,000 ปีแสง จึงเป็นค่าประมาณ ไม่ใช่ผลของแบบจำลอง N-body โดยตรง
+  sources:
+    - { title: "Vasiliev, Belokurov & Erkal 2021, Tango for three (MNRAS)", url: "https://arxiv.org/abs/2009.10726" }
+    - { title: "Vasiliev, Belokurov & Erkal 2020, simulation data (Zenodo, CC BY 4.0)", url: "https://zenodo.org/records/4038141" }
+    - { title: "Vasiliev & Belokurov 2020, the dwarf's distance and motion (MNRAS)", url: "https://arxiv.org/abs/2006.02929" }
+    - { title: "Ibata, Gilmore & Irwin 1994, the discovery (Nature)", url: "https://www.nature.com/articles/370194a0" }
+
 - id: smc
   name: เมฆแมเจลลันเล็ก
   en: Small Magellanic Cloud

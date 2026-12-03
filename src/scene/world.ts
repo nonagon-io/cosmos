@@ -69,6 +69,7 @@ import { PlanetSystem } from './planets';
 import { PROXIMA } from './proxima';
 import { PULSARS, Pulsar } from './pulsar';
 import { QUASARS, Quasar } from './quasar';
+import { SgrStream } from './sagittarius';
 import { SgrA } from './sgra';
 import { Sn1987a } from './sn1987a';
 import { AU_PER_LY, eclipticDir, type StarData, type StarField, Stars3D, skyStars } from './stars';
@@ -198,6 +199,7 @@ export class World {
   private readonly oort: OortCloud;
   private readonly heliosphere: Heliosphere;
   private readonly localBubble: LocalBubble;
+  private readonly sgrStream: SgrStream;
   // the empty point JWST loops round, and the Sun–Earth line it lies on
   private readonly l2 = new Group();
   private readonly l2Line: Line;
@@ -475,6 +477,7 @@ export class World {
       this.cloudTrails.add(line);
     }
     this.world.add(this.cloudTrails);
+    this.sgrStream = new SgrStream(this.world);
     this.galaxy = new Galaxy(
       this.world,
       this.deepSky.filter((o) => store.regionById.get(o.id.slice(7))?.at?.type === 'galaxy' && o.glow),
@@ -839,6 +842,10 @@ export class World {
         toEcliptic(...moved(this.cloudPaths, id, this.store.myr)),
       ]),
     );
+    const sgrMoved = this.sgrStream.coreMoved(this.store.myr);
+    if (sgrMoved) {
+      clouds.set('region:sagittarius-dwarf', sgrMoved);
+    }
     this.cloudTrails.position.set(-shift[0], -shift[1], -shift[2]);
     for (const o of this.deepSky) {
       if (o.expands) {
@@ -1089,6 +1096,7 @@ export class World {
     this.oort.update(pr, layers.oort && !onVoid, sunDist, trueSize);
     this.heliosphere.update(!onVoid && (layers.oort || layers.spacecraft), camDist);
     this.localBubble.update(!onVoid && layers.area, sunDist, this.rig.focusId === 'region:local-bubble');
+    this.sgrStream.update(this.store.myr, sunDist, Galaxy.sunShift(this.store.myr));
     this.tails.update(
       (id) => this.positions.get(id),
       (id) => this.eph.velocity(id, day),

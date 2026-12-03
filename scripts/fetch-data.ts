@@ -899,6 +899,216 @@ async function bootesVoid() {
   save('bootes-void.json', { step: VOID_STEP, voids: [...ids], r });
 }
 
+// The Sagittarius dwarf and its stream, from Vasiliev, Belokurov & Erkal 2021's N-body model fitted to Gaia
+// (CC BY 4.0): its 200,000 star particles as they are now, and the path of what is left of the dwarf. The model
+// gives only the present; to move along the timeline each particle is run through the Milky Way and Large Cloud
+// the app uses for the Clouds' paths (src/scene/magorbit.ts), which are not quite the model's own. So those
+// still bound ride with the dwarf along the model's path, and one torn off within the timeline's reach is eased
+// from where it ends up in ours onto the dwarf, by the time the model says it left.
+const SGR_ZIP = 'https://zenodo.org/records/4038141/files/Sgr_stream_simulations.zip?download=1';
+const SGR_COUNT = 20000;
+const SGR_CORE = 3000;
+const SGR_STEP = 25;
+const SGR_RANGE = 250;
+// int16 positions, in units of 5 pc
+const SGR_UNIT = 0.005;
+
+async function sagittarius() {
+  console.log('sagittarius');
+  const { execFileSync } = await import('node:child_process');
+  const { milkyWay, hernquist, integrate, LMC, MYR } = await import('../src/scene/magorbit');
+  let zip = process.env.SGR_ZIP;
+  if (!zip) {
+    const res = await fetch(SGR_ZIP, { headers: { 'User-Agent': 'cosmos-demo/1.0' } });
+    if (!res.ok) {
+      throw new Error(`sagittarius: ${res.status}; download ${SGR_ZIP} and set SGR_ZIP to the file`);
+    }
+    zip = join(DATA, '..', '..', 'node_modules', '.sgr.zip');
+    writeFileSync(zip, Buffer.from(await res.arrayBuffer()));
+  }
+  const table = (name: string) =>
+    execFileSync('unzip', ['-p', zip, `Sgr_snapshot/${name}`], { maxBuffer: 1 << 28 })
+      .toString()
+      .split('\n')
+      .filter((l) => l.trim() && !l.startsWith('#'))
+      .map((l) => l.trim().split(/\s+/).map(Number));
+  const stars = table('stars.txt');
+  const path = table('trajectory.txt');
+  // the dwarf's centre at `gyr` along the model's path, to its end
+  const core = (gyr: number) => {
+    const i = Math.max(0, Math.min(path.length - 2, path.findIndex((r) => r[0] > gyr) - 1));
+    const [a, b] = [path[i], path[i + 1]];
+    const f = (gyr - a[0]) / (b[0] - a[0]);
+    return [1, 2, 3].map((k) => a[k] + (b[k] - a[k]) * f) as Vec3;
+  };
+  const coreNow = core(0);
+  const paths = integrate(SGR_RANGE + 10);
+  const lmcAt = (myr: number) => paths.lmc[Math.round(paths.range + myr)];
+  const step = 0.5;
+  // a free orbit through our Galaxy and Large Cloud, every SGR_STEP million years from `from`
+  const run = (p0: Vec3, v0: Vec3, from: number, dir: number, to: number) => {
+    let p = [...p0] as Vec3;
+    let v = [...v0] as Vec3;
+    const out = new Map<number, Vec3>([[from, [...p] as Vec3]]);
+    const acc = (q: Vec3, myr: number) => {
+      const g = milkyWay(q);
+      const l = hernquist(q, lmcAt(myr), LMC.m, LMC.a);
+      return [g[0] + l[0], g[1] + l[1], g[2] + l[2]] as Vec3;
+    };
+    const h = dir * step * MYR;
+    for (let myr = from; dir > 0 ? myr < to : myr > to; ) {
+      let a = acc(p, myr);
+      v = v.map((x, j) => x + (a[j] * h) / 2) as Vec3;
+      p = p.map((x, j) => x + v[j] * h) as Vec3;
+      myr += dir * step;
+      a = acc(p, myr);
+      v = v.map((x, j) => x + (a[j] * h) / 2) as Vec3;
+      if (Math.abs(myr % SGR_STEP) < 1e-6) {
+        out.set(Math.round(myr), [...p] as Vec3);
+      }
+    }
+    return out;
+  };
+  // past the model's path the dwarf runs on through ours
+  const last = path[path.length - 1];
+  const coreAhead = run(
+    [last[1], last[2], last[3]],
+    [last[4], last[5], last[6]],
+    0,
+    1,
+    SGR_RANGE - last[0] * 1000,
+  );
+  const coreAt = (myr: number): Vec3 => {
+    const end = last[0] * 1000;
+    if (myr <= end) {
+      return core(myr / 1000);
+    }
+    const k = Math.round((myr - end) / SGR_STEP) * SGR_STEP;
+    return coreAhead.get(k) ?? coreAhead.get(Math.max(...coreAhead.keys())) ?? core(last[0]);
+  };
+  const frames: number[] = [];
+  for (let m = -SGR_RANGE; m <= SGR_RANGE; m += SGR_STEP) {
+    frames.push(m);
+  }
+  const rand = (() => {
+    let s = 0x5a17;
+    return () => {
+      s ^= s << 13;
+      s ^= s >>> 17;
+      s ^= s << 5;
+      return (s >>> 0) / 4294967296;
+    };
+  })();
+  // most of the model's particles are still in the dwarf; fewer of those, so the stream has enough to show
+  const bound = stars.map((s, i) => [s, i] as const).filter(([s]) => s[15] === 0);
+  const torn = stars.map((s, i) => [s, i] as const).filter(([s]) => s[15] !== 0);
+  const picked = new Set<number>();
+  while (picked.size < SGR_CORE) {
+    picked.add(bound[Math.floor(rand() * bound.length)][1]);
+  }
+  while (picked.size < SGR_COUNT) {
+    picked.add(torn[Math.floor(rand() * torn.length)][1]);
+  }
+  console.log(`  ${bound.length} bound, ${torn.length} torn off`);
+  const out = new Int16Array(frames.length * SGR_COUNT * 3);
+  const strip = new Int16Array(SGR_COUNT);
+  const eased: number[] = [];
+  const coreOffsets = [...picked]
+    .filter((row) => stars[row][15] === 0)
+    .map((row) => [0, 1, 2].map((k) => stars[row][k] - coreNow[k]) as Vec3);
+  const put = (f: number, i: number, gal: Vec3, helio0: Vec3, gal0: Vec3) => {
+    for (let k = 0; k < 3; k++) {
+      const v = (helio0[k] + gal[k] - gal0[k]) / SGR_UNIT;
+      out[(f * SGR_COUNT + i) * 3 + k] = Math.max(-32767, Math.min(32767, Math.round(v)));
+    }
+  };
+  [...picked].forEach((row, i) => {
+    const s = stars[row];
+    const gal0: Vec3 = [s[0], s[1], s[2]];
+    const vel: Vec3 = [s[3], s[4], s[5]];
+    // heliocentric, along the galactic axes, from the measured-frame sky position and distance
+    const helio0 = galactic(s[6], s[7], s[8]);
+    const tStrip = s[15] * 1000;
+    strip[i] = Math.round(tStrip);
+    const bound = tStrip === 0;
+    const back = bound ? null : run(gal0, vel, 0, -1, -SGR_RANGE);
+    const ahead = bound ? null : run(gal0, vel, 0, 1, SGR_RANGE);
+    // where it left the dwarf, by our orbit, and where the model says the dwarf was then
+    const leftAt = Math.max(tStrip, -SGR_RANGE);
+    const kLeft = Math.round(leftAt / SGR_STEP) * SGR_STEP;
+    const mine = back?.get(kLeft);
+    let fix: Vec3 = [0, 0, 0];
+    if (mine && tStrip > -SGR_RANGE) {
+      const c = coreAt(kLeft);
+      // as it leaves it is where one of the dwarf's own stars is now, from its centre, so the dwarf before it
+      // looks as it does now
+      const off = coreOffsets[i % coreOffsets.length];
+      fix = off.map((x, k) => c[k] + x - mine[k]) as Vec3;
+      eased.push(Math.hypot(...fix));
+    }
+    frames.forEach((m, f) => {
+      if (bound) {
+        const c = coreAt(m);
+        put(
+          f,
+          i,
+          [gal0[0] + c[0] - coreNow[0], gal0[1] + c[1] - coreNow[1], gal0[2] + c[2] - coreNow[2]],
+          helio0,
+          gal0,
+        );
+        return;
+      }
+      if (m < 0 && tStrip > -SGR_RANGE && m < kLeft) {
+        // not yet torn off: with the dwarf, as far from its centre as when it leaves
+        const c = coreAt(m);
+        const cl = coreAt(kLeft);
+        const at = (back?.get(kLeft) ?? gal0).map((x, k) => x + fix[k] - cl[k] + c[k]) as Vec3;
+        put(f, i, at, helio0, gal0);
+        return;
+      }
+      const p = (m <= 0 ? back : ahead)?.get(m) ?? gal0;
+      const w = m < 0 && tStrip > -SGR_RANGE ? m / kLeft : 0;
+      put(f, i, p.map((x, k) => x + fix[k] * w) as Vec3, helio0, gal0);
+    });
+  });
+  const cores = frames.map((m) => {
+    const c = coreAt(m);
+    return [0, 1, 2].map((k) => Math.round((c[k] - coreNow[k]) * 1000) / 1000);
+  });
+  writeFileSync(join(DATA, 'sgr-stream.bin'), Buffer.from(out.buffer));
+  save('sgr-stream.json', {
+    count: SGR_COUNT,
+    from: -SGR_RANGE,
+    step: SGR_STEP,
+    frames: frames.length,
+    unit: SGR_UNIT,
+    // how far the dwarf has moved from where it is now, in kpc along the galactic axes, each frame
+    core: cores,
+    // when each particle was torn off, in million years before now (0 if still bound)
+    strip: [...strip],
+  });
+  eased.sort((a, b) => a - b);
+  console.log(
+    `  ${SGR_COUNT} of ${stars.length} particles, ${frames.length} frames; ${eased.length} eased onto the dwarf, ` +
+      `median ${eased[eased.length >> 1]?.toFixed(1)} kpc, most ${eased.at(-1)?.toFixed(1)}`,
+  );
+}
+
+type Vec3 = [number, number, number];
+
+/** RA/Dec (deg) and distance to x, y, z along the galactic axes (x to the centre, z north). */
+function galactic(ra: number, dec: number, d: number): Vec3 {
+  const a = ra * DEG;
+  const b = dec * DEG;
+  const e = [Math.cos(b) * Math.cos(a), Math.cos(b) * Math.sin(a), Math.sin(b)];
+  const M = [
+    [-0.0548755604, -0.8734370902, -0.4838350155],
+    [0.4941094279, -0.44482963, 0.7469822445],
+    [-0.867666149, -0.1980763734, 0.4559837762],
+  ];
+  return M.map((r) => d * (r[0] * e[0] + r[1] * e[1] + r[2] * e[2])) as Vec3;
+}
+
 // ---- textures ----
 
 // Solar System Scope, CC BY 4.0 (https://www.solarsystemscope.com/textures/)
@@ -1740,6 +1950,7 @@ const STEPS: Record<string, () => Promise<void>> = {
   cmb,
   localBubble,
   bootesVoid,
+  sagittarius,
   textures,
 };
 const pick = process.argv.slice(2);

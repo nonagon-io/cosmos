@@ -5,7 +5,7 @@ import type { Vec } from '../astro/kepler';
 // the Milky Way's gravity and the Large Cloud's, so they are only as good as the masses taken for those.
 
 const G = 4.30091e-6; // kpc (km/s)^2 / Msun
-const MYR = 1 / 977.79; // a million years in kpc / (km/s)
+export const MYR = 1 / 977.79; // a million years in kpc / (km/s)
 const DEG = Math.PI / 180;
 const R0 = 8.178;
 const Z_SUN = 0.0208;
@@ -55,9 +55,9 @@ const HALO = { m: 1e12, c: 9.86, rvir: 261 };
 const HALO_RS = HALO.rvir / HALO.c;
 const HALO_NORM = HALO.m / (Math.log(1 + HALO.c) - HALO.c / (1 + HALO.c));
 // the Large Cloud, a Hernquist sphere of 1.38e11 Msun with 1.7e10 inside 8.7 kpc (Erkal et al. 2019), so 16.1 kpc across
-const LMC = { m: 1.38e11, a: 16.1 };
+export const LMC = { m: 1.38e11, a: 16.1 };
 
-function milkyWay(p: Vec): Vec {
+export function milkyWay(p: Vec): Vec {
   const [x, y, z] = p;
   const r = Math.max(Math.hypot(x, y, z), 0.01);
   // bulge
@@ -76,7 +76,7 @@ function milkyWay(p: Vec): Vec {
   return out;
 }
 
-function hernquist(p: Vec, c: Vec, m: number, a: number): Vec {
+export function hernquist(p: Vec, c: Vec, m: number, a: number): Vec {
   const v: Vec = [p[0] - c[0], p[1] - c[1], p[2] - c[2]];
   const r = Math.max(Math.hypot(...v), 0.01);
   const g = (-G * m) / (r * (r + a) ** 2);
