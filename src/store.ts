@@ -19,6 +19,7 @@ export interface Layers {
   quaia: boolean;
   area: boolean;
   constellations: boolean;
+  streamBright: boolean;
 }
 
 interface Events {
@@ -199,6 +200,7 @@ export class Store {
     quaia: true,
     area: true,
     constellations: false,
+    streamBright: false,
   };
   private readonly handlers: { [K in keyof Events]?: Handler<Events[K]>[] } = {};
 

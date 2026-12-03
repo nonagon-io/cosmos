@@ -26,7 +26,8 @@ interface Manifest {
 /**
  * The Sagittarius dwarf galaxy being torn apart by the Milky Way, as Vasiliev, Belokurov & Erkal 2021's N-body
  * model has it now, and each of its particles run back and on along the timeline (scripts/fetch-data.ts). A
- * point stands for some thousands of stars; the stream is far too faint to see like this, so it is brightened.
+ * point stands for some thousands of stars; the real stream is far too faint for any eye, so it is a faint haze
+ * unless the viewer asks for it brightened.
  */
 export class SgrStream {
   readonly group = new Group();
@@ -119,8 +120,11 @@ export class SgrStream {
     return toEcliptic(d[0], d[1], d[2]);
   }
 
-  /** `sunDist` the camera's from the Sun in AU; `shift` where the Galaxy has carried the Sun at `myr`. */
-  update(myr: number, sunDist: number, shift: Vec) {
+  /**
+   * `sunDist` the camera's from the Sun in AU; `shift` where the Galaxy has carried the Sun at `myr`; `bright` to
+   * show its shape, or else a haze only a little brighter than it really is, which no eye could see.
+   */
+  update(myr: number, sunDist: number, shift: Vec, bright: boolean) {
     const ly = sunDist / AU_PER_LY;
     // inside the Galaxy's disk it would be all round, in front of everything; it comes in as the Galaxy does
     const k = MathUtils.smoothstep(ly, 8000, 40000) * (1 - MathUtils.smoothstep(ly, 2e6, 8e6));
@@ -129,7 +133,8 @@ export class SgrStream {
     }
     this.group.visible = k > 0 && this.points !== null;
     this.group.position.set(-shift[0], -shift[1], -shift[2]);
-    this.mat.opacity = k;
+    this.mat.opacity = k * (bright ? 1 : 0.1);
+    this.mat.size = bright ? 3 : 4;
     const m = this.manifest;
     if (!this.group.visible || !m || !this.frames || !this.points || myr === this.shownMyr) {
       return;

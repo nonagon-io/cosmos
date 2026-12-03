@@ -35,6 +35,9 @@ export const en: Dict = {
     'About 61,000 objects from JPL; positions are truest around the present and drift away from it',
   oort: 'Oort cloud',
   constellations: 'Constellation lines',
+  streamBright: 'Brighten star streams',
+  streamBrightTip:
+    'The stream the Milky Way tore from the Sagittarius dwarf is far too faint for any eye. Off, it is a faint haze, still a little brighter than real so you can tell where it is; on, it is brightened to show its shape',
   constellationsTip:
     'The constellation figures joining their stars at their real distances: fly away and they come apart',
   area: 'Areas',

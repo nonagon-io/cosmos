@@ -1096,7 +1096,7 @@ export class World {
     this.oort.update(pr, layers.oort && !onVoid, sunDist, trueSize);
     this.heliosphere.update(!onVoid && (layers.oort || layers.spacecraft), camDist);
     this.localBubble.update(!onVoid && layers.area, sunDist, this.rig.focusId === 'region:local-bubble');
-    this.sgrStream.update(this.store.myr, sunDist, Galaxy.sunShift(this.store.myr));
+    this.sgrStream.update(this.store.myr, sunDist, Galaxy.sunShift(this.store.myr), layers.streamBright);
     this.tails.update(
       (id) => this.positions.get(id),
       (id) => this.eph.velocity(id, day),
