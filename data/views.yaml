@@ -177,6 +177,22 @@
   distance: 90000000000
   ladder: ton-618
 # 3C 273: the shadow out to the jet
+# Centaurus A: from the shadow out to the giant radio lobes
+- id: cena-shadow
+  name: เงาหลุมดำ
+  focus: centaurus-a
+  distance: 120
+  ladder: centaurus-a
+- id: cena-galaxy
+  name: แถบฝุ่นและเจ็ต
+  focus: centaurus-a
+  distance: 5000000000
+  ladder: centaurus-a
+- id: cena-lobes
+  name: พูวิทยุยักษ์
+  focus: centaurus-a
+  distance: 190000000000
+  ladder: centaurus-a
 - id: c273-shadow
   name: เงาหลุมดำ
   focus: 3c-273

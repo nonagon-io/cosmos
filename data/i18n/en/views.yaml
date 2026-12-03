@@ -24,6 +24,9 @@ observable-universe: { name: The observable universe }
 sgr-shadow: { name: Shadow of the black hole }
 sgr-lens: { name: Gravitational lensing }
 bootes-edge: { name: Edge of the void }
+cena-shadow: { name: Shadow of the black hole }
+cena-galaxy: { name: The dust lane and the jet }
+cena-lobes: { name: The giant radio lobes }
 c273-shadow: { name: Shadow of the black hole }
 c273-disk: { name: The disk }
 c273-blr: { name: The broad-line region }

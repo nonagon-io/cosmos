@@ -1309,6 +1309,29 @@
     - { title: "Li et al. 2021 (ApJL)", url: "https://arxiv.org/abs/2111.06409" }
     - { title: "Li et al. 2023 (ApJ), SUPERCOLD-CGM I", url: "https://arxiv.org/abs/2304.02041" }
 
+# The nearest radio galaxy, its black hole placed like M87's; what is round it is a model (src/scene/quasar.ts)
+- id: centaurus-a
+  name: เซนทอรัส เอ (NGC 5128)
+  en: Centaurus A (NGC 5128)
+  at: { type: agn, ra: 201.36506, dec: -43.01911, ly: 12400000, radius: 0.000045 }
+  view: 120
+  desc: >-
+    กาแล็กซีวิทยุที่ใกล้เราที่สุด ห่างราว 12 ล้านปีแสงในกลุ่มดาวคนครึ่งม้า เป็นกาแล็กซีรูปไข่ที่มีแถบฝุ่นมืดพาดกลาง
+    ซึ่งน่าจะเป็นซากของกาแล็กซีกังหันที่มันกลืนเข้าไปเมื่อราวหลายร้อยล้านปีก่อน ใจกลางคือหลุมดำหนักราว 55 ล้านเท่าดวงอาทิตย์
+    ที่พ่นเจ็ตออกไปทางตะวันออกเฉียงเหนือ เป่าพลาสมาออกเป็นพูวิทยุคู่ในห่างราว 5 กิโลพาร์เซก และพูยักษ์ที่กินพื้นที่บนฟ้าราว 5 คูณ 9 องศา
+    ยาวรวมกว่า 500 กิโลพาร์เซก หรือยาวราว 18 เท่าของดวงจันทร์เต็มดวงเมื่อมองจากโลก ในแอปเป็นแบบจำลอง
+    มวลหลุมดำมาจาก Cappellari et al. 2009 ระยะจาก Harris et al. 2010 ทิศของแถบฝุ่นที่บิดตัวในแต่ละรัศมีมาจากการรวบรวมของ Quillen et al. 2010
+    ขนาดและรูปร่างของกาแล็กซีจาก Dufour et al. 1979 เจ็ตชี้ไปทางมุม 55 องศาบนฟ้า แต่มุมที่มันทำกับแนวสายตายังเถียงกันอยู่ระหว่าง 15 ถึง 80 องศา
+    ในแอปใช้ 50 องศา แถบฝุ่นด้านไหนอยู่ใกล้เราเป็นการตีความของแอปเอง จุดสีชมพูและสีฟ้าในแถบฝุ่นคือแก๊สเรืองแสงและกระจุกดาวเกิดใหม่
+    ซึ่งวางเป็นค่าสมมติ พูวิทยุตามองไม่เห็น จึงวาดเป็นสีสมมติจางๆ แบบภาพจากกล้องวิทยุ ตำแหน่งและขนาดโดยรวมตาม Feain et al. 2011
+    แต่ก้อนในพูและความลึกตามแนวสายตาเป็นค่าสมมติ ไม่ได้วาดพูกลางทางเหนือ
+  sources:
+    - { title: "Harris, Rejkuba & Harris 2010, the distance (PASA)", url: "https://arxiv.org/abs/0911.3180" }
+    - { title: "Cappellari et al. 2009, the black hole's mass (MNRAS)", url: "https://arxiv.org/abs/0812.1000" }
+    - { title: "Quillen et al. 2010, the warped disk (PASA)", url: "https://arxiv.org/abs/0912.0632" }
+    - { title: "Hardcastle et al. 2003, the jet (ApJ)", url: "https://arxiv.org/abs/astro-ph/0304443" }
+    - { title: "Feain et al. 2011, the giant lobes at 1.4 GHz (ApJ)", url: "https://arxiv.org/abs/1104.0077" }
+
 - id: m87
   name: M87 และหลุมดำ M87*
   en: M87 and its black hole M87*

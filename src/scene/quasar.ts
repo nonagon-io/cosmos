@@ -44,6 +44,16 @@ interface QuasarModel {
    * the long way at position angle `pa` on the sky.
    */
   host?: { reLy: number; axisRatio: number; pa: number };
+  /**
+   * A warped disk of dust and gas across the galaxy, as tilted rings: radius in light years, the ring's
+   * inclination (past 90 its other side is the near one) and the position angle of its long axis on the sky.
+   */
+  dustLane?: [number, number, number][];
+  /**
+   * Radio lobes, in false colour: the inner pair round the jets' ends, `innerLy` out along the axis, and the giant
+   * ones, each centred `ly` out at position angle `pa`, `lengthLy` from its middle to its tip and `widthLy` to its side.
+   */
+  lobes?: { innerLy: number; giant: { ly: number; pa: number; lengthLy: number; widthLy: number }[] };
   /** A nebula of glowing hydrogen round it: how far it reaches, how wide across as along, and which way. */
   nebula?: { radiusLy: number; axisRatio: number; pa: number };
   /** Galaxies near it, by how far off on the sky in light years and the position angle they lie at. */
@@ -80,6 +90,58 @@ export const QUASARS: Record<string, QuasarModel> = {
     host: { reLy: 23000, axisRatio: 0.92, pa: 335 },
     clockSpeed: 3,
     seed: 87,
+  },
+  // Centaurus A, the nearest radio galaxy, at Harris et al. 2010's 3.8 Mpc. 55 million suns from its stars'
+  // motions (Cappellari et al. 2009), so a Schwarzschild radius of about an AU. It feeds slowly, its nucleus hidden
+  // in dust, so drawn like M87's. The jet runs north-east at about 55 degrees on the sky; its angle to our line
+  // of sight is argued over, 15 to 80 degrees (Hardcastle et al. 2003, Tingay et al. 1998), so 50, which the
+  // large-scale picture favours. The X-ray jet runs some 4 kpc on the sky, about 17,000 light years along its
+  // slant. The inner edge laps in a few hours, so the clock starts at an hour a second
+  'centaurus-a': {
+    mass: 5.5e7,
+    z: 0.00183,
+    tIn: 0,
+    outer: 14,
+    blrLy: 0,
+    torusInLy: 0.05,
+    torusOutLy: 0.1,
+    inclination: 50,
+    tiltPa: 55,
+    jetLy: 17000,
+    quiet: true,
+    // an E2: half its light within 305 arcseconds, 5.6 kpc, outlines 0.77 as wide as long with the long way at
+    // 35 degrees (Dufour et al. 1979)
+    host: { reLy: 18300, axisRatio: 0.77, pa: 35 },
+    // Quillen et al. 2010's compilation of tilted-ring fits, at 60 light years an arcsecond: Espada et al. 2009's
+    // CO out to 84", Quillen et al. 2006's Spitzer dust to 150" and Oosterloo's HI beyond, to 6.5 kpc
+    dustLane: [
+      [720, 69, 150],
+      [1440, 77, 133],
+      [2160, 77, 101],
+      [2880, 85, 94],
+      [3600, 82, 111],
+      [4320, 88, 124],
+      [5050, 100, 131],
+      [6010, 117, 127],
+      [7210, 117, 125],
+      [9010, 103, 126],
+      [11700, 94, 117],
+      [14700, 90, 110],
+      [17700, 90, 105],
+      [20700, 90, 102],
+    ],
+    // the inner lobes some 5 kpc out along the jets; the giant lobes take up 5 by 9 degrees of sky, north and
+    // south, over 500 kpc end to end (Feain et al. 2011), turned some 45 degrees from the inner ones; the exact
+    // angle each leans at is read off their picture by eye
+    lobes: {
+      innerLy: 18000,
+      giant: [
+        { ly: 490000, pa: 5, lengthLy: 490000, widthLy: 300000 },
+        { ly: 490000, pa: 190, lengthLy: 490000, widthLy: 300000 },
+      ],
+    },
+    clockSpeed: 2,
+    seed: 5128,
   },
   // 66 billion suns (Shemmer et al. 2004, from the width of its hydrogen lines; other estimates run nearer
   // 40 billion), so a Schwarzschild radius of some 1,300 AU. About 20,000 K at the inner edge for a hole this
@@ -176,8 +238,9 @@ void main() {
   ${LOGDEPTH_FRAG}
   float d = length(gl_PointCoord - 0.5) * 2.0;
   float a = vAlpha * (1.0 - smoothstep(0.2, 1.0, d));
-  // premultiplied: the colour is light the cloud gives off, the alpha what it takes away
-  gl_FragColor = vec4(vColor * a, a);
+  // premultiplied: the colour is light the cloud gives off, the alpha what it takes away. An alpha past 1 is a
+  // cloud thick enough to hide nearly all of what is behind it over most of its width
+  gl_FragColor = vec4(vColor * a, min(a, 0.98));
   #include <colorspace_fragment>
 }
 `;
@@ -251,11 +314,15 @@ export class Quasar implements Hole {
   private readonly jet: Points | null = null;
   private readonly host: Points | null = null;
   private readonly nebula: Points | null = null;
+  private readonly lane: Points | null = null;
+  private readonly lobes: Points | null = null;
   /** Where the galaxies near it are, from the quasar, for their names on screen. */
   readonly companions: Vec[] = [];
   private readonly m: QuasarModel;
   private readonly rs: number;
   private readonly reach: number;
+  /** How far the giant radio lobes reach, which are not counted in `reach`: the rest is close long before. */
+  private readonly lobeReach: number;
 
   constructor(id: string, parent: Group, pos: Vec, ra: number, dec: number) {
     this.id = id;
@@ -269,6 +336,7 @@ export class Quasar implements Hole {
         m.nebula?.radiusLy ?? 0,
         ...(m.companions ?? []).map((c) => c.ly),
       ) * AU_PER_LY;
+    this.lobeReach = Math.max(...(m.lobes?.giant ?? []).map((g) => g.ly + g.lengthLy), 0) * AU_PER_LY;
     this.clockReach = m.torusOutLy * AU_PER_LY * 30;
     this.clockSpeed = m.clockSpeed;
     this.group.position.set(...pos);
@@ -302,6 +370,17 @@ export class Quasar implements Hole {
     if (m.nebula) {
       this.nebula = this.makeNebula(axes, m.nebula, m.companions ?? []);
       this.group.add(this.nebula);
+    }
+    if (m.dustLane) {
+      this.lane = this.makeLane(axes, m.dustLane);
+      // after the stars, which three would otherwise order by the middle of each one's points: dust dims only
+      // what is drawn before it
+      this.lane.renderOrder = 1;
+      this.group.add(this.lane);
+    }
+    if (m.lobes) {
+      this.lobes = this.makeLobes(axes, n, m.lobes);
+      this.group.add(this.lobes);
     }
     // from far off a quasar is a point of light, brighter than anything round it; it gives way to the disk
     // once that is big enough to see
@@ -353,7 +432,9 @@ export class Quasar implements Hole {
   }
 
   get split() {
-    return [this.clouds, this.dust, this.jet, this.host, this.nebula].filter((x): x is Points => x !== null);
+    return [this.clouds, this.dust, this.jet, this.host, this.nebula, this.lane, this.lobes].filter(
+      (x): x is Points => x !== null,
+    );
   }
 
   /**
@@ -413,6 +494,156 @@ export class Quasar implements Hole {
         size.push(Math.max(r, re * 0.25) * (0.35 + rand() * 0.25));
         alpha.push(0.5);
       }
+    }
+    return this.points(pos, axis, omega, col, size, alpha, true);
+  }
+
+  /**
+   * The warped disk: each particle on the ring its radius falls on, the rings' tilt and turn on the sky
+   * interpolated between those measured. Mostly dust, dark against the stars behind, with pink knots of glowing
+   * hydrogen and blue young clusters strung along it, as in pictures of it. The gas goes round in a hundred
+   * million years or so, too slow to show, so it stands still.
+   */
+  private makeLane(axes: [Vec, Vec, Vec], rings: [number, number, number][]) {
+    const rand = rng(this.m.seed + 5000);
+    const [north, east, away] = axes;
+    const onSky = (deg: number) => {
+      const a = deg * MathUtils.DEG2RAD;
+      return [0, 1, 2].map((k) => Math.cos(a) * north[k] + Math.sin(a) * east[k]);
+    };
+    const ringAt = (r: number) => {
+      const i = Math.max(0, Math.min(rings.length - 2, rings.findIndex((g) => g[0] > r) - 1));
+      const [a, b] = [rings[i], rings[i + 1]];
+      const f = MathUtils.clamp((r - a[0]) / (b[0] - a[0]), 0, 1);
+      return [a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+    };
+    const r0 = rings[0][0];
+    const r1 = rings[rings.length - 1][0];
+    const pos: number[] = [];
+    const axis: number[] = [];
+    const omega: number[] = [];
+    const col: number[] = [];
+    const size: number[] = [];
+    const alpha: number[] = [];
+    const dark = new Color('#1c120c');
+    const pink = new Color('#ff6f9a');
+    const blue = new Color('#9fc2ff');
+    for (let i = 0; i < 24000; i++) {
+      // denser inward, as the dust lane is, and thinning out at its edge
+      const ly = r0 + (r1 - r0) * rand() ** 1.8;
+      const [inc, pa] = ringAt(ly);
+      const major = onSky(pa);
+      const minor = onSky(pa + 90);
+      const ci = Math.cos(inc * MathUtils.DEG2RAD);
+      const si = Math.sin(inc * MathUtils.DEG2RAD);
+      const f = rand() * 2 * Math.PI;
+      // a thin disk, a few hundred light years thick
+      const gh = Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(2 * Math.PI * rand());
+      const h = gh * 0.025 * ly;
+      const r = ly * AU_PER_LY;
+      for (let k = 0; k < 3; k++) {
+        const across = minor[k] * ci - away[k] * si;
+        const up = minor[k] * si + away[k] * ci;
+        pos.push(r * (Math.cos(f) * major[k] + Math.sin(f) * across) + h * AU_PER_LY * up);
+      }
+      axis.push(0, 0, 1);
+      omega.push(0);
+      const kind = rand();
+      if (kind < 0.015) {
+        // premultiplied, so what it gives off is the colour times the alpha: bright, and hiding little
+        const c = pink.clone().multiplyScalar(1 + rand());
+        col.push(c.r, c.g, c.b);
+        size.push(r * (0.008 + rand() * 0.01));
+        alpha.push(0.05);
+      } else if (kind < 0.03) {
+        const c = blue.clone().multiplyScalar(1 + rand());
+        col.push(c.r, c.g, c.b);
+        size.push(r * (0.01 + rand() * 0.015));
+        alpha.push(0.04);
+      } else {
+        col.push(dark.r * 0.2, dark.g * 0.2, dark.b * 0.2);
+        size.push(r * (0.07 + rand() * 0.08));
+        // patchy, in lanes and clumps round the disk, as it is in pictures
+        const patch = 0.5 + 0.5 * Math.sin(f * 3 + ly / 900) * Math.sin(ly / 1700 + f);
+        alpha.push((0.06 + rand() * 0.12) * (0.3 + patch));
+      }
+    }
+    return this.points(pos, axis, omega, col, size, alpha, false);
+  }
+
+  /**
+   * Radio lobes, which no eye could see: plasma the jets have blown out, glowing in radio. Drawn faint, in false
+   * colour, as radio pictures are. Their depth along our line of sight is not known, so as deep as they are wide.
+   */
+  private makeLobes(axes: [Vec, Vec, Vec], n: Vec, l: NonNullable<QuasarModel['lobes']>) {
+    const rand = rng(this.m.seed + 6000);
+    const [north, east, away] = axes;
+    const onSky = (deg: number) => {
+      const a = deg * MathUtils.DEG2RAD;
+      return [0, 1, 2].map((k) => Math.cos(a) * north[k] + Math.sin(a) * east[k]);
+    };
+    const pos: number[] = [];
+    const axis: number[] = [];
+    const omega: number[] = [];
+    const col: number[] = [];
+    const size: number[] = [];
+    const alpha: number[] = [];
+    const tint = new Color('#c77dff');
+    const gauss = () => Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(2 * Math.PI * rand());
+    // lumps, so it is not a smooth egg: each particle near one of a few dozen knots in its lobe
+    const blob = (
+      centre: number[],
+      along: number[],
+      length: number,
+      width: number,
+      count: number,
+      bright: number,
+    ) => {
+      const side = norm(cross(along as Vec, away));
+      const deep = cross(along as Vec, side);
+      const knots = Array.from({ length: 40 }, () => {
+        const u = unit(rand);
+        const s = Math.cbrt(rand());
+        return [u[0] * s * length, u[1] * s * width, u[2] * s * width];
+      });
+      for (let i = 0; i < count; i++) {
+        const kn = knots[Math.floor(rand() * knots.length)];
+        const spread = width * 0.25;
+        const a = kn[0] + gauss() * spread;
+        const b = kn[1] + gauss() * spread;
+        const c = kn[2] + gauss() * spread;
+        for (let k = 0; k < 3; k++) {
+          pos.push((centre[k] + a * along[k] + b * side[k] + c * deep[k]) * AU_PER_LY);
+        }
+        axis.push(0, 0, 1);
+        omega.push(0);
+        const t = tint.clone().multiplyScalar(bright * (0.5 + rand() * 0.5));
+        col.push(t.r, t.g, t.b);
+        size.push(width * AU_PER_LY * (0.25 + rand() * 0.25));
+        alpha.push(0.5);
+      }
+    };
+    for (const s of [1, -1]) {
+      const along = n.map((x) => x * s);
+      blob(
+        along.map((x) => x * l.innerLy),
+        along,
+        l.innerLy * 0.5,
+        l.innerLy * 0.35,
+        3000,
+        0.0025,
+      );
+    }
+    for (const g of l.giant) {
+      const along = onSky(g.pa);
+      blob(
+        along.map((x) => x * g.ly),
+        along,
+        g.lengthLy,
+        g.widthLy,
+        8000,
+        0.0025,
+      );
     }
     return this.points(pos, axis, omega, col, size, alpha, true);
   }
@@ -682,8 +913,9 @@ export class Quasar implements Hole {
     // nothing of it is a pixel across from further out; the label is all there is. Not held back till the
     // camera is close, or it all switched on at once part way in
     const span = 2 * this.reach * pxPerAu * pr;
+    const lobeSpan = 2 * this.lobeReach * pxPerAu * pr;
     // the particles wait for `spread` below, so this costs only the points of light
-    this.group.visible = span > 0.2;
+    this.group.visible = Math.max(span, lobeSpan) > 0.2;
     this.disk.quad.visible = this.group.visible && this.close;
     // A hundred thousand particles each held to at least 1.5 px, piled on the few pixels a far quasar covers,
     // made every frame (Sgr A* included) twice as slow; till they can spread out the glow stands in for them
@@ -706,9 +938,10 @@ export class Quasar implements Hole {
       MathUtils.smoothstep(ring, 0.3, 3) * (1 - MathUtils.smoothstep(5.2 * this.rs * pxPerAu, 3, 20));
     const year = day / 365.25;
     for (const pts of this.split) {
-      pts.visible = spread;
+      const lobes = pts === this.lobes;
+      pts.visible = lobes ? lobeSpan > 24 : spread;
       const u = (pts.material as ShaderMaterial).uniforms;
-      u.gain.value = fade;
+      u.gain.value = lobes ? MathUtils.smoothstep(lobeSpan, 24, 160) : fade;
       u.year.value = year;
       // pixels across of one AU one AU away, for the size of a cloud on screen
       u.scale.value = pxPerAu * camDist * pr;
