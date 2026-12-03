@@ -13,6 +13,9 @@ import { toEcliptic } from './galaxy';
 import { AU_PER_LY } from './stars';
 import { haze } from './textures';
 
+/** How far out the whole stream, some 200 kpc across, about fills the view. */
+const STREAM_FILLS_LY = 300000;
+
 interface Manifest {
   count: number;
   from: number;
@@ -133,7 +136,11 @@ export class SgrStream {
     }
     this.group.visible = k > 0 && this.points !== null;
     this.group.position.set(-shift[0], -shift[1], -shift[2]);
-    this.mat.opacity = k * (bright ? 1 : 0.1);
+    // each point holds its size on screen, so from further out they pile up on fewer pixels and the stream
+    // looked brighter the further away it was. A patch of sky keeps the same brightness at any distance, so each
+    // point gives less light as the points crowd together, past where the stream about fills the view
+    const crowd = Math.min(1, (STREAM_FILLS_LY / ly) ** 2);
+    this.mat.opacity = k * crowd * (bright ? 1 : 0.1);
     this.mat.size = bright ? 3 : 4;
     const m = this.manifest;
     if (!this.group.visible || !m || !this.frames || !this.points || myr === this.shownMyr) {
