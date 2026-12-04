@@ -49,6 +49,13 @@ interface QuasarModel {
    * inclination (past 90 its other side is the near one) and the position angle of its long axis on the sky.
    */
   dustLane?: [number, number, number][];
+  /** The dust lane gathered into a ring `ly` out and some `widthLy` across, rather than filling in to its middle. */
+  dustRing?: { ly: number; widthLy: number };
+  /**
+   * A thin disk of stars: falling off outward over `scaleLy`, cut at `outerLy`, tilted `inclination` to our line
+   * of sight with its long axis at position angle `pa`.
+   */
+  starDisk?: { scaleLy: number; outerLy: number; inclination: number; pa: number };
   /**
    * Radio lobes, in false colour: the inner pair round the jets' ends, `innerLy` out along the axis, and the giant
    * ones, each centred `ly` out at position angle `pa`, `lengthLy` from its middle to its tip and `widthLy` to its side.
@@ -97,6 +104,37 @@ export const QUASARS: Record<string, QuasarModel> = {
   // of sight is argued over, 15 to 80 degrees (Hardcastle et al. 2003, Tingay et al. 1998), so 50, which the
   // large-scale picture favours. The X-ray jet runs some 4 kpc on the sky, about 17,000 light years along its
   // slant. The inner edge laps in a few hours, so the clock starts at an hour a second
+  // McQuinn et al. 2016's 9.55 Mpc from the tip of the red giant branch, 151 light years an arcsecond. Jardel et
+  // al. 2011's 660 million suns from stellar orbits. The disk round the hole is not measured, so square to the
+  // galaxy's, and it shows no jet to speak of
+  m104: {
+    mass: 6.6e8,
+    z: 0.00342,
+    tIn: 0,
+    outer: 14,
+    blrLy: 0,
+    torusInLy: 0.05,
+    torusOutLy: 0.1,
+    inclination: 84.3,
+    tiltPa: 179.25,
+    quiet: true,
+    // the bulge: half its light within 117 arcseconds (Jardel et al. 2011); how flat it is the app reads off
+    // pictures by eye
+    host: { reLy: 17700, axisRatio: 0.6, pa: 89.25 },
+    // Bendo et al. 2006's fit to the dust ring seen by Spitzer: 144.7 arcseconds out, 22.9 wide, its long axis at
+    // 89.25 degrees; tilted 84.3 degrees to us, as Sutter & Fadda 2022 fit to its CO. We look on it from a little
+    // north of its plane, so its near side crosses the bulge south of the middle, as it does in pictures
+    dustLane: [
+      [17000, 84.3, 89.25],
+      [27000, 84.3, 89.25],
+    ],
+    dustRing: { ly: 21850, widthLy: 3460 },
+    // the disk of stars inside the ring and the brim beyond it: Bendo et al. 2006's inner disk falls off over
+    // 48 arcseconds; where it ends the app puts at half as far again as the ring
+    starDisk: { scaleLy: 7250, outerLy: 33000, inclination: 84.3, pa: 89.25 },
+    clockSpeed: 2,
+    seed: 4594,
+  },
   'centaurus-a': {
     mass: 5.5e7,
     z: 0.00183,
@@ -313,6 +351,7 @@ export class Quasar implements Hole {
   private readonly dust: Points;
   private readonly jet: Points | null = null;
   private readonly host: Points | null = null;
+  private readonly starDisk: Points | null = null;
   private readonly nebula: Points | null = null;
   private readonly lane: Points | null = null;
   private readonly lobes: Points | null = null;
@@ -371,8 +410,12 @@ export class Quasar implements Hole {
       this.nebula = this.makeNebula(axes, m.nebula, m.companions ?? []);
       this.group.add(this.nebula);
     }
+    if (m.starDisk) {
+      this.starDisk = this.makeStarDisk(axes, m.starDisk);
+      this.group.add(this.starDisk);
+    }
     if (m.dustLane) {
-      this.lane = this.makeLane(axes, m.dustLane);
+      this.lane = this.makeLane(axes, m.dustLane, m.dustRing);
       // after the stars, which three would otherwise order by the middle of each one's points: dust dims only
       // what is drawn before it
       this.lane.renderOrder = 1;
@@ -432,9 +475,16 @@ export class Quasar implements Hole {
   }
 
   get split() {
-    return [this.clouds, this.dust, this.jet, this.host, this.nebula, this.lane, this.lobes].filter(
-      (x): x is Points => x !== null,
-    );
+    return [
+      this.clouds,
+      this.dust,
+      this.jet,
+      this.host,
+      this.starDisk,
+      this.nebula,
+      this.lane,
+      this.lobes,
+    ].filter((x): x is Points => x !== null);
   }
 
   /**
@@ -504,7 +554,11 @@ export class Quasar implements Hole {
    * hydrogen and blue young clusters strung along it, as in pictures of it. The gas goes round in a hundred
    * million years or so, too slow to show, so it stands still.
    */
-  private makeLane(axes: [Vec, Vec, Vec], rings: [number, number, number][]) {
+  private makeLane(
+    axes: [Vec, Vec, Vec],
+    rings: [number, number, number][],
+    ring?: NonNullable<QuasarModel['dustRing']>,
+  ) {
     const rand = rng(this.m.seed + 5000);
     const [north, east, away] = axes;
     const onSky = (deg: number) => {
@@ -529,8 +583,10 @@ export class Quasar implements Hole {
     const pink = new Color('#ff6f9a');
     const blue = new Color('#9fc2ff');
     for (let i = 0; i < 24000; i++) {
-      // denser inward, as the dust lane is, and thinning out at its edge
-      const ly = r0 + (r1 - r0) * rand() ** 1.8;
+      // denser inward, as the dust lane is, and thinning out at its edge; or about a ring
+      const ly = ring
+        ? MathUtils.clamp(ring.ly + gauss(rand) * ring.widthLy * 0.5, r0, r1)
+        : r0 + (r1 - r0) * rand() ** 1.8;
       const [inc, pa] = ringAt(ly);
       const major = onSky(pa);
       const minor = onSky(pa + 90);
@@ -538,8 +594,7 @@ export class Quasar implements Hole {
       const si = Math.sin(inc * MathUtils.DEG2RAD);
       const f = rand() * 2 * Math.PI;
       // a thin disk, a few hundred light years thick
-      const gh = Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(2 * Math.PI * rand());
-      const h = gh * 0.025 * ly;
+      const h = gauss(rand) * 0.025 * ly;
       const r = ly * AU_PER_LY;
       for (let k = 0; k < 3; k++) {
         const across = minor[k] * ci - away[k] * si;
@@ -562,10 +617,12 @@ export class Quasar implements Hole {
         alpha.push(0.04);
       } else {
         col.push(dark.r * 0.2, dark.g * 0.2, dark.b * 0.2);
-        size.push(r * (0.07 + rand() * 0.08));
+        // a ring's dust is no wider than the ring; the lane's spreads with its radius
+        size.push(ring ? ring.widthLy * AU_PER_LY * (0.25 + rand() * 0.25) : r * (0.07 + rand() * 0.08));
         // patchy, in lanes and clumps round the disk, as it is in pictures
         const patch = 0.5 + 0.5 * Math.sin(f * 3 + ly / 900) * Math.sin(ly / 1700 + f);
-        alpha.push((0.06 + rand() * 0.12) * (0.3 + patch));
+        // all the ring's dust is on one radius, so many more deep along each line of sight
+        alpha.push((0.06 + rand() * 0.12) * (0.3 + patch) * (ring ? 0.35 : 1));
       }
     }
     return this.points(pos, axis, omega, col, size, alpha, false);
@@ -653,6 +710,48 @@ export class Quasar implements Hole {
    * Hernquist profile, which follows de Vaucouleurs' law as seen on the sky, out to eight times `reLy`. They
    * take a hundred million years or more to go round, so they stand still.
    */
+  private makeStarDisk(axes: [Vec, Vec, Vec], d: NonNullable<QuasarModel['starDisk']>) {
+    const rand = rng(this.m.seed + 7000);
+    const [north, east, away] = axes;
+    const onSky = (deg: number) => {
+      const a = deg * MathUtils.DEG2RAD;
+      return [0, 1, 2].map((k) => Math.cos(a) * north[k] + Math.sin(a) * east[k]);
+    };
+    const major = onSky(d.pa);
+    const minor = onSky(d.pa + 90);
+    const ci = Math.cos(d.inclination * MathUtils.DEG2RAD);
+    const si = Math.sin(d.inclination * MathUtils.DEG2RAD);
+    const pos: number[] = [];
+    const axis: number[] = [];
+    const omega: number[] = [];
+    const col: number[] = [];
+    const size: number[] = [];
+    const alpha: number[] = [];
+    const warm = new Color('#fff0d8');
+    for (let i = 0; i < 14000; i++) {
+      // an exponential disk: the radius holding a fraction of its light, by rejection, out to its edge
+      let ly = 0;
+      do {
+        ly = -d.scaleLy * Math.log(rand() * rand());
+      } while (ly > d.outerLy);
+      const f = rand() * 2 * Math.PI;
+      const h = gauss(rand) * 0.02 * d.scaleLy;
+      const r = ly * AU_PER_LY;
+      for (let k = 0; k < 3; k++) {
+        const across = minor[k] * ci - away[k] * si;
+        const up = minor[k] * si + away[k] * ci;
+        pos.push(r * (Math.cos(f) * major[k] + Math.sin(f) * across) + h * AU_PER_LY * up);
+      }
+      axis.push(0, 0, 1);
+      omega.push(0);
+      const c = warm.clone().multiplyScalar(0.0012 + rand() * 0.001);
+      col.push(c.r, c.g, c.b);
+      size.push(d.scaleLy * AU_PER_LY * (0.08 + rand() * 0.08));
+      alpha.push(0.5);
+    }
+    return this.points(pos, axis, omega, col, size, alpha, true);
+  }
+
   private makeHost(axes: [Vec, Vec, Vec], h: NonNullable<QuasarModel['host']>) {
     const rand = rng(this.m.seed + 3000);
     const [north, east, away] = axes;
@@ -954,6 +1053,11 @@ export class Quasar implements Hole {
   cutAt(cam: Vector3 | null, front = false) {
     cutAcross(this.cut, this.group, cam, front);
   }
+}
+
+/** A draw from the standard normal. */
+function gauss(rand: () => number) {
+  return Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(2 * Math.PI * rand());
 }
 
 function unit(rand: () => number): Vec {

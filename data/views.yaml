@@ -193,6 +193,16 @@
   focus: centaurus-a
   distance: 190000000000
   ladder: centaurus-a
+- id: m104-shadow
+  name: เงาหลุมดำ
+  focus: m104
+  distance: 1430
+  ladder: m104
+- id: m104-galaxy
+  name: ป่องกลางและวงแหวนฝุ่น
+  focus: m104
+  distance: 6000000000
+  ladder: m104
 - id: c273-shadow
   name: เงาหลุมดำ
   focus: 3c-273

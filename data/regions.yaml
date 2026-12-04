@@ -1332,6 +1332,26 @@
     - { title: "Hardcastle et al. 2003, the jet (ApJ)", url: "https://arxiv.org/abs/astro-ph/0304443" }
     - { title: "Feain et al. 2011, the giant lobes at 1.4 GHz (ApJ)", url: "https://arxiv.org/abs/1104.0077" }
 
+- id: m104
+  name: กาแล็กซีหมวกปีก (M104)
+  en: Sombrero Galaxy (M104)
+  at: { type: agn, ra: 189.99763, dec: -11.62306, ly: 31100000, radius: 0.00053 }
+  view: 1430
+  desc: >-
+    กาแล็กซีกังหันที่เราเห็นเกือบตะแคงข้าง ห่างราว 31 ล้านปีแสงในกลุ่มดาวหญิงสาว มีป่องกลางใหญ่สว่างและวงแหวนฝุ่นมืดคาดรอบ
+    จึงดูเหมือนหมวกปีกกว้างของเม็กซิโก แถบมืดนั้นไม่ใช่แผ่นฝุ่นเต็มแผ่นแต่เป็นวงแหวนห่างใจกลางราว 22,000 ปีแสง
+    ซึ่งเป็นที่อยู่ของแก๊สและฝุ่นเกือบทั้งหมดของกาแล็กซี เราเห็นมันจากเหนือระนาบเล็กน้อย ด้านใกล้ของวงแหวนจึงพาดผ่านหน้าป่องกลางทางใต้ของใจกลาง
+    ใจกลางมีหลุมดำหนักราว 660 ล้านเท่าดวงอาทิตย์ ซึ่งกลืนแก๊สช้าๆ ไม่สว่างแบบเควซาร์
+    ในแอปเป็นแบบจำลอง ระยะจาก McQuinn et al. 2016 มวลหลุมดำและขนาดป่องกลางจาก Jardel et al. 2011
+    รัศมี ความกว้าง และทิศของวงแหวนฝุ่นจาก Bendo et al. 2006 ความเอียง 84.3 องศาจาก Sutter & Fadda 2022
+    ความแบนของป่องกลางและขอบนอกของจานดาวกะจากภาพ ส่วนจานรอบหลุมดำยังไม่มีใครวัดได้ จึงวางให้ขนานกับจานกาแล็กซี
+    จุดสีชมพูและสีฟ้าในวงแหวนคือแก๊สเรืองแสงและดาวเกิดใหม่ ซึ่งวางเป็นค่าสมมติ
+  sources:
+    - { title: "McQuinn et al. 2016, the distance (AJ)", url: "https://arxiv.org/abs/1610.03857" }
+    - { title: "Jardel et al. 2011, the black hole and bulge (ApJ)", url: "https://arxiv.org/abs/1107.1238" }
+    - { title: "Bendo et al. 2006, the dust ring in Spitzer images (ApJ)", url: "https://arxiv.org/abs/astro-ph/0603160" }
+    - { title: "Sutter & Fadda 2022, the ring's gas and its tilt (ApJ)", url: "https://arxiv.org/abs/2210.13527" }
+
 - id: m87
   name: M87 และหลุมดำ M87*
   en: M87 and its black hole M87*
