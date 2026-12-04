@@ -234,6 +234,9 @@ export const QUASARS: Record<string, QuasarModel> = {
   },
 };
 
+/** How many cells a side a galaxy with a dust lane is cut into (see `cells`). */
+const GRID = 7;
+
 const vert = /* glsl */ `
 ${LOGDEPTH_VERT_PARS}
 #include <clipping_planes_pars_vertex>
@@ -405,9 +408,19 @@ export class Quasar implements Hole {
   private starCount = 0;
   private readonly nebula: Points | null = null;
   private readonly lane: Points | null = null;
-  private readonly laneFar: Points | null = null;
-  private readonly nearHalf = new Plane(new Vector3(), 0);
-  private readonly farHalf = new Plane(new Vector3(), 0);
+  /** What is drawn of the stars: all of them in one, or with a dust lane, a share in each cell. */
+  private readonly starParts: { points: Points; count: number }[] = [];
+  /**
+   * With a dust lane, the stars and the dust cut into a grid of cells, each cell its own draw, and the cells drawn
+   * far to near, dust then stars in each: dust dims only what is drawn before it, so this way it dims what is
+   * behind it and not what is in front, from any side. Each point is drawn once, and cells out of view not at all.
+   */
+  private readonly cells: { centre: Vector3; stars: Points[]; lane?: Points }[] = [];
+  /**
+   * Square to the dust lane's plane through the middle: a cell's stars are split by which side of it they lie,
+   * and those on the far side drawn before its dust, or a thin lane hid none of the stars in its own cell.
+   */
+  private readonly laneUp = new Vector3();
   private readonly lobes: Points | null = null;
   /** Where the galaxies near it are, from the quasar, for their names on screen. */
   readonly companions: Vec[] = [];
@@ -458,7 +471,6 @@ export class Quasar implements Hole {
     }
     if (m.host) {
       this.stars = this.makeStars(axes, m.host, m.starDisk);
-      this.group.add(this.stars);
     }
     if (m.nebula) {
       this.nebula = this.makeNebula(axes, m.nebula, m.companions ?? []);
@@ -466,18 +478,35 @@ export class Quasar implements Hole {
     }
     if (m.dustLane) {
       this.lane = this.makeLane(axes, m.dustLane, m.dustRing);
-      // dust dims only what is drawn before it: its near half after the stars, which three would otherwise order
-      // by the middle of each one's points, and its far half before them, or it darkened the stars in front of it.
-      // Split at the plane through the middle square to our line of sight
-      this.lane.renderOrder = 1;
-      const near = this.lane.material as ShaderMaterial;
-      near.clippingPlanes = [this.cut, this.nearHalf];
-      const far = near.clone();
-      far.clippingPlanes = [this.cut, this.farHalf];
-      this.laneFar = new Points(this.lane.geometry, far);
-      this.laneFar.frustumCulled = false;
-      this.laneFar.renderOrder = -1;
-      this.group.add(this.lane, this.laneFar);
+      const out = m.dustRing ? m.dustRing.ly + m.dustRing.widthLy : m.dustLane[m.dustLane.length - 1][0];
+      const reach = out * AU_PER_LY * 1.1;
+      // the lane's plane half way out, where a warped one is
+      const [, inc, pa] = m.dustLane[Math.floor(m.dustLane.length / 2)];
+      const [north, east, away] = axes;
+      const minor = [0, 1, 2].map((k) => {
+        const a = (pa + 90) * MathUtils.DEG2RAD;
+        return Math.cos(a) * north[k] + Math.sin(a) * east[k];
+      });
+      const ci = Math.cos(inc * MathUtils.DEG2RAD);
+      const si = Math.sin(inc * MathUtils.DEG2RAD);
+      this.laneUp.set(...([0, 1, 2].map((k) => minor[k] * si + away[k] * ci) as Vec)).normalize();
+      const byKey = new Map<number, (typeof this.cells)[number]>();
+      for (const c of intoCells(this.lane, reach, GRID)) {
+        byKey.set(c.key, { centre: c.centre, stars: [], lane: c.points });
+        this.group.add(c.points);
+      }
+      for (const c of this.stars ? intoCells(this.stars, reach, GRID, this.laneUp) : []) {
+        const cell = byKey.get(c.key) ?? { centre: c.centre, stars: [] };
+        // [below the plane, above it]
+        cell.stars[c.side] = c.points;
+        byKey.set(c.key, cell);
+        this.group.add(c.points);
+        this.starParts.push({ points: c.points, count: c.count });
+      }
+      this.cells.push(...byKey.values());
+    } else if (this.stars) {
+      this.group.add(this.stars);
+      this.starParts.push({ points: this.stars, count: this.starCount });
     }
     if (m.lobes) {
       this.lobes = this.makeLobes(axes, n, m.lobes);
@@ -537,11 +566,10 @@ export class Quasar implements Hole {
       this.clouds,
       this.dust,
       this.jet,
-      this.stars,
       this.nebula,
-      this.lane,
-      this.laneFar,
       this.lobes,
+      ...this.starParts.map((s) => s.points),
+      ...this.cells.flatMap((c) => (c.lane ? [c.lane] : [])),
     ].filter((x): x is Points => x !== null);
   }
 
@@ -662,14 +690,17 @@ export class Quasar implements Hole {
       axis.push(0, 0, 1);
       omega.push(0);
       const kind = rand();
-      if (kind < 0.015) {
+      // a ring of dust is where the galaxy makes its stars, so more of them there and brighter: they are what
+      // shows it as a ring from where there is little behind it to hide
+      const lit = ring ? 4 : 1;
+      if (kind < 0.015 * lit) {
         // premultiplied, so what it gives off is the colour times the alpha: bright, and hiding little
-        const c = pink.clone().multiplyScalar(1 + rand());
+        const c = pink.clone().multiplyScalar((1 + rand()) * lit);
         col.push(c.r, c.g, c.b);
         size.push(r * (0.008 + rand() * 0.01));
         alpha.push(0.05);
-      } else if (kind < 0.03) {
-        const c = blue.clone().multiplyScalar(1 + rand());
+      } else if (kind < 0.03 * lit) {
+        const c = blue.clone().multiplyScalar((1 + rand()) * lit);
         col.push(c.r, c.g, c.b);
         size.push(r * (0.01 + rand() * 0.015));
         alpha.push(0.04);
@@ -680,7 +711,7 @@ export class Quasar implements Hole {
         // patchy, in lanes and clumps round the disk, as it is in pictures
         const patch = 0.5 + 0.5 * Math.sin(f * 3 + ly / 900) * Math.sin(ly / 1700 + f);
         // all the ring's dust is on one radius, so many more deep along each line of sight
-        alpha.push((0.06 + rand() * 0.12) * (0.3 + patch) * (ring ? 0.8 : 1));
+        alpha.push((0.06 + rand() * 0.12) * (0.3 + patch) * (ring ? 3 : 1));
       }
     }
     return this.points(pos, axis, omega, col, size, alpha, false);
@@ -836,7 +867,7 @@ export class Quasar implements Hole {
           spread,
           // seen edge on, a thin disk piles its stars along one line: these are fewer and fainter than
           // the count would make them
-          0.12,
+          0.25,
         );
       }
     }
@@ -1115,12 +1146,28 @@ export class Quasar implements Hole {
 
   update(day: number, toCam: Vec, pxPerAu: number, trueSize: boolean, _orbits: boolean, pr: number) {
     const camDist = Math.hypot(...toCam);
-    if (this.laneFar) {
-      // the planes are in world space; the group only moves, never turns, so `toCam` points the same way there
-      const at = this.group.getWorldPosition(new Vector3());
-      const away = new Vector3(-toCam[0], -toCam[1], -toCam[2]).normalize();
-      this.farHalf.setFromNormalAndCoplanarPoint(away, at);
-      this.nearHalf.copy(this.farHalf).negate();
+    if (this.cells.length) {
+      // the group only moves, never turns, so `toCam` is where the camera is in its own frame
+      const cam = new Vector3(...toCam);
+      const order = this.cells
+        .map((c) => [c, c.centre.distanceToSquared(cam)] as const)
+        .sort((a, b) => b[1] - a[1]);
+      const above = cam.dot(this.laneUp) >= 0 ? 1 : 0;
+      order.forEach(([c], i) => {
+        if (c.lane) {
+          c.lane.renderOrder = 2 + 3 * i;
+        }
+        const [below, over] = c.stars;
+        // the side the camera is not on is behind the dust
+        const far = above ? below : over;
+        const near = above ? over : below;
+        if (far) {
+          far.renderOrder = 1 + 3 * i;
+        }
+        if (near) {
+          near.renderOrder = 3 + 3 * i;
+        }
+      });
     }
     this.disk.update(day, pxPerAu, trueSize);
     this.close = camDist < Math.max(this.clockReach * 10, this.reach * 4);
@@ -1155,12 +1202,14 @@ export class Quasar implements Hole {
       MathUtils.smoothstep(ring, 0.3, 3) * (1 - MathUtils.smoothstep(5.2 * this.rs * pxPerAu, 3, 20));
     const year = day / 365.25;
     if (this.stars && this.m.host) {
-      const s = this.stars;
       // drawn only so many as the galaxy has room for on screen: all of them piled onto a few pixels stall the GPU
       const across = 16 * this.m.host.reLy * AU_PER_LY * pxPerAu * pr;
       const k = Math.max(1, Math.min(this.starCount, Math.ceil(across * across * 0.3)));
-      s.geometry.setDrawRange(0, k);
-      const u = (s.material as ShaderMaterial).uniforms;
+      for (const s of this.starParts) {
+        s.points.geometry.setDrawRange(0, Math.ceil((s.count * k) / this.starCount));
+      }
+      // the cells share the one material
+      const u = (this.stars.material as ShaderMaterial).uniforms;
       u.ppa.value = pxPerAu * pr;
       u.dist.value = camDist;
       u.pr.value = pr;
@@ -1168,7 +1217,7 @@ export class Quasar implements Hole {
       u.gain.value = fade;
     }
     for (const pts of this.split) {
-      if (pts === this.stars) {
+      if (pts.material === this.stars?.material) {
         pts.visible = spread;
         continue;
       }
@@ -1185,6 +1234,55 @@ export class Quasar implements Hole {
   cutAt(cam: Vector3 | null, front = false) {
     cutAcross(this.cut, this.group, cam, front);
   }
+}
+
+/**
+ * `src`'s points sorted into a grid of `n` cells a side over ±`reach` (those past it into the edge cells), each
+ * cell its own Points on `src`'s material, keeping their order, with the middle of what is in it.
+ */
+function intoCells(src: Points, reach: number, n: number, up?: Vector3) {
+  const g = src.geometry;
+  const pos = g.getAttribute('position').array as Float32Array;
+  const at = (v: number) => MathUtils.clamp(Math.floor(((v / reach + 1) / 2) * n), 0, n - 1);
+  const members = new Map<number, number[]>();
+  for (let i = 0; i < pos.length / 3; i++) {
+    const [x, y, z] = [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]];
+    // and with `up`, which side of the plane square to it through the middle, as the last bit
+    const side = up && x * up.x + y * up.y + z * up.z >= 0 ? 1 : 0;
+    const key = (at(x) + n * (at(y) + n * at(z))) * 2 + side;
+    const list = members.get(key) ?? [];
+    list.push(i);
+    members.set(key, list);
+  }
+  // dust is drawn its real size: a cloud at a cell's edge reaches past it by as much
+  const sizes = g.getAttribute('aSize').array as Float32Array;
+  const margin =
+    src.material instanceof ShaderMaterial && src.material.vertexShader === vert ? Math.max(...sizes) : 0;
+  return [...members].map(([key, idx]) => {
+    const geo = new BufferGeometry();
+    for (const [name, a] of Object.entries(g.attributes) as [string, BufferAttribute][]) {
+      const k = a.itemSize;
+      const arr = new Float32Array(idx.length * k);
+      idx.forEach((i, j) => {
+        for (let c = 0; c < k; c++) {
+          arr[j * k + c] = a.array[i * k + c];
+        }
+      });
+      geo.setAttribute(name, new BufferAttribute(arr, k));
+    }
+    geo.computeBoundingSphere();
+    const sphere = geo.boundingSphere as NonNullable<BufferGeometry['boundingSphere']>;
+    const centre = new Vector3();
+    for (const i of idx) {
+      centre.x += pos[i * 3];
+      centre.y += pos[i * 3 + 1];
+      centre.z += pos[i * 3 + 2];
+    }
+    centre.divideScalar(idx.length);
+    sphere.radius += margin;
+    const points = new Points(geo, src.material);
+    return { key: key >> 1, side: key & 1, points, centre, count: idx.length };
+  });
 }
 
 /** A draw from the standard normal. */
