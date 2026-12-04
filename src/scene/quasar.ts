@@ -913,7 +913,10 @@ export class Quasar implements Hole {
     // nothing of it is a pixel across from further out; the label is all there is. Not held back till the
     // camera is close, or it all switched on at once part way in
     const span = 2 * this.reach * pxPerAu * pr;
-    const lobeSpan = 2 * this.lobeReach * pxPerAu * pr;
+    // radio lobes no eye would see: drawn only when the camera has come out to them, not seen from the next
+    // galaxies over as a violet cloud
+    const lobeNear = 1 - MathUtils.smoothstep(camDist, this.lobeReach * 4, this.lobeReach * 6);
+    const lobeSpan = 2 * this.lobeReach * pxPerAu * pr * (lobeNear > 0 ? 1 : 0);
     // the particles wait for `spread` below, so this costs only the points of light
     this.group.visible = Math.max(span, lobeSpan) > 0.2;
     this.disk.quad.visible = this.group.visible && this.close;
@@ -941,7 +944,7 @@ export class Quasar implements Hole {
       const lobes = pts === this.lobes;
       pts.visible = lobes ? lobeSpan > 24 : spread;
       const u = (pts.material as ShaderMaterial).uniforms;
-      u.gain.value = lobes ? MathUtils.smoothstep(lobeSpan, 24, 160) : fade;
+      u.gain.value = lobes ? MathUtils.smoothstep(lobeSpan, 24, 160) * lobeNear : fade;
       u.year.value = year;
       // pixels across of one AU one AU away, for the size of a cloud on screen
       u.scale.value = pxPerAu * camDist * pr;
