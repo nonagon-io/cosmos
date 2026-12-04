@@ -141,8 +141,8 @@ export class LocalVolume {
   /** The brightest, for names on screen: where each is, before the Galaxy's timeline moves it. */
   readonly named: { name: string; at: Vec; mag: number }[] = [];
 
-  /** `skip` are positions already labelled as regions. */
-  constructor(parent: Group, rows: LocalVolumeRow[], skip: Vec[]) {
+  /** `skip` are positions already labelled as regions, `modelled` those of them drawn by their own models. */
+  constructor(parent: Group, rows: LocalVolumeRow[], skip: Vec[], modelled: Vec[] = []) {
     const n = rows.length;
     const center = new Float32Array(n * 3);
     const major = new Float32Array(n * 3);
@@ -186,7 +186,19 @@ export class LocalVolume {
       const labelled = skip.some(
         (s) => Math.hypot(s[0] - p[0], s[1] - p[1], s[2] - p[2]) < 0.02 * Math.hypot(...p),
       );
-      if ((mag <= LABEL_MAG || /^M\d/.test(name)) && !labelled) {
+      // a region modelled star by star is drawn by its model, not as a blob over it as well. Matched by where it
+      // is on the sky, as the catalogue's distance can differ from the one the region takes by millions of years
+      const same = (s: Vec) => {
+        const ds = Math.hypot(...s);
+        const dp = Math.hypot(...p);
+        const cos = (s[0] * p[0] + s[1] * p[1] + s[2] * p[2]) / (ds * dp);
+        return cos > Math.cos(0.1 * MathUtils.DEG2RAD) && ds / dp > 0.7 && ds / dp < 1.4;
+      };
+      const drawn = modelled.some(same);
+      if (drawn) {
+        look[k * 4 + 2] = 0;
+      }
+      if ((mag <= LABEL_MAG || /^M\d/.test(name)) && !labelled && !drawn) {
         this.named.push({ name, at: p, mag });
       }
     }

@@ -203,6 +203,31 @@
   focus: m104
   distance: 6000000000
   ladder: m104
+- id: m51-pair
+  name: กาแล็กซีน้ำวนกับ NGC 5195
+  focus: m51
+  distance: 10000000000
+  ladder: m51
+- id: m81-shadow
+  name: เงาหลุมดำ
+  focus: m81
+  distance: 150
+  ladder: m81
+- id: m81-galaxy
+  name: แขนกังหัน
+  focus: m81
+  distance: 7600000000
+  ladder: m81
+- id: m81-group
+  name: M81 กับ M82
+  focus: m81
+  distance: 25000000000
+  ladder: m81
+- id: m82-wind
+  name: ลมจากการเกิดดาว
+  focus: m82
+  distance: 6300000000
+  ladder: m82
 - id: c273-shadow
   name: เงาหลุมดำ
   focus: 3c-273

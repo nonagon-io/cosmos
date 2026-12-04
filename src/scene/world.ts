@@ -527,6 +527,7 @@ export class World {
       this.world,
       localVolume,
       this.deepSky.map((o) => o.base),
+      this.deepSky.filter((o) => QUASARS[o.id.slice(7)]?.host).map((o) => o.base),
     );
     const hole = store.data.regions.find((r) => r.at?.type === 'blackhole');
     const holePos = hole && this.deepSky.find((o) => o.id === `region:${hole.id}`)?.pos;
@@ -536,7 +537,12 @@ export class World {
     }
     for (const r of store.data.regions) {
       const p = this.deepSky.find((o) => o.id === `region:${r.id}`)?.pos;
-      if ((r.at?.type === 'quasar' || r.at?.type === 'agn') && p && QUASARS[r.id]) {
+      // and a galaxy modelled the same way, with no black hole to show
+      if (
+        (r.at?.type === 'quasar' || r.at?.type === 'agn' || r.at?.type === 'galaxy') &&
+        p &&
+        QUASARS[r.id]
+      ) {
         this.holes.push(new Quasar(r.id, this.world, p, r.at.ra, r.at.dec));
       }
       if (r.at?.type === 'pulsar' && p && PULSARS[r.id]) {
@@ -842,6 +848,11 @@ export class World {
     const drift = this.localGroup.driftAt(this.store.myr);
     this.galaxy.setTime(this.store.myr);
     this.localGroup.setTime(shift, drift, this.store.myr);
+    for (const h of this.holes) {
+      if (h instanceof Quasar) {
+        h.setMyr(this.store.myr);
+      }
+    }
     this.localVolume.setTime(shift);
     this.cosmicflows.setTime(shift);
     this.cmb.setTime(shift);
