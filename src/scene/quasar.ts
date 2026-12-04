@@ -405,6 +405,9 @@ export class Quasar implements Hole {
   private starCount = 0;
   private readonly nebula: Points | null = null;
   private readonly lane: Points | null = null;
+  private readonly laneFar: Points | null = null;
+  private readonly nearHalf = new Plane(new Vector3(), 0);
+  private readonly farHalf = new Plane(new Vector3(), 0);
   private readonly lobes: Points | null = null;
   /** Where the galaxies near it are, from the quasar, for their names on screen. */
   readonly companions: Vec[] = [];
@@ -463,10 +466,18 @@ export class Quasar implements Hole {
     }
     if (m.dustLane) {
       this.lane = this.makeLane(axes, m.dustLane, m.dustRing);
-      // after the stars, which three would otherwise order by the middle of each one's points: dust dims only
-      // what is drawn before it
+      // dust dims only what is drawn before it: its near half after the stars, which three would otherwise order
+      // by the middle of each one's points, and its far half before them, or it darkened the stars in front of it.
+      // Split at the plane through the middle square to our line of sight
       this.lane.renderOrder = 1;
-      this.group.add(this.lane);
+      const near = this.lane.material as ShaderMaterial;
+      near.clippingPlanes = [this.cut, this.nearHalf];
+      const far = near.clone();
+      far.clippingPlanes = [this.cut, this.farHalf];
+      this.laneFar = new Points(this.lane.geometry, far);
+      this.laneFar.frustumCulled = false;
+      this.laneFar.renderOrder = -1;
+      this.group.add(this.lane, this.laneFar);
     }
     if (m.lobes) {
       this.lobes = this.makeLobes(axes, n, m.lobes);
@@ -522,9 +533,16 @@ export class Quasar implements Hole {
   }
 
   get split() {
-    return [this.clouds, this.dust, this.jet, this.stars, this.nebula, this.lane, this.lobes].filter(
-      (x): x is Points => x !== null,
-    );
+    return [
+      this.clouds,
+      this.dust,
+      this.jet,
+      this.stars,
+      this.nebula,
+      this.lane,
+      this.laneFar,
+      this.lobes,
+    ].filter((x): x is Points => x !== null);
   }
 
   /**
@@ -1097,6 +1115,13 @@ export class Quasar implements Hole {
 
   update(day: number, toCam: Vec, pxPerAu: number, trueSize: boolean, _orbits: boolean, pr: number) {
     const camDist = Math.hypot(...toCam);
+    if (this.laneFar) {
+      // the planes are in world space; the group only moves, never turns, so `toCam` points the same way there
+      const at = this.group.getWorldPosition(new Vector3());
+      const away = new Vector3(-toCam[0], -toCam[1], -toCam[2]).normalize();
+      this.farHalf.setFromNormalAndCoplanarPoint(away, at);
+      this.nearHalf.copy(this.farHalf).negate();
+    }
     this.disk.update(day, pxPerAu, trueSize);
     this.close = camDist < Math.max(this.clockReach * 10, this.reach * 4);
     // nothing of it is a pixel across from further out; the label is all there is. Not held back till the
