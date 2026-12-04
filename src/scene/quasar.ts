@@ -1197,9 +1197,12 @@ export class Quasar implements Hole {
     // by the size the shadow would be on screen, not the disk grown to stay visible
     const ring = 2 * this.m.torusOutLy * AU_PER_LY * pxPerAu * pr;
     const glow = this.glow.material as PointsMaterial;
-    glow.size = MathUtils.clamp(ring, 2, 64);
-    glow.opacity =
-      MathUtils.smoothstep(ring, 0.3, 3) * (1 - MathUtils.smoothstep(5.2 * this.rs * pxPerAu, 3, 20));
+    // a hole feeding slowly is no brighter than the stars round it; a quasar's light stays a point, or on the way in
+    // it swelled into a white ball round the hole before the disk took over
+    glow.size = MathUtils.clamp(ring, 2, 8);
+    glow.opacity = this.m.quiet
+      ? 0
+      : MathUtils.smoothstep(ring, 0.3, 3) * (1 - MathUtils.smoothstep(5.2 * this.rs * pxPerAu, 3, 20));
     const year = day / 365.25;
     if (this.stars && this.m.host) {
       // drawn only so many as the galaxy has room for on screen: all of them piled onto a few pixels stall the GPU
