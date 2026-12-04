@@ -283,6 +283,56 @@ void main() {
 }
 `;
 
+// A galaxy's stars, as Sgr A*'s cluster and bulge are drawn (sgra.ts), without the orbits or the Milky Way's dust
+const starVert = /* glsl */ `
+${LOGDEPTH_VERT_PARS}
+#include <clipping_planes_pars_vertex>
+attribute vec3 aColor;
+attribute float aSize;
+attribute float aFull;
+attribute float aPick;
+uniform float ppa;
+uniform float dist;
+uniform float boost;
+uniform float pr;
+uniform float gain;
+varying vec3 vColor;
+void main() {
+  // past about one a pixel toward the middle, keep only a share there, brighter
+  float rpx = length(position) * ppa;
+  float keep = clamp(rpx * rpx / 3000.0, 0.002, 1.0);
+  if (aPick > keep) {
+    gl_PointSize = 0.0;
+    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+    return;
+  }
+  gl_PointSize = aSize * pr;
+  // from further than aFull they crowd together on screen as 1/d^2, so each is dimmed as much
+  float f = aFull / dist;
+  vColor = aColor * min(1.0, f * f) * boost * gain / keep;
+  vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+  gl_Position = projectionMatrix * mvPosition;
+  ${LOGDEPTH_VERT}
+  #include <clipping_planes_vertex>
+}
+`;
+const starFrag = /* glsl */ `
+${LOGDEPTH_FRAG_PARS}
+#include <clipping_planes_pars_fragment>
+varying vec3 vColor;
+void main() {
+  #include <clipping_planes_fragment>
+  ${LOGDEPTH_FRAG}
+  float d = length(gl_PointCoord - 0.5) * 2.0;
+  gl_FragColor = vec4(vColor, 1.0 - smoothstep(0.35, 1.0, d));
+  #include <colorspace_fragment>
+}
+`;
+/** How near, in Hernquist scale radii, a galaxy's stars come up to full brightness (see starVert). */
+const STAR_SPREAD = 4.5;
+/** How bright a galaxy's stars are all told, against the rest of the model. */
+const STAR_GAIN = 1;
+
 // Particles streaming out along a jet at nearly the speed of light. Each runs over its own stretch, from `aBand`
 // out to twice that, and starts again, so the flow shows at every scale from the hole out to the far end.
 const jetVert = /* glsl */ `
@@ -350,8 +400,9 @@ export class Quasar implements Hole {
   readonly unbent: Object3D[];
   private readonly dust: Points;
   private readonly jet: Points | null = null;
-  private readonly host: Points | null = null;
-  private readonly starDisk: Points | null = null;
+  /** The galaxy's stars, and how many. */
+  private readonly stars: Points | null = null;
+  private starCount = 0;
   private readonly nebula: Points | null = null;
   private readonly lane: Points | null = null;
   private readonly lobes: Points | null = null;
@@ -403,16 +454,12 @@ export class Quasar implements Hole {
       this.group.add(this.jet);
     }
     if (m.host) {
-      this.host = this.makeHost(axes, m.host);
-      this.group.add(this.host);
+      this.stars = this.makeStars(axes, m.host, m.starDisk);
+      this.group.add(this.stars);
     }
     if (m.nebula) {
       this.nebula = this.makeNebula(axes, m.nebula, m.companions ?? []);
       this.group.add(this.nebula);
-    }
-    if (m.starDisk) {
-      this.starDisk = this.makeStarDisk(axes, m.starDisk);
-      this.group.add(this.starDisk);
     }
     if (m.dustLane) {
       this.lane = this.makeLane(axes, m.dustLane, m.dustRing);
@@ -475,16 +522,9 @@ export class Quasar implements Hole {
   }
 
   get split() {
-    return [
-      this.clouds,
-      this.dust,
-      this.jet,
-      this.host,
-      this.starDisk,
-      this.nebula,
-      this.lane,
-      this.lobes,
-    ].filter((x): x is Points => x !== null);
+    return [this.clouds, this.dust, this.jet, this.stars, this.nebula, this.lane, this.lobes].filter(
+      (x): x is Points => x !== null,
+    );
   }
 
   /**
@@ -622,7 +662,7 @@ export class Quasar implements Hole {
         // patchy, in lanes and clumps round the disk, as it is in pictures
         const patch = 0.5 + 0.5 * Math.sin(f * 3 + ly / 900) * Math.sin(ly / 1700 + f);
         // all the ring's dust is on one radius, so many more deep along each line of sight
-        alpha.push((0.06 + rand() * 0.12) * (0.3 + patch) * (ring ? 0.35 : 1));
+        alpha.push((0.06 + rand() * 0.12) * (0.3 + patch) * (ring ? 0.8 : 1));
       }
     }
     return this.points(pos, axis, omega, col, size, alpha, false);
@@ -710,78 +750,128 @@ export class Quasar implements Hole {
    * Hernquist profile, which follows de Vaucouleurs' law as seen on the sky, out to eight times `reLy`. They
    * take a hundred million years or more to go round, so they stand still.
    */
-  private makeStarDisk(axes: [Vec, Vec, Vec], d: NonNullable<QuasarModel['starDisk']>) {
-    const rand = rng(this.m.seed + 7000);
+  /**
+   * The galaxy's stars as Sgr A*'s bulge is drawn (sgra.ts): points a pixel or two across, each dimmed as the
+   * camera backs off so the whole keeps the same surface brightness, a smudge from far that breaks up into stars
+   * on the way in. Most follow the light: a Hernquist profile with half of it within `reLy`, and the disk of stars
+   * if it has one. The rest crowd in toward the middle, as many in each step of radius halved, and each only comes
+   * up to full brightness once the camera is within a few times its own radius, so flying in to the black hole is
+   * flying through ever more stars, and from far off they add up to the cusp the profile has there anyway.
+   */
+  private makeStars(axes: [Vec, Vec, Vec], h: NonNullable<QuasarModel['host']>, d: QuasarModel['starDisk']) {
+    const rand = rng(this.m.seed + 3000);
     const [north, east, away] = axes;
     const onSky = (deg: number) => {
       const a = deg * MathUtils.DEG2RAD;
       return [0, 1, 2].map((k) => Math.cos(a) * north[k] + Math.sin(a) * east[k]);
     };
-    const major = onSky(d.pa);
-    const minor = onSky(d.pa + 90);
-    const ci = Math.cos(d.inclination * MathUtils.DEG2RAD);
-    const si = Math.sin(d.inclination * MathUtils.DEG2RAD);
-    const pos: number[] = [];
-    const axis: number[] = [];
-    const omega: number[] = [];
-    const col: number[] = [];
-    const size: number[] = [];
-    const alpha: number[] = [];
-    const warm = new Color('#fff0d8');
-    for (let i = 0; i < 14000; i++) {
-      // an exponential disk: the radius holding a fraction of its light, by rejection, out to its edge
-      let ly = 0;
-      do {
-        ly = -d.scaleLy * Math.log(rand() * rand());
-      } while (ly > d.outerLy);
-      const f = rand() * 2 * Math.PI;
-      const h = gauss(rand) * 0.02 * d.scaleLy;
-      const r = ly * AU_PER_LY;
-      for (let k = 0; k < 3; k++) {
-        const across = minor[k] * ci - away[k] * si;
-        const up = minor[k] * si + away[k] * ci;
-        pos.push(r * (Math.cos(f) * major[k] + Math.sin(f) * across) + h * AU_PER_LY * up);
-      }
-      axis.push(0, 0, 1);
-      omega.push(0);
-      const c = warm.clone().multiplyScalar(0.0012 + rand() * 0.001);
-      col.push(c.r, c.g, c.b);
-      size.push(d.scaleLy * AU_PER_LY * (0.08 + rand() * 0.08));
-      alpha.push(0.5);
-    }
-    return this.points(pos, axis, omega, col, size, alpha, true);
-  }
-
-  private makeHost(axes: [Vec, Vec, Vec], h: NonNullable<QuasarModel['host']>) {
-    const rand = rng(this.m.seed + 3000);
-    const [north, east, away] = axes;
-    const pa = h.pa * MathUtils.DEG2RAD;
-    const major = [0, 1, 2].map((k) => Math.cos(pa) * north[k] + Math.sin(pa) * east[k]);
-    const minor = [0, 1, 2].map((k) => -Math.sin(pa) * north[k] + Math.cos(pa) * east[k]);
+    const major = onSky(h.pa);
+    const minor = onSky(h.pa + 90);
     const a = (h.reLy * AU_PER_LY) / 1.8153;
     const pos: number[] = [];
-    const axis: number[] = [];
-    const omega: number[] = [];
     const col: number[] = [];
     const size: number[] = [];
-    const alpha: number[] = [];
-    const warm = new Color('#ffe2b8');
-    for (let i = 0; i < 16000; i++) {
-      // the radius holding a fraction u of the mass, cut at eight half-light radii
-      const u = Math.sqrt(rand() * 0.86);
-      const r = (a * u) / (1 - u);
-      const d = unit(rand);
-      for (let k = 0; k < 3; k++) {
-        pos.push(r * (d[0] * major[k] + d[1] * h.axisRatio * minor[k] + d[2] * away[k]));
-      }
-      axis.push(0, 0, 1);
-      omega.push(0);
-      const c = warm.clone().multiplyScalar(0.005 + rand() * 0.004);
+    const full: number[] = [];
+    const giant = new Color('#ffb27a');
+    const yellow = new Color('#fff0d8');
+    const add = (p: number[], reach: number, glow = 1) => {
+      pos.push(...p);
+      const c = (rand() < 0.7 ? giant : yellow).clone().multiplyScalar(glow * (0.3 + rand() * 0.45));
       col.push(c.r, c.g, c.b);
-      size.push(Math.max(r, a * 0.3) * (0.25 + rand() * 0.2));
-      alpha.push(0.5);
+      size.push(rand() < 0.03 ? 2.6 : 1.5);
+      full.push(reach);
+    };
+    const inBulge = (r: number) => {
+      const u = unit(rand);
+      return [0, 1, 2].map((k) => r * (u[0] * major[k] + u[1] * h.axisRatio * minor[k] + u[2] * away[k]));
+    };
+    const spread = a * STAR_SPREAD;
+    for (let i = 0; i < (d ? 90000 : 120000); i++) {
+      // the radius holding a fraction u of the light, cut at eight half-light radii
+      const u = Math.sqrt(rand() * 0.86);
+      add(inBulge((a * u) / (1 - u)), spread);
     }
-    return this.points(pos, axis, omega, col, size, alpha, true);
+    const r0 = 0.3 * AU_PER_LY;
+    for (let i = 0; i < 100000; i++) {
+      const r = r0 * (a / r0) ** rand();
+      add(inBulge(r), r * 5);
+    }
+    if (d) {
+      const ci = Math.cos(d.inclination * MathUtils.DEG2RAD);
+      const si = Math.sin(d.inclination * MathUtils.DEG2RAD);
+      const dMajor = onSky(d.pa);
+      const dMinor = onSky(d.pa + 90);
+      for (let i = 0; i < 30000; i++) {
+        let ly = 0;
+        do {
+          ly = -d.scaleLy * Math.log(rand() * rand());
+        } while (ly > d.outerLy);
+        const f = rand() * 2 * Math.PI;
+        const z = gauss(rand) * 0.02 * d.scaleLy * AU_PER_LY;
+        const r = ly * AU_PER_LY;
+        add(
+          [0, 1, 2].map((k) => {
+            const across = dMinor[k] * ci - away[k] * si;
+            const up = dMinor[k] * si + away[k] * ci;
+            return r * (Math.cos(f) * dMajor[k] + Math.sin(f) * across) + z * up;
+          }),
+          spread,
+          // seen edge on, a thin disk piles its stars along one line: these are fewer and fainter than
+          // the count would make them
+          0.12,
+        );
+      }
+    }
+    // shuffled, so the first so many drawn are a fair share of the whole
+    const n = full.length;
+    const order = Array.from({ length: n }, (_, i) => i);
+    for (let i = n - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    const pick = (src: number[], k: number) => {
+      const out = new Float32Array(n * k);
+      for (const [to, from] of order.entries()) {
+        for (let c = 0; c < k; c++) {
+          out[to * k + c] = src[from * k + c];
+        }
+      }
+      return out;
+    };
+    const g = new BufferGeometry();
+    g.setAttribute('position', new BufferAttribute(pick(pos, 3), 3));
+    g.setAttribute('aColor', new BufferAttribute(pick(col, 3), 3));
+    g.setAttribute('aSize', new BufferAttribute(pick(size, 1), 1));
+    g.setAttribute('aFull', new BufferAttribute(pick(full, 1), 1));
+    g.setAttribute(
+      'aPick',
+      new BufferAttribute(
+        Float32Array.from({ length: n }, () => rand()),
+        1,
+      ),
+    );
+    this.starCount = n;
+    const p = new Points(
+      g,
+      new ShaderMaterial({
+        vertexShader: starVert,
+        fragmentShader: starFrag,
+        uniforms: {
+          ppa: { value: 1 },
+          dist: { value: 1 },
+          boost: { value: 1 },
+          pr: { value: 1 },
+          gain: { value: 1 },
+        },
+        transparent: true,
+        depthWrite: false,
+        clipping: true,
+        clippingPlanes: [this.cut],
+        blending: AdditiveBlending,
+      }),
+    );
+    p.frustumCulled = false;
+    return p;
   }
 
   private points(
@@ -1039,7 +1129,24 @@ export class Quasar implements Hole {
     glow.opacity =
       MathUtils.smoothstep(ring, 0.3, 3) * (1 - MathUtils.smoothstep(5.2 * this.rs * pxPerAu, 3, 20));
     const year = day / 365.25;
+    if (this.stars && this.m.host) {
+      const s = this.stars;
+      // drawn only so many as the galaxy has room for on screen: all of them piled onto a few pixels stall the GPU
+      const across = 16 * this.m.host.reLy * AU_PER_LY * pxPerAu * pr;
+      const k = Math.max(1, Math.min(this.starCount, Math.ceil(across * across * 0.3)));
+      s.geometry.setDrawRange(0, k);
+      const u = (s.material as ShaderMaterial).uniforms;
+      u.ppa.value = pxPerAu * pr;
+      u.dist.value = camDist;
+      u.pr.value = pr;
+      u.boost.value = (this.starCount / k) * STAR_GAIN;
+      u.gain.value = fade;
+    }
     for (const pts of this.split) {
+      if (pts === this.stars) {
+        pts.visible = spread;
+        continue;
+      }
       const lobes = pts === this.lobes;
       pts.visible = lobes ? lobeSpan > 24 : spread;
       const u = (pts.material as ShaderMaterial).uniforms;
