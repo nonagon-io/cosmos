@@ -289,6 +289,10 @@ export class Galaxy {
   grow = 1;
   /** How bright the disk is drawn, below 1 to step back behind something in front of it. */
   dim = 1;
+  /** How far the model of it star by star (quasar.ts) has taken over, 0 to 1. */
+  handOver = 0;
+  /** How much of the disk is shown, which the model star by star takes too. */
+  seen = 0;
   private readonly dwarfs: (Dwarf & {
     group: Group;
     stars: Cloud;
@@ -551,6 +555,7 @@ export class Galaxy {
     // among the galaxies of the Local Volume, it shrinks to their size
     const minPx = Math.max(3, GALAXY_MIN_PX * minSizeAt(sunDist, 2e7, 1.5e8));
     this.grow = trueSize ? 1 : Math.max(1, minPx / px);
+    this.seen = band * this.dim;
     this.placeFrame();
     for (const [c, o] of [
       [this.stars, band],
@@ -558,7 +563,7 @@ export class Galaxy {
     ] as const) {
       c.mat.uniforms.scale.value = scale;
       c.mat.uniforms.grow.value = this.grow;
-      c.show(o * this.dim * exposureFor(px * this.grow), px * this.grow);
+      c.show(o * this.dim * (1 - this.handOver) * exposureFor(px * this.grow), px * this.grow);
     }
 
     for (const d of this.dwarfs) {

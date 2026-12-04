@@ -13,9 +13,11 @@ import {
   Points,
   PointsMaterial,
   ShaderMaterial,
+  Vector2,
   Vector3,
 } from 'three';
 import type { Vec } from '../astro/kepler';
+import { ARMS, galactic, LY_PER_KPC } from './galaxy';
 import { LOGDEPTH_FRAG, LOGDEPTH_FRAG_PARS, LOGDEPTH_VERT, LOGDEPTH_VERT_PARS } from './glsl';
 import { cutAcross, type Hole, HoleDisk, skyAxes } from './hole';
 import { rng } from './particles';
@@ -69,14 +71,25 @@ interface QuasarModel {
    * axis at its scale length `phase` degrees round from it, winding out `winding` 1 one way on the sky and -1 the
    * other; `share` of the disk's stars in them, and its dust and young stars along them.
    */
-  spiral?: { arms: number; pitch: number; phase: number; winding: 1 | -1; share: number };
+  /** `widthLy`, how wide an arm's stars spread, for a galaxy whose arms are measured that narrow. */
+  spiral?: { arms: number; pitch: number; phase: number; winding: 1 | -1; share: number; widthLy?: number };
   /** A galaxy with no black hole worth drawing: no disk or shadow at its middle. */
   noHole?: boolean;
   /**
    * How it turns over millions of years, all of it as one: a spiral at its arms' pattern speed, the rest at the
    * rate measured where it says, in km/s/kpc, and the position angle on the sky of the side going away from us.
    */
-  spin?: { kmsKpc: number; recedingPa: number };
+  spin?: { kmsKpc: number; recedingPa?: number };
+  /** Laid out in the Milky Way's own coordinates (galaxy.ts) instead of by its tilt on our sky. */
+  galactic?: boolean;
+  /** Arms measured one by one, in place of `spiral`'s matching pairs, which still gives the share in them. */
+  armList?: { ly: number; beta: number; pitch: number; weight: number; span?: readonly [number, number] }[];
+  /** A bar of stars: spreads along it, across it and up, and its angle from the line to the Sun. */
+  bar?: { sigmaLy: [number, number, number]; angle: number; count: number };
+  /** No crowd of stars right round the middle: another model draws it (sgra.ts). */
+  noCore?: boolean;
+  /** Shown as the World says (`presence`), not only by its size on screen: the Milky Way, which we are in. */
+  home?: boolean;
   /** Drawn from afar by another model, which this one takes over from as its stars come in: no smudge of its own. */
   farCloud?: boolean;
   /**
@@ -278,6 +291,47 @@ export const QUASARS: Record<string, QuasarModel> = {
     clockSpeed: 2,
     seed: 3034,
   },
+  // The Milky Way from outside, built as the galaxies round it are, so it and Andromeda look alike side by side
+  // and when they meet. Its numbers are the ones galaxy.ts's model of it from within takes: the arms fitted to
+  // maser parallaxes (Reid et al. 2014), carried on round the far side where nobody has measured them; the bar's
+  // near end 27 degrees toward l > 0; the disk falling off over 2.6 kpc to about 15; the pattern turning at 20
+  // km/s/kpc. Sgr A* and the stars crowded round it are sgra.ts's. Inside it, the model seen from within is drawn
+  'milky-way': {
+    mass: 1,
+    z: 0,
+    tIn: 0,
+    outer: 14,
+    blrLy: 0,
+    torusInLy: 0.05,
+    torusOutLy: 0.1,
+    inclination: 0,
+    tiltPa: 0,
+    quiet: true,
+    noHole: true,
+    galactic: true,
+    noCore: true,
+    home: true,
+    host: { reLy: 2000, axisRatio: 0.7, pa: 0, count: 15000 },
+    bar: { sigmaLy: [5220, 1960, 1140], angle: 27, count: 80000 },
+    dustLane: [
+      [3000, 0, 0],
+      [48900, 0, 0],
+    ],
+    starDisk: { scaleLy: 8480, outerLy: 48900, inclination: 0, pa: 0, count: 200000, glow: 1 },
+    // galaxy.ts spreads them 0.25 kpc and more further out; about 0.35 at the Sun
+    spiral: { arms: 5, pitch: 12, phase: 0, winding: -1, share: 0.5, widthLy: 1140 },
+    armList: ARMS.map((a) => ({
+      ly: a.r * LY_PER_KPC,
+      beta: a.beta,
+      pitch: a.pitch,
+      weight: a.weight,
+      span: 'span' in a ? a.span : undefined,
+    })),
+    spin: { kmsKpc: 20 },
+    farCloud: true,
+    clockSpeed: 2,
+    seed: 2019,
+  },
   // Andromeda, M31: tilted 77 degrees, its long axis at 38 (Corbelli et al. 2010; Chemin et al. 2009 find 74
   // and 38 in hydrogen), the north-west side near and the north-east going away (both), the arms trailing (Iye et
   // al. 2019), so they turn clockwise on our sky going out, opening at 9 degrees (Gordon et al. 2006). Its black
@@ -453,6 +507,7 @@ attribute float aAlpha;
 uniform float year;
 uniform float scale;
 uniform float gain;
+uniform vec2 near;
 varying vec3 vColor;
 varying float vAlpha;
 void main() {
@@ -467,8 +522,10 @@ void main() {
   // disk does, and slow frames make the disk drop its resolution
   gl_PointSize = clamp(px, 1.5, 64.0);
   float held = min(1.0, px / 1.5);
-  vColor = aColor * gain;
-  vAlpha = aAlpha * held * held;
+  // a clump of dust or a speck of young stars, flown in among, would only be a disc stuck at the size cap
+  float off = 1.0 - smoothstep(near.x, near.y, px);
+  vColor = aColor * gain * off;
+  vAlpha = aAlpha * held * held * off;
   ${LOGDEPTH_VERT}
   #include <clipping_planes_vertex>
 }
@@ -519,7 +576,7 @@ void main() {
   vec3 c = aColor * min(1.0, f * f) * boost * gain / keep;
   // a point brighter than white would be cut to white and its light lost, which left a galaxy's crowded middle
   // dark from afar: it spreads over more pixels instead
-  float over = clamp(max(c.r, max(c.g, c.b)), 1.0, 16.0);
+  float over = clamp(max(c.r, max(c.g, c.b)), 1.0, 4.0);
   gl_PointSize = aSize * pr * sqrt(over);
   vColor = c / over;
   vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
@@ -640,6 +697,11 @@ export class Quasar implements Hole {
   private readonly at: Vec;
   /** How far its stars have come in, 0 to 1, for a model of it from afar to give way to. */
   starsIn = 0;
+  /**
+   * For the Milky Way, how much of it the World shows: none round the Sun, where the stars of the sky are real
+   * ones, coming in a few thousand light years out, as galaxy.ts's model of it did.
+   */
+  presence = 1;
   /** Where the galaxies near it are, from the quasar, for their names on screen. */
   readonly companions: Vec[] = [];
   private readonly m: QuasarModel;
@@ -698,18 +760,12 @@ export class Quasar implements Hole {
     }
     if (m.dustLane) {
       this.lane = this.makeLane(axes, m.dustLane, m.dustRing);
+      (this.lane.material as ShaderMaterial).uniforms.near.value.set(8, 24);
       const out = m.dustRing ? m.dustRing.ly + m.dustRing.widthLy : m.dustLane[m.dustLane.length - 1][0];
       const reach = out * AU_PER_LY * 1.1;
       // the lane's plane half way out, where a warped one is
       const [, inc, pa] = m.dustLane[Math.floor(m.dustLane.length / 2)];
-      const [north, east, away] = axes;
-      const minor = [0, 1, 2].map((k) => {
-        const a = (pa + 90) * MathUtils.DEG2RAD;
-        return Math.cos(a) * north[k] + Math.sin(a) * east[k];
-      });
-      const ci = Math.cos(inc * MathUtils.DEG2RAD);
-      const si = Math.sin(inc * MathUtils.DEG2RAD);
-      this.laneUp.set(...([0, 1, 2].map((k) => minor[k] * si + away[k] * ci) as Vec)).normalize();
+      this.laneUp.set(...this.plane(axes, inc, pa).up).normalize();
       const byKey = new Map<number, (typeof this.cells)[number]>();
       for (const c of intoCells(this.lane, reach, GRID)) {
         byKey.set(c.key, { centre: c.centre, stars: [], lane: c.points });
@@ -731,29 +787,24 @@ export class Quasar implements Hole {
     this.group.add(this.spin);
     if (m.spin && m.starDisk) {
       const [north, east, away] = axes;
-      const onSky = (deg: number) =>
-        new Vector3(
-          ...([0, 1, 2].map((k) => {
-            const a = deg * MathUtils.DEG2RAD;
-            return Math.cos(a) * north[k] + Math.sin(a) * east[k];
-          }) as Vec),
+      const p = this.plane(axes, m.starDisk.inclination, m.starDisk.pa);
+      const up = new Vector3(...p.up);
+      if (m.spin.recedingPa === undefined) {
+        // the way the arm angle grows
+        this.spinAxis.set(...cross(p.major, p.across)).normalize();
+      } else {
+        // turned the way that takes the receding side away from us
+        const a = m.spin.recedingPa * MathUtils.DEG2RAD;
+        const side = new Vector3(
+          ...([0, 1, 2].map((k) => Math.cos(a) * north[k] + Math.sin(a) * east[k]) as Vec),
         );
-      const ci = Math.cos(m.starDisk.inclination * MathUtils.DEG2RAD);
-      const si = Math.sin(m.starDisk.inclination * MathUtils.DEG2RAD);
-      const minor = onSky(m.starDisk.pa + 90);
-      const up = minor
-        .clone()
-        .multiplyScalar(si)
-        .addScaledVector(new Vector3(...away), ci)
-        .normalize();
-      // turned the way that takes the receding side away from us
-      const side = onSky(m.spin.recedingPa);
-      side.addScaledVector(up, -side.dot(up));
-      const goes = up
-        .clone()
-        .cross(side)
-        .dot(new Vector3(...away));
-      this.spinAxis.copy(up).multiplyScalar(Math.sign(goes));
+        side.addScaledVector(up, -side.dot(up));
+        const goes = up
+          .clone()
+          .cross(side)
+          .dot(new Vector3(...away));
+        this.spinAxis.copy(up).multiplyScalar(Math.sign(goes));
+      }
       this.spinRate = (m.spin.kmsKpc * 1.0227) / 1000;
     }
     if (m.wind && m.starDisk) {
@@ -897,14 +948,7 @@ export class Quasar implements Hole {
     w: NonNullable<QuasarModel['wind']>,
   ) {
     const rand = rng(this.m.seed + 8000);
-    const [north, east, away] = axes;
-    const minor = [0, 1, 2].map((k) => {
-      const a = (d.pa + 90) * MathUtils.DEG2RAD;
-      return Math.cos(a) * north[k] + Math.sin(a) * east[k];
-    });
-    const ci = Math.cos(d.inclination * MathUtils.DEG2RAD);
-    const si = Math.sin(d.inclination * MathUtils.DEG2RAD);
-    const up = norm([0, 1, 2].map((k) => minor[k] * si + away[k] * ci) as Vec);
+    const up = norm(this.plane(axes, d.inclination, d.pa).up);
     // two directions square to it, to spread each cone
     const side = norm(cross(up, Math.abs(up[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0]));
     const side2 = cross(up, side);
@@ -952,11 +996,6 @@ export class Quasar implements Hole {
     ring?: NonNullable<QuasarModel['dustRing']>,
   ) {
     const rand = rng(this.m.seed + 5000);
-    const [north, east, away] = axes;
-    const onSky = (deg: number) => {
-      const a = deg * MathUtils.DEG2RAD;
-      return [0, 1, 2].map((k) => Math.cos(a) * north[k] + Math.sin(a) * east[k]);
-    };
     const ringAt = (r: number) => {
       const i = Math.max(0, Math.min(rings.length - 2, rings.findIndex((g) => g[0] > r) - 1));
       const [a, b] = [rings[i], rings[i + 1]];
@@ -992,22 +1031,19 @@ export class Quasar implements Hole {
           : r0 + (r1 - r0) * rand() ** 1.8;
       }
       const [inc, pa] = ringAt(ly);
-      const major = onSky(pa);
-      const minor = onSky(pa + 90);
-      const ci = Math.cos(inc * MathUtils.DEG2RAD);
-      const si = Math.sin(inc * MathUtils.DEG2RAD);
+      const { major, across, up } = this.plane(axes, inc, pa);
       // dust on the inner edge of each arm, a little behind it as it turns
       const f =
         sp && disk && !inRing
-          ? armAt(sp, disk.scaleLy, ly, rand) - sp.winding * 0.12 + gauss(rand) * 0.1
+          ? (this.armAngle(sp, disk.scaleLy, ly, rand) ?? rand() * 2 * Math.PI) -
+            sp.winding * 0.12 +
+            gauss(rand) * 0.1
           : rand() * 2 * Math.PI;
       // a thin disk, a few hundred light years thick
       const h = gauss(rand) * 0.025 * ly;
       const r = ly * AU_PER_LY;
       for (let k = 0; k < 3; k++) {
-        const across = minor[k] * ci - away[k] * si;
-        const up = minor[k] * si + away[k] * ci;
-        pos.push(r * (Math.cos(f) * major[k] + Math.sin(f) * across) + h * AU_PER_LY * up);
+        pos.push(r * (Math.cos(f) * major[k] + Math.sin(f) * across[k]) + h * AU_PER_LY * up[k]);
       }
       axis.push(0, 0, 1);
       omega.push(0);
@@ -1135,6 +1171,59 @@ export class Quasar implements Hole {
    * up to full brightness once the camera is within a few times its own radius, so flying in to the black hole is
    * flying through ever more stars, and from far off they add up to the cusp the profile has there anyway.
    */
+  /**
+   * The disk's frame at a tilt and position angle on our sky: along its long axis, where the arm angle is 0;
+   * across it in its plane, the way the angle grows; and square to it. The Milky Way's, which we are in, is its
+   * own: toward the Sun, the way the Galaxy turns, and to its north pole.
+   */
+  private plane(axes: [Vec, Vec, Vec], inc: number, pa: number) {
+    if (this.m.galactic) {
+      const c = galactic(0, 0, 0);
+      const dir = (p: Vec) => norm([p[0] - c[0], p[1] - c[1], p[2] - c[2]]);
+      return {
+        major: dir(galactic(1, 0, 0)),
+        across: dir(galactic(1, Math.PI / 2, 0)),
+        up: dir(galactic(0, 0, 1)),
+      };
+    }
+    const [north, east, away] = axes;
+    const onSky = (deg: number) => {
+      const a = deg * MathUtils.DEG2RAD;
+      return [0, 1, 2].map((k) => Math.cos(a) * north[k] + Math.sin(a) * east[k]);
+    };
+    const major = onSky(pa);
+    const minor = onSky(pa + 90);
+    const ci = Math.cos(inc * MathUtils.DEG2RAD);
+    const si = Math.sin(inc * MathUtils.DEG2RAD);
+    return {
+      major: major as Vec,
+      across: [0, 1, 2].map((k) => minor[k] * ci - away[k] * si) as Vec,
+      up: [0, 1, 2].map((k) => minor[k] * si + away[k] * ci) as Vec,
+    };
+  }
+
+  /** The angle at `ly` out along an arm picked at random, or null where that arm is not drawn. */
+  private armAngle(sp: NonNullable<QuasarModel['spiral']>, scaleLy: number, ly: number, rand: () => number) {
+    const list = this.m.armList;
+    if (!list) {
+      return armAt(sp, scaleLy, ly, rand);
+    }
+    let w = rand() * list.reduce((s, a) => s + a.weight, 0);
+    let arm = list[list.length - 1];
+    for (const a of list) {
+      w -= a.weight;
+      if (w < 0) {
+        arm = a;
+        break;
+      }
+    }
+    const f =
+      arm.beta * MathUtils.DEG2RAD -
+      Math.log(Math.max(ly, 1) / arm.ly) / Math.tan(arm.pitch * MathUtils.DEG2RAD);
+    const deg = f * MathUtils.RAD2DEG;
+    return arm.span && (deg < arm.span[0] || deg > arm.span[1]) ? null : f;
+  }
+
   private makeStars(axes: [Vec, Vec, Vec], h: NonNullable<QuasarModel['host']>, d: QuasarModel['starDisk']) {
     const rand = rng(this.m.seed + 3000);
     const [north, east, away] = axes;
@@ -1158,9 +1247,14 @@ export class Quasar implements Hole {
       size.push(rand() < 0.03 ? 2.6 : 1.5);
       full.push(reach);
     };
+    const flat = this.m.galactic ? this.plane(axes, 0, 0) : null;
     const inBulge = (r: number) => {
       const u = unit(rand);
-      return [0, 1, 2].map((k) => r * (u[0] * major[k] + u[1] * h.axisRatio * minor[k] + u[2] * away[k]));
+      return [0, 1, 2].map((k) =>
+        flat
+          ? r * (u[0] * flat.major[k] + u[1] * flat.across[k] + u[2] * h.axisRatio * flat.up[k])
+          : r * (u[0] * major[k] + u[1] * h.axisRatio * minor[k] + u[2] * away[k]),
+      );
     };
     // no fainter from afar than the disk round it, or a whole galaxy seen from outside had a dark middle
     const spread = Math.max(a * STAR_SPREAD, d ? d.scaleLy * AU_PER_LY * 4 : 0);
@@ -1169,16 +1263,26 @@ export class Quasar implements Hole {
       const u = Math.sqrt(rand() * 0.86);
       add(inBulge((a * u) / (1 - u)), spread);
     }
+    const bar = this.m.bar;
+    if (bar && flat) {
+      const t = bar.angle * MathUtils.DEG2RAD;
+      for (let i = 0; i < bar.count; i++) {
+        const [sa, sb, sz] = bar.sigmaLy.map((s) => gauss(rand) * s * AU_PER_LY);
+        const x = sa * Math.cos(t) - sb * Math.sin(t);
+        const y = sa * Math.sin(t) + sb * Math.cos(t);
+        add(
+          [0, 1, 2].map((k) => x * flat.major[k] + y * flat.across[k] + sz * flat.up[k]),
+          bar.sigmaLy[0] * AU_PER_LY * 4,
+        );
+      }
+    }
     const r0 = 0.3 * AU_PER_LY;
-    for (let i = 0; i < 100000; i++) {
+    for (let i = 0; i < (this.m.noCore ? 0 : 100000); i++) {
       const r = r0 * (a / r0) ** rand();
       add(inBulge(r), r * 5);
     }
     if (d) {
-      const ci = Math.cos(d.inclination * MathUtils.DEG2RAD);
-      const si = Math.sin(d.inclination * MathUtils.DEG2RAD);
-      const dMajor = onSky(d.pa);
-      const dMinor = onSky(d.pa + 90);
+      const dp = this.plane(axes, d.inclination, d.pa);
       const sp = this.m.spiral;
       const young = new Color('#cfe0ff');
       for (let i = 0; i < d.count; i++) {
@@ -1186,16 +1290,13 @@ export class Quasar implements Hole {
         do {
           ly = -d.scaleLy * Math.log(rand() * rand());
         } while (ly > d.outerLy);
-        const inArm = sp && rand() < sp.share;
-        const f = inArm ? armAt(sp, d.scaleLy, ly, rand) + gauss(rand) * 0.28 : rand() * 2 * Math.PI;
+        const arm = sp && rand() < sp.share ? this.armAngle(sp, d.scaleLy, ly, rand) : null;
+        const inArm = arm !== null;
+        const f = inArm ? arm + gauss(rand) * (sp?.widthLy ? sp.widthLy / ly : 0.28) : rand() * 2 * Math.PI;
         const z = gauss(rand) * 0.02 * d.scaleLy * AU_PER_LY;
         const r = ly * AU_PER_LY;
         add(
-          [0, 1, 2].map((k) => {
-            const across = dMinor[k] * ci - away[k] * si;
-            const up = dMinor[k] * si + away[k] * ci;
-            return r * (Math.cos(f) * dMajor[k] + Math.sin(f) * across) + z * up;
-          }),
+          [0, 1, 2].map((k) => r * (Math.cos(f) * dp.major[k] + Math.sin(f) * dp.across[k]) + z * dp.up[k]),
           // a disk spreads over its own scale, which can be many times the bulge's
           d.scaleLy * AU_PER_LY * 4,
           d.glow,
@@ -1280,7 +1381,12 @@ export class Quasar implements Hole {
       new ShaderMaterial({
         vertexShader: vert,
         fragmentShader: frag,
-        uniforms: { year: { value: 0 }, scale: { value: 1 }, gain: { value: 1 } },
+        uniforms: {
+          year: { value: 0 },
+          scale: { value: 1 },
+          gain: { value: 1 },
+          near: { value: new Vector2(1e9, 2e9) },
+        },
         transparent: true,
         depthWrite: false,
         clipping: true,
@@ -1480,6 +1586,11 @@ export class Quasar implements Hole {
     return pts;
   }
 
+  /** Whether it has a black hole drawn, to be the one the camera is near. */
+  get hasHole() {
+    return !this.m.noHole;
+  }
+
   /** To where the World has moved it on the timeline. */
   follow() {
     this.group.position.set(...this.at);
@@ -1530,10 +1641,11 @@ export class Quasar implements Hole {
     this.disk.quad.visible = this.group.visible && this.close && !this.m.noHole;
     // A hundred thousand particles each held to at least 1.5 px, piled on the few pixels a far quasar covers,
     // made every frame (Sgr A* included) twice as slow; till they can spread out the glow stands in for them
-    const spread = span > 24;
+    const spread = span > 24 && (!this.m.home || this.presence > 0.001);
     // and come in gradually from there, or the whole galaxy round a near one, like M87's, pops up at once
-    const fade = MathUtils.smoothstep(span, 24, 160);
-    this.starsIn = this.m.host ? fade : 0;
+    const grown = MathUtils.smoothstep(span, 24, 160);
+    this.starsIn = this.m.host ? grown : 0;
+    const fade = grown * (this.m.home ? this.presence : 1);
     if (this.hostDot && this.m.host) {
       const px = 2 * this.m.host.reLy * AU_PER_LY * pxPerAu * pr;
       const dot = this.hostDot.material as PointsMaterial;
@@ -1555,7 +1667,8 @@ export class Quasar implements Hole {
     const year = day / 365.25;
     if (this.stars && this.m.host) {
       // drawn only so many as the galaxy has room for on screen: all of them piled onto a few pixels stall the GPU
-      const across = 16 * this.m.host.reLy * AU_PER_LY * pxPerAu * pr;
+      // across the whole of it, disk and all, or a galaxy with a small bulge and a big disk got a few stars
+      const across = 2 * this.reach * pxPerAu * pr;
       const k = Math.max(1, Math.min(this.starCount, Math.ceil(across * across * 0.3)));
       for (const s of this.starParts) {
         s.points.geometry.setDrawRange(0, Math.ceil((s.count * k) / this.starCount));

@@ -1170,6 +1170,10 @@ export class World {
       if (h instanceof Quasar && M31_SYSTEM.has(h.id)) {
         this.localGroup.handOver.set(h.id, h.starsIn);
       }
+      if (h instanceof Quasar && store.regionById.get(h.id)?.at?.home) {
+        this.galaxy.handOver = h.starsIn;
+        h.presence = this.galaxy.seen;
+      }
     }
     this.localGroup.update(this.height, cam.fov, [cx, cy, cz], trueSize, camDist);
     this.localVolume.update(this.height, cam.fov, [cx, cy, cz], trueSize, camDist);
@@ -1236,7 +1240,8 @@ export class World {
     for (const h of this.holes) {
       const g = h.group.position;
       const d = Math.hypot(cx - g.x, cy - g.y, cz - g.z);
-      if (d < holeDist) {
+      // a galaxy with no black hole drawn, as the Milky Way's model round Sgr A*, is never the one to show
+      if (d < holeDist && !(h instanceof Quasar && !h.hasHole)) {
         hole = h;
         holeDist = d;
       }
@@ -1468,10 +1473,28 @@ export class World {
       onVoid ? 0 : this.localStars.away([cx, cy, cz], sunDist) * (1 - nearSgr) * sparse,
     );
 
-    // the quasar's point of light, bent with what lies behind, drew a bright Einstein ring round its own disk
+    // Drawn again over the hole, cut to what is in front of it: the hole itself and a galaxy round it with no
+    // black hole of its own, as the Milky Way's model is round Sgr A*. Any other galaxy, drawn whole over the
+    // shadow, showed through it
+    const lens = this.lensing ? this.hole : null;
+    const withHole = (h: Hole) =>
+      !!lens &&
+      (h === lens ||
+        (h instanceof Quasar &&
+          !h.hasHole &&
+          h.group.position.distanceTo(lens.group.position) < 1e-6 * lens.group.position.length() + 1000));
     for (const h of this.holes) {
+      const front = withHole(h);
+      // the quasar's point of light, bent with what lies behind, drew a bright Einstein ring round its own disk
       for (const o of h.unbent ?? []) {
-        o.layers.set(h === this.hole && this.lensing ? FRONT_LAYER : 0);
+        o.layers.set(front ? FRONT_LAYER : 0);
+      }
+      for (const o of h.split) {
+        if (front) {
+          o.layers.enable(FRONT_LAYER);
+        } else {
+          o.layers.disable(FRONT_LAYER);
+        }
       }
     }
     this.renderer.clear();
@@ -1491,7 +1514,7 @@ export class World {
     this.wasLensing = this.lensing || !!this.lensBin;
     // only what is behind the hole is bent: the rest of the orbits and stars round it are drawn afterwards
     for (const h of this.holes) {
-      h.cutAt(h === this.hole && this.lensing ? cam.position : null);
+      h.cutAt(withHole(h) ? cam.position : null);
     }
     this.renderer.render(this.scene, cam);
     if (this.cosmicflows.visible || this.surveys.some((s) => s.visible)) {
@@ -1523,7 +1546,11 @@ export class World {
       }
     }
     if (this.hole && this.lensing) {
-      this.hole.cutAt(cam.position, true);
+      for (const h of this.holes) {
+        if (withHole(h)) {
+          h.cutAt(cam.position, true);
+        }
+      }
       const mask = cam.layers.mask;
       cam.layers.set(FRONT_LAYER);
       this.renderer.render(this.scene, cam);
