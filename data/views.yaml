@@ -208,6 +208,31 @@
   focus: m51
   distance: 10000000000
   ladder: m51
+- id: andromeda-shadow
+  name: เงาหลุมดำ
+  focus: andromeda
+  distance: 300
+  ladder: andromeda
+- id: andromeda-bulge
+  name: ป่องกลาง
+  focus: andromeda
+  distance: 800000000
+  ladder: andromeda
+- id: andromeda-galaxy
+  name: ทั้งกาแล็กซี
+  focus: andromeda
+  distance: 14000000000
+  ladder: andromeda
+- id: triangulum-centre
+  name: ใจกลาง
+  focus: triangulum
+  distance: 300000000
+  ladder: triangulum
+- id: triangulum-galaxy
+  name: แขนกังหัน
+  focus: triangulum
+  distance: 6000000000
+  ladder: triangulum
 - id: m81-shadow
   name: เงาหลุมดำ
   focus: m81

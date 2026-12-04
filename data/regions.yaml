@@ -1243,24 +1243,43 @@
   en: Andromeda Galaxy (M31)
   at: { type: galaxy, ra: 10.68471, dec: 41.26875, ly: 2550000, radius: 76000 }
   view: 14000000000
-  desc: กาแล็กซีกังหันขนาดใหญ่ที่สุดในกลุ่มกาแล็กซีท้องถิ่น ห่างราว 2.5 ล้านปีแสง เป็นสิ่งที่ไกลที่สุดที่มองเห็นด้วยตาเปล่าได้ง่าย เป็นฝ้ารีๆ ในกลุ่มดาวแอนดรอเมดา มีดาวราวหนึ่งล้านล้านดวง มากกว่าทางช้างเผือกหลายเท่า และกำลังพุ่งเข้าหาเรา แสงที่เห็นคืนนี้ออกจากมันตั้งแต่ก่อนมีมนุษย์
+  desc: >-
+    กาแล็กซีกังหันขนาดใหญ่ที่สุดในกลุ่มกาแล็กซีท้องถิ่น ห่างราว 2.5 ล้านปีแสง เป็นสิ่งที่ไกลที่สุดที่มองเห็นด้วยตาเปล่าได้ง่าย เป็นฝ้ารีๆ ในกลุ่มดาวแอนดรอเมดา มีดาวราวหนึ่งล้านล้านดวง มากกว่าทางช้างเผือกหลายเท่า และกำลังพุ่งเข้าหาเรา แสงที่เห็นคืนนี้ออกจากมันตั้งแต่ก่อนมีมนุษย์
+    ในแอปเมื่อบินเข้าใกล้จะเปลี่ยนเป็นแบบจำลองทีละดวงดาว ใจกลางมีหลุมดำหนักราว 140 ล้านเท่าดวงอาทิตย์ (Bender et al. 2005) ซูมเข้าไปจนเห็นเงาของมันได้
+    ป่องกลางรัศมีครึ่งแสง 1.0 กิโลพาร์เซก จานเบาบางลงทุก 5.3 กิโลพาร์เซก (Courteau et al. 2011) วงแหวนฝุ่นและดาวเกิดใหม่ที่ 9.8 กิโลพาร์เซก (Gordon et al. 2006)
+    เอียง 77 องศา ด้านตะวันตกเฉียงเหนืออยู่ใกล้เรา ด้านตะวันออกเฉียงเหนือเคลื่อนออก (Chemin et al. 2009; Corbelli et al. 2010) แขนกางออก 9 องศา
+    ความกว้างของวงแหวน ศูนย์กลางที่เยื้องจากนิวเคลียสเล็กน้อย ความแบนของป่องกลาง ตำแหน่งแขนรอบจาน และดาวทีละดวงเป็นค่าสมมติ
+    ตามเวลาในแอป ทั้งกาแล็กซีหมุนตามอัตราของวงแหวน 248 กม./วินาทีที่ 10.5 กิโลพาร์เซก รอบละราว 260 ล้านปี เพราะยังไม่มีใครวัดความเร็วแบบแผนของแขนได้
   sources:
     - { title: "NASA Hubble: Messier 31", url: "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-31/" }
     - { title: "McConnachie 2012 (AJ)", url: "https://arxiv.org/abs/1204.1562" }
     - { title: "van der Marel et al. 2012 (ApJ)", url: "https://arxiv.org/abs/1205.6864" }
     - { title: "Local Volume Database (Pace 2024)", url: "https://arxiv.org/abs/2411.07424" }
+    - { title: "Bender et al. 2005, the black hole (ApJ)", url: "https://arxiv.org/abs/astro-ph/0509839" }
+    - { title: "Courteau et al. 2011, the bulge and disk (ApJ)", url: "https://arxiv.org/abs/1106.3564" }
+    - { title: "Gordon et al. 2006, the ring of dust (ApJ)", url: "https://arxiv.org/abs/astro-ph/0601314" }
+    - { title: "Chemin et al. 2009, the disk's tilt and turning (ApJ)", url: "https://arxiv.org/abs/0909.3846" }
+    - { title: "Corbelli et al. 2010, the rotation curve (A&A)", url: "https://arxiv.org/abs/0912.4133" }
 
 - id: triangulum
   name: กาแล็กซีสามเหลี่ยม (M33)
   en: Triangulum Galaxy (M33)
   at: { type: galaxy, ra: 23.46208, dec: 30.66017, ly: 2640000, radius: 30000 }
   view: 6000000000
-  desc: กาแล็กซีกังหันใหญ่อันดับสามของกลุ่มกาแล็กซีท้องถิ่น รองจากแอนดรอเมดาและทางช้างเผือก ห่างราว 2.7 ล้านปีแสง น่าจะเป็นบริวารของแอนดรอเมดา แขนกังหันหลวมๆ เต็มไปด้วยแหล่งก่อตัวดาวสีชมพู บนฟ้ามืดสนิทบางคนมองเห็นได้ด้วยตาเปล่า
+  desc: >-
+    กาแล็กซีกังหันใหญ่อันดับสามของกลุ่มกาแล็กซีท้องถิ่น รองจากแอนดรอเมดาและทางช้างเผือก ห่างราว 2.7 ล้านปีแสง น่าจะเป็นบริวารของแอนดรอเมดา แขนกังหันหลวมๆ เต็มไปด้วยแหล่งก่อตัวดาวสีชมพู บนฟ้ามืดสนิทบางคนมองเห็นได้ด้วยตาเปล่า
+    ในแอปเมื่อบินเข้าใกล้จะเปลี่ยนเป็นแบบจำลองทีละดวงดาว จานเบาบางลงทุก 1.82 กิโลพาร์เซก มีป่องกลางเล็กๆ รัศมีครึ่งแสง 0.35 กิโลพาร์เซก (Kam et al. 2015)
+    เอียง 52 องศา ด้านใต้เคลื่อนออก ด้านตะวันตกอยู่ใกล้ แขนลากตามหลังการหมุน (Corbelli et al. 2019) แขนกางออกราว 27 องศา แต่งานอื่นได้ 24 ถึง 35
+    ไม่มีหลุมดำให้ซูม เพราะถ้ามีก็หนักไม่เกิน 1,500 เท่าดวงอาทิตย์ (Gebhardt et al. 2001) ตรงกลางเป็นกระจุกดาวหนาแน่นแทน
+    ตามเวลาในแอป ลวดลายแขนหมุนที่ 22.4 กม./วินาที/กิโลพาร์เซก (Corbelli et al. 2019) รอบละราว 270 ล้านปี ตำแหน่งแขนรอบจานและดาวทีละดวงเป็นค่าสมมติ
   sources:
     - { title: "McConnachie 2012 (AJ)", url: "https://arxiv.org/abs/1204.1562" }
     - { title: "NASA Hubble: Messier 33", url: "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-33/" }
     - { title: "van der Marel et al. 2012 (ApJ)", url: "https://arxiv.org/abs/1205.6864" }
     - { title: "Local Volume Database (Pace 2024)", url: "https://arxiv.org/abs/2411.07424" }
+    - { title: "Kam et al. 2015, the disk and bulge (AJ)", url: "https://arxiv.org/abs/1503.02538" }
+    - { title: "Corbelli et al. 2019, the arms and their pattern speed (A&A)", url: "https://arxiv.org/abs/1901.05804" }
+    - { title: "Gebhardt et al. 2001, no black hole to speak of (AJ)", url: "https://arxiv.org/abs/astro-ph/0107135" }
 
 - id: galaxy-field
   name: กาแล็กซีที่วัดระยะได้

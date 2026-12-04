@@ -30,6 +30,11 @@ cena-lobes: { name: The giant radio lobes }
 m104-shadow: { name: Shadow of the black hole }
 m104-galaxy: { name: The bulge and the dust ring }
 m51-pair: { name: The Whirlpool and NGC 5195 }
+andromeda-shadow: { name: Shadow of the black hole }
+andromeda-bulge: { name: The bulge }
+andromeda-galaxy: { name: The whole galaxy }
+triangulum-centre: { name: The centre }
+triangulum-galaxy: { name: The spiral arms }
 m81-shadow: { name: Shadow of the black hole }
 m81-galaxy: { name: The spiral arms }
 m81-group: { name: M81 and M82 }

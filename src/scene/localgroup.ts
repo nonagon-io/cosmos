@@ -166,6 +166,8 @@ export class LocalGroup {
   private readonly m31 = new Group();
   private readonly m31Base: Vec;
   private readonly toCentre: Vec;
+  /** For each spiral, how far a model of it star by star has taken over, 0 to 1. */
+  readonly handOver = new Map<string, number>();
   /** Named dwarfs: where each is in its group, and which group. */
   readonly named: { name: string; mag: number; at: Vec; m31: boolean }[] = [];
 
@@ -359,7 +361,8 @@ export class LocalGroup {
       const grow = trueSize
         ? 1
         : Math.max(1, Math.max(3, SPIRAL_MIN_PX * minSizeAt(Math.hypot(...cam), 2e7, 1.5e8)) / px);
-      const o = seen * (trueSize ? MathUtils.smoothstep(px, 1.5, 6) : 1);
+      const o =
+        seen * (trueSize ? MathUtils.smoothstep(px, 1.5, 6) : 1) * (1 - (this.handOver.get(s.id) ?? 0));
       s.group.scale.setScalar(grow);
       for (const [c, k] of [
         [s.stars, o],

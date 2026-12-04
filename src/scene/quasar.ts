@@ -77,6 +77,8 @@ interface QuasarModel {
    * rate measured where it says, in km/s/kpc, and the position angle on the sky of the side going away from us.
    */
   spin?: { kmsKpc: number; recedingPa: number };
+  /** Drawn from afar by another model, which this one takes over from as its stars come in: no smudge of its own. */
+  farCloud?: boolean;
   /**
    * A starburst's wind: gas blown out both ways along the disk's axis in cones `halfAngle` degrees wide, glowing
    * in hydrogen out to about `lengthLy`.
@@ -276,6 +278,68 @@ export const QUASARS: Record<string, QuasarModel> = {
     clockSpeed: 2,
     seed: 3034,
   },
+  // Andromeda, M31: tilted 77 degrees, its long axis at 38 (Corbelli et al. 2010; Chemin et al. 2009 find 74
+  // and 38 in hydrogen), the north-west side near and the north-east going away (both), the arms trailing (Iye et
+  // al. 2019), so they turn clockwise on our sky going out, opening at 9 degrees (Gordon et al. 2006). Its black
+  // hole 140 million suns (Bender et al. 2005). The bulge's half-light radius 1.0 kpc and the disk's scale 5.3,
+  // in Spitzer's infrared (Courteau et al. 2011); the ring of dust and young stars 9.8 kpc out (Gordon et al.
+  // 2006), its width, its centre a little off the nucleus's, and where the arms start round the disk not drawn
+  // from any measurement. All of it turns at the ring's rate, 248 km/s 10.5 kpc out (Corbelli et al. 2010): no
+  // one has measured the arms' pattern speed. From afar the Local Group's cloud of it is drawn instead
+  andromeda: {
+    mass: 1.4e8,
+    z: -0.001,
+    tIn: 0,
+    outer: 14,
+    blrLy: 0,
+    torusInLy: 0.05,
+    torusOutLy: 0.1,
+    inclination: 77,
+    tiltPa: 218,
+    quiet: true,
+    host: { reLy: 3260, axisRatio: 0.7, pa: 218, count: 70000 },
+    dustLane: [
+      [2000, 77, 218],
+      [81500, 77, 218],
+    ],
+    dustRing: { ly: 31960, widthLy: 4900 },
+    starDisk: { scaleLy: 17290, outerLy: 81500, inclination: 77, pa: 218, count: 180000, glow: 0.5 },
+    spiral: { arms: 2, pitch: 9, phase: 0, winding: -1, share: 0.4 },
+    spin: { kmsKpc: 23.6, recedingPa: 38 },
+    farCloud: true,
+    clockSpeed: 2,
+    seed: 31,
+  },
+  // Triangulum, M33: tilted 52 degrees, the south end of its long axis at 202 going away (Kam et al. 2015), the
+  // west side near (Corbelli et al. 2019), the arms trailing (the same), so they turn anticlockwise on our sky
+  // going out, opening at 27 degrees (UKIRT's paper V, arXiv:1610.00334; others find 24 to 35). The disk falls
+  // off over 1.82 kpc in Spitzer's infrared out to R25 at 8.6, with a small bulge 0.35 kpc across at half its
+  // light (Kam et al. 2015). Its black hole is under 1,500 suns, if there is one (Gebhardt et al. 2001), so none
+  // is drawn. The arms' pattern turns at 22.4 km/s/kpc (Corbelli et al. 2019, 18.1 before taking out the tilt)
+  triangulum: {
+    mass: 1,
+    z: -0.0006,
+    tIn: 0,
+    outer: 14,
+    blrLy: 0,
+    torusInLy: 0.05,
+    torusOutLy: 0.1,
+    inclination: 52,
+    tiltPa: 202,
+    quiet: true,
+    noHole: true,
+    host: { reLy: 1140, axisRatio: 0.8, pa: 202, count: 20000 },
+    dustLane: [
+      [800, 52, 202],
+      [28050, 52, 202],
+    ],
+    starDisk: { scaleLy: 5940, outerLy: 28050, inclination: 52, pa: 202, count: 130000, glow: 1 },
+    spiral: { arms: 2, pitch: 27, phase: 0, winding: 1, share: 0.5 },
+    spin: { kmsKpc: 22.4, recedingPa: 202 },
+    farCloud: true,
+    clockSpeed: 2,
+    seed: 33,
+  },
   'centaurus-a': {
     mass: 5.5e7,
     z: 0.00183,
@@ -450,10 +514,14 @@ void main() {
     gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
     return;
   }
-  gl_PointSize = aSize * pr;
   // from further than aFull they crowd together on screen as 1/d^2, so each is dimmed as much
   float f = aFull / dist;
-  vColor = aColor * min(1.0, f * f) * boost * gain / keep;
+  vec3 c = aColor * min(1.0, f * f) * boost * gain / keep;
+  // a point brighter than white would be cut to white and its light lost, which left a galaxy's crowded middle
+  // dark from afar: it spreads over more pixels instead
+  float over = clamp(max(c.r, max(c.g, c.b)), 1.0, 16.0);
+  gl_PointSize = aSize * pr * sqrt(over);
+  vColor = c / over;
   vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
   gl_Position = projectionMatrix * mvPosition;
   ${LOGDEPTH_VERT}
@@ -568,6 +636,10 @@ export class Quasar implements Hole {
   private readonly spin = new Group();
   private readonly spinAxis = new Vector3();
   private spinRate = 0;
+  /** Where it is, an array the World moves along the timeline. */
+  private readonly at: Vec;
+  /** How far its stars have come in, 0 to 1, for a model of it from afar to give way to. */
+  starsIn = 0;
   /** Where the galaxies near it are, from the quasar, for their names on screen. */
   readonly companions: Vec[] = [];
   private readonly m: QuasarModel;
@@ -585,12 +657,14 @@ export class Quasar implements Hole {
       Math.max(
         m.jetLy ?? m.torusOutLy,
         (m.host?.reLy ?? 0) * 8,
+        m.starDisk?.outerLy ?? 0,
         m.nebula?.radiusLy ?? 0,
         ...(m.companions ?? []).map((c) => c.ly),
       ) * AU_PER_LY;
     this.lobeReach = Math.max(...(m.lobes?.giant ?? []).map((g) => g.ly + g.lengthLy), 0) * AU_PER_LY;
     this.clockReach = m.torusOutLy * AU_PER_LY * 30;
     this.clockSpeed = m.clockSpeed;
+    this.at = pos;
     this.group.position.set(...pos);
     parent.add(this.group);
     const axes = skyAxes(ra, dec);
@@ -709,7 +783,7 @@ export class Quasar implements Hole {
     this.group.add(this.glow);
     this.unbent = [this.glow];
     // and its galaxy a smudge of starlight, till there is room for the stars themselves
-    if (m.host) {
+    if (m.host && !m.farCloud) {
       this.hostDot = new Points(
         new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array(3), 3)),
         new PointsMaterial({
@@ -905,13 +979,15 @@ export class Quasar implements Hole {
       const sp = this.m.spiral;
       const disk = this.m.starDisk;
       let ly = 0;
-      if (sp && disk) {
+      // with arms and a ring both, half the dust in each
+      const inRing = ring !== undefined && !(sp && disk && rand() < 0.5);
+      if (sp && disk && !inRing) {
         // in a spiral, the dust and the young stars lie along the arms, thinning out as the disk does
         do {
           ly = -disk.scaleLy * Math.log(rand() * rand());
         } while (ly < r0 || ly > r1);
       } else {
-        ly = ring
+        ly = inRing
           ? MathUtils.clamp(ring.ly + gauss(rand) * ring.widthLy * 0.5, r0, r1)
           : r0 + (r1 - r0) * rand() ** 1.8;
       }
@@ -922,7 +998,7 @@ export class Quasar implements Hole {
       const si = Math.sin(inc * MathUtils.DEG2RAD);
       // dust on the inner edge of each arm, a little behind it as it turns
       const f =
-        sp && disk
+        sp && disk && !inRing
           ? armAt(sp, disk.scaleLy, ly, rand) - sp.winding * 0.12 + gauss(rand) * 0.1
           : rand() * 2 * Math.PI;
       // a thin disk, a few hundred light years thick
@@ -938,7 +1014,7 @@ export class Quasar implements Hole {
       const kind = rand();
       // a ring of dust is where the galaxy makes its stars, so more of them there and brighter: they are what
       // shows it as a ring from where there is little behind it to hide
-      const lit = ring ? 4 : 1;
+      const lit = inRing ? 4 : 1;
       if (kind < 0.015 * lit) {
         // premultiplied, so what it gives off is the colour times the alpha: bright, and hiding little
         const c = pink.clone().multiplyScalar((1 + rand()) * lit);
@@ -952,10 +1028,9 @@ export class Quasar implements Hole {
         alpha.push(0.04);
       } else {
         col.push(dark.r * 0.2, dark.g * 0.2, dark.b * 0.2);
-        // a ring's dust is no wider than the ring; the lane's spreads with its radius
         // a ring's dust is no wider than the ring, a spiral's than its arms; the lane's spreads with its radius
         size.push(
-          ring
+          inRing
             ? ring.widthLy * AU_PER_LY * (0.25 + rand() * 0.25)
             : sp
               ? (300 + ly * 0.025) * AU_PER_LY * (1 + rand())
@@ -964,7 +1039,7 @@ export class Quasar implements Hole {
         // patchy, in lanes and clumps round the disk, as it is in pictures
         const patch = 0.5 + 0.5 * Math.sin(f * 3 + ly / 900) * Math.sin(ly / 1700 + f);
         // all the ring's dust is on one radius, so many more deep along each line of sight
-        alpha.push((0.06 + rand() * 0.12) * (0.3 + patch) * (ring ? 3 : 1));
+        alpha.push((0.06 + rand() * 0.12) * (0.3 + patch) * (inRing ? 3 : 1));
       }
     }
     return this.points(pos, axis, omega, col, size, alpha, false);
@@ -1087,7 +1162,8 @@ export class Quasar implements Hole {
       const u = unit(rand);
       return [0, 1, 2].map((k) => r * (u[0] * major[k] + u[1] * h.axisRatio * minor[k] + u[2] * away[k]));
     };
-    const spread = a * STAR_SPREAD;
+    // no fainter from afar than the disk round it, or a whole galaxy seen from outside had a dark middle
+    const spread = Math.max(a * STAR_SPREAD, d ? d.scaleLy * AU_PER_LY * 4 : 0);
     for (let i = 0; i < (h.count ?? (d ? 90000 : 120000)); i++) {
       // the radius holding a fraction u of the light, cut at eight half-light radii
       const u = Math.sqrt(rand() * 0.86);
@@ -1404,6 +1480,11 @@ export class Quasar implements Hole {
     return pts;
   }
 
+  /** To where the World has moved it on the timeline. */
+  follow() {
+    this.group.position.set(...this.at);
+  }
+
   /** Turned as it will have in `myr` million years. */
   setMyr(myr: number) {
     this.spin.quaternion.setFromAxisAngle(this.spinAxis, this.spinRate * myr);
@@ -1452,6 +1533,7 @@ export class Quasar implements Hole {
     const spread = span > 24;
     // and come in gradually from there, or the whole galaxy round a near one, like M87's, pops up at once
     const fade = MathUtils.smoothstep(span, 24, 160);
+    this.starsIn = this.m.host ? fade : 0;
     if (this.hostDot && this.m.host) {
       const px = 2 * this.m.host.reLy * AU_PER_LY * pxPerAu * pr;
       const dot = this.hostDot.material as PointsMaterial;

@@ -898,6 +898,9 @@ export class World {
         }
       }
       const rid = o.id.slice(7);
+      if (o.galactic) {
+        this.holes.find((h): h is Quasar => h instanceof Quasar && h.id === rid)?.follow();
+      }
       // a young remnant grows out of the point its star went off at
       const mid = remnantCentre(rid, o.base, day);
       if (mid !== o.base) {
@@ -1162,6 +1165,12 @@ export class World {
       this.galaxy.dim = 1 - 0.875 * SgrA.nearness(Math.hypot(cx - g.x, cy - g.y, cz - g.z));
     }
     this.galaxy.update(this.height, cam.fov, [cx, cy, cz], trueSize, camDist);
+    // Andromeda and Triangulum from afar are clouds of the Local Group's, close up stars of their own models
+    for (const h of this.holes) {
+      if (h instanceof Quasar && M31_SYSTEM.has(h.id)) {
+        this.localGroup.handOver.set(h.id, h.starsIn);
+      }
+    }
     this.localGroup.update(this.height, cam.fov, [cx, cy, cz], trueSize, camDist);
     this.localVolume.update(this.height, cam.fov, [cx, cy, cz], trueSize, camDist);
     SEEN.zoom.value = camDist;
