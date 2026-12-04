@@ -50,9 +50,12 @@ export class SgrStream {
     opacity: 0,
   });
 
+  /** Settles once the dwarf's path is known, for `coreMoved`. */
+  readonly ready: Promise<void>;
+
   constructor(parent: Group) {
     parent.add(this.group);
-    void this.loadManifest();
+    this.ready = this.loadManifest();
   }
 
   private async loadManifest() {

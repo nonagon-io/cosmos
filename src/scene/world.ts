@@ -478,6 +478,26 @@ export class World {
     }
     this.world.add(this.cloudTrails);
     this.sgrStream = new SgrStream(this.world);
+    // and the Sagittarius dwarf's, once its file is in
+    void this.sgrStream.ready.then(() => {
+      const at = this.deepSky.find((o) => o.id === 'region:sagittarius-dwarf')?.base;
+      if (!at) {
+        return;
+      }
+      const pts: number[] = [];
+      for (let m = -DEEP_RANGE; m <= DEEP_RANGE; m += 2) {
+        const d = this.sgrStream.coreMoved(m);
+        if (d) {
+          pts.push(at[0] + d[0], at[1] + d[1], at[2] + d[2]);
+        }
+      }
+      const line = new Line(
+        new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array(pts), 3)),
+        new LineBasicMaterial({ color: '#9fb3d1', transparent: true, opacity: 0.35, depthWrite: false }),
+      );
+      line.frustumCulled = false;
+      this.cloudTrails.add(line);
+    });
     this.galaxy = new Galaxy(
       this.world,
       this.deepSky.filter((o) => store.regionById.get(o.id.slice(7))?.at?.type === 'galaxy' && o.glow),
