@@ -936,7 +936,9 @@ async function sagittarius() {
   const path = table('trajectory.txt');
   // the dwarf's centre at `gyr` along the model's path, to its end
   const core = (gyr: number) => {
-    const i = Math.max(0, Math.min(path.length - 2, path.findIndex((r) => r[0] > gyr) - 1));
+    // at or past the path's last time nothing is later, and -1 would put it on the first two rows
+    const after = path.findIndex((r) => r[0] > gyr);
+    const i = Math.max(0, Math.min(path.length - 2, (after < 0 ? path.length : after) - 1));
     const [a, b] = [path[i], path[i + 1]];
     const f = (gyr - a[0]) / (b[0] - a[0]);
     return [1, 2, 3].map((k) => a[k] + (b[k] - a[k]) * f) as Vec3;
