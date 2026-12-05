@@ -480,6 +480,7 @@ for (const [name, f] of [
 // guess; with no speed measured at all, at rest in the Galaxy's frame.
 const LVDB = 'https://raw.githubusercontent.com/apace7/local_volume_database/v1.1.2/data/dwarf_all.csv';
 const RIDE: Record<string, number> = { mw: 0, m_031: 1, lmc: 2, m_033: 3 };
+const kinds = new Map<string, number>();
 async function dwarfs() {
   const [head, ...lines] = (await (await fetch(LVDB)).text()).trim().split('\n');
   const keys = head.split(',');
@@ -511,8 +512,19 @@ async function dwarfs() {
     );
     const at = fromSky(ra, dec, kpc, 0, 0, 0);
     let vel: V3 = [0, 0, 0];
-    if (vlos !== null && pmra !== null && pmdec !== null && 4.74 * kpc * pmErr < 50) {
+    const kind =
+      vlos === null
+        ? 'no speed'
+        : pmra !== null && pmdec !== null && 4.74 * kpc * pmErr < 50
+          ? 'measured'
+          : 'radial';
+    kinds.set(kind, (kinds.get(kind) ?? 0) + 1);
+    if (kpc > 1000) {
+      kinds.set('past 1 Mpc', (kinds.get('past 1 Mpc') ?? 0) + 1);
+    }
+    if (kind === 'measured' && pmra !== null && pmdec !== null && vlos !== null) {
       vel = fromSky(ra, dec, kpc, pmra * 1000, pmdec * 1000, vlos).vel;
+      console.log(`  measured: ${row.name}`);
     } else if (vlos !== null) {
       // along the line from the centre, at the speed that gives the line-of-sight speed seen
       const out = scale(at.pos, 1 / norm(at.pos));
@@ -529,7 +541,7 @@ if (drawn.length !== lg.length || drawn.some((r, i) => r[0] !== lg[i].name)) {
   throw new Error('localgroup.json is not the table read here; run npm run fetch-data first');
 }
 const tracers = lg.flatMap((d) => (d.tracer ? [d.tracer] : []));
-console.log(`${lg.length} dwarfs, ${tracers.length} followed as test particles`);
+console.log(`${lg.length} dwarfs, ${tracers.length} followed as test particles:`, Object.fromEntries(kinds));
 const picked = [likelyStart, starts[merge - 1], starts[miss - 1]].map((s) => run(s, tracers));
 
 // offsets from where each is now, along the heliocentric galactic axes the app uses
