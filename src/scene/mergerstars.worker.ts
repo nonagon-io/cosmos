@@ -384,6 +384,8 @@ function cross3(a: number[], b: number[]): V3 {
 }
 
 const MOVED = 15;
+// how near the time asked for, Myr, the stars are shown on their way to it
+const NEAR = 50;
 
 /**
  * Into `out` at `o`, how far Andromeda, the LMC and Triangulum, as the app names its bodies, have moved from the
@@ -492,6 +494,19 @@ async function loop() {
           step(dir);
         }
         await pause();
+      }
+      // playing, the time asked for moves on every frame before it is quite reached, so the stars never showed and
+      // stood still: so near it, whatever there is goes, if it is on the way from what is shown. A long way off,
+      // as when the needle is dragged, nothing on the way is shown
+      const next = wanted;
+      if (
+        next !== null &&
+        next !== goal &&
+        t !== sentT &&
+        Math.abs(next - t) <= NEAR &&
+        (t - sentT) * (next - t) >= 0
+      ) {
+        reply();
       }
       if (wanted === goal && t === goal) {
         reply();
