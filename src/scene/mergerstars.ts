@@ -12,7 +12,7 @@ import { tipBack, type V3 } from '../astro/lgdynamics';
 import type { FuturePath } from '../store';
 import { toEcliptic } from './galaxy';
 import type { FutureBody } from './lgfuture';
-import { SETUPS } from './mergerstars.setup';
+import { SETUPS, sgrNow } from './mergerstars.setup';
 import type { Reply, StartJson, ToWorker } from './mergerstars.worker';
 import { rng } from './particles';
 import { haze } from './textures';
@@ -27,8 +27,12 @@ const TINTS: [string, string][] = [
   ['#efe6dc', '#c8d8ff'],
 ];
 
+// one in so many of the Sagittarius stream's particles
+const SGR_EVERY = 4;
+const SGR_TINT: [string, string] = ['#ffd9a8', '#fff2dc'];
+
 /**
- * The stars of the Milky Way, Andromeda, Triangulum and the LMC on the Local Group's future, worked out in a worker
+ * The stars of the Milky Way, Andromeda, Triangulum and the LMC, and the Sagittarius dwarf's, on the Local Group's future, worked out in a worker
  * (mergerstars.worker.ts) for the path chosen, and the Sun among them.
  */
 export class MergerStars {
@@ -40,40 +44,17 @@ export class MergerStars {
   private shownT = -1;
   private readonly parts: Points[] = [];
   private readonly sun: Points;
+  private sgr: ReturnType<typeof sgrNow> | null = null;
+  private sgrLoading: Promise<void> | null = null;
+  private sgrRead = false;
   /** Called as each lot of stars comes in. */
   onStars: (() => void) | null = null;
 
   constructor(parent: Group) {
     parent.add(this.group);
     this.group.visible = false;
-    const rand = rng(77);
     SETUPS.forEach((s, g) => {
-      const geo = new BufferGeometry();
-      geo.setAttribute('position', new BufferAttribute(new Float32Array(s.n * 3), 3));
-      const col = new Float32Array(s.n * 3);
-      const [a, b] = TINTS[g].map((c) => new Color(c));
-      const c = new Color();
-      for (let i = 0; i < s.n; i++) {
-        c.copy(a).lerp(b, rand());
-        col.set([c.r, c.g, c.b], i * 3);
-      }
-      geo.setAttribute('color', new BufferAttribute(col, 3));
-      const p = new Points(
-        geo,
-        new PointsMaterial({
-          map: haze(),
-          vertexColors: true,
-          size: 2,
-          sizeAttenuation: false,
-          transparent: true,
-          depthWrite: false,
-          blending: AdditiveBlending,
-          opacity: 0,
-        }),
-      );
-      p.frustumCulled = false;
-      this.parts.push(p);
-      this.group.add(p);
+      this.addPart(s.n, TINTS[g]);
     });
     this.sun = new Points(
       new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array(3), 3)),
@@ -88,6 +69,53 @@ export class MergerStars {
     this.sun.frustumCulled = false;
     this.sun.renderOrder = 1000;
     this.group.add(this.sun);
+  }
+
+  private addPart(n: number, tint: [string, string]) {
+    const rand = rng(77 + this.parts.length);
+    const geo = new BufferGeometry();
+    geo.setAttribute('position', new BufferAttribute(new Float32Array(n * 3), 3));
+    const col = new Float32Array(n * 3);
+    const [a, b] = tint.map((c) => new Color(c));
+    const c = new Color();
+    for (let i = 0; i < n; i++) {
+      c.copy(a).lerp(b, rand());
+      col.set([c.r, c.g, c.b], i * 3);
+    }
+    geo.setAttribute('color', new BufferAttribute(col, 3));
+    const p = new Points(
+      geo,
+      new PointsMaterial({
+        map: haze(),
+        vertexColors: true,
+        size: 2,
+        sizeAttenuation: false,
+        transparent: true,
+        depthWrite: false,
+        blending: AdditiveBlending,
+        opacity: 0,
+      }),
+    );
+    p.frustumCulled = false;
+    this.parts.push(p);
+    this.group.add(p);
+  }
+
+  // the Sagittarius dwarf and its stream as sagittarius.ts has them now, once read
+  private async loadSgr() {
+    try {
+      const base = import.meta.env.BASE_URL;
+      const [j, b] = await Promise.all([
+        fetch(`${base}data/sgr-stream.json`),
+        fetch(`${base}data/sgr-stream.bin`),
+      ]);
+      if (j.ok && b.ok) {
+        this.sgr = sgrNow(await j.json(), new Int16Array(await b.arrayBuffer()), SGR_EVERY);
+        this.addPart(this.sgr.pos.length / 3, SGR_TINT);
+      }
+    } finally {
+      this.sgrRead = true;
+    }
   }
 
   /** The latest stars for the path shown, if any have come. */
@@ -110,6 +138,12 @@ export class MergerStars {
     return { andromeda: at(0), lmc: at(1), triangulum: at(2), 'milky-way': at(3) };
   }
 
+  /** How far the Sagittarius dwarf has moved from the Milky Way's centre since now, scene AU. */
+  sgrMoved(): Vec | null {
+    const m = this.now?.moved;
+    return m && this.sgr ? [m[12], m[13], m[14]] : null;
+  }
+
   get sunShown() {
     return this.group.visible && this.sun.visible;
   }
@@ -122,7 +156,7 @@ export class MergerStars {
 
   /**
    * `start` how the path begins and each galaxy's spin in the scene; `centre` where the Milky Way's centre is drawn;
-   * `shown` how much of each galaxy's stars to show, in the paper's order.
+   * `shown` how much of each galaxy's stars to show, in the paper's order, then the Sagittarius dwarf's.
    */
   update(
     on: boolean,
@@ -137,7 +171,8 @@ export class MergerStars {
       this.group.visible = false;
       return;
     }
-    if (path !== this.key) {
+    this.sgrLoading ??= this.loadSgr();
+    if (path !== this.key && this.sgrRead) {
       const s = start();
       if (!s) {
         this.group.visible = false;
@@ -154,7 +189,7 @@ export class MergerStars {
       const spins = s.spins.map((v) =>
         v ? ([0, 1, 2].map((k) => cols[k][0] * v[0] + cols[k][1] * v[1] + cols[k][2] * v[2]) as V3) : null,
       );
-      const msg: ToWorker = { type: 'init', key: path, start: s.start, spins, toScene };
+      const msg: ToWorker = { type: 'init', key: path, start: s.start, spins, toScene, sgr: this.sgr };
       this.worker.postMessage(msg);
     }
     const t = Math.round(gyr * 500) * 2;
@@ -164,19 +199,20 @@ export class MergerStars {
     }
     const r = this.now;
     this.group.visible = r !== null;
-    if (!r) {
+    if (!r || this.key !== path) {
       return;
     }
     this.group.position.set(...centre);
     if (r.t !== this.shownT) {
       this.shownT = r.t;
       let from = 3;
-      SETUPS.forEach((s, g) => {
-        const attr = this.parts[g].geometry.getAttribute('position') as BufferAttribute;
-        (attr.array as Float32Array).set(r.pos.subarray(from, from + s.n * 3));
+      for (const p of this.parts) {
+        const attr = p.geometry.getAttribute('position') as BufferAttribute;
+        const len = attr.array.length;
+        (attr.array as Float32Array).set(r.pos.subarray(from, from + len));
         attr.needsUpdate = true;
-        from += s.n * 3;
-      });
+        from += len;
+      }
       (this.sun.geometry.getAttribute('position') as BufferAttribute).set(r.pos.subarray(0, 3));
       this.sun.geometry.getAttribute('position').needsUpdate = true;
     }
@@ -185,7 +221,7 @@ export class MergerStars {
       (p.material as PointsMaterial).opacity = o;
       p.visible = o > 0.01;
       // the stars were drawn in no order, so any first share of them is a fair sample
-      p.geometry.setDrawRange(0, Math.ceil(SETUPS[g].n * (share[g] ?? 1)));
+      p.geometry.setDrawRange(0, Math.ceil(p.geometry.getAttribute('position').count * (share[g] ?? 1)));
     });
     this.sun.visible = (shown[0] ?? 0) > 0.01;
   }

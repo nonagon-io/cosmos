@@ -23,3 +23,54 @@ export const SETUPS: Setup[] = [
   { n: 3000, rd: 1.4, cut: 6, hz: 0.4, bulge: 0, ab: 0, a: 0.8, v: 76, r: 3 },
   { n: 5000, rd: 1.82, cut: 8.6, hz: 0.3, bulge: 0.05, ab: 0.19, a: 1, v: 120, r: 6 },
 ];
+
+/**
+ * The Sagittarius dwarf and its stream as Vasiliev, Belokurov & Erkal 2021's model has them now, from sagittarius.ts's
+ * frames (`count` particles, `frames` of them `step` Myr apart from `from`, heliocentric galactic in `unit` kpc):
+ * every `every`th particle, where it is and how it moves in the Galaxy's frame from the frames either side, and
+ * the middle of what is still bound (`strip` 0) and how that moves (`core`, its path from now).
+ */
+export function sgrNow(
+  m: {
+    count: number;
+    from: number;
+    step: number;
+    frames: number;
+    unit: number;
+    core: number[][];
+    strip: number[];
+  },
+  f: Int16Array,
+  every: number,
+) {
+  const now = Math.round(-m.from / m.step);
+  const at = (frame: number, i: number, k: number) => f[(frame * m.count + i) * 3 + k] * m.unit;
+  const picked: number[] = [];
+  for (let i = 0; i < m.count; i += every) {
+    picked.push(i);
+  }
+  const pos = new Float64Array(picked.length * 3);
+  const vel = new Float64Array(picked.length * 3);
+  picked.forEach((i, j) => {
+    for (let k = 0; k < 3; k++) {
+      pos[j * 3 + k] = at(now, i, k);
+      vel[j * 3 + k] = (at(now + 1, i, k) - at(now - 1, i, k)) / (2 * m.step);
+    }
+  });
+  const core = [0, 0, 0] as [number, number, number];
+  let bound = 0;
+  m.strip.forEach((s, i) => {
+    if (s === 0) {
+      bound++;
+      for (let k = 0; k < 3; k++) {
+        core[k] += at(now, i, k);
+      }
+    }
+  });
+  const coreVel = [0, 1, 2].map((k) => (m.core[now + 1][k] - m.core[now - 1][k]) / (2 * m.step)) as [
+    number,
+    number,
+    number,
+  ];
+  return { pos, vel, core: core.map((c) => c / bound) as [number, number, number], coreVel };
+}

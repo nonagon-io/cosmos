@@ -3,8 +3,12 @@
  * starts on a near circular orbit in its own galaxy, then feels the pull of all four as they move along the
  * future the app shows, run again here at the 1 Myr step of scripts/local-group-future.ts. The stars pull on
  * nothing, not even each other, the way Toomre & Toomre (1972) first showed tidal tails.
+ *
+ * The Sagittarius dwarf and its stream go along too, from where Vasiliev, Belokurov & Erkal 2021's N-body model
+ * has them now (sagittarius.ts): what is left of the dwarf a Plummer sphere going round the Milky Way, its stars
+ * and the stream's test particles like the rest.
  */
-import { END, fromSky, G, Halo, KMS, run, type Start, type V3 } from '../astro/lgdynamics';
+import { END, fromSky, G, Halo, KMS, R_SUN, run, type Start, tipUp, type V3 } from '../astro/lgdynamics';
 import { SETUPS } from './mergerstars.setup';
 
 export interface StartJson {
@@ -23,6 +27,9 @@ export type ToWorker =
       spins: (V3 | null)[];
       /** the paper's frame in kpc to the scene's ecliptic AU, row by row */
       toScene: number[];
+      /** the Sagittarius dwarf's stars and stream now, heliocentric galactic kpc and kpc/Myr in the Galaxy's
+       * frame, and its middle and how it moves */
+      sgr: { pos: Float64Array; vel: Float64Array; core: V3; coreVel: V3 } | null;
     }
   | { type: 'at'; t: number };
 
@@ -34,7 +41,7 @@ export interface Reply {
   /** each star from the Milky Way's centre, in scene AU, the Sun first */
   pos: Float32Array;
   /** how far Andromeda, the LMC and Triangulum have moved from the Milky Way since now, then the Milky Way in the
-   * Local Group's frame, scene AU */
+   * Local Group's frame, then the Sagittarius dwarf from the Milky Way, scene AU */
   moved: Float64Array;
   /** how far the Sun is from the Milky Way's centre, kpc */
   sunKpc: number;
@@ -58,6 +65,12 @@ const halo = new Float64Array(GAL * 2);
 // it was into the merged one over this many Myr
 const EASE = 300;
 const bary = new Float64Array(GAL);
+// What is left of the Sagittarius dwarf, some 400 million suns all told (Vasiliev & Belokurov 2020), as a Plummer
+// sphere of a made-up 1 kpc; it keeps that mass, and no dynamical friction slows it
+const SGR_MASS = 4e8;
+const SGR_A2 = 1;
+let sgrC = new Float64Array(0);
+let sgrN = 0;
 let x = new Float64Array(0);
 let v = new Float64Array(0);
 let acc = new Float64Array(0);
@@ -67,35 +80,48 @@ let toScene: number[] = [];
 let wanted: number | null = null;
 let wake: (() => void) | null = null;
 
-function accel(at: number, out: Float64Array) {
+// the pull at (px, py, pz) of the four galaxies at `at`, and of the Sagittarius dwarf unless `sgr` is false
+function pull(px: number, py: number, pz: number, at: number, out: Float64Array, i3: number, sgr = true) {
   const c = at * GAL;
+  let ax = 0;
+  let ay = 0;
+  let az = 0;
+  for (let g = 0; g < GAL; g++) {
+    const o = (c + g) * 3;
+    const dx = px - centre[o];
+    const dy = py - centre[o + 1];
+    const dz = pz - centre[o + 2];
+    const r2 = dx * dx + dy * dy + dz * dz + SOFT2;
+    const r = Math.sqrt(r2);
+    const xr = r / halo[g * 2 + 1];
+    let m = halo[g * 2] * (Math.log(1 + xr) - xr / (1 + xr));
+    const ra = r + SETUPS[g].a;
+    m += (bary[g] * r2) / (ra * ra);
+    const f = (G * m) / (r2 * r);
+    ax -= f * dx;
+    ay -= f * dy;
+    az -= f * dz;
+  }
+  if (sgr && sgrN > 0) {
+    const o = at * 3;
+    const dx = px - sgrC[o];
+    const dy = py - sgrC[o + 1];
+    const dz = pz - sgrC[o + 2];
+    const q = dx * dx + dy * dy + dz * dz + SGR_A2;
+    const f = (G * SGR_MASS) / (q * Math.sqrt(q));
+    ax -= f * dx;
+    ay -= f * dy;
+    az -= f * dz;
+  }
+  out[i3] = ax;
+  out[i3 + 1] = ay;
+  out[i3 + 2] = az;
+}
+
+function accel(at: number, out: Float64Array) {
   for (let s = 0; s < n; s++) {
     const i3 = s * 3;
-    const px = x[i3];
-    const py = x[i3 + 1];
-    const pz = x[i3 + 2];
-    let ax = 0;
-    let ay = 0;
-    let az = 0;
-    for (let g = 0; g < GAL; g++) {
-      const o = (c + g) * 3;
-      const dx = px - centre[o];
-      const dy = py - centre[o + 1];
-      const dz = pz - centre[o + 2];
-      const r2 = dx * dx + dy * dy + dz * dz + SOFT2;
-      const r = Math.sqrt(r2);
-      const xr = r / halo[g * 2 + 1];
-      let m = halo[g * 2] * (Math.log(1 + xr) - xr / (1 + xr));
-      const ra = r + SETUPS[g].a;
-      m += (bary[g] * r2) / (ra * ra);
-      const f = (G * m) / (r2 * r);
-      ax -= f * dx;
-      ay -= f * dy;
-      az -= f * dz;
-    }
-    out[i3] = ax;
-    out[i3 + 1] = ay;
-    out[i3 + 2] = az;
+    pull(x[i3], x[i3 + 1], x[i3 + 2], at, out, i3);
   }
 }
 
@@ -183,7 +209,35 @@ function init(msg: Extract<ToWorker, { type: 'init' }>) {
   };
   const gauss = () => Math.sqrt(-2 * Math.log(rand())) * Math.cos(2 * Math.PI * rand());
 
-  n = 1 + SETUPS.reduce((a, s) => a + s.n, 0);
+  // the Sagittarius dwarf's middle, run on round the galaxies by itself
+  const sg = msg.sgr;
+  sgrN = sg ? sg.pos.length / 3 : 0;
+  sgrC = new Float64Array((END + 1) * 3);
+  const toPaper = (h: number[]): V3 => tipUp([h[0] - R_SUN, h[1], h[2]]);
+  const velPaper = (u: number[]): V3 => {
+    const w = tipUp([u[0], u[1], u[2]]);
+    return [w[0] + vel0[0][0], w[1] + vel0[0][1], w[2] + vel0[0][2]];
+  };
+  if (sg) {
+    const p = toPaper(sg.core);
+    const u = velPaper(sg.coreVel);
+    const a = new Float64Array(3);
+    sgrC.set(p, 0);
+    pull(p[0], p[1], p[2], 0, a, 0, false);
+    for (let at = 1; at <= END; at++) {
+      for (let k = 0; k < 3; k++) {
+        u[k] += a[k] / 2;
+        p[k] += u[k];
+      }
+      pull(p[0], p[1], p[2], at, a, 0, false);
+      for (let k = 0; k < 3; k++) {
+        u[k] += a[k] / 2;
+      }
+      sgrC.set(p, at * 3);
+    }
+  }
+
+  n = 1 + SETUPS.reduce((a, s) => a + s.n, 0) + sgrN;
   x = new Float64Array(3 * n);
   v = new Float64Array(3 * n);
   acc = new Float64Array(3 * n);
@@ -248,6 +302,12 @@ function init(msg: Extract<ToWorker, { type: 'init' }>) {
       at += 3;
     }
   }
+  for (let i = 0; sg && i < sgrN; i++) {
+    const i3 = i * 3;
+    x.set(toPaper([sg.pos[i3], sg.pos[i3 + 1], sg.pos[i3 + 2]]), at);
+    v.set(velPaper([sg.vel[i3], sg.vel[i3 + 1], sg.vel[i3 + 2]]), at);
+    at += 3;
+  }
   t = 0;
   kept = new Map();
   accel(0, acc);
@@ -280,7 +340,7 @@ function reply() {
     pos[i + 1] = m[3] * dx + m[4] * dy + m[5] * dz;
     pos[i + 2] = m[6] * dx + m[7] * dy + m[8] * dz;
   }
-  const moved = new Float64Array(12);
+  const moved = new Float64Array(15);
   const at = (g: number, when: number, k: number) => centre[(when * GAL + g) * 3 + k];
   // Andromeda, the LMC, Triangulum, as the app names its bodies, from the Milky Way; then the Milky Way itself
   [1, 2, 3, 0].forEach((g, j) => {
@@ -291,6 +351,10 @@ function reply() {
       moved[j * 3 + r] = m[r * 3] * d[0] + m[r * 3 + 1] * d[1] + m[r * 3 + 2] * d[2];
     }
   });
+  const s = [0, 1, 2].map((k) => sgrC[t * 3 + k] - at(0, t, k) - (sgrC[k] - at(0, 0, k)));
+  for (let r = 0; r < 3; r++) {
+    moved[12 + r] = m[r * 3] * s[0] + m[r * 3 + 1] * s[1] + m[r * 3 + 2] * s[2];
+  }
   replied = performance.now();
   const sunKpc = Math.hypot(x[0] - mx, x[1] - my, x[2] - mz);
   const out: Reply = { type: 'stars', key, t, pos, moved, sunKpc };

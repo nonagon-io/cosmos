@@ -50,6 +50,9 @@ export class SgrStream {
     opacity: 0,
   });
 
+  /** How far the future's stars (mergerstars.ts) have taken over from this, 0 to 1. */
+  byStars = 0;
+
   /** Settles once the dwarf's path is known, for `coreMoved`. */
   readonly ready: Promise<void>;
 
@@ -137,13 +140,13 @@ export class SgrStream {
     if (k > 0 && this.manifest && !this.frames && !this.loading) {
       void this.load();
     }
-    this.group.visible = k > 0 && this.points !== null;
+    this.group.visible = k > 0 && this.byStars < 1 && this.points !== null;
     this.group.position.set(-shift[0], -shift[1], -shift[2]);
     // each point holds its size on screen, so from further out they pile up on fewer pixels and the stream
     // looked brighter the further away it was. A patch of sky keeps the same brightness at any distance, so each
     // point gives less light as the points crowd together, past where the stream about fills the view
     const crowd = Math.min(1, (STREAM_FILLS_LY / ly) ** 2);
-    this.mat.opacity = k * crowd * (bright ? 1 : 0.1);
+    this.mat.opacity = k * crowd * (bright ? 1 : 0.1) * (1 - this.byStars);
     this.mat.size = bright ? 3 : 4;
     const m = this.manifest;
     if (!this.group.visible || !m || !this.frames || !this.points || myr === this.shownMyr) {

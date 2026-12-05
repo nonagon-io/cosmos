@@ -922,6 +922,11 @@ export class World {
     // and from far off, where no one could tell them apart, half of them do, each a little brighter
     const share = px.map((x) => (x < 400 ? 0.5 : 1));
     const light = px.map((x, g) => shown[g] * MathUtils.clamp(x / 1500, 0.2, 0.6) * (share[g] < 1 ? 1.6 : 1));
+    // the Sagittarius dwarf and its stream wrap round the Milky Way, so come in with it: faint, as the real one is
+    // too faint for any eye, unless the viewer asks for it brightened
+    light.push(MathUtils.clamp(light[0] * (this.store.layers.streamBright ? 2.5 : 0.6), 0, 1));
+    share.push(share[0]);
+    this.sgrStream.byStars = shown[0];
     const quasar = (id: string) => this.holes.find((h): h is Quasar => h instanceof Quasar && h.id === id);
     this.mergerStars.update(
       on && !!mw,
@@ -1021,8 +1026,12 @@ export class World {
     }
     this.cloudTrails.visible = !inFuture;
     const sgrMoved = this.sgrStream.coreMoved(this.store.myr);
+    const sgrFut = inFuture ? this.mergerStars.sgrMoved() : null;
     if (sgrMoved) {
-      clouds.set('region:sagittarius-dwarf', sgrMoved);
+      clouds.set(
+        'region:sagittarius-dwarf',
+        sgrFut ? (sgrMoved.map((c, k) => c + sgrFut[k]) as Vec) : sgrMoved,
+      );
     }
     this.cloudTrails.position.set(-shift[0], -shift[1], -shift[2]);
     for (const o of this.deepSky) {
