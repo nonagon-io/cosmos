@@ -704,6 +704,8 @@ export class Quasar implements Hole {
   presence = 1;
   /** How far it has gone into a bigger galaxy it merged with, on the Local Group's future: 1 is gone. */
   gone = 0;
+  /** How far its stars here give way to those followed through the Local Group's future (mergerstars.ts). */
+  byStars = 0;
   /** Where the galaxies near it are, from the quasar, for their names on screen. */
   readonly companions: Vec[] = [];
   private readonly m: QuasarModel;
@@ -853,6 +855,11 @@ export class Quasar implements Hole {
       this.group.add(this.hostDot);
       this.unbent.push(this.hostDot);
     }
+  }
+
+  /** Which way its disk turns, a unit vector in the scene, if it is known. */
+  get spinDir(): Vec | null {
+    return this.spinRate > 0 ? [this.spinAxis.x, this.spinAxis.y, this.spinAxis.z] : null;
   }
 
   /** Whether anything of it is drawn this frame. */
@@ -1647,7 +1654,7 @@ export class Quasar implements Hole {
     // and come in gradually from there, or the whole galaxy round a near one, like M87's, pops up at once
     const grown = MathUtils.smoothstep(span, 24, 160);
     this.starsIn = this.m.host ? grown : 0;
-    const fade = grown * (this.m.home ? this.presence : 1) * (1 - this.gone);
+    const fade = grown * (this.m.home ? this.presence : 1) * (1 - this.gone) * (1 - this.byStars);
     if (this.hostDot && this.m.host) {
       const px = 2 * this.m.host.reLy * AU_PER_LY * pxPerAu * pr;
       const dot = this.hostDot.material as PointsMaterial;
@@ -1691,7 +1698,8 @@ export class Quasar implements Hole {
         continue;
       }
       const lobes = pts === this.lobes;
-      pts.visible = lobes ? lobeSpan > 24 : spread;
+      // dust darkens what is behind it however faint its gain, so it goes with the stars
+      pts.visible = lobes ? lobeSpan > 24 : spread && fade > 0.001;
       const u = (pts.material as ShaderMaterial).uniforms;
       u.gain.value = lobes ? MathUtils.smoothstep(lobeSpan, 24, 160) * lobeNear : fade;
       u.year.value = year;

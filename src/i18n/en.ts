@@ -130,13 +130,21 @@ export const en: Dict = {
   futureSpeeds: ['100 Myr/s', '500 Myr/s', '1 Gyr/s'],
   futureTick: (v: number) => (v === 0 ? 'now' : `+${v} Gyr`),
   fgyr: (g: number) => (g < 0.005 ? 'Present day' : `${n(g * 1000, 0)} million years from now`),
-  futureNote: (ly: number | null, lmc: boolean, m33: boolean, share: number, samples: number) =>
+  futureNote: (
+    ly: number | null,
+    lmc: boolean,
+    m33: boolean,
+    share: number,
+    samples: number,
+    sun: number | null,
+  ) =>
     [
       ly === null
         ? 'Andromeda and the Milky Way have merged'
         : `Andromeda ${n(ly / 1e6, 2)} million light years off`,
       lmc ? 'the LMC has merged with the Milky Way' : '',
       m33 ? 'M33 has merged with Andromeda' : '',
+      sun === null ? '' : `the Sun ${n(Math.round(sun / 1000) * 1000)} light years from the centre`,
       `merged in ${n(share * 100, 0)}% of ${n(samples)} futures`,
     ]
       .filter(Boolean)
@@ -146,6 +154,10 @@ export const en: Dict = {
     'The small rings are not stars. They are where the galaxies would be in 300 other futures, with the measurements off within their errors: pink Andromeda, blue M33, pale green the LMC. They spread out as time goes on, as the uncertainty builds up.',
   futureDwarfs:
     "Most dwarf galaxies move by guesswork, not measurement, and this part is not in the paper. The 105 satellites of the Milky Way, Andromeda, the LMC and M33 just ride along with them, not orbiting them. The 65 further out move under the pull of the four big galaxies, but only 5 (NGC 6822, Cetus, Leo T, the Pegasus dIrr and Tucana) have their motion across the sky measured well enough. For 49 only the line-of-sight speed is known, so they are taken to move straight toward or away from the Galaxy's centre, and 11 have no speed measured at all, so they are held still. 52 of them are more than 3.3 million light years off, many not true members of the Local Group, and there is no dark energy in the model to make the universe expand, so their paths can be far from the truth.",
+  futureSun: 'The Sun',
+  futureStarsBehind: (gyr: number) => `stars still being worked out, at ${n(gyr * 1000)} million years`,
+  futureStars:
+    "The stars seen close up are a test-particle (restricted N-body) simulation, the way Toomre & Toomre (1972) first explained the tails of colliding galaxies. 44,000 stars (16,000 in the Milky Way, 20,000 in Andromeda, 5,000 in M33 and 3,000 in the LMC) start on near circular orbits in their galaxy's disk and bulge, then feel the pull of all four galaxies, dark matter halo and stars and gas, each taken as one sphere, while the galaxies' centres follow the model above. It is worked out in the browser every 2 million years. The stars pull on nothing, not even each other, so tails and bridges come out close to the truth, but the shape of a merged galaxy is only a sketch, with no gas, no new stars and no spiral arms. Where the model above moves two merging centres together at once, which would fling stars out far too much, the stars' galaxies are eased together over some 300 million years instead. The yellow point is the Sun, starting from where it is and how it moves. In 10 billion years it is some 300,000 light years from the centre on the most likely path (flung out into a tail), some 53,000 on the merging one and some 34,000 on the other. The full simulations of van der Marel et al. 2012 find an 85% chance the Sun ends further from the centre than now, and about 10% beyond 160,000 light years.",
   futureStory: {
     likely:
       'The most likely path, from the most likely value of every measurement. It is not the average of all the paths: the futures split in two, and their average is like neither. On this one the Large Magellanic Cloud falls into the Milky Way in 1.2 billion years and Triangulum (M33) into Andromeda in 2.4 billion. In 5.7 billion years Andromeda first passes the Milky Way, some 380,000 light years off, swings out, and comes back to merge with it in about 8.1 billion.',

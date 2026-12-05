@@ -1,4 +1,4 @@
-import { galaxyLook } from './scene/galaxy';
+import { galaxyLook, LY_PER_KPC } from './scene/galaxy';
 import './styles.css';
 import { dayOf, Ephemeris, type OrbitData } from './astro/ephemeris';
 import type { Vec } from './astro/kepler';
@@ -571,7 +571,25 @@ async function start() {
     }
     store.setFuture(true);
   };
-  const timeline = setupTimeline(store, (e) => actions.goToEvent(e), world.lgFuture, enterFuture);
+  const timeline = setupTimeline(
+    store,
+    (e) => actions.goToEvent(e),
+    world.lgFuture,
+    enterFuture,
+    () => {
+      const s = world.mergerStars.sunNow;
+      return s ? s.kpc * LY_PER_KPC : null;
+    },
+    () => {
+      const s = world.mergerStars;
+      return s.ready && s.behind > 50 ? s.shownGyr : null;
+    },
+  );
+  world.mergerStars.onStars = () => {
+    if (store.inFuture) {
+      timeline.refresh();
+    }
+  };
   setupHoleClock(store);
   const go = (h: Hit) => {
     if (h.kind === 'body') {

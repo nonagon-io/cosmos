@@ -13,6 +13,7 @@ import {
 import type { Vec } from '../astro/kepler';
 import type { FuturePath } from '../store';
 import { LY_PER_KPC, toEcliptic } from './galaxy';
+import type { StartJson } from './mergerstars.worker';
 import { haze } from './textures';
 
 /** The galaxies whose futures are worked out, as scripts/local-group-future.ts writes them: the first three from
@@ -38,6 +39,8 @@ interface Manifest {
   /** the rows of localgroup.json that move apart from the Milky Way, in lg-future-dwarfs.bin for the three paths */
   dwarfs: number[];
   dwarfUnit: number;
+  /** how the three paths start, in the paper's frame, for the stars to be run along them */
+  starts: StartJson[];
   /** the share of all the futures run where Andromeda and the Milky Way have merged, every 0.5 Gyr */
   share: number[];
   samples: number;
@@ -121,6 +124,37 @@ export class LocalGroupFuture {
 
   get samples() {
     return this.m?.samples ?? 0;
+  }
+
+  // where `b` starts in future `f`, the Milky Way's centre drawn at `mw`: each future from its own draw of the
+  // measurements, so they start a little apart
+  private startOf3(f: number, b: FutureBody, mw: Vec): Vec {
+    const m = this.m as Manifest;
+    const i = m.bodies.indexOf(b);
+    if (b === 'milky-way' || i < 0) {
+      return mw;
+    }
+    const s = toEcliptic(...m.now[f][i]);
+    return [mw[0] + s[0], mw[1] + s[1], mw[2] + s[2]];
+  }
+
+  /** Where Andromeda, the LMC and Triangulum start on `path`, from the Milky Way's centre, ecliptic AU. */
+  startAt(path: FuturePath): Record<Moved, Vec> | null {
+    const m = this.m;
+    if (!m) {
+      return null;
+    }
+    const f = this.index(path);
+    const out = {} as Record<Moved, Vec>;
+    for (const b of MOVED) {
+      out[b] = toEcliptic(...m.now[f][m.bodies.indexOf(b)]);
+    }
+    return out;
+  }
+
+  /** How a path's future starts. */
+  startOf(path: FuturePath) {
+    return this.m?.starts[PATHS.indexOf(path)] ?? null;
   }
 
   /** Which future a path follows. */
@@ -233,8 +267,9 @@ export class LocalGroupFuture {
           // the path followed is the galaxy itself, and the one most likely is Sawala et al.'s own, not a draw
           const shown = f !== followed && f !== 0 && (at === null || gyr < at);
           const p = toEcliptic(...this.kpc(f, i, gyr));
+          const from = this.startOf3(f, b, now['milky-way']);
           for (let k = 0; k < 3; k++) {
-            a[j + k] = now[b][k] + p[k];
+            a[j + k] = from[k] + p[k];
           }
           const col3 = new Color(COLORS[b]).multiplyScalar(shown ? 1 : 0);
           c.set([col3.r, col3.g, col3.b], j);
@@ -264,7 +299,8 @@ export class LocalGroupFuture {
           }
           const p = toEcliptic(...this.kpc(f, i, g));
           const w = b === 'milky-way' ? [0, 0, 0] : toEcliptic(...this.kpc(f, mw, g));
-          pts.push(now[b][0] + p[0] + w[0], now[b][1] + p[1] + w[1], now[b][2] + p[2] + w[2]);
+          const s = this.startOf3(f, b, now['milky-way']);
+          pts.push(s[0] + p[0] + w[0], s[1] + p[1] + w[1], s[2] + p[2] + w[2]);
         }
         const line = new Line(
           new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array(pts), 3)),

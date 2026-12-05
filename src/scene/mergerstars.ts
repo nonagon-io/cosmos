@@ -1,0 +1,208 @@
+import {
+  AdditiveBlending,
+  BufferAttribute,
+  BufferGeometry,
+  Color,
+  Group,
+  Points,
+  PointsMaterial,
+} from 'three';
+import type { Vec } from '../astro/kepler';
+import { tipBack, type V3 } from '../astro/lgdynamics';
+import type { FuturePath } from '../store';
+import { toEcliptic } from './galaxy';
+import type { FutureBody } from './lgfuture';
+import { SETUPS } from './mergerstars.setup';
+import type { Reply, StartJson, ToWorker } from './mergerstars.worker';
+import { rng } from './particles';
+import { haze } from './textures';
+
+// the paper's order
+export const STAR_GALAXIES = ['milky-way', 'andromeda', 'lmc', 'triangulum'] as const;
+// old stars and young, as each galaxy's model is coloured
+const TINTS: [string, string][] = [
+  ['#ffe2b8', '#e4ebff'],
+  ['#ffd9b0', '#e8ecff'],
+  ['#f4e8d8', '#c4d6ff'],
+  ['#efe6dc', '#c8d8ff'],
+];
+
+/**
+ * The stars of the Milky Way, Andromeda, Triangulum and the LMC on the Local Group's future, worked out in a worker
+ * (mergerstars.worker.ts) for the path chosen, and the Sun among them.
+ */
+export class MergerStars {
+  readonly group = new Group();
+  private worker: Worker | null = null;
+  private key = '';
+  private asked = -1;
+  private last: Reply | null = null;
+  private shownT = -1;
+  private readonly parts: Points[] = [];
+  private readonly sun: Points;
+  /** Called as each lot of stars comes in. */
+  onStars: (() => void) | null = null;
+
+  constructor(parent: Group) {
+    parent.add(this.group);
+    this.group.visible = false;
+    const rand = rng(77);
+    SETUPS.forEach((s, g) => {
+      const geo = new BufferGeometry();
+      geo.setAttribute('position', new BufferAttribute(new Float32Array(s.n * 3), 3));
+      const col = new Float32Array(s.n * 3);
+      const [a, b] = TINTS[g].map((c) => new Color(c));
+      const c = new Color();
+      for (let i = 0; i < s.n; i++) {
+        c.copy(a).lerp(b, rand());
+        col.set([c.r, c.g, c.b], i * 3);
+      }
+      geo.setAttribute('color', new BufferAttribute(col, 3));
+      const p = new Points(
+        geo,
+        new PointsMaterial({
+          map: haze(),
+          vertexColors: true,
+          size: 2,
+          sizeAttenuation: false,
+          transparent: true,
+          depthWrite: false,
+          blending: AdditiveBlending,
+          opacity: 0,
+        }),
+      );
+      p.frustumCulled = false;
+      this.parts.push(p);
+      this.group.add(p);
+    });
+    this.sun = new Points(
+      new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array(3), 3)),
+      new PointsMaterial({
+        color: '#ffd54a',
+        size: 7,
+        sizeAttenuation: false,
+        depthTest: false,
+        transparent: true,
+      }),
+    );
+    this.sun.frustumCulled = false;
+    this.sun.renderOrder = 1000;
+    this.group.add(this.sun);
+  }
+
+  /** The latest stars for the path shown, if any have come. */
+  private get now() {
+    return this.last && this.last.key === this.key ? this.last : null;
+  }
+
+  get ready() {
+    return this.now !== null;
+  }
+
+  /** How far each galaxy has moved, as LocalGroupFuture.offsets has it, from the run the stars were drawn on. */
+  offsets(): Record<FutureBody, Vec> | null {
+    const r = this.now;
+    if (!r) {
+      return null;
+    }
+    const m = r.moved;
+    const at = (j: number): Vec => [m[j * 3], m[j * 3 + 1], m[j * 3 + 2]];
+    return { andromeda: at(0), lmc: at(1), triangulum: at(2), 'milky-way': at(3) };
+  }
+
+  /** How many Myr the stars shown are behind the time asked for, still being worked out. */
+  get behind() {
+    const r = this.now;
+    return r ? Math.abs(this.asked - r.t) : 0;
+  }
+
+  get shownGyr() {
+    return (this.now?.t ?? 0) / 1000;
+  }
+
+  get sunShown() {
+    return this.group.visible && this.sun.visible;
+  }
+
+  /** How far the Sun is from the Milky Way's centre, kpc, and where it is drawn from it, AU. */
+  get sunNow() {
+    const r = this.now;
+    return r ? { kpc: r.sunKpc, at: [r.pos[0], r.pos[1], r.pos[2]] as Vec } : null;
+  }
+
+  /**
+   * `start` how the path begins and each galaxy's spin in the scene; `centre` where the Milky Way's centre is drawn;
+   * `shown` how much of each galaxy's stars to show, in the paper's order.
+   */
+  update(
+    on: boolean,
+    path: FuturePath,
+    gyr: number,
+    start: () => { start: StartJson; spins: (Vec | null)[] } | null,
+    centre: Vec,
+    shown: number[],
+  ) {
+    if (!on) {
+      this.group.visible = false;
+      return;
+    }
+    if (path !== this.key) {
+      const s = start();
+      if (!s) {
+        this.group.visible = false;
+        return;
+      }
+      this.key = path;
+      this.asked = -1;
+      this.shownT = -1;
+      this.worker ??= this.makeWorker();
+      // the paper's frame to the scene's, and back for the spins
+      const cols = [0, 1, 2].map((k) => toEcliptic(...tipBack([+(k === 0), +(k === 1), +(k === 2)])));
+      const toScene = [0, 1, 2].flatMap((r) => [cols[0][r], cols[1][r], cols[2][r]]);
+      // a turn and a scale, so back is the transpose, scaled
+      const spins = s.spins.map((v) =>
+        v ? ([0, 1, 2].map((k) => cols[k][0] * v[0] + cols[k][1] * v[1] + cols[k][2] * v[2]) as V3) : null,
+      );
+      const msg: ToWorker = { type: 'init', key: path, start: s.start, spins, toScene };
+      this.worker.postMessage(msg);
+    }
+    const t = Math.round(gyr * 500) * 2;
+    if (t !== this.asked && this.worker) {
+      this.asked = t;
+      this.worker.postMessage({ type: 'at', t } satisfies ToWorker);
+    }
+    const r = this.now;
+    this.group.visible = r !== null;
+    if (!r) {
+      return;
+    }
+    this.group.position.set(...centre);
+    if (r.t !== this.shownT) {
+      this.shownT = r.t;
+      let from = 3;
+      SETUPS.forEach((s, g) => {
+        const attr = this.parts[g].geometry.getAttribute('position') as BufferAttribute;
+        (attr.array as Float32Array).set(r.pos.subarray(from, from + s.n * 3));
+        attr.needsUpdate = true;
+        from += s.n * 3;
+      });
+      (this.sun.geometry.getAttribute('position') as BufferAttribute).set(r.pos.subarray(0, 3));
+      this.sun.geometry.getAttribute('position').needsUpdate = true;
+    }
+    this.parts.forEach((p, g) => {
+      const o = shown[g] ?? 0;
+      (p.material as PointsMaterial).opacity = o;
+      p.visible = o > 0.01;
+    });
+    this.sun.visible = (shown[0] ?? 0) > 0.01;
+  }
+
+  private makeWorker() {
+    const w = new Worker(new URL('./mergerstars.worker.ts', import.meta.url), { type: 'module' });
+    w.onmessage = (e: MessageEvent<Reply>) => {
+      this.last = e.data;
+      this.onStars?.();
+    };
+    return w;
+  }
+}

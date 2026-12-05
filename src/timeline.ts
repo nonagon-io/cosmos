@@ -69,6 +69,8 @@ export function setupTimeline(
   goToEvent: (e: SpaceEvent) => void,
   future: LocalGroupFuture,
   enterFuture: () => void,
+  sunLy: () => number | null,
+  starsBehind: () => number | null,
 ) {
   const scale = new DayScale(store.data.timeline.scale);
   const slider = $<HTMLInputElement>('slider');
@@ -357,13 +359,16 @@ export function setupTimeline(
       const [lmc, m33, m31] = future.mergers(path);
       const has = (at: number | null) => at !== null && g >= at;
       const text = t.fgyr(g);
-      const note = t.futureNote(
+      const base = t.futureNote(
         has(m31) ? null : future.distanceLy(path, g),
         has(lmc),
         has(m33),
         future.shareMerged(g),
         future.samples,
+        sunLy(),
       );
+      const lag = starsBehind();
+      const note = lag === null ? base : `${base} · ${t.futureStarsBehind(lag)}`;
       if (text + note === shown) {
         return;
       }
@@ -422,5 +427,5 @@ export function setupTimeline(
   });
   render();
 
-  return { step };
+  return { step, refresh: render };
 }

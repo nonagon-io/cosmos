@@ -37,7 +37,7 @@ import { CraftScene, type Frame } from './craft';
 import { Dust } from './dust';
 import { EtaCar } from './etacar';
 import { FOMALHAUT } from './fomalhaut';
-import { ARMS, armBeta, Galaxy, galactic, toEcliptic } from './galaxy';
+import { ARMS, armBeta, Galaxy, galactic, LY_PER_KPC, toEcliptic } from './galaxy';
 import { Gw170817, MERGER_DAY, MERGER_END_S, mergerRate } from './gw170817';
 import { HaloStars } from './halostars';
 import { Heliosphere } from './heliosphere';
@@ -62,6 +62,8 @@ import { LocalStars } from './localstars';
 import { LocalVolume, type LocalVolumeRow } from './localvolume';
 import { LowResPass } from './lowres';
 import { integrate, moved } from './magorbit';
+import { MergerStars, STAR_GALAXIES } from './mergerstars';
+import { SETUPS } from './mergerstars.setup';
 import { type IrPhoto, Nebulae } from './nebulae';
 import { ellipseHead, ellipseLoop, OrbitLine, pathLine, sampleLoop } from './orbits';
 import { type ElementSets, OORT_GONE, OortCloud, SmallBodies } from './particles';
@@ -216,6 +218,7 @@ export class World {
   private readonly sgrStream: SgrStream;
   /** The Local Group's next ten billion years: exposed for the timeline and the card. */
   readonly lgFuture: LocalGroupFuture;
+  readonly mergerStars: MergerStars;
   private futureShown = false;
   // where the view of the Local Group looks on its future
   private futureFocus: Vec | null = null;
@@ -498,6 +501,7 @@ export class World {
     this.world.add(this.cloudTrails);
     this.sgrStream = new SgrStream(this.world);
     this.lgFuture = new LocalGroupFuture(this.world);
+    this.mergerStars = new MergerStars(this.world);
     // and the Sagittarius dwarf's, once its file is in
     void this.sgrStream.ready.then(() => {
       const at = this.deepSky.find((o) => o.id === 'region:sagittarius-dwarf')?.base;
@@ -877,6 +881,7 @@ export class World {
       now[id] = this.deepSky.find((o) => o.id === `region:${id}`)?.base ?? [0, 0, 0];
     }
     this.lgFuture.update(on, path, fgyr, now, mwMoved);
+    this.placeStars(on);
     // the view of the whole group stays on a point fixed in it, not between the two as they move, so the Milky
     // Way is seen to go
     this.futureFocus = null;
@@ -889,6 +894,52 @@ export class World {
     }
   }
 
+  /**
+   * The four galaxies' stars on the Local Group's future, each taking over from its drawn model once it is big
+   * enough on screen to show its stars: from further off the models are drawn bigger than they are, to be seen.
+   */
+  private placeStars(on: boolean) {
+    const at = (id: string) => this.deepSky.find((o) => o.id === `region:${id}`)?.pos;
+    const mw = at('milky-way');
+    const px = STAR_GALAXIES.map((id, g) => {
+      const p = at(id);
+      if (!on || !p || !this.mergerStars.ready) {
+        return 0;
+      }
+      const d = Math.hypot(p[0] - this.camPos[0], p[1] - this.camPos[1], p[2] - this.camPos[2]);
+      return 2 * SETUPS[g].cut * LY_PER_KPC * AU_PER_LY * this.rig.pxPerAu(d, this.height);
+    });
+    const shown = px.map((x) => MathUtils.smoothstep(x, 12, 40));
+    // tens of thousands piled on a small galaxy would burn white: each fainter the smaller it is on screen
+    const light = px.map((x, g) => shown[g] * MathUtils.clamp(x / 1500, 0.2, 0.6));
+    const quasar = (id: string) => this.holes.find((h): h is Quasar => h instanceof Quasar && h.id === id);
+    this.mergerStars.update(
+      on && !!mw,
+      this.store.futurePath,
+      this.store.fgyr,
+      () => {
+        const start = this.lgFuture.startOf(this.store.futurePath);
+        const spins = [
+          null,
+          quasar('andromeda')?.spinDir ?? null,
+          this.galaxy.spinOf('lmc'),
+          quasar('triangulum')?.spinDir ?? null,
+        ];
+        return start ? { start, spins } : null;
+      },
+      mw ?? [0, 0, 0],
+      light,
+    );
+    STAR_GALAXIES.forEach((id, g) => {
+      const q = quasar(id);
+      if (q) {
+        q.byStars = shown[g];
+      }
+      this.galaxy.byStars.set(id, shown[g]);
+      this.localGroup.byStars.set(id, shown[g]);
+    });
+  }
+
   /** Positions of every body at `day`, parents first. */
   private computePositions(day: number, time: AstroTime) {
     this.positions.clear();
@@ -897,7 +948,22 @@ export class World {
     if (inFuture && !this.lgFuture.ready) {
       void this.lgFuture.load();
     }
-    const fut = inFuture ? this.lgFuture.offsets(this.store.futurePath, this.store.fgyr) : null;
+    // the run the stars are on, which eases merging galaxies together, where it has come; else the one written out
+    const fut = inFuture
+      ? (this.mergerStars.offsets() ?? this.lgFuture.offsets(this.store.futurePath, this.store.fgyr))
+      : null;
+    // a future starts from its own draw of the measurements, a little off where each galaxy is drawn now
+    const starts = fut ? this.lgFuture.startAt(this.store.futurePath) : null;
+    const baseOf = (id: string) => this.deepSky.find((o) => o.id === `region:${id}`)?.base;
+    const mwBase = baseOf('milky-way');
+    if (fut && starts && mwBase) {
+      for (const id of ['andromeda', 'lmc', 'triangulum'] as const) {
+        const b = baseOf(id);
+        if (b) {
+          fut[id] = [0, 1, 2].map((k) => fut[id][k] + mwBase[k] + starts[id][k] - b[k]) as Vec;
+        }
+      }
+    }
     const drift = fut?.andromeda ?? this.localGroup.driftAt(this.store.myr);
     // on the future everything is reckoned from the Milky Way, which carries the Sun; what is not in the model
     // stays put in the Local Group's frame, so it goes back as far as the Milky Way goes on
@@ -1823,6 +1889,10 @@ export class World {
       // with the Galaxy drawn bigger than it is the Sun's real place no longer lines up with it, and from the
       // Local Group its name would only crowd out the Galaxy's
       const lg = Math.hypot(...this.camPos) > LOCAL_GROUP_LABELS * AU_PER_LY;
+      // on the Local Group's future the Sun has moved on, and is labelled where it has gone
+      if (id === 'sun' && this.store.inFuture && this.mergerStars.sunShown) {
+        continue;
+      }
       if (id === 'sun' && (this.galaxy.grow > 1.05 || lg) && !important) {
         continue;
       }
@@ -2012,7 +2082,9 @@ export class World {
         }
       }
     }
-    if (galaxy > 0.5 && !this.onVoid) {
+    // the arms are the model's, not the stars followed into the future
+    const armsDrawn = !this.store.inFuture || (this.galaxy.byStars.get('milky-way') ?? 0) < 0.5;
+    if (galaxy > 0.5 && !this.onVoid && armsDrawn) {
       for (const arm of ARMS) {
         const r = ARM_LABEL_R[arm.id];
         const s = place(this.galaxy.place(galactic(r, armBeta(arm, r), 0)));
@@ -2133,6 +2205,24 @@ export class World {
           y: s.y,
           priority: 60 - s.mag * 4,
           color: '#ffe9c4',
+          className: 'star',
+          offset: 8,
+        });
+      }
+    }
+    // the Sun, among the stars followed through the Local Group's future
+    const sunNow = this.store.inFuture ? this.mergerStars.sunNow : null;
+    const mwAt = this.deepSky.find((o) => o.id === 'region:milky-way')?.pos;
+    if (sunNow && mwAt && this.mergerStars.sunShown) {
+      const p = place([mwAt[0] + sunNow.at[0], mwAt[1] + sunNow.at[1], mwAt[2] + sunNow.at[2]]);
+      if (p) {
+        entries.push({
+          id: 'future-sun',
+          text: t.futureSun,
+          x: p.x,
+          y: p.y,
+          priority: 200,
+          color: '#ffd54a',
           className: 'star',
           offset: 8,
         });

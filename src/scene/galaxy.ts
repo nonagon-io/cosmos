@@ -293,6 +293,9 @@ export class Galaxy {
   handOver = 0;
   /** How far each Cloud has gone into the Galaxy, on the Local Group's future, by region id. */
   readonly gone = new Map<string, number>();
+  /** How far the Galaxy, by 'milky-way', and each Cloud give way to the stars followed through the Local Group's
+   * future (mergerstars.ts). */
+  readonly byStars = new Map<string, number>();
   /** How much of the disk is shown, which the model star by star takes too. */
   seen = 0;
   private readonly dwarfs: (Dwarf & {
@@ -557,11 +560,12 @@ export class Galaxy {
     // among the galaxies of the Local Volume, it shrinks to their size
     const minPx = Math.max(3, GALAXY_MIN_PX * minSizeAt(sunDist, 2e7, 1.5e8));
     this.grow = trueSize ? 1 : Math.max(1, minPx / px);
-    this.seen = band * this.dim;
+    const kept = 1 - (this.byStars.get('milky-way') ?? 0);
+    this.seen = band * this.dim * kept;
     this.placeFrame();
     for (const [c, o] of [
-      [this.stars, band],
-      [this.haze, h],
+      [this.stars, band * kept],
+      [this.haze, h * kept],
     ] as const) {
       c.mat.uniforms.scale.value = scale;
       c.mat.uniforms.grow.value = this.grow;
@@ -569,7 +573,7 @@ export class Galaxy {
     }
 
     for (const d of this.dwarfs) {
-      const kept = 1 - (this.gone.get(d.id.slice(7)) ?? 0);
+      const kept = (1 - (this.gone.get(d.id.slice(7)) ?? 0)) * (1 - (this.byStars.get(d.id.slice(7)) ?? 0));
       const dist = Math.hypot(cam[0] - d.pos[0], cam[1] - d.pos[1], cam[2] - d.pos[2]);
       const px = (2 * d.radius * scale) / Math.max(dist, 1);
       // the Clouds are held up to be found around the Galaxy, not once out among other galaxies
@@ -608,6 +612,12 @@ export class Galaxy {
   }
 
   /** Stars per cubic light year in the Magellanic Clouds at `p`, as a share of those round the Sun. */
+  /** Which way a satellite galaxy turns, a unit vector in the scene, if its model knows. */
+  spinOf(id: string): Vec | null {
+    const a = this.dwarfs.find((d) => d.id === `region:${id}`)?.model?.turn?.axis;
+    return a ? (a.map((x) => x / Math.hypot(...a)) as Vec) : null;
+  }
+
   satelliteDensity(p: Vec) {
     let s = 0;
     for (const d of this.dwarfs) {

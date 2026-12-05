@@ -389,8 +389,9 @@ export function setupUI(store: Store, act: Actions) {
       .join('');
     return `<div class="future-box"><div class="seg" role="group" aria-label="${esc(t.futurePath)}">${paths}</div>
       <p>${esc(t.futureStory[store.futurePath])}</p><p class="note">${esc(t.futureDots)}</p>
+      <p class="note">${esc(t.futureStars)}</p>
       <p class="note">${esc(t.futureModel)}</p><p class="note">${esc(t.futureDwarfs)}</p>
-      <p class="sources">${t.sources}: <a href="https://arxiv.org/abs/2408.00064" target="_blank" rel="noopener">Sawala et al. 2025 (Nature Astronomy)</a></p></div>`;
+      <p class="sources">${t.sources}: <a href="https://arxiv.org/abs/2408.00064" target="_blank" rel="noopener">Sawala et al. 2025 (Nature Astronomy)</a> · <a href="https://ui.adsabs.harvard.edu/abs/1972ApJ...178..623T/abstract" target="_blank" rel="noopener">Toomre &amp; Toomre 1972</a> · <a href="https://arxiv.org/abs/1205.6865" target="_blank" rel="noopener">van der Marel et al. 2012</a></p></div>`;
   };
 
   const sourceRow = (list: { title: string; url: string }[] | undefined) =>

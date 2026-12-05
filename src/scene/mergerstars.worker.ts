@@ -1,0 +1,370 @@
+/**
+ * The stars of the Local Group's four big galaxies through its next ten billion years, as test particles: each
+ * starts on a near circular orbit in its own galaxy, then feels the pull of all four as they move along the
+ * future the app shows, run again here at the 1 Myr step of scripts/local-group-future.ts. The stars pull on
+ * nothing, not even each other, the way Toomre & Toomre (1972) first showed tidal tails.
+ */
+import { END, fromSky, G, Halo, KMS, run, type Start, type V3 } from '../astro/lgdynamics';
+import { SETUPS } from './mergerstars.setup';
+
+export interface StartJson {
+  m: number[];
+  c: number[];
+  pos: V3[];
+  vel: V3[];
+}
+
+export type ToWorker =
+  | {
+      type: 'init';
+      key: string;
+      start: StartJson;
+      /** each galaxy's spin in the paper's frame, after the Milky Way, whose is the Sun's */
+      spins: (V3 | null)[];
+      /** the paper's frame in kpc to the scene's ecliptic AU, row by row */
+      toScene: number[];
+    }
+  | { type: 'at'; t: number };
+
+export interface Reply {
+  type: 'stars';
+  key: string;
+  /** Myr */
+  t: number;
+  /** each star from the Milky Way's centre, in scene AU, the Sun first */
+  pos: Float32Array;
+  /** how far Andromeda, the LMC and Triangulum have moved from the Milky Way since now, then the Milky Way in the
+   * Local Group's frame, scene AU */
+  moved: Float64Array;
+  /** how far the Sun is from the Milky Way's centre, kpc */
+  sunKpc: number;
+}
+
+const GAL = SETUPS.length;
+const DTS = 2;
+// a whole state kept every so often, to go back to on the timeline
+const KEEP = 500;
+const SOFT2 = 0.01;
+const mu = (x: number) => Math.log(1 + x) - x / (1 + x);
+
+let key = '';
+let n = 0;
+// where each galaxy's pull comes from every Myr
+let centre = new Float64Array(0);
+// each galaxy's own NFW halo as it starts, m/mu(c) and the scale radius: two merged pull as both together
+const halo = new Float64Array(GAL * 2);
+// The paper merges two galaxies when they come within 20 kpc, at once, at their centre of mass. Stars can't take
+// their galaxy's middle jumping 10 kpc: it flings out half of them. So for the stars each galaxy is eased from where
+// it was into the merged one over this many Myr
+const EASE = 300;
+const bary = new Float64Array(GAL);
+let x = new Float64Array(0);
+let v = new Float64Array(0);
+let acc = new Float64Array(0);
+let t = 0;
+let kept = new Map<number, Float32Array>();
+let toScene: number[] = [];
+let wanted: number | null = null;
+let wake: (() => void) | null = null;
+
+function accel(at: number, out: Float64Array) {
+  const c = at * GAL;
+  for (let s = 0; s < n; s++) {
+    const i3 = s * 3;
+    const px = x[i3];
+    const py = x[i3 + 1];
+    const pz = x[i3 + 2];
+    let ax = 0;
+    let ay = 0;
+    let az = 0;
+    for (let g = 0; g < GAL; g++) {
+      const o = (c + g) * 3;
+      const dx = px - centre[o];
+      const dy = py - centre[o + 1];
+      const dz = pz - centre[o + 2];
+      const r2 = dx * dx + dy * dy + dz * dz + SOFT2;
+      const r = Math.sqrt(r2);
+      const xr = r / halo[g * 2 + 1];
+      let m = halo[g * 2] * (Math.log(1 + xr) - xr / (1 + xr));
+      const ra = r + SETUPS[g].a;
+      m += (bary[g] * r2) / (ra * ra);
+      const f = (G * m) / (r2 * r);
+      ax -= f * dx;
+      ay -= f * dy;
+      az -= f * dz;
+    }
+    out[i3] = ax;
+    out[i3 + 1] = ay;
+    out[i3 + 2] = az;
+  }
+}
+
+function step() {
+  const h = DTS / 2;
+  for (let i = 0; i < 3 * n; i++) {
+    v[i] += acc[i] * h;
+    x[i] += v[i] * DTS;
+  }
+  t += DTS;
+  accel(t, acc);
+  for (let i = 0; i < 3 * n; i++) {
+    v[i] += acc[i] * h;
+  }
+  if (t % KEEP === 0 && !kept.has(t)) {
+    const s = new Float32Array(6 * n);
+    s.set(x);
+    s.set(v, 3 * n);
+    kept.set(t, s);
+  }
+}
+
+function restore(at: number) {
+  const s = kept.get(at) as Float32Array;
+  for (let i = 0; i < 3 * n; i++) {
+    x[i] = s[i];
+    v[i] = s[3 * n + i];
+  }
+  t = at;
+  accel(t, acc);
+}
+
+function init(msg: Extract<ToWorker, { type: 'init' }>) {
+  key = msg.key;
+  toScene = msg.toScene;
+  const st: Start = {
+    halos: msg.start.m.map((m, i) => new Halo(m, msg.start.c[i])),
+    pos: msg.start.pos.map((p) => [...p] as V3),
+    vel: msg.start.vel.map((p) => [...p] as V3),
+  };
+  centre = new Float64Array((END + 1) * GAL * 3);
+  const halo0 = st.halos.map((h) => new Halo(h.m, h.c));
+  halo0.forEach((h, g) => {
+    halo[g * 2] = h.m / mu(h.c);
+    halo[g * 2 + 1] = h.rs;
+  });
+  let vel0: V3[] = [];
+  const jumps: { at: number; by: V3[] }[] = [];
+  let alive = GAL;
+  run(st, [], (at, pos, vel, halos, before) => {
+    const left = halos.filter((h) => h.m > 0).length;
+    if (left < alive) {
+      alive = left;
+      jumps.push({ at, by: before.map((b, g) => [0, 1, 2].map((k) => b[k] - pos[g][k]) as V3) });
+    }
+    for (let g = 0; g < GAL; g++) {
+      let off = 0;
+      for (let k = 0; k < 3; k++) {
+        off = 0;
+        for (const j of jumps) {
+          off += j.by[g][k] * Math.exp(-(at - j.at) / EASE);
+        }
+        centre[(at * GAL + g) * 3 + k] = pos[g][k] + off;
+      }
+    }
+    if (at === 0) {
+      vel0 = vel.map((p) => [...p] as V3);
+    }
+  });
+  const own = (g: number, r: number) => halo0[g].m * (mu(r / halo0[g].rs) / mu(halo0[g].c));
+  for (let g = 0; g < GAL; g++) {
+    const s = SETUPS[g];
+    const need = ((s.v * KMS) ** 2 * s.r) / G - own(g, s.r);
+    bary[g] = Math.max(0, (need * (s.r + s.a) ** 2) / s.r ** 2);
+  }
+  const vc = (g: number, r: number) =>
+    Math.sqrt((G * (own(g, r) + (bary[g] * r * r) / (r + SETUPS[g].a) ** 2)) / r);
+
+  let seed = 0x9e3779b9;
+  const rand = () => {
+    seed ^= seed << 13;
+    seed ^= seed >>> 17;
+    seed ^= seed << 5;
+    return ((seed >>> 0) + 0.5) / 4294967296;
+  };
+  const gauss = () => Math.sqrt(-2 * Math.log(rand())) * Math.cos(2 * Math.PI * rand());
+
+  n = 1 + SETUPS.reduce((a, s) => a + s.n, 0);
+  x = new Float64Array(3 * n);
+  v = new Float64Array(3 * n);
+  acc = new Float64Array(3 * n);
+  // the Sun, where it is and how it moves now
+  const sun = fromSky(0, 0, 0, 0, 0, 0);
+  x.set(sun.pos, 0);
+  v.set(
+    sun.vel.map((u, k) => u * KMS + vel0[0][k]),
+    0,
+  );
+  const l = [
+    sun.pos[1] * sun.vel[2] - sun.pos[2] * sun.vel[1],
+    sun.pos[2] * sun.vel[0] - sun.pos[0] * sun.vel[2],
+    sun.pos[0] * sun.vel[1] - sun.pos[1] * sun.vel[0],
+  ];
+  const spins: V3[] = [l as V3, ...msg.spins.slice(1).map((s) => s ?? ([0, 0, 1] as V3))];
+  let at = 3;
+  for (let g = 0; g < GAL; g++) {
+    const s = SETUPS[g];
+    const L = unitOf(spins[g]);
+    // two directions in the disk's plane
+    const e1 = unitOf(Math.abs(L[0]) < 0.9 ? cross3(L, [1, 0, 0]) : cross3(L, [0, 1, 0]));
+    const e2 = cross3(L, e1);
+    const c0 = centre.subarray(g * 3, g * 3 + 3);
+    for (let i = 0; i < s.n; i++) {
+      let p: V3;
+      let u: V3;
+      if (rand() < s.bulge) {
+        let r = Number.POSITIVE_INFINITY;
+        while (r > 10 * s.ab) {
+          const q = Math.sqrt(rand());
+          r = (s.ab * q) / (1 - q);
+        }
+        const z = 2 * rand() - 1;
+        const ph = 2 * Math.PI * rand();
+        const w = Math.sqrt(1 - z * z);
+        p = [r * w * Math.cos(ph), r * w * Math.sin(ph), r * z];
+        const sig = 0.55 * vc(g, Math.max(r, 0.05));
+        u = [gauss() * sig, gauss() * sig, gauss() * sig];
+      } else {
+        let r = Number.POSITIVE_INFINITY;
+        while (r > s.cut) {
+          r = -s.rd * Math.log(rand() * rand());
+        }
+        const ph = 2 * Math.PI * rand();
+        const z = gauss() * s.hz;
+        const cs = Math.cos(ph);
+        const sn = Math.sin(ph);
+        p = [0, 1, 2].map((k) => r * (cs * e1[k] + sn * e2[k]) + z * L[k]) as V3;
+        const w = vc(g, r);
+        const along = w * (1 + 0.07 * gauss());
+        const out = 0.1 * w * gauss();
+        const up = 0.07 * w * gauss();
+        u = [0, 1, 2].map(
+          (k) => along * (-sn * e1[k] + cs * e2[k]) + out * (cs * e1[k] + sn * e2[k]) + up * L[k],
+        ) as V3;
+      }
+      for (let k = 0; k < 3; k++) {
+        x[at + k] = c0[k] + p[k];
+        v[at + k] = vel0[g][k] + u[k];
+      }
+      at += 3;
+    }
+  }
+  t = 0;
+  kept = new Map();
+  accel(0, acc);
+  const s0 = new Float32Array(6 * n);
+  s0.set(x);
+  s0.set(v, 3 * n);
+  kept.set(0, s0);
+}
+
+function unitOf(a: number[]): V3 {
+  const l = Math.hypot(a[0], a[1], a[2]);
+  return [a[0] / l, a[1] / l, a[2] / l];
+}
+function cross3(a: number[], b: number[]): V3 {
+  return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+}
+
+function reply() {
+  const m = toScene;
+  const c = t * GAL * 3;
+  const mx = centre[c];
+  const my = centre[c + 1];
+  const mz = centre[c + 2];
+  const pos = new Float32Array(3 * n);
+  for (let i = 0; i < 3 * n; i += 3) {
+    const dx = x[i] - mx;
+    const dy = x[i + 1] - my;
+    const dz = x[i + 2] - mz;
+    pos[i] = m[0] * dx + m[1] * dy + m[2] * dz;
+    pos[i + 1] = m[3] * dx + m[4] * dy + m[5] * dz;
+    pos[i + 2] = m[6] * dx + m[7] * dy + m[8] * dz;
+  }
+  const moved = new Float64Array(12);
+  const at = (g: number, when: number, k: number) => centre[(when * GAL + g) * 3 + k];
+  // Andromeda, the LMC, Triangulum, as the app names its bodies, from the Milky Way; then the Milky Way itself
+  [1, 2, 3, 0].forEach((g, j) => {
+    const d = [0, 1, 2].map((k) =>
+      g === 0 ? at(0, t, k) - at(0, 0, k) : at(g, t, k) - at(0, t, k) - (at(g, 0, k) - at(0, 0, k)),
+    );
+    for (let r = 0; r < 3; r++) {
+      moved[j * 3 + r] = m[r * 3] * d[0] + m[r * 3 + 1] * d[1] + m[r * 3 + 2] * d[2];
+    }
+  });
+  replied = performance.now();
+  const sunKpc = Math.hypot(x[0] - mx, x[1] - my, x[2] - mz);
+  const out: Reply = { type: 'stars', key, t, pos, moved, sunKpc };
+  self.postMessage(out, { transfer: [pos.buffer, moved.buffer] });
+}
+
+const chan = new MessageChannel();
+chan.port1.onmessage = () => wake?.();
+const pause = () =>
+  new Promise<void>((r) => {
+    wake = r;
+    chan.port2.postMessage(0);
+  });
+let idle: (() => void) | null = null;
+let replied = 0;
+
+self.onmessage = (e: MessageEvent<ToWorker>) => {
+  const msg = e.data;
+  if (msg.type === 'init') {
+    init(msg);
+    wanted = 0;
+  } else {
+    wanted = Math.max(0, Math.min(END, Math.round(msg.t / DTS) * DTS));
+  }
+  idle?.();
+};
+
+async function loop() {
+  for (;;) {
+    if (n === 0) {
+      await new Promise<void>((r) => {
+        idle = r;
+      });
+      continue;
+    }
+    if (wanted !== null) {
+      const goal = wanted;
+      if (goal < t || goal - t > KEEP) {
+        const from = Math.max(...[...kept.keys()].filter((k) => k <= goal));
+        if (from > t || goal < t) {
+          restore(from);
+        }
+      }
+      while (t < goal && wanted === goal) {
+        for (let i = 0; i < 5 && t < goal; i++) {
+          step();
+        }
+        // a long way to go, as playing fast, shows the stars on the way
+        if (performance.now() - replied > 80) {
+          reply();
+        }
+        await pause();
+      }
+      if (wanted === goal && t === goal) {
+        reply();
+        wanted = null;
+      }
+      continue;
+    }
+    // with nothing asked, keep going to have a state kept all the way along
+    const top = Math.max(...kept.keys());
+    if (top < END) {
+      if (t < top) {
+        restore(top);
+      }
+      for (let i = 0; i < 5 && t < END; i++) {
+        step();
+      }
+      await pause();
+      continue;
+    }
+    await new Promise<void>((r) => {
+      idle = r;
+    });
+  }
+}
+loop();

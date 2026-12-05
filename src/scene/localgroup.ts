@@ -170,6 +170,8 @@ export class LocalGroup {
   readonly handOver = new Map<string, number>();
   /** How far each spiral has gone into a bigger one it merged with, on the Local Group's future. */
   readonly gone = new Map<string, number>();
+  /** How far each spiral gives way to the stars followed through the Local Group's future (mergerstars.ts). */
+  readonly byStars = new Map<string, number>();
   /** Named dwarfs: where each is in its group, and which group. */
   readonly named: { name: string; mag: number; at: Vec; m31: boolean }[] = [];
   // each row of localgroup.json: its group, its point there, where that is now in the group and where it is drawn
@@ -403,7 +405,8 @@ export class LocalGroup {
         seen *
         (trueSize ? MathUtils.smoothstep(px, 1.5, 6) : 1) *
         (1 - (this.handOver.get(s.id) ?? 0)) *
-        (1 - (this.gone.get(s.id) ?? 0));
+        (1 - (this.gone.get(s.id) ?? 0)) *
+        (1 - (this.byStars.get(s.id) ?? 0));
       s.group.scale.setScalar(grow);
       for (const [c, k] of [
         [s.stars, o],
