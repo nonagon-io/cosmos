@@ -391,7 +391,7 @@ export function setupUI(store: Store, act: Actions) {
       <p>${esc(t.futureStory[store.futurePath])}</p><p class="note">${esc(t.futureDots)}</p>
       <p class="note">${esc(t.futureStars)}</p>
       <p class="note">${esc(t.futureModel)}</p><p class="note">${esc(t.futureDwarfs)}</p>
-      <p class="sources">${t.sources}: <a href="https://arxiv.org/abs/2408.00064" target="_blank" rel="noopener">Sawala et al. 2025 (Nature Astronomy)</a> · <a href="https://ui.adsabs.harvard.edu/abs/1972ApJ...178..623T/abstract" target="_blank" rel="noopener">Toomre &amp; Toomre 1972</a> · <a href="https://arxiv.org/abs/1205.6865" target="_blank" rel="noopener">van der Marel et al. 2012</a> · <a href="https://arxiv.org/abs/2009.10726" target="_blank" rel="noopener">Vasiliev, Belokurov &amp; Erkal 2021</a> · <a href="https://arxiv.org/abs/2006.02929" target="_blank" rel="noopener">Vasiliev &amp; Belokurov 2020</a></p></div>`;
+      <p class="sources">${t.sources}: <a href="https://arxiv.org/abs/2408.00064" target="_blank" rel="noopener">Sawala et al. 2025 (Nature Astronomy)</a> · <a href="https://ui.adsabs.harvard.edu/abs/1972ApJ...178..623T/abstract" target="_blank" rel="noopener">Toomre &amp; Toomre 1972</a> · <a href="https://arxiv.org/abs/1205.6865" target="_blank" rel="noopener">van der Marel et al. 2012</a> · <a href="https://arxiv.org/abs/1809.09116" target="_blank" rel="noopener">Cautun et al. 2019</a> · <a href="https://arxiv.org/abs/2009.10726" target="_blank" rel="noopener">Vasiliev, Belokurov &amp; Erkal 2021</a> · <a href="https://arxiv.org/abs/2006.02929" target="_blank" rel="noopener">Vasiliev &amp; Belokurov 2020</a></p></div>`;
   };
 
   const sourceRow = (list: { title: string; url: string }[] | undefined) =>

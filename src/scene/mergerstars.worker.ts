@@ -177,6 +177,7 @@ function init(msg: Extract<ToWorker, { type: 'init' }>) {
   tide = new Float64Array((END + 1) * GAL);
   const jumps: { at: number; by: V3[] }[] = [];
   let alive = GAL;
+  let mass = st.halos.map((h) => h.m);
   run(st, [], (at, pos, vel, halos, before) => {
     const left = halos.filter((h) => h.m > 0).length;
     if (left < alive) {
@@ -198,7 +199,8 @@ function init(msg: Extract<ToWorker, { type: 'init' }>) {
     }
     for (let g = 0; g < GAL; g++) {
       let most = at > 0 ? tide[(at - 1) * GAL + g] : 0;
-      if (halos[g].m <= 0) {
+      // merged away, or taken another in, as the LMC into the Milky Way: no longer the disk it started as
+      if (halos[g].m <= 0 || halos[g].m > mass[g] * 1.001) {
         most = Math.max(most, 1);
       }
       for (let h = 0; h < GAL; h++) {
@@ -209,6 +211,7 @@ function init(msg: Extract<ToWorker, { type: 'init' }>) {
       }
       tide[at * GAL + g] = most;
     }
+    mass = halos.map((h) => h.m);
   });
   const own = (g: number, r: number) => halo0[g].m * (mu(r / halo0[g].rs) / mu(halo0[g].c));
   for (let g = 0; g < GAL; g++) {
