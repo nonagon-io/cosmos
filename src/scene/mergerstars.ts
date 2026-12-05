@@ -4,6 +4,7 @@ import {
   BufferGeometry,
   Color,
   Group,
+  MathUtils,
   Points,
   PointsMaterial,
 } from 'three';
@@ -138,6 +139,15 @@ export class MergerStars {
     return { andromeda: at(0), lmc: at(1), triangulum: at(2), 'milky-way': at(3) };
   }
 
+  /**
+   * How far each galaxy has been pulled out of shape, 0 to 1, in the paper's order: while nothing has come near
+   * enough, its stars are still the disk they started as, and its drawn model, with its spiral arms, shows better.
+   */
+  disturbed(): number[] {
+    const r = this.now;
+    return SETUPS.map((_, g) => (r ? MathUtils.smoothstep(r.tide[g], 0.03, 0.15) : 0));
+  }
+
   /** How far the Sagittarius dwarf has moved from the Milky Way's centre since now, scene AU. */
   sgrMoved(): Vec | null {
     const m = this.now?.moved;
@@ -156,7 +166,8 @@ export class MergerStars {
 
   /**
    * `start` how the path begins and each galaxy's spin in the scene; `centre` where the Milky Way's centre is drawn;
-   * `shown` how much of each galaxy's stars to show, in the paper's order, then the Sagittarius dwarf's.
+   * `shown` how much of each galaxy's stars to show, in the paper's order, then the Sagittarius dwarf's; `sunOn`
+   * whether to mark the Sun.
    */
   update(
     on: boolean,
@@ -166,6 +177,7 @@ export class MergerStars {
     centre: Vec,
     shown: number[],
     share: number[] = [],
+    sunOn = (shown[0] ?? 0) > 0.01,
   ) {
     if (!on) {
       this.group.visible = false;
@@ -223,7 +235,7 @@ export class MergerStars {
       // the stars were drawn in no order, so any first share of them is a fair sample
       p.geometry.setDrawRange(0, Math.ceil(p.geometry.getAttribute('position').count * (share[g] ?? 1)));
     });
-    this.sun.visible = (shown[0] ?? 0) > 0.01;
+    this.sun.visible = sunOn;
   }
 
   private makeWorker() {

@@ -45,6 +45,9 @@ export interface Reply {
   moved: Float64Array;
   /** how far the Sun is from the Milky Way's centre, kpc */
   sunKpc: number;
+  /** for each galaxy, the strongest tide it has felt so far, as a share of its own pull at its edge: 1 once
+   * merged away */
+  tide: Float64Array;
 }
 
 const GAL = SETUPS.length;
@@ -71,6 +74,8 @@ const SGR_MASS = 4e8;
 const SGR_A2 = 1;
 let sgrC = new Float64Array(0);
 let sgrN = 0;
+// the strongest tide each galaxy has felt so far, as a share of its own pull at its edge
+let tide = new Float64Array(0);
 let x = new Float64Array(0);
 let v = new Float64Array(0);
 let acc = new Float64Array(0);
@@ -169,6 +174,7 @@ function init(msg: Extract<ToWorker, { type: 'init' }>) {
     halo[g * 2 + 1] = h.rs;
   });
   let vel0: V3[] = [];
+  tide = new Float64Array((END + 1) * GAL);
   const jumps: { at: number; by: V3[] }[] = [];
   let alive = GAL;
   run(st, [], (at, pos, vel, halos, before) => {
@@ -189,6 +195,19 @@ function init(msg: Extract<ToWorker, { type: 'init' }>) {
     }
     if (at === 0) {
       vel0 = vel.map((p) => [...p] as V3);
+    }
+    for (let g = 0; g < GAL; g++) {
+      let most = at > 0 ? tide[(at - 1) * GAL + g] : 0;
+      if (halos[g].m <= 0) {
+        most = Math.max(most, 1);
+      }
+      for (let h = 0; h < GAL; h++) {
+        if (h !== g && halos[h].m > 0 && halos[g].m > 0) {
+          const d = Math.hypot(pos[h][0] - pos[g][0], pos[h][1] - pos[g][1], pos[h][2] - pos[g][2]);
+          most = Math.max(most, ((halos[h].m / d ** 3) * SETUPS[g].cut ** 3) / halos[g].m);
+        }
+      }
+      tide[at * GAL + g] = most;
     }
   });
   const own = (g: number, r: number) => halo0[g].m * (mu(r / halo0[g].rs) / mu(halo0[g].c));
@@ -357,7 +376,7 @@ function reply() {
   }
   replied = performance.now();
   const sunKpc = Math.hypot(x[0] - mx, x[1] - my, x[2] - mz);
-  const out: Reply = { type: 'stars', key, t, pos, moved, sunKpc };
+  const out: Reply = { type: 'stars', key, t, pos, moved, sunKpc, tide: tide.slice(t * GAL, t * GAL + GAL) };
   self.postMessage(out, { transfer: [pos.buffer, moved.buffer] });
 }
 

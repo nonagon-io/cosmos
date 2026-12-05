@@ -220,6 +220,7 @@ export class World {
   readonly lgFuture: LocalGroupFuture;
   readonly mergerStars: MergerStars;
   private futureShown = false;
+  private futureOut = false;
   // where the view of the Local Group looks on its future
   private futureFocus: Vec | null = null;
   // the empty point JWST loops round, and the Sun–Earth line it lies on
@@ -860,6 +861,22 @@ export class World {
     return s;
   }
 
+  /** Whether the camera is closer to one of the Local Group's big galaxies than where it is seen whole. */
+  private insideGalaxy() {
+    const c = this.camPos;
+    return STAR_GALAXIES.some((id) => {
+      const reg = this.store.data.regions.find((r) => r.id === id);
+      const at = this.deepSky.find((o) => o.id === `region:${id}`)?.pos;
+      const gone = this.galaxy.gone.get(id) ?? this.localGroup.gone.get(id) ?? 0;
+      return (
+        !!reg?.view &&
+        !!at &&
+        gone < 0.5 &&
+        Math.hypot(c[0] - at[0], c[1] - at[1], c[2] - at[2]) < 0.7 * reg.view
+      );
+    });
+  }
+
   /** Whether the camera is more than `ly` light years from the Sun. */
   outPast(ly: number) {
     return Math.hypot(...this.camPos) > ly * AU_PER_LY;
@@ -919,16 +936,19 @@ export class World {
       const d = Math.hypot(p[0] - this.camPos[0], p[1] - this.camPos[1], p[2] - this.camPos[2]);
       return 2 * SETUPS[g].cut * LY_PER_KPC * AU_PER_LY * this.rig.pxPerAu(d, this.height);
     });
-    const shown = px.map((x) => MathUtils.smoothstep(x, 12, 40));
+    const close = px.map((x) => MathUtils.smoothstep(x, 12, 40));
+    const hit = this.mergerStars.disturbed();
+    const shown = close.map((s, g) => s * hit[g]);
     // tens of thousands piled on a small galaxy would burn white: each fainter the smaller it is on screen
     // and from far off, where no one could tell them apart, half of them do, each a little brighter
     const share = px.map((x) => (x < 400 ? 0.5 : 1));
     const light = px.map((x, g) => shown[g] * MathUtils.clamp(x / 1500, 0.2, 0.6) * (share[g] < 1 ? 1.6 : 1));
     // the Sagittarius dwarf and its stream wrap round the Milky Way, so come in with it: faint, as the real one is
     // too faint for any eye, unless the viewer asks for it brightened
-    light.push(MathUtils.clamp(light[0] * (this.store.layers.streamBright ? 2.5 : 0.6), 0, 1));
+    const mwLight = close[0] * MathUtils.clamp(px[0] / 1500, 0.2, 0.6) * (share[0] < 1 ? 1.6 : 1);
+    light.push(MathUtils.clamp(mwLight * (this.store.layers.streamBright ? 2.5 : 0.6), 0, 1));
     share.push(share[0]);
-    this.sgrStream.byStars = shown[0];
+    this.sgrStream.byStars = close[0];
     const quasar = (id: string) => this.holes.find((h): h is Quasar => h instanceof Quasar && h.id === id);
     this.mergerStars.update(
       on && !!mw,
@@ -947,6 +967,7 @@ export class World {
       mw ?? [0, 0, 0],
       light,
       share,
+      close[0] > 0.01,
     );
     STAR_GALAXIES.forEach((id, g) => {
       const q = quasar(id);
@@ -1164,6 +1185,18 @@ export class World {
     const reach = sunLy < FUTURE_OUT;
     if (reach !== store.futureReach) {
       store.setFutureReach(reach);
+    }
+    // and zoomed in past where a galaxy is seen whole, which the stars can't show in any detail, it ends too; but
+    // only once the camera has been out past that, as asked for from inside the Galaxy it starts in there
+    const inside = this.insideGalaxy();
+    if (!store.future) {
+      this.futureOut = false;
+    } else if (store.inFuture && !inside) {
+      this.futureOut = true;
+    }
+    if (store.inFuture && inside && this.futureOut) {
+      this.futureOut = false;
+      store.setFuture(false);
     }
     if (store.inFuture) {
       this.futureShown = true;
