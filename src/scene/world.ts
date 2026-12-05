@@ -1008,11 +1008,13 @@ export class World {
     // stays put in the Local Group's frame, so it goes back as far as the Milky Way goes on
     const mwMoved: Vec = fut?.['milky-way'] ?? [0, 0, 0];
     const far: Vec = [shift[0] + mwMoved[0], shift[1] + mwMoved[1], shift[2] + mwMoved[2]];
-    this.galaxy.setTime(this.store.myr);
-    this.localGroup.setTime(shift, drift, this.store.myr);
+    // the galaxies drawn turn on through the future, as their stars would
+    const turn = this.store.myr + (inFuture ? this.store.fgyr * 1000 : 0);
+    this.galaxy.setTime(this.store.myr, turn);
+    this.localGroup.setTime(shift, drift, turn);
     for (const h of this.holes) {
       if (h instanceof Quasar) {
-        h.setMyr(this.store.myr);
+        h.setMyr(turn);
       }
     }
     this.localGroup.move(

@@ -505,16 +505,19 @@ export class Galaxy {
     return toEcliptic(R0 - R0 * Math.cos(th), R0 * Math.sin(th), z - Z_SUN);
   }
 
-  /** Moves the Galaxy past the Sun to `myr` million years from now; `update` then turns its spiral pattern. */
-  setTime(myr: number) {
-    this.myr = myr;
+  /**
+   * Moves the Galaxy past the Sun to `myr` million years from now; `update` then turns its spiral pattern, and the
+   * Clouds, as far as `turn`, on the Local Group's future further on than the Sun is moved.
+   */
+  setTime(myr: number, turn = myr) {
+    this.myr = turn;
     this.shift = Galaxy.sunShift(myr);
-    this.stars.mat.uniforms.myr.value = myr;
-    this.haze.mat.uniforms.myr.value = myr;
+    this.stars.mat.uniforms.myr.value = turn;
+    this.haze.mat.uniforms.myr.value = turn;
     for (const d of this.dwarfs) {
       for (const c of [d.stars, d.haze, d.gas, d.sharp]) {
         if (c && d.model?.turn) {
-          c.mat.uniforms.myr.value = myr;
+          c.mat.uniforms.myr.value = turn;
           c.mat.uniforms.centre.value.set(...d.model.turn.hub);
           c.mat.uniforms.axis.value.set(...d.model.turn.axis).multiplyScalar(-1);
         }
