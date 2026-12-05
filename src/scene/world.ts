@@ -1189,8 +1189,9 @@ export class World {
       store.setFutureReach(reach);
     }
     // and zoomed in past where a galaxy is seen whole, which the stars can't show in any detail, it ends too; but
-    // only once the camera has been out past that, as asked for from inside the Galaxy it starts in there
-    const inside = this.insideGalaxy();
+    // only once the camera has been out past that, as asked for from inside the Galaxy it starts in there, and not
+    // part way through a flight, which may swing close to one on its way out
+    const inside = this.insideGalaxy() && !this.rig.flying;
     if (!store.future) {
       this.futureOut = false;
     } else if (store.inFuture && !inside) {
