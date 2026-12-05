@@ -39,6 +39,7 @@ interface Events {
   fgyr: number;
   futurePath: FuturePath;
   futureReach: boolean;
+  futureNear: boolean;
 }
 
 type Handler<T> = (v: T) => void;
@@ -199,6 +200,8 @@ export class Store {
   futurePath: FuturePath = 'likely';
   /** Whether the camera is close enough to the Local Group for its future to show. */
   futureReach = true;
+  /** On the future, the camera kept on the Milky Way and Andromeda, close enough to both to see them merge. */
+  futureNear = false;
   futureSpeedIndex = 2;
   /** Centred on something in low Earth orbit, where the timeline runs at most 15 minutes a second. */
   leo = false;
@@ -378,6 +381,14 @@ export class Store {
   setFutureReach(on: boolean) {
     this.futureReach = on;
     this.emit('futureReach', on);
+  }
+
+  setFutureNear(on: boolean) {
+    if (on === this.futureNear) {
+      return;
+    }
+    this.futureNear = on;
+    this.emit('futureNear', on);
   }
 
   setFuturePath(p: FuturePath) {

@@ -96,6 +96,10 @@ const DEEP_OUT = 4500;
 const COSMIC_IN = 1.5e9;
 // the Local Group's future is shown out to this many light years from the Sun, short of the galaxies past it
 const FUTURE_OUT = 8e6;
+// the view kept on the Milky Way and Andromeda on the future, and how close it comes: near enough for the stars
+// of the merged galaxy, still seen whole, to show
+const PAIR = 'view:future-pair';
+const PAIR_MIN_LY = 300_000;
 // what moves with the Milky Way or in the model of the Local Group's future, by region
 const LOCAL_GROUP = new Set([
   'milky-way',
@@ -223,6 +227,10 @@ export class World {
   private futureOut = false;
   // where the view of the Local Group looks on its future
   private futureFocus: Vec | null = null;
+  // between the Milky Way and Andromeda as drawn, for the view kept on both
+  private pairFocus: Vec | null = null;
+  private pairApart = 0;
+  private pairFlown = false;
   // the empty point JWST loops round, and the Sun–Earth line it lies on
   private readonly l2 = new Group();
   private readonly l2Line: Line;
@@ -663,6 +671,8 @@ export class World {
       (id) => this.minDistance(id),
     );
     this.rig.zoomOnWheel(labelRoot);
+    // zooming by hand lets go of the view kept on both galaxies
+    this.rig.onUserZoom = () => store.setFutureNear(false);
     this.rig.onUserMove = () => {
       if (store.hole.follow) {
         store.setHole({ follow: false });
@@ -861,6 +871,33 @@ export class World {
     return s;
   }
 
+  /**
+   * With the view kept on the Milky Way and Andromeda, the camera at a distance that fits both, each frame, and
+   * flown there when it is turned on; turned off on leaving the future, or once the camera is sent elsewhere.
+   */
+  private keepPair() {
+    const { store } = this;
+    if (!store.futureNear) {
+      this.pairFlown = false;
+      return;
+    }
+    if (!store.inFuture || !this.pairFocus || (this.pairFlown && this.rig.focusId !== PAIR)) {
+      if (!store.future || (this.pairFlown && this.rig.focusId !== PAIR)) {
+        store.setFutureNear(false);
+      }
+      return;
+    }
+    // the two well inside the edges of the picture, across or up it, whichever is narrower, clear of the card
+    const half = Math.tan(MathUtils.degToRad(this.rig.camera.fov / 2)) * Math.min(1, this.rig.camera.aspect);
+    const d = Math.max((this.pairApart / 2 / half) * 1.6, PAIR_MIN_LY * AU_PER_LY);
+    if (!this.pairFlown) {
+      this.pairFlown = true;
+      this.rig.flyTo(PAIR, d);
+    } else {
+      this.rig.fit(d);
+    }
+  }
+
   /** Whether the camera is closer to one of the Local Group's big galaxies than where it is seen whole. */
   private insideGalaxy() {
     const c = this.camPos;
@@ -904,21 +941,21 @@ export class World {
     // the view of the whole group stays on a point fixed in it, not between the two as they move, so the Milky
     // Way is seen to go
     this.futureFocus = null;
+    this.pairFocus = null;
     if (on) {
+      const at = (id: string) => this.deepSky.find((o) => o.id === `region:${id}`)?.pos;
+      const mw = at('milky-way');
+      const m31 = at('andromeda');
+      if (mw && m31) {
+        this.pairFocus = [0, 1, 2].map((k) => (mw[k] + m31[k]) / 2) as Vec;
+        this.pairApart = Math.hypot(mw[0] - m31[0], mw[1] - m31[1], mw[2] - m31[2]);
+      }
       this.futureFocus = [
         (now['milky-way'][0] + now.andromeda[0]) / 2 - mwMoved[0],
         (now['milky-way'][1] + now.andromeda[1]) / 2 - mwMoved[1],
         (now['milky-way'][2] + now.andromeda[2]) / 2 - mwMoved[2],
       ];
     }
-  }
-
-  /** How far Andromeda is from the Milky Way at the time shown on the Local Group's future, light years: the
-   * stars may still be catching up to it. */
-  futureSeparationLy() {
-    const { futurePath: path, fgyr } = this.store;
-    const m31 = this.lgFuture.mergers(path)[2];
-    return m31 !== null && fgyr >= m31 ? 0 : this.lgFuture.distanceLy(path, fgyr);
   }
 
   /**
@@ -1153,6 +1190,9 @@ export class World {
     if (this.futureFocus) {
       this.positions.set('view:local-group', this.futureFocus);
     }
+    if (this.pairFocus) {
+      this.positions.set(PAIR, this.pairFocus);
+    }
   }
 
   frame(dt: number) {
@@ -1202,6 +1242,7 @@ export class World {
       this.futureOut = false;
       store.setFuture(false);
     }
+    this.keepPair();
     if (store.inFuture) {
       this.futureShown = true;
     } else if (store.future && this.futureShown) {

@@ -577,12 +577,6 @@ async function start() {
     world.lgFuture,
     enterFuture,
     () => {
-      // close enough to the Milky Way that its stars and Andromeda's take over from the drawn models, with
-      // Andromeda in the picture once it has come within a million light years
-      const ly = world.futureSeparationLy();
-      rig.flyTo('region:milky-way', Math.min(Math.max((ly ?? 0) * 1.4, 300_000), 1_200_000) * AU_PER_LY);
-    },
-    () => {
       const s = world.mergerStars.sunNow;
       return s ? s.kpc * LY_PER_KPC : null;
     },

@@ -1382,6 +1382,12 @@ select:focus-visible {
   color: var(--accent);
 }
 
+.ghost-btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent);
+}
+
 /* pinned right with the speed controls, so the date's changing width never moves them */
 /* everything after the date sits at the right, on whichever line it wraps to */
 .tl-head .date {

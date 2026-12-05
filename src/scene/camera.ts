@@ -100,6 +100,8 @@ export class CameraRig {
   onClick: (x: number, y: number) => void = () => {};
   onDoubleClick: (x: number, y: number) => void = () => {};
   onUserMove: () => void = () => {};
+  /** Called when the viewer zooms, by wheel, trackpad or pinch. */
+  onUserZoom: () => void = () => {};
 
   constructor(
     private readonly el: HTMLElement,
@@ -220,6 +222,13 @@ export class CameraRig {
     dy = Math.atan2(Math.sin(dy), Math.cos(dy));
     this.yaw += dy * k;
     this.pitch += (pitch - this.pitch) * k;
+  }
+
+  /** Eases toward `distance` from the focus, turning nothing, for a view kept fitted to what it shows. */
+  fit(distance: number) {
+    if (!this.flight) {
+      this.targetDistance = MathUtils.clamp(distance, this.minDistanceOf(this.focusId) * 1.05, MAX_DISTANCE);
+    }
   }
 
   zoomBy(factor: number) {
@@ -412,6 +421,7 @@ export class CameraRig {
         const d = this.pinchDistance();
         if (this.pinch > 0 && d > 0) {
           this.zoomBy(this.pinch / d);
+          this.onUserZoom();
         }
         this.pinch = d;
         this.onUserMove();
@@ -461,6 +471,7 @@ export class CameraRig {
         const delta = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
         this.zoomBy(Math.exp(MathUtils.clamp(delta, -300, 300) * ZOOM_PER_WHEEL));
         this.onUserMove();
+        this.onUserZoom();
       },
       { passive: false },
     );

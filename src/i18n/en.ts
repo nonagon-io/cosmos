@@ -140,8 +140,10 @@ export const en: Dict = {
     ]
       .filter(Boolean)
       .join(' · '),
+  futurePair: 'The Milky Way and Andromeda',
   futureNear: 'See the merging close up',
-  futureNearTip: 'Takes the camera close to the Milky Way, to see the stars torn out as the galaxies merge',
+  futureNearTip:
+    'Keeps the camera on the Milky Way and Andromeda, as close as both fit in the picture, to see the stars torn out as they merge. Zooming by hand turns it off',
   futurePins: {
     lmc: 'The LMC merges with the Milky Way',
     m33: 'M33 merges with Andromeda',

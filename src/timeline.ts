@@ -69,7 +69,6 @@ export function setupTimeline(
   goToEvent: (e: SpaceEvent) => void,
   future: LocalGroupFuture,
   enterFuture: () => void,
-  goNear: () => void,
   sunLy: () => number | null,
 ) {
   const scale = new DayScale(store.data.timeline.scale);
@@ -142,7 +141,10 @@ export function setupTimeline(
   const nearBtn = $<HTMLButtonElement>('future-near');
   nearBtn.textContent = t.futureNear;
   nearBtn.title = t.futureNearTip;
-  nearBtn.addEventListener('click', goNear);
+  nearBtn.addEventListener('click', () => store.setFutureNear(!store.futureNear));
+  const syncNear = () => nearBtn.setAttribute('aria-pressed', String(store.futureNear));
+  syncNear();
+  store.on('futureNear', syncNear);
 
   // on the future, when the smaller galaxies go into the bigger ones on the path shown, and the two big ones merge
   const pins = $('fut-marks');

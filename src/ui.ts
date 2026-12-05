@@ -140,6 +140,7 @@ export function setupUI(store: Store, act: Actions) {
       (focus.startsWith('view:')
         ? store.data.views.find((v) => `view:${v.id}` === focus)?.name
         : undefined) ??
+      (focus === 'view:future-pair' ? t.futurePair : undefined) ??
       '';
     if (name !== centerName.textContent) {
       centerName.textContent = name;
