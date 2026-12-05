@@ -937,7 +937,7 @@ export class World {
       return 2 * SETUPS[g].cut * LY_PER_KPC * AU_PER_LY * this.rig.pxPerAu(d, this.height);
     });
     const close = px.map((x) => MathUtils.smoothstep(x, 12, 40));
-    const hit = this.mergerStars.disturbed();
+    const hit = this.mergerStars.disturbed(this.store.futurePath, this.store.fgyr);
     const shown = close.map((s, g) => s * hit[g]);
     // tens of thousands piled on a small galaxy would burn white: each fainter the smaller it is on screen
     // and from far off, where no one could tell them apart, half of them do, each a little brighter
@@ -989,7 +989,8 @@ export class World {
     }
     // the run the stars are on, which eases merging galaxies together, where it has come; else the one written out
     const fut = inFuture
-      ? (this.mergerStars.offsets() ?? this.lgFuture.offsets(this.store.futurePath, this.store.fgyr))
+      ? (this.mergerStars.offsets(this.store.futurePath, this.store.fgyr) ??
+        this.lgFuture.offsets(this.store.futurePath, this.store.fgyr))
       : null;
     // a future starts from its own draw of the measurements, a little off where each galaxy is drawn now
     const starts = fut ? this.lgFuture.startAt(this.store.futurePath) : null;
@@ -1051,7 +1052,7 @@ export class World {
     }
     this.cloudTrails.visible = !inFuture;
     const sgrMoved = this.sgrStream.coreMoved(this.store.myr);
-    const sgrFut = inFuture ? this.mergerStars.sgrMoved() : null;
+    const sgrFut = inFuture ? this.mergerStars.sgrMoved(this.store.futurePath, this.store.fgyr) : null;
     if (sgrMoved) {
       clouds.set(
         'region:sagittarius-dwarf',
@@ -2144,7 +2145,8 @@ export class World {
     // nor once something has pulled the Milky Way out of shape, which it has no arms left to name
     const armsDrawn =
       !this.store.inFuture ||
-      ((this.galaxy.byStars.get('milky-way') ?? 0) < 0.5 && this.mergerStars.disturbed()[0] < 0.5);
+      ((this.galaxy.byStars.get('milky-way') ?? 0) < 0.5 &&
+        this.mergerStars.disturbed(this.store.futurePath, this.store.fgyr)[0] < 0.5);
     if (galaxy > 0.5 && !this.onVoid && armsDrawn) {
       for (const arm of ARMS) {
         const r = ARM_LABEL_R[arm.id];

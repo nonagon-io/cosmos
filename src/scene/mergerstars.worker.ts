@@ -33,6 +33,15 @@ export type ToWorker =
     }
   | { type: 'at'; t: number };
 
+export interface PathReply {
+  type: 'path';
+  key: string;
+  /** every Myr, `Reply.moved` */
+  moved: Float32Array;
+  /** every Myr, `Reply.tide` */
+  tide: Float32Array;
+}
+
 export interface Reply {
   type: 'stars';
   key: string;
@@ -130,18 +139,21 @@ function accel(at: number, out: Float64Array) {
   }
 }
 
-function step() {
-  const h = DTS / 2;
+// one step on, or with `dir` -1 one back: the leapfrog runs backwards as well as forwards, so going back a little
+// on the timeline costs no more than going on
+function step(dir = 1) {
+  const dt = DTS * dir;
+  const h = dt / 2;
   for (let i = 0; i < 3 * n; i++) {
     v[i] += acc[i] * h;
-    x[i] += v[i] * DTS;
+    x[i] += v[i] * dt;
   }
-  t += DTS;
+  t += dt;
   accel(t, acc);
   for (let i = 0; i < 3 * n; i++) {
     v[i] += acc[i] * h;
   }
-  if (t % KEEP === 0 && !kept.has(t)) {
+  if (dir > 0 && t % KEEP === 0 && !kept.has(t)) {
     const s = new Float32Array(6 * n);
     s.set(x);
     s.set(v, 3 * n);
@@ -371,6 +383,41 @@ function cross3(a: number[], b: number[]): V3 {
   return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 }
 
+const MOVED = 15;
+
+/**
+ * Into `out` at `o`, how far Andromeda, the LMC and Triangulum, as the app names its bodies, have moved from the
+ * Milky Way since now at `when`; then the Milky Way itself; then the Sagittarius dwarf from it. Scene AU.
+ */
+function movedAt(when: number, out: Float32Array | Float64Array, o: number) {
+  const m = toScene;
+  const at = (g: number, w: number, k: number) => centre[(w * GAL + g) * 3 + k];
+  [1, 2, 3, 0].forEach((g, j) => {
+    const d = [0, 1, 2].map((k) =>
+      g === 0 ? at(0, when, k) - at(0, 0, k) : at(g, when, k) - at(0, when, k) - (at(g, 0, k) - at(0, 0, k)),
+    );
+    for (let r = 0; r < 3; r++) {
+      out[o + j * 3 + r] = m[r * 3] * d[0] + m[r * 3 + 1] * d[1] + m[r * 3 + 2] * d[2];
+    }
+  });
+  const s = [0, 1, 2].map((k) => sgrC[when * 3 + k] - at(0, when, k) - (sgrC[k] - at(0, 0, k)));
+  for (let r = 0; r < 3; r++) {
+    out[o + 12 + r] = m[r * 3] * s[0] + m[r * 3 + 1] * s[1] + m[r * 3 + 2] * s[2];
+  }
+}
+
+// The galaxies' paths are all worked out at the start, so where each is at any time goes at once, every Myr, and
+// the page places them straight away, as it does everything else, whatever the stars have got to
+function sendPath() {
+  const moved = new Float32Array((END + 1) * MOVED);
+  for (let w = 0; w <= END; w++) {
+    movedAt(w, moved, w * MOVED);
+  }
+  const tides = new Float32Array(tide);
+  const out: PathReply = { type: 'path', key, moved, tide: tides };
+  self.postMessage(out, { transfer: [moved.buffer, tides.buffer] });
+}
+
 function reply() {
   const m = toScene;
   const c = t * GAL * 3;
@@ -386,22 +433,8 @@ function reply() {
     pos[i + 1] = m[3] * dx + m[4] * dy + m[5] * dz;
     pos[i + 2] = m[6] * dx + m[7] * dy + m[8] * dz;
   }
-  const moved = new Float64Array(15);
-  const at = (g: number, when: number, k: number) => centre[(when * GAL + g) * 3 + k];
-  // Andromeda, the LMC, Triangulum, as the app names its bodies, from the Milky Way; then the Milky Way itself
-  [1, 2, 3, 0].forEach((g, j) => {
-    const d = [0, 1, 2].map((k) =>
-      g === 0 ? at(0, t, k) - at(0, 0, k) : at(g, t, k) - at(0, t, k) - (at(g, 0, k) - at(0, 0, k)),
-    );
-    for (let r = 0; r < 3; r++) {
-      moved[j * 3 + r] = m[r * 3] * d[0] + m[r * 3 + 1] * d[1] + m[r * 3 + 2] * d[2];
-    }
-  });
-  const s = [0, 1, 2].map((k) => sgrC[t * 3 + k] - at(0, t, k) - (sgrC[k] - at(0, 0, k)));
-  for (let r = 0; r < 3; r++) {
-    moved[12 + r] = m[r * 3] * s[0] + m[r * 3 + 1] * s[1] + m[r * 3 + 2] * s[2];
-  }
-  replied = performance.now();
+  const moved = new Float64Array(MOVED);
+  movedAt(t, moved, 0);
   sentT = t;
   const sunKpc = Math.hypot(x[0] - mx, x[1] - my, x[2] - mz);
   const out: Reply = { type: 'stars', key, t, pos, moved, sunKpc, tide: tide.slice(t * GAL, t * GAL + GAL) };
@@ -416,12 +449,12 @@ const pause = () =>
     chan.port2.postMessage(0);
   });
 let idle: (() => void) | null = null;
-let replied = 0;
 
 self.onmessage = (e: MessageEvent<ToWorker>) => {
   const msg = e.data;
   if (msg.type === 'init') {
     init(msg);
+    sendPath();
     wanted = 0;
   } else {
     wanted = Math.max(0, Math.min(END, Math.round(msg.t / DTS) * DTS));
@@ -439,23 +472,24 @@ async function loop() {
     }
     if (wanted !== null) {
       const goal = wanted;
-      // go on from whichever is latest without passing the goal: where it is, the state last sent, or one kept
-      const from = Math.max(...[...kept.keys()].filter((k) => k <= goal));
-      const here = t <= goal ? t : -1;
-      const back = heldT <= goal ? heldT : -1;
-      if (back > here && back >= from) {
-        restoreHeld();
-      } else if (from > here) {
-        restore(from);
+      // start from whichever is fewest steps from the goal, either way: where it is, the state last sent, or one kept
+      let best = Math.abs(goal - t);
+      let start: (() => void) | null = null;
+      if (heldT >= 0 && Math.abs(goal - heldT) < best) {
+        best = Math.abs(goal - heldT);
+        start = restoreHeld;
       }
-      while (t < goal && wanted === goal) {
-        for (let i = 0; i < 5 && t < goal; i++) {
-          step();
+      for (const k of kept.keys()) {
+        if (Math.abs(goal - k) < best) {
+          best = Math.abs(goal - k);
+          start = () => restore(k);
         }
-        // a long way to go, as playing fast, shows the stars on the way, but never from before what is shown
-        // unless asked to go back
-        if (performance.now() - replied > 30 && (t > sentT || goal < sentT)) {
-          reply();
+      }
+      start?.();
+      const dir = goal > t ? 1 : -1;
+      while (t !== goal && wanted === goal) {
+        for (let i = 0; i < 5 && t !== goal; i++) {
+          step(dir);
         }
         await pause();
       }

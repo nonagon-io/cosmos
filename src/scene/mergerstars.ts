@@ -14,7 +14,7 @@ import type { FuturePath } from '../store';
 import { toEcliptic } from './galaxy';
 import type { FutureBody } from './lgfuture';
 import { SETUPS, sgrNow } from './mergerstars.setup';
-import type { Reply, StartJson, ToWorker } from './mergerstars.worker';
+import type { PathReply, Reply, StartJson, ToWorker } from './mergerstars.worker';
 import { rng } from './particles';
 import { haze } from './textures';
 
@@ -28,6 +28,8 @@ const TINTS: [string, string][] = [
   ['#efe6dc', '#c8d8ff'],
 ];
 
+// the numbers in each Myr of PathReply.moved
+const MOVED = 15;
 // one in so many of the Sagittarius stream's particles
 const SGR_EVERY = 4;
 const SGR_TINT: [string, string] = ['#ffd9a8', '#fff2dc'];
@@ -42,6 +44,7 @@ export class MergerStars {
   private key = '';
   private asked = -1;
   private last: Reply | null = null;
+  private path: PathReply | null = null;
   private shownT = -1;
   private readonly parts: Points[] = [];
   private readonly sun: Points;
@@ -128,30 +131,48 @@ export class MergerStars {
     return this.now !== null;
   }
 
-  /** How far each galaxy has moved, as LocalGroupFuture.offsets has it, from the run the stars were drawn on. */
-  offsets(): Record<FutureBody, Vec> | null {
-    const r = this.now;
-    if (!r) {
+  /** The Myr into the run's whole path for `path` at `gyr`, if it has come. */
+  private atMyr(path: FuturePath, gyr: number) {
+    const p = this.path;
+    return p && p.key === path
+      ? Math.max(0, Math.min(p.tide.length / SETUPS.length - 1, Math.round(gyr * 1000)))
+      : null;
+  }
+
+  /** `moved` from the run's path for `path` at Myr `w`: see Reply.moved. */
+  private movedAt(w: number, j: number): Vec {
+    const m = (this.path as PathReply).moved;
+    const o = w * MOVED + j * 3;
+    return [m[o], m[o + 1], m[o + 2]];
+  }
+
+  /** How far each galaxy has moved at `gyr`, as LocalGroupFuture.offsets has it, on the run the stars are on. */
+  offsets(path: FuturePath, gyr: number): Record<FutureBody, Vec> | null {
+    const w = this.atMyr(path, gyr);
+    if (w === null) {
       return null;
     }
-    const m = r.moved;
-    const at = (j: number): Vec => [m[j * 3], m[j * 3 + 1], m[j * 3 + 2]];
+    const at = (j: number) => this.movedAt(w, j);
     return { andromeda: at(0), lmc: at(1), triangulum: at(2), 'milky-way': at(3) };
   }
 
   /**
-   * How far each galaxy has been pulled out of shape, 0 to 1, in the paper's order: while nothing has come near
-   * enough, its stars are still the disk they started as, and its drawn model, with its spiral arms, shows better.
+   * How far each galaxy has been pulled out of shape at `gyr`, 0 to 1, in the paper's order: while nothing has come
+   * near enough, its stars are still the disk they started as, and its drawn model, with its spiral arms, shows
+   * better.
    */
-  disturbed(): number[] {
-    const r = this.now;
-    return SETUPS.map((_, g) => (r ? MathUtils.smoothstep(r.tide[g], 0.03, 0.15) : 0));
+  disturbed(path: FuturePath, gyr: number): number[] {
+    const w = this.atMyr(path, gyr);
+    const tide = this.path?.tide;
+    return SETUPS.map((_, g) =>
+      w !== null && tide ? MathUtils.smoothstep(tide[w * SETUPS.length + g], 0.03, 0.15) : 0,
+    );
   }
 
-  /** How far the Sagittarius dwarf has moved from the Milky Way's centre since now, scene AU. */
-  sgrMoved(): Vec | null {
-    const m = this.now?.moved;
-    return m && this.sgr ? [m[12], m[13], m[14]] : null;
+  /** How far the Sagittarius dwarf has moved from the Milky Way's centre at `gyr` since now, scene AU. */
+  sgrMoved(path: FuturePath, gyr: number): Vec | null {
+    const w = this.atMyr(path, gyr);
+    return w !== null && this.sgr ? this.movedAt(w, 4) : null;
   }
 
   get sunShown() {
@@ -228,7 +249,21 @@ export class MergerStars {
       (this.sun.geometry.getAttribute('position') as BufferAttribute).set(r.pos.subarray(0, 3));
       this.sun.geometry.getAttribute('position').needsUpdate = true;
     }
+    // till the stars for the time shown have come, each galaxy's are carried along with it from where they were
+    const now = this.atMyr(path, gyr);
+    const was = this.atMyr(path, r.t / 1000);
+    // the parts are the four galaxies in the paper's order, then the Sagittarius dwarf's; `moved` has Andromeda,
+    // the LMC, Triangulum, then the dwarf at 4, each from the Milky Way, whose own stars it is all drawn round
+    const row = [-1, 0, 1, 2, 4];
     this.parts.forEach((p, g) => {
+      const j = row[g] ?? -1;
+      if (j < 0 || now === null || was === null) {
+        p.position.set(0, 0, 0);
+      } else {
+        const a = this.movedAt(now, j);
+        const b = this.movedAt(was, j);
+        p.position.set(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+      }
       const o = shown[g] ?? 0;
       (p.material as PointsMaterial).opacity = o;
       p.visible = o > 0.01;
@@ -240,7 +275,11 @@ export class MergerStars {
 
   private makeWorker() {
     const w = new Worker(new URL('./mergerstars.worker.ts', import.meta.url), { type: 'module' });
-    w.onmessage = (e: MessageEvent<Reply>) => {
+    w.onmessage = (e: MessageEvent<Reply | PathReply>) => {
+      if (e.data.type === 'path') {
+        this.path = e.data;
+        return;
+      }
       this.last = e.data;
       this.onStars?.();
     };
