@@ -235,9 +235,16 @@ export class LocalGroupFuture {
 
   /**
    * `now` where each galaxy is drawn at present; shows every future as a point at `gyr`, gone once that galaxy
-   * has merged in it, and the path followed as a line.
+   * has merged in it, and the path followed as a line, with `paths`.
    */
-  update(on: boolean, path: FuturePath, gyr: number, now: Record<FutureBody, Vec>, mwMoved: Vec) {
+  update(
+    on: boolean,
+    path: FuturePath,
+    gyr: number,
+    now: Record<FutureBody, Vec>,
+    mwMoved: Vec,
+    paths = true,
+  ) {
     this.group.visible = on && this.ready;
     const m = this.m;
     if (!this.group.visible || !m) {
@@ -279,6 +286,7 @@ export class LocalGroupFuture {
       col.needsUpdate = true;
     }
     // the paths are drawn as they go through the Local Group, which stays put as the Milky Way moves through it
+    this.trails.visible = paths;
     this.trails.position.set(-mwMoved[0], -mwMoved[1], -mwMoved[2]);
     const tkey = `${path}${now.andromeda.join()}`;
     if (tkey !== this.trailsFor) {

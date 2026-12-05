@@ -74,3 +74,13 @@ export function sgrNow(
   ];
   return { pos, vel, core: core.map((c) => c / bound) as [number, number, number], coreVel };
 }
+
+/**
+ * How much of the Sagittarius dwarf's mass is left `myr` from now on the future. The model keeps no track of what
+ * is torn off it, so it is let go smoothly by the time its stars there are spread tens of kpc from its middle,
+ * some 2 billion years on.
+ */
+export function sgrLeft(myr: number) {
+  const x = Math.min(1, Math.max(0, myr / 2000));
+  return 1 - x * x * (3 - 2 * x);
+}

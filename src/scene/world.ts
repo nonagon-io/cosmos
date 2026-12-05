@@ -63,7 +63,7 @@ import { LocalVolume, type LocalVolumeRow } from './localvolume';
 import { LowResPass } from './lowres';
 import { integrate, moved } from './magorbit';
 import { MergerStars, STAR_GALAXIES } from './mergerstars';
-import { SETUPS } from './mergerstars.setup';
+import { SETUPS, sgrLeft } from './mergerstars.setup';
 import { type IrPhoto, Nebulae } from './nebulae';
 import { ellipseHead, ellipseLoop, OrbitLine, pathLine, sampleLoop } from './orbits';
 import { type ElementSets, OORT_GONE, OortCloud, SmallBodies } from './particles';
@@ -871,6 +871,8 @@ export class World {
     const gone = on ? this.lgFuture.gone(path, fgyr) : { lmc: 0, triangulum: 0 };
     this.galaxy.gone.set('lmc', gone.lmc);
     this.galaxy.gone.set('smc', gone.lmc);
+    // torn apart, the Sagittarius dwarf has no middle left to name
+    this.galaxy.gone.set('sagittarius-dwarf', on ? 1 - sgrLeft(fgyr * 1000) : 0);
     this.localGroup.gone.set('triangulum', gone.triangulum);
     const m33 = this.holes.find((h): h is Quasar => h instanceof Quasar && h.id === 'triangulum');
     if (m33) {
@@ -880,7 +882,7 @@ export class World {
     for (const id of ['andromeda', 'triangulum', 'lmc', 'milky-way'] as const) {
       now[id] = this.deepSky.find((o) => o.id === `region:${id}`)?.base ?? [0, 0, 0];
     }
-    this.lgFuture.update(on, path, fgyr, now, mwMoved);
+    this.lgFuture.update(on, path, fgyr, now, mwMoved, this.store.layers.orbits);
     this.placeStars(on);
     // the view of the whole group stays on a point fixed in it, not between the two as they move, so the Milky
     // Way is seen to go
@@ -1523,7 +1525,7 @@ export class World {
     const sgr = this.sgr?.group.position;
     const nearSgr = sgr ? SgrA.nearness(Math.hypot(cx - sgr.x, cy - sgr.y, cz - sgr.z)) : 0;
     // the Clouds' paths, from out where the Galaxy is seen whole
-    this.cloudTrails.visible = layers.orbits && !onVoid && sunDist > 3e4 * AU_PER_LY;
+    this.cloudTrails.visible = layers.orbits && !onVoid && !store.inFuture && sunDist > 3e4 * AU_PER_LY;
     this.localStars.update(
       [cx, cy, cz],
       sunDist,

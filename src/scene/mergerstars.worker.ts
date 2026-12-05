@@ -9,7 +9,7 @@
  * and the stream's test particles like the rest.
  */
 import { END, fromSky, G, Halo, KMS, R_SUN, run, type Start, tipUp, type V3 } from '../astro/lgdynamics';
-import { SETUPS } from './mergerstars.setup';
+import { SETUPS, sgrLeft } from './mergerstars.setup';
 
 export interface StartJson {
   m: number[];
@@ -66,7 +66,7 @@ const halo = new Float64Array(GAL * 2);
 const EASE = 300;
 const bary = new Float64Array(GAL);
 // What is left of the Sagittarius dwarf, some 400 million suns all told (Vasiliev & Belokurov 2020), as a Plummer
-// sphere of a made-up 1 kpc; it keeps that mass, and no dynamical friction slows it
+// sphere of a made-up 1 kpc, let go as its stars are torn away (sgrLeft); no dynamical friction slows it
 const SGR_MASS = 4e8;
 const SGR_A2 = 1;
 let sgrC = new Float64Array(0);
@@ -108,7 +108,7 @@ function pull(px: number, py: number, pz: number, at: number, out: Float64Array,
     const dy = py - sgrC[o + 1];
     const dz = pz - sgrC[o + 2];
     const q = dx * dx + dy * dy + dz * dz + SGR_A2;
-    const f = (G * SGR_MASS) / (q * Math.sqrt(q));
+    const f = (G * SGR_MASS * sgrLeft(at)) / (q * Math.sqrt(q));
     ax -= f * dx;
     ay -= f * dy;
     az -= f * dz;
