@@ -168,8 +168,13 @@ export class LocalGroup {
   private readonly toCentre: Vec;
   /** For each spiral, how far a model of it star by star has taken over, 0 to 1. */
   readonly handOver = new Map<string, number>();
+  /** How far each spiral has gone into a bigger one it merged with, on the Local Group's future. */
+  readonly gone = new Map<string, number>();
   /** Named dwarfs: where each is in its group, and which group. */
   readonly named: { name: string; mag: number; at: Vec; m31: boolean }[] = [];
+  // each row of localgroup.json: its group, its point there, where that is now in the group and where it is drawn
+  private readonly rows: { m31: boolean; i: number; base: Vec; at: Vec }[] = [];
+  private readonly points = { near: null as Points | null, m31: null as Points | null };
 
   /** `spirals` are the deep-sky entries for Andromeda and Triangulum, whose `pos` the World keeps moving. */
   constructor(
@@ -204,11 +209,13 @@ export class LocalGroup {
       const k = MathUtils.clamp(0.2 + (-mag - 6) * 0.08, 0.15, 1);
       col.set(/Irr/.test(type) ? '#d9e2ff' : '#ffe6c7').multiplyScalar(k);
       const set = inM31 ? sets.m31 : sets.near;
+      const at: Vec = [...p];
+      this.rows.push({ m31: inM31, i: set.pos.length / 3, base: p, at });
       set.pos.push(...p);
       set.col.push(col.r, col.g, col.b);
       set.size.push(pc * 2 * AU_PER_PC);
       if (mag <= LABEL_MAG) {
-        this.named.push({ name, mag, at: p, m31: inM31 });
+        this.named.push({ name, mag, at, m31: inM31 });
       }
     }
     this.dwarfMat = new ShaderMaterial({
@@ -229,6 +236,7 @@ export class LocalGroup {
       geo.setAttribute('aSize', new BufferAttribute(new Float32Array(set.size), 1));
       const pts = new Points(geo, this.dwarfMat);
       pts.frustumCulled = false;
+      this.points[g === this.m31 ? 'm31' : 'near'] = pts;
       g.add(pts);
       parent.add(g);
     }
@@ -344,6 +352,36 @@ export class LocalGroup {
     this.m31.position.set(...([0, 1, 2].map((i) => this.m31Base[i] - shift[i] + drift[i]) as Vec));
   }
 
+  /**
+   * On the Local Group's future, moves the dwarfs that part from the Milky Way: `moved` how far each row has gone
+   * from it, `drift` how far Andromeda's group, which its satellites ride in, has. Empty puts them all back.
+   */
+  move(moved: Map<number, Vec>, drift: Vec) {
+    const touched = { near: false, m31: false };
+    this.rows.forEach((r, k) => {
+      const d = moved.get(k);
+      const g = r.m31 ? drift : [0, 0, 0];
+      const next: Vec = d
+        ? [r.base[0] + d[0] - g[0], r.base[1] + d[1] - g[1], r.base[2] + d[2] - g[2]]
+        : r.base;
+      if (next[0] === r.at[0] && next[1] === r.at[1] && next[2] === r.at[2]) {
+        return;
+      }
+      r.at[0] = next[0];
+      r.at[1] = next[1];
+      r.at[2] = next[2];
+      const pts = this.points[r.m31 ? 'm31' : 'near'];
+      (pts?.geometry.getAttribute('position') as BufferAttribute | undefined)?.setXYZ(r.i, ...r.at);
+      touched[r.m31 ? 'm31' : 'near'] = true;
+    });
+    for (const key of ['near', 'm31'] as const) {
+      const attr = this.points[key]?.geometry.getAttribute('position');
+      if (touched[key] && attr) {
+        attr.needsUpdate = true;
+      }
+    }
+  }
+
   /** Where a named dwarf is drawn. */
   placeOf(d: { at: Vec; m31: boolean }): Vec {
     const g = d.m31 ? this.m31.position : this.near.position;
@@ -362,7 +400,10 @@ export class LocalGroup {
         ? 1
         : Math.max(1, Math.max(3, SPIRAL_MIN_PX * minSizeAt(Math.hypot(...cam), 2e7, 1.5e8)) / px);
       const o =
-        seen * (trueSize ? MathUtils.smoothstep(px, 1.5, 6) : 1) * (1 - (this.handOver.get(s.id) ?? 0));
+        seen *
+        (trueSize ? MathUtils.smoothstep(px, 1.5, 6) : 1) *
+        (1 - (this.handOver.get(s.id) ?? 0)) *
+        (1 - (this.gone.get(s.id) ?? 0));
       s.group.scale.setScalar(grow);
       for (const [c, k] of [
         [s.stars, o],

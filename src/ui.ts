@@ -9,7 +9,10 @@ import { appears, remnantGrowth } from './scene/historicsn';
 import { M31_SYSTEM } from './scene/localgroup';
 import type { IrPhoto } from './scene/nebulae';
 import { AU_PER_LY } from './scene/stars';
-import type { Layers, Store } from './store';
+import type { FuturePath, Layers, Store } from './store';
+
+const FUTURE_CARDS = new Set(['milky-way', 'andromeda', 'triangulum', 'lmc']);
+
 import { ScaleWheel } from './wheel';
 import { eventWhen } from './when';
 
@@ -225,6 +228,19 @@ export function setupUI(store: Store, act: Actions) {
       }
       return;
     }
+    if ((e.target as HTMLElement).closest('[data-future]')) {
+      const v = store.data.views.find((x) => x.id === 'local-group');
+      if (v) {
+        act.goToView(v);
+      }
+      store.setFuture(true);
+      return;
+    }
+    const path = (e.target as HTMLElement).closest<HTMLElement>('[data-path]');
+    if (path) {
+      store.setFuturePath(path.dataset.path as FuturePath);
+      return;
+    }
     const ir = (e.target as HTMLElement).closest<HTMLElement>('[data-ir]');
     if (ir && s?.kind === 'region') {
       act.infrared(s.region.id, ir.dataset.ir === '1');
@@ -337,6 +353,7 @@ export function setupUI(store: Store, act: Actions) {
       <header class="info-head"><p class="eyebrow">${at ? t.dsoKinds[at.type] : t.region}${r.model ? ` · ${t.model}` : ''}</p>
       <h2>${esc(r.name)}</h2><p class="sub"></p></header>
       <dl>${rows}</dl>
+      ${store.future ? futureBox(r.id) : ''}
       <p class="note" data-young hidden></p>
       ${r.stars ? `<p class="note">${esc(t.starField)}</p>` : ''}
       ${r.galaxies ? `<p class="note">${esc(t.galaxyField)}</p>` : ''}
@@ -351,8 +368,28 @@ export function setupUI(store: Store, act: Actions) {
       ${irRow(r)}
       ${photoRow(r)}
       <p>${esc(r.desc)}</p>
+      ${store.future ? '' : futureBox(r.id)}
       ${sourceRow(r.sources)}
       <div class="go-row"><button type="button" class="go" data-go>${t.goTo}</button><button type="button" class="go" data-center${hideCentre()} title="${esc(t.centerTipPlace)}">${t.centerOn}</button></div>`;
+  };
+
+  // the galaxies on the Local Group's future: the way into it, and once there, the future chosen told
+  const futureBox = (id: string) => {
+    if (!FUTURE_CARDS.has(id)) {
+      return '';
+    }
+    if (!store.future) {
+      return `<div class="go-row future-row"><button type="button" class="go" data-future>${t.futureCard}</button></div>`;
+    }
+    const paths = (['likely', 'merge', 'miss'] as const)
+      .map(
+        (p) =>
+          `<button type="button" data-path="${p}" aria-pressed="${p === store.futurePath}" title="${esc(t.futurePathTips[p])}">${t.futurePaths[p]}</button>`,
+      )
+      .join('');
+    return `<div class="future-box"><div class="seg" role="group" aria-label="${esc(t.futurePath)}">${paths}</div>
+      <p>${esc(t.futureStory[store.futurePath])}</p><p class="note">${esc(t.futureModel)}</p>
+      <p class="sources">${t.sources}: <a href="https://arxiv.org/abs/2408.00064" target="_blank" rel="noopener">Sawala et al. 2025 (Nature Astronomy)</a></p></div>`;
   };
 
   const sourceRow = (list: { title: string; url: string }[] | undefined) =>
@@ -519,6 +556,8 @@ export function setupUI(store: Store, act: Actions) {
   };
 
   store.on('select', renderSelection);
+  store.on('future', renderSelection);
+  store.on('futurePath', renderSelection);
   renderSelection();
 
   // notices for events crossed during playback

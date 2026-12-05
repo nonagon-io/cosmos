@@ -291,6 +291,8 @@ export class Galaxy {
   dim = 1;
   /** How far the model of it star by star (quasar.ts) has taken over, 0 to 1. */
   handOver = 0;
+  /** How far each Cloud has gone into the Galaxy, on the Local Group's future, by region id. */
+  readonly gone = new Map<string, number>();
   /** How much of the disk is shown, which the model star by star takes too. */
   seen = 0;
   private readonly dwarfs: (Dwarf & {
@@ -567,6 +569,7 @@ export class Galaxy {
     }
 
     for (const d of this.dwarfs) {
+      const kept = 1 - (this.gone.get(d.id.slice(7)) ?? 0);
       const dist = Math.hypot(cam[0] - d.pos[0], cam[1] - d.pos[1], cam[2] - d.pos[2]);
       const px = (2 * d.radius * scale) / Math.max(dist, 1);
       // the Clouds are held up to be found around the Galaxy, not once out among other galaxies
@@ -593,13 +596,13 @@ export class Galaxy {
       ] as const) {
         c.mat.uniforms.scale.value = scale;
         c.mat.uniforms.grow.value = grow;
-        c.show(o, px * grow);
+        c.show(o * kept, px * grow);
       }
       if (d.glow) {
         d.glow.scale.setScalar(d.glowSize * grow);
         // with stars enough to show its shape, a round glow over them would only hide it
         (d.glow.material as SpriteMaterial).opacity *=
-          seen * (d.model ? 1 - MathUtils.smoothstep(px * grow, 40, 160) : 1);
+          seen * kept * (d.model ? 1 - MathUtils.smoothstep(px * grow, 40, 160) : 1);
       }
     }
   }

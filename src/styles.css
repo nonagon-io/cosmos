@@ -1531,7 +1531,8 @@ select:focus-visible {
    only on those; out at billions of years, none */
 .timeline.deep .ev-marks button:not(.myr),
 .timeline:not(.deep) .ev-marks button.myr,
-.timeline.cosmic .ev-marks button {
+.timeline.cosmic .ev-marks button,
+.timeline.future .ev-marks button {
   visibility: hidden;
 }
 
@@ -1820,4 +1821,13 @@ select:focus-visible {
   font-weight: 500;
   color: var(--accent);
   white-space: nowrap;
+}
+
+.future-box {
+  margin: 12px 0;
+}
+
+.future-box .seg {
+  display: inline-flex;
+  margin-bottom: 6px;
 }

@@ -2,7 +2,16 @@ import { dateOf, dayOf } from './astro/ephemeris';
 import type { SpaceEvent } from './data/schema';
 import { esc } from './format';
 import { t } from './i18n';
-import { COSMIC_AGE, COSMIC_RANGE, DEEP_RANGE, type Store, scaleFactor } from './store';
+import type { LocalGroupFuture } from './scene/lgfuture';
+import {
+  COSMIC_AGE,
+  COSMIC_RANGE,
+  DEEP_RANGE,
+  FUTURE_RANGE,
+  type FuturePath,
+  type Store,
+  scaleFactor,
+} from './store';
 import { eventWhen } from './when';
 
 const SLIDER_MAX = 10000;
@@ -52,7 +61,15 @@ export class DayScale {
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
-export function setupTimeline(store: Store, goToEvent: (e: SpaceEvent) => void) {
+const PATHS: FuturePath[] = ['likely', 'merge', 'miss'];
+
+/** `future` the Local Group's future, and `enterFuture` what to do to show it: into it and out to see it. */
+export function setupTimeline(
+  store: Store,
+  goToEvent: (e: SpaceEvent) => void,
+  future: LocalGroupFuture,
+  enterFuture: () => void,
+) {
   const scale = new DayScale(store.data.timeline.scale);
   const slider = $<HTMLInputElement>('slider');
   const marks = $('ev-marks');
@@ -94,7 +111,32 @@ export function setupTimeline(store: Store, goToEvent: (e: SpaceEvent) => void) 
       return `<span style="left:${at.toFixed(2)}%${pin}"${g === 0 ? ' class="now"' : ''}>${t.gyrTick(g)}</span>`;
     })
     .join('');
+  // billions of years ahead, every two
+  const futureTicks = [0, 2, 4, 6, 8, 10]
+    .map((g) => {
+      const pin = g === FUTURE_RANGE ? ';transform:translateX(-100%);white-space:nowrap' : '';
+      return `<span style="left:${(g / FUTURE_RANGE) * 100}%${pin}"${g === 0 ? ' class="now"' : ''}>${t.futureTick(g)}</span>`;
+    })
+    .join('');
   ticks.innerHTML = yearTicks;
+  const futureBtn = $<HTMLButtonElement>('future-btn');
+  const paths = $('future-paths');
+  paths.innerHTML = PATHS.map(
+    (p) =>
+      `<button type="button" data-p="${p}" title="${esc(t.futurePathTips[p])}">${t.futurePaths[p]}</button>`,
+  ).join('');
+  paths.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-p]');
+    if (b) {
+      store.setFuturePath(b.dataset.p as FuturePath);
+    }
+  });
+  const syncPaths = () => {
+    for (const b of paths.querySelectorAll<HTMLElement>('[data-p]')) {
+      b.setAttribute('aria-pressed', String(b.dataset.p === store.futurePath));
+    }
+  };
+  futureBtn.addEventListener('click', () => (store.future ? store.setFuture(false) : enterFuture()));
 
   // events: the more important, the taller. Marks closer than MARK_GAP px step up into another lane, the more
   // important ones keeping the lowest lanes.
@@ -174,6 +216,8 @@ export function setupTimeline(store: Store, goToEvent: (e: SpaceEvent) => void) 
     const v = Number(slider.value) / SLIDER_MAX;
     if (store.cosmic) {
       store.setGyr((v - 1) * COSMIC_RANGE);
+    } else if (store.inFuture) {
+      store.setFgyr(v * FUTURE_RANGE);
     } else if (store.deep) {
       store.setMyr((v * 2 - 1) * DEEP_RANGE);
     } else {
@@ -184,11 +228,13 @@ export function setupTimeline(store: Store, goToEvent: (e: SpaceEvent) => void) 
   const renderSpeeds = () => {
     const labels = store.cosmic
       ? t.cosmicSpeeds
-      : store.deep
-        ? t.deepSpeeds
-        : store.leo
-          ? t.leoSpeeds
-          : t.speeds;
+      : store.inFuture
+        ? t.futureSpeeds
+        : store.deep
+          ? t.deepSpeeds
+          : store.leo
+            ? t.leoSpeeds
+            : t.speeds;
     speeds.innerHTML = labels.map((l, i) => `<button type="button" data-s="${i}">${l}</button>`).join('');
   };
   renderSpeeds();
@@ -197,10 +243,16 @@ export function setupTimeline(store: Store, goToEvent: (e: SpaceEvent) => void) 
     const on = store.deep;
     panel.classList.toggle('deep', on);
     panel.classList.toggle('cosmic', store.cosmic);
+    panel.classList.toggle('future', store.inFuture);
     layoutMarks();
-    ticks.innerHTML = store.cosmic ? cosmicTicks : on ? deepTicks : yearTicks;
+    ticks.innerHTML = store.cosmic ? cosmicTicks : store.inFuture ? futureTicks : on ? deepTicks : yearTicks;
     layoutTicks();
     stopOpt.hidden = on;
+    futureBtn.hidden = !on || store.cosmic || !store.futureReach;
+    futureBtn.textContent = store.inFuture ? t.futureOut : t.futureIn;
+    futureBtn.title = store.inFuture ? t.futureOutTip : t.futureInTip;
+    paths.hidden = !store.inFuture;
+    syncPaths();
     prevBtn.disabled = on;
     nextBtn.disabled = on;
     renderSpeeds();
@@ -213,6 +265,13 @@ export function setupTimeline(store: Store, goToEvent: (e: SpaceEvent) => void) 
     panel.hidden = !on;
   });
   store.on('cosmic', modeChanged);
+  store.on('future', modeChanged);
+  store.on('futureReach', modeChanged);
+  store.on('futurePath', () => {
+    syncPaths();
+    shown = '';
+    render();
+  });
   store.on('leo', modeChanged);
   speeds.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-s]');
@@ -249,7 +308,13 @@ export function setupTimeline(store: Store, goToEvent: (e: SpaceEvent) => void) 
   syncPlay();
 
   $('now').addEventListener('click', () =>
-    store.cosmic ? store.setGyr(0) : store.deep ? store.setMyr(0) : store.setDay(dayOf(new Date())),
+    store.cosmic
+      ? store.setGyr(0)
+      : store.inFuture
+        ? store.setFgyr(0)
+        : store.deep
+          ? store.setMyr(0)
+          : store.setDay(dayOf(new Date())),
   );
   $<HTMLInputElement>('opt-stop').addEventListener('change', (e) => {
     store.stopAtEvents = (e.target as HTMLInputElement).checked;
@@ -283,6 +348,30 @@ export function setupTimeline(store: Store, goToEvent: (e: SpaceEvent) => void) 
       dAlt.textContent = note;
       if (document.activeElement !== slider) {
         slider.value = String(Math.round((1 + store.gyr / COSMIC_RANGE) * SLIDER_MAX));
+      }
+      return;
+    }
+    if (store.inFuture) {
+      const g = store.fgyr;
+      const path = store.futurePath;
+      const [lmc, m33, m31] = future.mergers(path);
+      const has = (at: number | null) => at !== null && g >= at;
+      const text = t.fgyr(g);
+      const note = t.futureNote(
+        has(m31) ? null : future.distanceLy(path, g),
+        has(lmc),
+        has(m33),
+        future.shareMerged(g),
+        future.samples,
+      );
+      if (text + note === shown) {
+        return;
+      }
+      shown = text + note;
+      dMain.textContent = text;
+      dAlt.textContent = note;
+      if (document.activeElement !== slider) {
+        slider.value = String(Math.round((g / FUTURE_RANGE) * SLIDER_MAX));
       }
       return;
     }
@@ -326,6 +415,7 @@ export function setupTimeline(store: Store, goToEvent: (e: SpaceEvent) => void) 
   store.on('speed', render);
   store.on('myr', render);
   store.on('gyr', render);
+  store.on('fgyr', render);
   store.on('select', () => {
     shown = '';
     render();

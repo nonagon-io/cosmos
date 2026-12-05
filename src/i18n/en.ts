@@ -115,6 +115,42 @@ export const en: Dict = {
   gyrTick: (v: number) => (v === 0 ? 'now' : `−${Math.abs(v)}`),
   cosmicNote: (age: number, size: number) =>
     `${n(age, age < 1 ? 2 : 1)} billion years old · ${n(size * 100, size < 0.1 ? 1 : 0)}% of its size now`,
+  futureIn: '10 billion years ahead',
+  futureInTip:
+    'What becomes of the Milky Way and Andromeda over the next 10 billion years, by Sawala et al. 2025',
+  futureOut: 'Back to millions of years',
+  futureOutTip: "Back to the Galaxy's timeline of millions of years",
+  futurePath: 'Which future',
+  futurePaths: { likely: 'Most likely', merge: 'They merge', miss: "They don't" },
+  futurePathTips: {
+    likely: 'The path from the most likely value of every measurement',
+    merge: 'One standing for the half of the futures where Andromeda merges with the Milky Way',
+    miss: "One standing for the other half, where they don't within 10 billion years",
+  },
+  futureSpeeds: ['100 Myr/s', '500 Myr/s', '1 Gyr/s'],
+  futureTick: (v: number) => (v === 0 ? 'now' : `+${v} Gyr`),
+  fgyr: (g: number) => (g < 0.005 ? 'Present day' : `${n(g * 1000, 0)} million years from now`),
+  futureNote: (ly: number | null, lmc: boolean, m33: boolean, share: number, samples: number) =>
+    [
+      ly === null
+        ? 'Andromeda and the Milky Way have merged'
+        : `Andromeda ${n(ly / 1e6, 2)} million light years off`,
+      lmc ? 'the LMC has merged with the Milky Way' : '',
+      m33 ? 'M33 has merged with Andromeda' : '',
+      `merged in ${n(share * 100, 0)}% of ${n(samples)} futures`,
+    ]
+      .filter(Boolean)
+      .join(' · '),
+  futureCard: 'See the next 10 billion years',
+  futureStory: {
+    likely:
+      'The most likely path, from the most likely value of every measurement. It is not the average of all the paths: the futures split in two, and their average is like neither. On this one the Large Magellanic Cloud falls into the Milky Way in 1.2 billion years and Triangulum (M33) into Andromeda in 2.4 billion. In 5.7 billion years Andromeda first passes the Milky Way, some 380,000 light years off, swings out, and comes back to merge with it in about 8.1 billion.',
+    merge:
+      'They merge, as in about half of all the futures. This one merges nearest the middle time of those. The LMC falls into the Milky Way in 1.8 billion years. In 5.5 billion years Andromeda first passes the Milky Way, some 180,000 light years off, and soon after takes in M33; they all merge as they come together the second time, in 7.9 billion years, as most of the merging futures do.',
+    miss: "They don't, as in about the other half. This one's closest pass is the middle one of those. The LMC falls into the Milky Way in 1.9 billion years and M33 into Andromeda in 3.2 billion. In 6.2 billion years Andromeda comes closest, some 910,000 light years off, then draws away, to some 1.9 million light years by 10 billion years from now. What keeps them apart is a faster sideways motion of Andromeda on the sky, still not well measured, and the LMC pulling the Milky Way off its path.",
+  },
+  futureModel:
+    'A model, worked out by the method of Sawala et al. 2025 from the same measurements, drawn at random within their errors 2,500 times: 55% merge within 10 billion years (the paper has 54%). The Milky Way, Andromeda, M33 and the LMC are each one mass in a dark matter halo, pulling on each other and slowed by dynamical friction; no stars are followed, so the galaxies drawn neither bend out of shape nor turn on this timeline. Everything moves about the group\'s centre of mass, the Milky Way carrying the Sun with it, so the view of the Local Group stays on a point fixed in the group, and galaxies further off are taken to stay put. "Merged" means their centres have come within 65,000 light years (20 kpc); after that the smaller fades away, while Andromeda and the Milky Way, merged, are drawn one over the other, not as the new galaxy they would make. The faint points are 300 other futures. Satellite dwarfs move with the galaxy they go round, their own orbits not followed. The 65 dwarfs further out (this part is not in the paper) move under the pull of the four big galaxies, from their measured line-of-sight speeds, with their motion across the sky only where it is known to better than 50 km/s, and otherwise straight toward or away from the Galaxy\'s centre. There is no dark energy in the model, so dwarfs millions of light years off draw away slower than they would. It is shown out to some 8 million light years from the Sun.',
   dateSlider: 'Date',
 
   search: 'Search',
@@ -279,7 +315,7 @@ export const en: Dict = {
     leo: 'Leo Cluster',
   },
   spiralModel:
-    "Simulated: built from points like the Milky Way. The size, distance and tilt on our sky are measured, so from Earth it leans the way it does in photographs, but the arms are only sketched to look like them. The 170 small fuzzy dwarf galaxies around come from the Local Volume Database (Pace et al. 2024, November 2026 release), which includes recent discoveries, at their measured positions, distances and sizes; very faint ones are still being found. On the million-year timeline Andromeda and its satellites fall toward the Milky Way's centre at the measured 109 km/s, and the spiral patterns turn as a whole, Andromeda's once in about 350 million years and Triangulum's in about 590. Nobody has measured their pattern speeds, so they are set at 70% of the orbital speed, the Milky Way's share at the Sun. Andromeda's sideways motion is still too uncertain to include. The two will start to merge in some 4 to 5 billion years, well past this timeline.",
+    "Simulated: built from points like the Milky Way. The size, distance and tilt on our sky are measured, so from Earth it leans the way it does in photographs, but the arms are only sketched to look like them. The 170 small fuzzy dwarf galaxies around come from the Local Volume Database (Pace et al. 2024, November 2026 release), which includes recent discoveries, at their measured positions, distances and sizes; very faint ones are still being found. On the million-year timeline Andromeda and its satellites fall toward the Milky Way's centre at the measured 109 km/s, and the spiral patterns turn as a whole, Andromeda's once in about 350 million years and Triangulum's in about 590. Nobody has measured their pattern speeds, so they are set at 70% of the orbital speed, the Milky Way's share at the Sun. Andromeda's sideways motion is still too uncertain to include on this timeline of millions of years. Whether the two will merge is not certain: the latest work gives about even odds within 10 billion years, which the timeline's \"10 billion years ahead\" shows.",
   voidNote:
     'Its place and size are from the survey that found it (Kirshner et al. 1981). A void has no sharp edge: galaxies thin out from its walls toward the middle. In the catalogues used here a sphere about 100 million light years in radius at its centre holds about a fifth of the galaxies the same sphere does elsewhere at that distance. It is not quite empty either: some 60 galaxies have been found inside.',
   galaxyField:

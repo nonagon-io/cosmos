@@ -55,6 +55,7 @@ import { HR_8799 } from './hr8799';
 import { KEPLER_16 } from './kepler16';
 import { type LabelEntry, Labels } from './labels';
 import { LensPass } from './lens';
+import { type FutureBody, LocalGroupFuture } from './lgfuture';
 import { LocalBubble } from './localbubble';
 import { LocalGroup, type LocalGroupRow, M31_SYSTEM } from './localgroup';
 import { LocalStars } from './localstars';
@@ -91,6 +92,19 @@ const DEEP_IN = 6000;
 const DEEP_OUT = 4500;
 // and out at billions of light years from the Sun it counts billions of years of the universe's expansion
 const COSMIC_IN = 1.5e9;
+// the Local Group's future is shown out to this many light years from the Sun, short of the galaxies past it
+const FUTURE_OUT = 8e6;
+// what moves with the Milky Way or in the model of the Local Group's future, by region
+const LOCAL_GROUP = new Set([
+  'milky-way',
+  'sgr-a',
+  'sagittarius-dwarf',
+  'lmc',
+  'smc',
+  'andromeda',
+  'triangulum',
+]);
+const NONE = new Map<number, Vec>();
 const COSMIC_OUT = 1e9;
 // light years from the Sun beyond which the dwarf galaxies get names
 const LOCAL_GROUP_LABELS = 500000;
@@ -200,6 +214,11 @@ export class World {
   private readonly heliosphere: Heliosphere;
   private readonly localBubble: LocalBubble;
   private readonly sgrStream: SgrStream;
+  /** The Local Group's next ten billion years: exposed for the timeline and the card. */
+  readonly lgFuture: LocalGroupFuture;
+  private futureShown = false;
+  // where the view of the Local Group looks on its future
+  private futureFocus: Vec | null = null;
   // the empty point JWST loops round, and the Sun–Earth line it lies on
   private readonly l2 = new Group();
   private readonly l2Line: Line;
@@ -478,6 +497,7 @@ export class World {
     }
     this.world.add(this.cloudTrails);
     this.sgrStream = new SgrStream(this.world);
+    this.lgFuture = new LocalGroupFuture(this.world);
     // and the Sagittarius dwarf's, once its file is in
     void this.sgrStream.ready.then(() => {
       const at = this.deepSky.find((o) => o.id === 'region:sagittarius-dwarf')?.base;
@@ -841,11 +861,48 @@ export class World {
     return Math.hypot(...this.camPos) > ly * AU_PER_LY;
   }
 
+  /** The galaxies that merge on the Local Group's future fade into the ones that take them in. */
+  private placeFuture(on: boolean, mwMoved: Vec) {
+    const { futurePath: path, fgyr } = this.store;
+    const gone = on ? this.lgFuture.gone(path, fgyr) : { lmc: 0, triangulum: 0 };
+    this.galaxy.gone.set('lmc', gone.lmc);
+    this.galaxy.gone.set('smc', gone.lmc);
+    this.localGroup.gone.set('triangulum', gone.triangulum);
+    const m33 = this.holes.find((h): h is Quasar => h instanceof Quasar && h.id === 'triangulum');
+    if (m33) {
+      m33.gone = gone.triangulum;
+    }
+    const now = {} as Record<FutureBody, Vec>;
+    for (const id of ['andromeda', 'triangulum', 'lmc', 'milky-way'] as const) {
+      now[id] = this.deepSky.find((o) => o.id === `region:${id}`)?.base ?? [0, 0, 0];
+    }
+    this.lgFuture.update(on, path, fgyr, now, mwMoved);
+    // the view of the whole group stays on a point fixed in it, not between the two as they move, so the Milky
+    // Way is seen to go
+    this.futureFocus = null;
+    if (on) {
+      this.futureFocus = [
+        (now['milky-way'][0] + now.andromeda[0]) / 2 - mwMoved[0],
+        (now['milky-way'][1] + now.andromeda[1]) / 2 - mwMoved[1],
+        (now['milky-way'][2] + now.andromeda[2]) / 2 - mwMoved[2],
+      ];
+    }
+  }
+
   /** Positions of every body at `day`, parents first. */
   private computePositions(day: number, time: AstroTime) {
     this.positions.clear();
     const shift = Galaxy.sunShift(this.store.myr);
-    const drift = this.localGroup.driftAt(this.store.myr);
+    const inFuture = this.store.inFuture;
+    if (inFuture && !this.lgFuture.ready) {
+      void this.lgFuture.load();
+    }
+    const fut = inFuture ? this.lgFuture.offsets(this.store.futurePath, this.store.fgyr) : null;
+    const drift = fut?.andromeda ?? this.localGroup.driftAt(this.store.myr);
+    // on the future everything is reckoned from the Milky Way, which carries the Sun; what is not in the model
+    // stays put in the Local Group's frame, so it goes back as far as the Milky Way goes on
+    const mwMoved: Vec = fut?.['milky-way'] ?? [0, 0, 0];
+    const far: Vec = [shift[0] + mwMoved[0], shift[1] + mwMoved[1], shift[2] + mwMoved[2]];
     this.galaxy.setTime(this.store.myr);
     this.localGroup.setTime(shift, drift, this.store.myr);
     for (const h of this.holes) {
@@ -853,11 +910,15 @@ export class World {
         h.setMyr(this.store.myr);
       }
     }
-    this.localVolume.setTime(shift);
-    this.cosmicflows.setTime(shift);
-    this.cmb.setTime(shift);
+    this.localGroup.move(
+      inFuture ? this.lgFuture.dwarfOffsets(this.store.futurePath, this.store.fgyr) : NONE,
+      drift,
+    );
+    this.localVolume.setTime(far);
+    this.cosmicflows.setTime(far);
+    this.cmb.setTime(far);
     for (const s of this.surveys) {
-      s.setTime(shift);
+      s.setTime(far);
     }
     // what is bound together, the Galaxy and its neighbours, keeps its size; everything further moves apart
     const a = scaleFactor(this.store.gyr);
@@ -873,6 +934,15 @@ export class World {
         toEcliptic(...moved(this.cloudPaths, id, this.store.myr)),
       ]),
     );
+    if (fut) {
+      for (const id of ['region:lmc', 'region:smc']) {
+        const c = clouds.get(id);
+        if (c) {
+          clouds.set(id, [c[0] + fut.lmc[0], c[1] + fut.lmc[1], c[2] + fut.lmc[2]]);
+        }
+      }
+    }
+    this.cloudTrails.visible = !inFuture;
     const sgrMoved = this.sgrStream.coreMoved(this.store.myr);
     if (sgrMoved) {
       clouds.set('region:sagittarius-dwarf', sgrMoved);
@@ -886,8 +956,16 @@ export class World {
       }
       if (o.galactic) {
         const moves = M31_SYSTEM.has(o.id.slice(7));
+        // on the future Triangulum has a path of its own, not Andromeda's
+        const own = fut && o.id === 'region:triangulum' ? fut.triangulum : drift;
+        const away = LOCAL_GROUP.has((o.host ?? o.id).slice(7)) ? 0 : 1;
         for (let i = 0; i < 3; i++) {
-          o.pos[i] = o.base[i] - shift[i] + (moves ? drift[i] : 0) + (clouds.get(o.host ?? o.id)?.[i] ?? 0);
+          o.pos[i] =
+            o.base[i] -
+            shift[i] -
+            away * mwMoved[i] +
+            (moves ? own[i] : 0) +
+            (clouds.get(o.host ?? o.id)?.[i] ?? 0);
         }
         o.glow?.position.set(...o.pos);
         if (o.inside) {
@@ -924,6 +1002,7 @@ export class World {
     for (const h of this.holes) {
       h.group.position.set(...(this.positions.get(`region:${h.id}`) ?? [0, 0, 0]));
     }
+    this.placeFuture(inFuture, mwMoved);
     for (const b of this.order) {
       if (!this.eph.exists(b.id, day)) {
         continue;
@@ -959,6 +1038,9 @@ export class World {
         this.positions.set(`view:${v.id}`, [a[0] + o.x, a[1] + o.y, a[2] + o.z]);
       }
     }
+    if (this.futureFocus) {
+      this.positions.set('view:local-group', this.futureFocus);
+    }
   }
 
   frame(dt: number) {
@@ -988,6 +1070,18 @@ export class World {
     const sunLy = Math.hypot(...this.camPos) / AU_PER_LY;
     if (store.deep ? (store.cosmic ? sunLy < COSMIC_OUT : sunLy > COSMIC_IN) : store.cosmic) {
       store.setCosmic(!store.cosmic);
+    }
+    // the future is the Local Group's: back in the Galaxy, or out among the far galaxies, it ends. Asked for from
+    // the Solar System, it waits for the camera to get out there first
+    const reach = sunLy < FUTURE_OUT;
+    if (reach !== store.futureReach) {
+      store.setFutureReach(reach);
+    }
+    if (store.inFuture) {
+      this.futureShown = true;
+    } else if (store.future && this.futureShown) {
+      this.futureShown = false;
+      store.setFuture(false);
     }
     // ahead of the positions, so a view kept on a pulsar is where the pulsar is drawn
     if (store.hole.playing) {
@@ -1763,6 +1857,10 @@ export class World {
 
     // regions get a label at the scales where they make sense
     for (const reg of this.store.data.regions) {
+      // a galaxy merged away on the Local Group's future has no name of its own any more
+      if ((this.galaxy.gone.get(reg.id) ?? this.localGroup.gone.get(reg.id) ?? 0) > 0.5) {
+        continue;
+      }
       const at = this.deepSky.find((o) => o.id === `region:${reg.id}`);
       // a cluster is labelled by how far the camera is from it, a shell around the Sun by the zoom
       const d = at

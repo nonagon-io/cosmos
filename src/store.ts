@@ -35,9 +35,17 @@ interface Events {
   cosmic: boolean;
   gyr: number;
   leo: boolean;
+  future: boolean;
+  fgyr: number;
+  futurePath: FuturePath;
+  futureReach: boolean;
 }
 
 type Handler<T> = (v: T) => void;
+
+/** Which of the Local Group's futures Andromeda follows: Sawala et al.'s most likely, or one that stands for
+ * those where it merges with the Milky Way, or for those where it doesn't. */
+export type FuturePath = 'likely' | 'merge' | 'miss';
 
 /** The clock of the Galaxy's centre, run on its own while the camera is there, where the timeline is not. */
 export interface HoleClock {
@@ -114,6 +122,9 @@ export const DEEP_RANGE = 250;
 export const COSMIC_SPEEDS = [0.1, 0.5, 2] as const;
 /** That timeline goes back this many billion years, to when the universe was about 400 million years old. */
 export const COSMIC_RANGE = 13.4;
+/** Billions of years per second on the Local Group's future, which runs ten billion years ahead. */
+export const FUTURE_SPEEDS = [0.1, 0.5, 1] as const;
+export const FUTURE_RANGE = 10;
 
 // flat ΛCDM with Planck's numbers, for the age of the universe and its size through time
 const H0 = 67.7;
@@ -180,6 +191,14 @@ export class Store {
   /** Billions of years from now on that timeline, never ahead of now. */
   gyr = 0;
   cosmicSpeedIndex = 1;
+  /** The Local Group's next ten billion years, asked for from the deep timeline, in place of its millions. */
+  future = false;
+  /** Billions of years ahead on that timeline. */
+  fgyr = 0;
+  futurePath: FuturePath = 'likely';
+  /** Whether the camera is close enough to the Local Group for its future to show. */
+  futureReach = true;
+  futureSpeedIndex = 1;
   /** Centred on something in low Earth orbit, where the timeline runs at most 15 minutes a second. */
   leo = false;
   leoSpeedIndex = 1;
@@ -256,20 +275,37 @@ export class Store {
     return COSMIC_SPEEDS[this.cosmicSpeedIndex] * (this.reverse ? -1 : 1);
   }
 
+  get futureSpeed() {
+    return FUTURE_SPEEDS[this.futureSpeedIndex] * (this.reverse ? -1 : 1);
+  }
+
+  /** The future's timeline is on only while the deep one would be. */
+  get inFuture() {
+    return this.future && this.deep && !this.cosmic && this.futureReach;
+  }
+
   /** The speed of whichever timeline shows, in its own units per second. */
   get modeSpeed() {
-    return this.cosmic ? this.cosmicSpeed : this.deep ? this.deepSpeed : this.speed;
+    return this.cosmic
+      ? this.cosmicSpeed
+      : this.inFuture
+        ? this.futureSpeed
+        : this.deep
+          ? this.deepSpeed
+          : this.speed;
   }
 
   /** The chosen speed's index in whichever list the timeline shows. */
   get modeSpeedIndex() {
     return this.cosmic
       ? this.cosmicSpeedIndex
-      : this.deep
-        ? this.deepSpeedIndex
-        : this.leo
-          ? this.leoSpeedIndex
-          : this.speedIndex;
+      : this.inFuture
+        ? this.futureSpeedIndex
+        : this.deep
+          ? this.deepSpeedIndex
+          : this.leo
+            ? this.leoSpeedIndex
+            : this.speedIndex;
   }
 
   setLeo(on: boolean) {
@@ -316,6 +352,38 @@ export class Store {
     this.emit('speed', this.modeSpeed);
   }
 
+  /** Into the Local Group's future, from now, the Galaxy's own clock put back to the present; or out of it. */
+  setFuture(on: boolean) {
+    if (on === this.future) {
+      return;
+    }
+    this.future = on;
+    this.setPlaying(false);
+    this.setMyr(0);
+    this.setFgyr(0);
+    this.emit('future', on);
+    this.emit('speed', this.modeSpeed);
+  }
+
+  setFgyr(v: number) {
+    const g = Math.min(FUTURE_RANGE, Math.max(0, v));
+    if (g === this.fgyr) {
+      return;
+    }
+    this.fgyr = g;
+    this.emit('fgyr', g);
+  }
+
+  setFutureReach(on: boolean) {
+    this.futureReach = on;
+    this.emit('futureReach', on);
+  }
+
+  setFuturePath(p: FuturePath) {
+    this.futurePath = p;
+    this.emit('futurePath', p);
+  }
+
   setGyr(v: number) {
     const g = Math.min(0, Math.max(-COSMIC_RANGE, v));
     if (g === this.gyr) {
@@ -347,6 +415,8 @@ export class Store {
   setSpeed(index: number, reverse = this.reverse) {
     if (this.cosmic) {
       this.cosmicSpeedIndex = Math.max(0, Math.min(COSMIC_SPEEDS.length - 1, index));
+    } else if (this.inFuture) {
+      this.futureSpeedIndex = Math.max(0, Math.min(FUTURE_SPEEDS.length - 1, index));
     } else if (this.deep) {
       this.deepSpeedIndex = Math.max(0, Math.min(DEEP_SPEEDS.length - 1, index));
     } else if (this.leo) {

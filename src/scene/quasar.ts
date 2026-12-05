@@ -702,6 +702,8 @@ export class Quasar implements Hole {
    * ones, coming in a few thousand light years out, as galaxy.ts's model of it did.
    */
   presence = 1;
+  /** How far it has gone into a bigger galaxy it merged with, on the Local Group's future: 1 is gone. */
+  gone = 0;
   /** Where the galaxies near it are, from the quasar, for their names on screen. */
   readonly companions: Vec[] = [];
   private readonly m: QuasarModel;
@@ -1645,7 +1647,7 @@ export class Quasar implements Hole {
     // and come in gradually from there, or the whole galaxy round a near one, like M87's, pops up at once
     const grown = MathUtils.smoothstep(span, 24, 160);
     this.starsIn = this.m.host ? grown : 0;
-    const fade = grown * (this.m.home ? this.presence : 1);
+    const fade = grown * (this.m.home ? this.presence : 1) * (1 - this.gone);
     if (this.hostDot && this.m.host) {
       const px = 2 * this.m.host.reLy * AU_PER_LY * pxPerAu * pr;
       const dot = this.hostDot.material as PointsMaterial;
@@ -1663,7 +1665,9 @@ export class Quasar implements Hole {
     glow.opacity =
       this.m.quiet || this.m.noHole
         ? 0
-        : MathUtils.smoothstep(ring, 0.3, 3) * (1 - MathUtils.smoothstep(5.2 * this.rs * pxPerAu, 3, 20));
+        : MathUtils.smoothstep(ring, 0.3, 3) *
+          (1 - MathUtils.smoothstep(5.2 * this.rs * pxPerAu, 3, 20)) *
+          (1 - this.gone);
     const year = day / 365.25;
     if (this.stars && this.m.host) {
       // drawn only so many as the galaxy has room for on screen: all of them piled onto a few pixels stall the GPU

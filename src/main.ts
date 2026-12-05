@@ -17,7 +17,7 @@ import { AU_PER_LY, eclipticDir, type StarData, type StarField } from './scene/s
 import type { SurveyManifest, SurveyName } from './scene/survey';
 import { World } from './scene/world';
 import { type Hit, setupSearch } from './search';
-import { COSMIC_RANGE, DEEP_RANGE, type Selection, Store } from './store';
+import { COSMIC_RANGE, DEEP_RANGE, FUTURE_RANGE, type Selection, Store } from './store';
 import { setupTimeline } from './timeline';
 import { setupUI } from './ui';
 
@@ -563,7 +563,15 @@ async function start() {
   }
 
   const ui = setupUI(store, actions);
-  const timeline = setupTimeline(store, (e) => actions.goToEvent(e));
+  // the Local Group's future: out to where Andromeda and the Milky Way are both in sight, then into it
+  const enterFuture = () => {
+    const v = store.data.views.find((x) => x.id === 'local-group');
+    if (v) {
+      actions.goToView(v);
+    }
+    store.setFuture(true);
+  };
+  const timeline = setupTimeline(store, (e) => actions.goToEvent(e), world.lgFuture, enterFuture);
   setupHoleClock(store);
   const go = (h: Hit) => {
     if (h.kind === 'body') {
@@ -690,7 +698,20 @@ async function start() {
       const g = store.gyr * Math.exp(-dt * 2.5);
       store.setGyr(Math.abs(g) < 0.005 ? 0 : g);
     }
-    if (store.deep && !store.cosmic) {
+    if (store.inFuture) {
+      if (store.playing) {
+        const v = store.futureSpeed;
+        if (store.fgyr === FUTURE_RANGE && v > 0) {
+          store.setFgyr(0);
+        } else if (store.fgyr === 0 && v < 0) {
+          store.setFgyr(FUTURE_RANGE);
+        }
+        store.setFgyr(store.fgyr + v * dt);
+        if (store.fgyr === 0 || store.fgyr === FUTURE_RANGE) {
+          store.setPlaying(false);
+        }
+      }
+    } else if (store.deep && !store.cosmic) {
       if (store.playing) {
         store.setMyr(store.myr + store.deepSpeed * dt);
         if (Math.abs(store.myr) === DEEP_RANGE) {
