@@ -123,7 +123,8 @@ export const COSMIC_SPEEDS = [0.1, 0.5, 2] as const;
 /** That timeline goes back this many billion years, to when the universe was about 400 million years old. */
 export const COSMIC_RANGE = 13.4;
 /** Billions of years per second on the Local Group's future, which runs ten billion years ahead. */
-export const FUTURE_SPEEDS = [0.1, 0.5, 1] as const;
+// the stars are worked out in the browser at some 0.8 Gyr a second, so no faster than they keep up with
+export const FUTURE_SPEEDS = [0.05, 0.1, 0.25] as const;
 export const FUTURE_RANGE = 10;
 
 // flat ΛCDM with Planck's numbers, for the age of the universe and its size through time
@@ -198,7 +199,7 @@ export class Store {
   futurePath: FuturePath = 'likely';
   /** Whether the camera is close enough to the Local Group for its future to show. */
   futureReach = true;
-  futureSpeedIndex = 1;
+  futureSpeedIndex = 2;
   /** Centred on something in low Earth orbit, where the timeline runs at most 15 minutes a second. */
   leo = false;
   leoSpeedIndex = 1;

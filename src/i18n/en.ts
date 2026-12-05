@@ -127,7 +127,7 @@ export const en: Dict = {
     merge: 'One standing for the half of the futures where Andromeda merges with the Milky Way',
     miss: "One standing for the other half, where they don't within 10 billion years",
   },
-  futureSpeeds: ['100 Myr/s', '500 Myr/s', '1 Gyr/s'],
+  futureSpeeds: ['50 Myr/s', '100 Myr/s', '250 Myr/s'],
   futureTick: (v: number) => (v === 0 ? 'now' : `+${v} Gyr`),
   fgyr: (g: number) => (g < 0.005 ? 'Present day' : `${n(g * 1000, 0)} million years from now`),
   futureNote: (ly: number | null, share: number, sun: number | null) =>
