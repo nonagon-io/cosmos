@@ -2141,7 +2141,10 @@ export class World {
       }
     }
     // the arms are the model's, not the stars followed into the future
-    const armsDrawn = !this.store.inFuture || (this.galaxy.byStars.get('milky-way') ?? 0) < 0.5;
+    // nor once something has pulled the Milky Way out of shape, which it has no arms left to name
+    const armsDrawn =
+      !this.store.inFuture ||
+      ((this.galaxy.byStars.get('milky-way') ?? 0) < 0.5 && this.mergerStars.disturbed()[0] < 0.5);
     if (galaxy > 0.5 && !this.onVoid && armsDrawn) {
       for (const arm of ARMS) {
         const r = ARM_LABEL_R[arm.id];

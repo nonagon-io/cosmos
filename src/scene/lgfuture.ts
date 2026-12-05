@@ -246,6 +246,9 @@ export class LocalGroupFuture {
     paths = true,
   ) {
     this.group.visible = on && this.ready;
+    // all starting on the galaxy, the 300 pile up into a bright streak along whichever way the motions are least
+    // sure, so they come in only as they spread apart
+    this.dotMat.opacity = 0.7 * MathUtils.smoothstep(gyr, 0.2, 1.5);
     const m = this.m;
     if (!this.group.visible || !m) {
       return;
