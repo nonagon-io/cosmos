@@ -149,6 +149,27 @@ function step() {
   }
 }
 
+// the state last sent, kept while the worker runs on ahead with nothing asked, so the next time asked for, a little
+// later as when playing, goes on from it, not back from the last state kept every KEEP Myr
+let held: Float64Array | null = null;
+let heldT = -1;
+let sentT = -1;
+
+function hold() {
+  held ??= new Float64Array(6 * n);
+  held.set(x);
+  held.set(v, 3 * n);
+  heldT = t;
+}
+
+function restoreHeld() {
+  const s = held as Float64Array;
+  x.set(s.subarray(0, 3 * n));
+  v.set(s.subarray(3 * n));
+  t = heldT;
+  accel(t, acc);
+}
+
 function restore(at: number) {
   const s = kept.get(at) as Float32Array;
   for (let i = 0; i < 3 * n; i++) {
@@ -332,6 +353,9 @@ function init(msg: Extract<ToWorker, { type: 'init' }>) {
   }
   t = 0;
   kept = new Map();
+  held = null;
+  heldT = -1;
+  sentT = -1;
   accel(0, acc);
   const s0 = new Float32Array(6 * n);
   s0.set(x);
@@ -378,6 +402,7 @@ function reply() {
     moved[12 + r] = m[r * 3] * s[0] + m[r * 3 + 1] * s[1] + m[r * 3 + 2] * s[2];
   }
   replied = performance.now();
+  sentT = t;
   const sunKpc = Math.hypot(x[0] - mx, x[1] - my, x[2] - mz);
   const out: Reply = { type: 'stars', key, t, pos, moved, sunKpc, tide: tide.slice(t * GAL, t * GAL + GAL) };
   self.postMessage(out, { transfer: [pos.buffer, moved.buffer] });
@@ -414,18 +439,22 @@ async function loop() {
     }
     if (wanted !== null) {
       const goal = wanted;
-      if (goal < t || goal - t > KEEP) {
-        const from = Math.max(...[...kept.keys()].filter((k) => k <= goal));
-        if (from > t || goal < t) {
-          restore(from);
-        }
+      // go on from whichever is latest without passing the goal: where it is, the state last sent, or one kept
+      const from = Math.max(...[...kept.keys()].filter((k) => k <= goal));
+      const here = t <= goal ? t : -1;
+      const back = heldT <= goal ? heldT : -1;
+      if (back > here && back >= from) {
+        restoreHeld();
+      } else if (from > here) {
+        restore(from);
       }
       while (t < goal && wanted === goal) {
         for (let i = 0; i < 5 && t < goal; i++) {
           step();
         }
-        // a long way to go, as playing fast, shows the stars on the way
-        if (performance.now() - replied > 80) {
+        // a long way to go, as playing fast, shows the stars on the way, but never from before what is shown
+        // unless asked to go back
+        if (performance.now() - replied > 30 && (t > sentT || goal < sentT)) {
           reply();
         }
         await pause();
@@ -439,6 +468,9 @@ async function loop() {
     // with nothing asked, keep going to have a state kept all the way along
     const top = Math.max(...kept.keys());
     if (top < END) {
+      if (t === sentT && heldT !== t) {
+        hold();
+      }
       if (t < top) {
         restore(top);
       }
