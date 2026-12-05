@@ -826,14 +826,17 @@
 - id: gaia-bh1
   name: Gaia BH1 หลุมดำที่ใกล้โลกที่สุด
   en: Gaia BH1, the nearest black hole
-  at: { type: binary, ra: 262.171208, dec: -0.581092, ly: 1556, radius: 0.000022 }
+  at: { type: binary, ra: 262.171208, dec: -0.581092, ly: 1543, radius: 0.000022 }
   view: 6
   desc: >-
-    หลุมดำที่ใกล้โลกที่สุดเท่าที่รู้ ในกลุ่มดาวคนแบกงู ห่างราว 1,560 ปีแสง หนัก 9.6 เท่าดวงอาทิตย์
-    มีดาวแคระประเภท G ที่แทบเหมือนดวงอาทิตย์ของเราโคจรรอบทุก 186 วัน บนวงรีที่ห่างกันเฉลี่ย 1.4 AU
+    หลุมดำที่ใกล้โลกที่สุดเท่าที่รู้ ในกลุ่มดาวคนแบกงู ห่างราว 1,540 ปีแสง หนัก 8.7 เท่าดวงอาทิตย์
+    มีดาวแคระประเภท G ที่แทบเหมือนดวงอาทิตย์ของเราโคจรรอบทุก 185 วัน บนวงรีที่ห่างกันเฉลี่ย 1.35 AU
     ไม่มีอะไรตกลงไปในหลุมดำ มันจึงไม่ปล่อยรังสีเอกซ์หรือคลื่นวิทยุให้เห็นเลย
     El-Badry et al. 2023 พบมันจากการที่กล้อง Gaia เห็นดาวดวงนั้นส่ายไปมาเป็นวงบนฟ้า แล้ววัดความเร็วยืนยัน คู่ที่มองไม่เห็นจึงหนักเกินกว่าจะเป็นอย่างอื่น
+    ตอนนั้นได้มวล 9.6 เท่าดวงอาทิตย์ ข้อมูล Gaia DR4 ที่ออกธันวาคม 2026 ซึ่งวัดนานกว่าเกือบเท่าตัว ให้วงโคจรใหม่และมวล 8.7 (8.5 ถึง 8.9) ที่ระยะ 473 พาร์เซก
+    แอปใช้ค่าชุดใหม่นี้ ระยะใช้ parallax ที่แก้ค่าเอนเอียงตามที่ DR4 ให้มาแล้ว
   sources:
+    - { title: "Gaia DR4 (2026), the black hole's orbit and mass", url: "https://www.cosmos.esa.int/web/gaia/dr4" }
     - { title: "El-Badry et al. 2023 (MNRAS)", url: "https://arxiv.org/abs/2209.06833" }
     - { title: "Chakrabarti et al. 2023 (AJ)", url: "https://arxiv.org/abs/2210.05003" }
 
@@ -855,12 +858,12 @@
     - { title: "Williams et al. 2009 (MNRAS), when the dust forms", url: "https://arxiv.org/abs/0902.4540" }
     - { title: "Lieb et al. 2025 (ApJL), the shells a year on", url: "https://arxiv.org/abs/2502.02738" }
 
-# A red dwarf and its seven planets, placed by 2MASS's position and Gaia's parallax (80.45 mas); the planets
+# A red dwarf and its seven planets, placed by 2MASS's position and Gaia DR4's parallax (80.262 mas); the planets
 # themselves are drawn in src/scene/trappist1.ts.
 - id: trappist-1
   name: TRAPPIST-1 ดาวแคระแดงกับดาวเคราะห์เจ็ดดวง
   en: TRAPPIST-1 and its seven planets
-  at: { type: planetary, ra: 346.622, dec: -5.04125, ly: 40.54, radius: 0.000001 }
+  at: { type: planetary, ra: 346.622, dec: -5.04125, ly: 40.64, radius: 0.000001 }
   view: 0.15
   desc: >-
     ดาวแคระแดงเย็นจัดในกลุ่มดาวคนแบกหม้อน้ำ ห่างราว 40 ปีแสง ใหญ่กว่าดาวพฤหัสบดีไม่ถึง 1.2 เท่า หนักราว 9% ของดวงอาทิตย์
@@ -876,6 +879,7 @@
     - { title: "Greene et al. 2023 (Nature), JWST on TRAPPIST-1b", url: "https://arxiv.org/abs/2303.14849" }
     - { title: "Zieba et al. 2023 (Nature), JWST on TRAPPIST-1c", url: "https://arxiv.org/abs/2306.10150" }
     - { title: "Kopparapu et al. 2013 (ApJ), habitable zones", url: "https://arxiv.org/abs/1301.6674" }
+    - { title: "Gaia DR4 (2026), parallax", url: "https://www.cosmos.esa.int/web/gaia/dr4" }
 
 # A red supergiant and its close companion, at its J2000 position and MacLeod et al. 2024's 172 pc; drawn in
 # src/scene/betelgeuse.ts.
@@ -901,12 +905,13 @@
     - { title: "Joyce et al. 2020 (ApJ), mass, radius and distance", url: "https://ui.adsabs.harvard.edu/abs/2020ApJ...902...63J" }
     - { title: "Dupree et al. 2026 (preprint), the companion's wake", url: "https://arxiv.org/abs/2601.00470" }
 
-# The nearest star and its two planets, at its J2000 position and Gaia DR3's parallax (768.07 mas); the planets
+# The nearest star and its two planets, at its J2000 position and Gaia DR4's parallax (768.085 mas, after its
+# tentative bias correction); the planets
 # are drawn in src/scene/proxima.ts.
 - id: proxima-centauri
   name: พร็อกซิมาคนครึ่งม้า ดาวที่ใกล้ที่สุด
   en: Proxima Centauri, the nearest star
-  at: { type: planetary, ra: 217.42894, dec: -62.67949, ly: 4.2465, radius: 0.000001 }
+  at: { type: planetary, ra: 217.42894, dec: -62.67949, ly: 4.2464, radius: 0.000001 }
   view: 0.2
   desc: >-
     ดาวฤกษ์ที่อยู่ใกล้ดวงอาทิตย์ที่สุด ห่างราว 4.25 ปีแสง ในกลุ่มดาวคนครึ่งม้า เป็นดาวแคระแดงขนาดราว 1 ใน 7 ของดวงอาทิตย์
@@ -921,13 +926,14 @@
     - { title: "Faria et al. 2022 (A&A), Proxima d", url: "https://arxiv.org/abs/2202.05188" }
     - { title: "Klein et al. 2021 (MNRAS), the tilt of Proxima's spin axis", url: "https://arxiv.org/abs/2103.10199" }
     - { title: "Kopparapu et al. 2013 (ApJ), habitable zones", url: "https://arxiv.org/abs/1301.6674" }
+    - { title: "Gaia DR4 (2026), parallax", url: "https://www.cosmos.esa.int/web/gaia/dr4" }
 
-# A Sun-like star and the first planet found round one, at Hipparcos's position and Gaia DR3's parallax
-# (64.649 mas); the planet is drawn in src/scene/peg51.ts.
+# A Sun-like star and the first planet found round one, at Hipparcos's position and Gaia DR4's parallax
+# (64.593 mas); the planet is drawn in src/scene/peg51.ts.
 - id: 51-pegasi
   name: 51 เพกาซัส ดาวเคราะห์ดวงแรกรอบดาวแบบดวงอาทิตย์
   en: 51 Pegasi, the first planet round a Sun-like star
-  at: { type: planetary, ra: 344.36658, dec: 20.76883, ly: 50.45, radius: 0.000001 }
+  at: { type: planetary, ra: 344.36658, dec: 20.76883, ly: 50.49, radius: 0.000001 }
   view: 0.25
   desc: >-
     ดาวฤกษ์คล้ายดวงอาทิตย์ห่างราว 50 ปีแสงในกลุ่มดาวม้าบิน มองเห็นด้วยตาเปล่าได้จางๆ ปี 1995 มีแชล มายอร์ และดีดีเยร์ เกโลซ
@@ -940,6 +946,7 @@
     - { title: "Mayor & Queloz 1995 (Nature)", url: "https://doi.org/10.1038/378355a0" }
     - { title: "Birkby et al. 2017 (AJ), the orbit and true mass", url: "https://arxiv.org/abs/1701.07257" }
     - { title: "NASA Exoplanet Archive: 51 Peg", url: "https://exoplanetarchive.ipac.caltech.edu/overview/51Peg" }
+    - { title: "Gaia DR4 (2026), parallax", url: "https://www.cosmos.esa.int/web/gaia/dr4" }
 
 # A young A star and its belts of debris, at SIMBAD's position and Hipparcos's parallax (129.81 mas); the belts are
 # drawn in src/scene/fomalhaut.ts.
@@ -961,11 +968,11 @@
     - { title: "Mamajek 2012 (ApJL), the star's age", url: "https://arxiv.org/abs/1206.6353" }
 
 # Two dwarf stars that eclipse each other and the planet that goes round both, at the Exoplanet Archive's
-# position and distance (75.09 pc); drawn in src/scene/kepler16.ts.
+# position and Gaia DR4's distance (75.56 pc); drawn in src/scene/kepler16.ts.
 - id: kepler-16
   name: Kepler-16 ดาวเคราะห์ที่มีดวงอาทิตย์สองดวง
   en: Kepler-16, a planet with two suns
-  at: { type: planetary, ra: 289.07583, dec: 51.75723, ly: 244.9, radius: 0.0000127 }
+  at: { type: planetary, ra: 289.07583, dec: 51.75723, ly: 246.5, radius: 0.0000127 }
   view: 2
   desc: >-
     ดาวคู่ห่างราว 245 ปีแสงในกลุ่มดาวหงส์ ดาวแคระสีส้มหนักราว 70% ของดวงอาทิตย์ กับดาวแคระแดงหนักราว 20% โคจรรอบกันทุก 41 วัน
@@ -976,13 +983,14 @@
     - { title: "Doyle et al. 2011 (Science)", url: "https://arxiv.org/abs/1109.3432" }
     - { title: "Sebastian et al. 2025 (MNRAS), the stars' masses and orbit", url: "https://arxiv.org/abs/2505.19718" }
     - { title: "NASA Exoplanet Archive: Kepler-16", url: "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-16" }
+    - { title: "Gaia DR4 (2026), parallax", url: "https://www.cosmos.esa.int/web/gaia/dr4" }
 
-# A young A star and the four giant planets imaged round it, at SIMBAD's position and Gaia DR3's parallax
-# (24.462 mas); the planets are drawn in src/scene/hr8799.ts.
+# A young A star and the four giant planets imaged round it, at SIMBAD's position and Gaia DR4's parallax
+# (24.512 mas); the planets are drawn in src/scene/hr8799.ts.
 - id: hr-8799
   name: HR 8799 ดาวเคราะห์ยักษ์สี่ดวงที่ถ่ายภาพได้
   en: HR 8799 and its four imaged giants
-  at: { type: planetary, ra: 346.86965, dec: 21.13425, ly: 133.3, radius: 0.0012 }
+  at: { type: planetary, ra: 346.86965, dec: 21.13425, ly: 133.06, radius: 0.0012 }
   view: 400
   desc: >-
     ดาวฤกษ์ชนิด A อายุน้อยในกลุ่มดาวม้าบิน ห่างราว 133 ปีแสง อายุราว 40 ล้านปี หนักราว 1.5 เท่าของดวงอาทิตย์
@@ -999,7 +1007,7 @@
     - { title: "Wang et al. 2018 (AJ), orbits of HR 8799 bcde from GPI", url: "https://arxiv.org/abs/1809.04107" }
     - { title: "Marois et al. 2008 (Science), b, c and d imaged", url: "https://arxiv.org/abs/0811.2606" }
     - { title: "Marois et al. 2010 (Nature), a fourth planet, e", url: "https://arxiv.org/abs/1011.4918" }
-    - { title: "Gaia DR3 (2023), parallax", url: "https://www.cosmos.esa.int/web/gaia/dr3" }
+    - { title: "Gaia DR4 (2026), parallax", url: "https://www.cosmos.esa.int/web/gaia/dr4" }
     - { title: "Lagrange et al. 2026 (preprint), a fifth companion from Gaia", url: "https://arxiv.org/abs/2609.20996" }
 
 # A young star in its planet-forming disk, at ALMA's position and the 140 pc ALMA Partnership 2015 took for

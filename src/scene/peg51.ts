@@ -17,7 +17,7 @@ export const PEG_51: SystemSpec = {
   starCentre: [1.0, 0.93, 0.82],
   starEdge: [0.62, 0.36, 0.16],
   light: [1.0, 0.97, 0.92],
-  // from V = 5.46 at Gaia DR3's 64.649 mas
+  // from V = 5.46 at Gaia DR4's 64.593 mas
   mv: 4.51,
   pointColor: '#fff4e0',
   planets: [

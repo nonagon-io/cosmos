@@ -87,20 +87,22 @@ export const BH_BINARIES: Record<string, BhBinarySpec> = {
     clockSpeed: 5,
     clockReach: 300,
   },
-  // El-Badry et al. 2023, from Gaia's astrometry and radial velocities: a 9.62-sun black hole and a 0.93-sun G
-  // dwarf just like the Sun, 1.40 AU apart, every 185.6 days, e 0.451; nothing falls in, so nothing shines
+  // Gaia DR4's orbit (bh_two_body_orbit), from its astrometry and radial velocities: an 8.69-sun black hole and
+  // a 0.93-sun G dwarf just like the Sun, every 185.42 days, e 0.432 (El-Badry et al. 2023 had 9.62 suns and
+  // 185.59 days). They are 1.35 AU apart by Kepler's law from those masses. Its periastron, 9.594 days after
+  // J2017.5, is taken to count from DR4's reference epoch; nothing falls in, so nothing shines
   'gaia-bh1': {
     orbit: {
       name: 'BH',
       en: 'BH',
-      period: 185.59,
-      a: 1.4,
-      e: 0.451,
-      omega: 12.8,
-      t0: 57387.4,
-      i: 126.6,
-      node: 97.8,
-      share: 9.62 / (9.62 + 0.93),
+      period: 185.42,
+      a: 1.353,
+      e: 0.432,
+      omega: 15.44,
+      t0: 57945.97,
+      i: 124.66,
+      node: 94.97,
+      share: 8.69 / (8.69 + 0.93),
       radiusKm: 0,
       color: '#000',
     },
@@ -108,7 +110,7 @@ export const BH_BINARIES: Record<string, BhBinarySpec> = {
     starColor: '#fff0d8',
     // 0.99 suns across at 5,850 K: about the Sun's
     starMv: 4.8,
-    mass: 9.62,
+    mass: 8.69,
     clockKind: 'orbit',
     clockSpeed: 2,
     clockReach: 300,

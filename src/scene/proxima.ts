@@ -31,7 +31,7 @@ export const PROXIMA: SystemSpec = {
   starCentre: [1.0, 0.45, 0.16],
   starEdge: [0.38, 0.06, 0.015],
   light: [1.0, 0.76, 0.58],
-  // from V = 11.13 at Gaia DR3's 768.07 mas
+  // from V = 11.13 at Gaia DR4's 768.085 mas
   mv: 15.56,
   pointColor: '#ffb084',
   planets: PLANETS.map(([letter, period, tc, a, radius, color]) => ({

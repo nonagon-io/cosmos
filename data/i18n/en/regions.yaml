@@ -262,10 +262,13 @@ cygnus-x-1:
     star of about 29, and take that hole's mass as likely an upper limit.
 gaia-bh1:
   desc: >-
-    The nearest known black hole, in Ophiuchus some 1,560 light years away, of 9.6 suns. A G dwarf almost like
-    our Sun goes round it every 186 days, on an ellipse 1.4 AU across on average. Nothing falls in, so it gives
+    The nearest known black hole, in Ophiuchus some 1,540 light years away, of 8.7 suns. A G dwarf almost like
+    our Sun goes round it every 185 days, on an ellipse 1.35 AU across on average. Nothing falls in, so it gives
     off no X-rays or radio at all. El-Badry et al. 2023 found it as Gaia saw the star wobble round in a loop on
     the sky, and measured its speed to make sure; its unseen partner is too heavy to be anything else.
+    They found 9.6 suns. Gaia DR4, out in December 2026 with nearly twice as long a run of measurements, gives a
+    new orbit and 8.7 suns (8.5 to 8.9) at 473 parsecs, which the app uses, its distance from the parallax with
+    the bias correction DR4 gives.
 eta-carinae:
   desc: A pair of very massive stars in the middle of the Carina Nebula, about 7,500 light years away. The larger, some 100 times the Sun's mass and about 5 million times as bright, goes round its companion every 5.5 years on a very eccentric orbit. From 1838 to 1858 it erupted, becoming the second brightest star in the sky around the start of 1845 and throwing off more than ten suns' worth of gas in the two-lobed cloud called the Homunculus, whose dust then hid it from the naked eye for decades. It erupted again, less, in 1890.
 gw170817:

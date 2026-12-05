@@ -20,8 +20,8 @@ export const KEPLER_16: SystemSpec = {
   starCentre: [1.0, 0.72, 0.42],
   starEdge: [0.5, 0.18, 0.05],
   light: [1.0, 0.84, 0.68],
-  // both stars, from V = 12.14 at 75.09 pc (Gaia)
-  mv: 7.77,
+  // both stars, from V = 12.14 at 75.56 pc (Gaia DR4)
+  mv: 7.75,
   pointColor: '#ffd2a8',
   pair: {
     orbit: {
