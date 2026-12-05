@@ -586,10 +586,6 @@ async function start() {
       const s = world.mergerStars.sunNow;
       return s ? s.kpc * LY_PER_KPC : null;
     },
-    () => {
-      const s = world.mergerStars;
-      return s.ready && s.behind > 50 ? s.shownGyr : null;
-    },
   );
   world.mergerStars.onStars = () => {
     if (store.inFuture) {

@@ -71,7 +71,6 @@ export function setupTimeline(
   enterFuture: () => void,
   goNear: () => void,
   sunLy: () => number | null,
-  starsBehind: () => number | null,
 ) {
   const scale = new DayScale(store.data.timeline.scale);
   const slider = $<HTMLInputElement>('slider');
@@ -407,14 +406,12 @@ export function setupTimeline(
       const path = store.futurePath;
       const m31 = future.mergers(path)[2];
       const text = t.fgyr(g);
-      const base = t.futureNote(
+      const note = t.futureNote(
         m31 !== null && g >= m31 ? null : future.distanceLy(path, g),
         future.shareMerged(g),
         sunLy(),
       );
       renderPins();
-      const lag = starsBehind();
-      const note = lag === null ? base : `${base} · ${t.futureStarsBehind(lag)}`;
       if (text + note === shown) {
         return;
       }

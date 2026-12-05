@@ -110,16 +110,6 @@ export class MergerStars {
     return { andromeda: at(0), lmc: at(1), triangulum: at(2), 'milky-way': at(3) };
   }
 
-  /** How many Myr the stars shown are behind the time asked for, still being worked out. */
-  get behind() {
-    const r = this.now;
-    return r ? Math.abs(this.asked - r.t) : 0;
-  }
-
-  get shownGyr() {
-    return (this.now?.t ?? 0) / 1000;
-  }
-
   get sunShown() {
     return this.group.visible && this.sun.visible;
   }
