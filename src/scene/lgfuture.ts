@@ -274,7 +274,10 @@ export class LocalGroupFuture {
           // the path followed is the galaxy itself, and the one most likely is Sawala et al.'s own, not a draw
           const shown = f !== followed && f !== 0 && (at === null || gyr < at);
           const p = toEcliptic(...this.kpc(f, i, gyr));
-          const from = this.startOf3(f, b, now['milky-way']);
+          // each future's own start is mostly off along our line of sight, where the distances are least sure, so
+          // drawn there they made a streak through the galaxy at the start. They go from where the galaxy is drawn,
+          // to show how far apart they move
+          const from = this.startOf3(followed, b, now['milky-way']);
           for (let k = 0; k < 3; k++) {
             a[j + k] = from[k] + p[k];
           }

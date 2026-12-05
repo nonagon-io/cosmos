@@ -149,7 +149,7 @@ export const en: Dict = {
   },
   futureCard: 'See the next 10 billion years',
   futureDots:
-    'The small rings are not stars. They are where the galaxies would be in 300 other futures, with the measurements off within their errors: pink Andromeda, blue M33, pale green the LMC. They spread out as time goes on, as the uncertainty builds up.',
+    'The small rings are not stars. They are where the galaxies would be in 300 other futures, with the measurements off within their errors: pink Andromeda, blue M33, pale green the LMC. Each starts where the galaxy is drawn, as only how differently they move is shown, not how far each would start off, mostly nearer or further from us. They spread out as time goes on, as the uncertainty builds up.',
   futureDwarfs:
     "Most dwarf galaxies move by guesswork, not measurement, and this part is not in the paper. The 105 satellites of the Milky Way, Andromeda, the LMC and M33 just ride along with them, not orbiting them. The 65 further out move under the pull of the four big galaxies, but only 5 (NGC 6822, Cetus, Leo T, the Pegasus dIrr and Tucana) have their motion across the sky measured well enough. For 49 only the line-of-sight speed is known, so they are taken to move straight toward or away from the Galaxy's centre, and 11 have no speed measured at all, so they are held still. 52 of them are more than 3.3 million light years off, many not true members of the Local Group, and there is no dark energy in the model to make the universe expand, so their paths can be far from the truth.",
   futureSun: 'The Sun',
