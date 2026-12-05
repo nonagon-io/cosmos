@@ -1455,6 +1455,10 @@ select:focus-visible {
   border: 1px solid var(--c);
 }
 
+.fut-marks[hidden] {
+  display: none;
+}
+
 #slider {
   position: absolute;
   left: 0;
@@ -1529,10 +1533,10 @@ select:focus-visible {
 
 /* zoomed out to the Galaxy the timeline counts millions of years: only the events placed on those show, and
    only on those; out at billions of years, none */
-.timeline.deep .ev-marks button:not(.myr),
-.timeline:not(.deep) .ev-marks button.myr,
-.timeline.cosmic .ev-marks button,
-.timeline.future .ev-marks button {
+.timeline.deep #ev-marks button:not(.myr),
+.timeline:not(.deep) #ev-marks button.myr,
+.timeline.cosmic #ev-marks button,
+.timeline.future #ev-marks button {
   visibility: hidden;
 }
 

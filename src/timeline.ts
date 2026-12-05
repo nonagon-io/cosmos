@@ -69,6 +69,7 @@ export function setupTimeline(
   goToEvent: (e: SpaceEvent) => void,
   future: LocalGroupFuture,
   enterFuture: () => void,
+  goNear: () => void,
   sunLy: () => number | null,
   starsBehind: () => number | null,
 ) {
@@ -139,6 +140,52 @@ export function setupTimeline(
     }
   };
   futureBtn.addEventListener('click', () => (store.future ? store.setFuture(false) : enterFuture()));
+  const nearBtn = $<HTMLButtonElement>('future-near');
+  nearBtn.textContent = t.futureNear;
+  nearBtn.title = t.futureNearTip;
+  nearBtn.addEventListener('click', goNear);
+
+  // on the future, when the smaller galaxies go into the bigger ones on the path shown, and the two big ones merge
+  const pins = $('fut-marks');
+  const PinColor = { lmc: '#d8e6c4', m33: '#9cc8ff', m31: '#ffb3c8' } as const;
+  let pinsFor = '';
+  const renderPins = () => {
+    const at = future.mergers(store.futurePath);
+    const key = `${store.futurePath}${at.join()}`;
+    if (key === pinsFor) {
+      return;
+    }
+    pinsFor = key;
+    pins.innerHTML = (['lmc', 'm33', 'm31'] as const)
+      .map((k, i) => ({ k, g: at[i] }))
+      .filter((p): p is { k: 'lmc' | 'm33' | 'm31'; g: number } => p.g !== null)
+      .map(
+        ({ k, g }) =>
+          `<button type="button" data-g="${g}" data-k="${k}" style="left:${((g / FUTURE_RANGE) * 100).toFixed(3)}%;--c:${PinColor[k]};--h:${k === 'm31' ? 22 : 14}px" aria-label="${esc(t.futurePins[k])}"></button>`,
+      )
+      .join('');
+  };
+  pins.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-g]');
+    if (b) {
+      store.setFgyr(Number(b.dataset.g));
+    }
+  });
+  pins.addEventListener('pointerover', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-g]');
+    if (!b) {
+      return;
+    }
+    const r = b.getBoundingClientRect();
+    tip.innerHTML = `<b>${esc(t.fgyr(Number(b.dataset.g)))}</b>${esc(t.futurePins[b.dataset.k as 'lmc'])}`;
+    tip.hidden = false;
+    const w = tip.offsetWidth;
+    tip.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2))}px`;
+    tip.style.top = `${r.top - tip.offsetHeight - 8}px`;
+  });
+  pins.addEventListener('pointerout', () => {
+    tip.hidden = true;
+  });
 
   // events: the more important, the taller. Marks closer than MARK_GAP px step up into another lane, the more
   // important ones keeping the lowest lanes.
@@ -254,6 +301,8 @@ export function setupTimeline(
     futureBtn.textContent = store.inFuture ? t.futureOut : t.futureIn;
     futureBtn.title = store.inFuture ? t.futureOutTip : t.futureInTip;
     paths.hidden = !store.inFuture;
+    nearBtn.hidden = !store.inFuture;
+    pins.hidden = !store.inFuture;
     syncPaths();
     prevBtn.disabled = on;
     nextBtn.disabled = on;
@@ -356,17 +405,14 @@ export function setupTimeline(
     if (store.inFuture) {
       const g = store.fgyr;
       const path = store.futurePath;
-      const [lmc, m33, m31] = future.mergers(path);
-      const has = (at: number | null) => at !== null && g >= at;
+      const m31 = future.mergers(path)[2];
       const text = t.fgyr(g);
       const base = t.futureNote(
-        has(m31) ? null : future.distanceLy(path, g),
-        has(lmc),
-        has(m33),
+        m31 !== null && g >= m31 ? null : future.distanceLy(path, g),
         future.shareMerged(g),
-        future.samples,
         sunLy(),
       );
+      renderPins();
       const lag = starsBehind();
       const note = lag === null ? base : `${base} · ${t.futureStarsBehind(lag)}`;
       if (text + note === shown) {

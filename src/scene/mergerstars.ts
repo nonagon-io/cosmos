@@ -141,6 +141,7 @@ export class MergerStars {
     start: () => { start: StartJson; spins: (Vec | null)[] } | null,
     centre: Vec,
     shown: number[],
+    share: number[] = [],
   ) {
     if (!on) {
       this.group.visible = false;
@@ -193,6 +194,8 @@ export class MergerStars {
       const o = shown[g] ?? 0;
       (p.material as PointsMaterial).opacity = o;
       p.visible = o > 0.01;
+      // the stars were drawn in no order, so any first share of them is a fair sample
+      p.geometry.setDrawRange(0, Math.ceil(SETUPS[g].n * (share[g] ?? 1)));
     });
     this.sun.visible = (shown[0] ?? 0) > 0.01;
   }

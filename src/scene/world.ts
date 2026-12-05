@@ -894,6 +894,14 @@ export class World {
     }
   }
 
+  /** How far Andromeda is from the Milky Way at the time shown on the Local Group's future, light years: the
+   * stars may still be catching up to it. */
+  futureSeparationLy() {
+    const { futurePath: path, fgyr } = this.store;
+    const m31 = this.lgFuture.mergers(path)[2];
+    return m31 !== null && fgyr >= m31 ? 0 : this.lgFuture.distanceLy(path, fgyr);
+  }
+
   /**
    * The four galaxies' stars on the Local Group's future, each taking over from its drawn model once it is big
    * enough on screen to show its stars: from further off the models are drawn bigger than they are, to be seen.
@@ -911,7 +919,9 @@ export class World {
     });
     const shown = px.map((x) => MathUtils.smoothstep(x, 12, 40));
     // tens of thousands piled on a small galaxy would burn white: each fainter the smaller it is on screen
-    const light = px.map((x, g) => shown[g] * MathUtils.clamp(x / 1500, 0.2, 0.6));
+    // and from far off, where no one could tell them apart, half of them do, each a little brighter
+    const share = px.map((x) => (x < 400 ? 0.5 : 1));
+    const light = px.map((x, g) => shown[g] * MathUtils.clamp(x / 1500, 0.2, 0.6) * (share[g] < 1 ? 1.6 : 1));
     const quasar = (id: string) => this.holes.find((h): h is Quasar => h instanceof Quasar && h.id === id);
     this.mergerStars.update(
       on && !!mw,
@@ -929,6 +939,7 @@ export class World {
       },
       mw ?? [0, 0, 0],
       light,
+      share,
     );
     STAR_GALAXIES.forEach((id, g) => {
       const q = quasar(id);
