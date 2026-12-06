@@ -418,13 +418,14 @@ antennae:
 cartwheel:
   desc: >-
     A ring galaxy in Sculptor (ESO 350-40). It was once a big spiral, until a smaller galaxy plunged through close
-    to the middle of its disk. Its pull as it passed drew the stars and gas in toward the centre; once it had gone they
+    to the middle of its disk. The app's distance, about 380 million light years, is from its redshift on the same scale as the app's
+    other galaxies (H0 = 75); nobody has measured it any other way. With an H0 of about 70 it would be some 410
+    million; the 500 million NASA and the news use is close to what a lower H0 than today's measurements gives. The
+    ring's true size is worked out from this distance too, so it comes out smaller than NASA's 150,000 light years. The intruder's pull as it passed drew the stars and gas in toward the centre; once it had gone they
     all swung back out together as a ring-shaped wave running out through the disk. Gas squeezed by the wave is making
     blue new stars all round the ring. The app measured the ring off a DES picture at 73 arcseconds across, about 41
     kpc or 134,000 light years, tilted 43 degrees from face-on, close to the 44 Higdon found from its HI gas, with the
-    nucleus some 9 arcseconds east of the ring's middle. The distance, about 380 million light years, is from its
-    redshift on the same scale as the app's other galaxies (H0 = 75); nobody has measured it any other way. With an H0
-    of about 70 it would be some 410 million, and NASA gives about 500. The two small galaxies right by the ring, G1 and
+    nucleus some 9 arcseconds east of the ring's middle. The two small galaxies right by the ring, G1 and
     G2, look like the culprits, but Higdon 1996 found a plume of HI gas reaching more than 80 kpc toward G3, 3.3
     arcminutes to the north, and proposed G3 as the one that went through. Which it was is still open; the app takes
     G3, after Higdon. In the app it is a restricted N-body model, the kind Lynds & Toomre first explained ring galaxies
