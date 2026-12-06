@@ -60,8 +60,8 @@ export interface EncounterLook {
   balls: Ball[];
   /** Seeds for the balls' places and the stars' colours, kept from when there was only the Antennae. */
   seeds: [number, number];
-  /** Colours disk star `r0` kpc out at first into `c`, and gives its size if it is not the usual. */
-  paint(r0: number, rand: () => number, c: Color): number | undefined;
+  /** Colours disk star `r0` kpc out at first, of kind `gal`, into `c`, and gives its size if it is not the usual. */
+  paint(r0: number, rand: () => number, c: Color, gal: number): number | undefined;
   /** The far smudge's radius, kpc, and colour. */
   dot: [number, string];
   bystanders?: { kpcPerArcsec: number; list: Bystander[] };
@@ -73,6 +73,8 @@ export interface EncounterLook {
 const PINK = new Color('#ff7fae');
 const BLUE = new Color('#9cc0ff');
 const DISK = new Color('#e6ecff');
+const DARK = new Color('#5f86ff');
+const GAS = new Color('#ff6fa8');
 
 export const LOOKS: Record<EncounterId, EncounterLook> = {
   antennae: {
@@ -168,6 +170,34 @@ export const LOOKS: Record<EncounterId, EncounterLook> = {
       list: [{ east: -145.3, north: -110.8, count: 5000, a: 1.6, color: OLD }],
     },
   },
+  'bullet-cluster': {
+    model: 'bullet-cluster',
+    stars: 20000,
+    reach: 1500,
+    full: 1500,
+    balls: [
+      // the brightest galaxies, and the crowd round them
+      { gal: 0, count: 3000, a: 12, color: OLD },
+      { gal: 1, count: 1500, a: 8, color: OLD },
+    ],
+    seeds: [657, 56],
+    // galaxies, then dark matter in blue as in the pictures that map it, then hot gas in pink; the matter and gas
+    // each the brighter the denser it was, as the lensing and X-ray maps go with how much there is along the way
+    paint(r, rand, c, kind) {
+      const main = kind % 2 === 0;
+      if (kind < 2) {
+        c.copy(OLD).multiplyScalar((0.5 + rand() * 0.5) * (0.25 + 0.75 / (1 + (r / 300) ** 2)));
+        return 2;
+      }
+      if (kind < 4) {
+        c.copy(DARK).multiplyScalar(0.045 * (0.02 + 0.6 / (1 + (r / (main ? 220 : 150)) ** 2)));
+        return 20;
+      }
+      c.copy(GAS).multiplyScalar(0.05 * (0.015 + 0.7 / (1 + (r / (main ? 250 : 60)) ** 2) ** 1.5));
+      return 20;
+    },
+    dot: [500, '#f2cfe4'],
+  },
 };
 
 /**
@@ -193,7 +223,8 @@ export class Encounter {
   private drawn = Number.NaN;
   private myr = 0;
   private readyAt = -1;
-  private readonly reach: number;
+  /** How far it reaches now, AU. */
+  readonly reach: number;
   private readonly sim: EncounterSim;
   private readonly look: EncounterLook;
   private readonly side: Points | null = null;
@@ -362,7 +393,7 @@ export class Encounter {
     const c = new Color();
     const stars = this.look.stars;
     for (let j = 0; j < stars; j++) {
-      const s = this.look.paint(k.r0[j], rand, c);
+      const s = this.look.paint(k.r0[j], rand, c, k.gal[j]);
       if (s !== undefined) {
         size.setX(j, s);
       }

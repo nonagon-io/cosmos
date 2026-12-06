@@ -473,6 +473,40 @@ stephans-quintet:
     the model; the app puts it where it is on the sky only around now. Here the app's timeline runs 500 million years
     either way; back in time you see NGC 7318B coming in from far behind the group. Times in the app are as we see
     them: its light takes about 272 million years to reach us.
+bullet-cluster:
+  desc: >-
+    Two clusters of galaxies (1E 0657-558) in Carina that have crashed through each other: the smaller one shot
+    through the middle of the bigger one, heading west. It is famous as some of the clearest evidence that dark matter
+    is real. Most of the ordinary matter in a cluster is hot gas at tens of millions of degrees, shining in X-rays,
+    several times more than all the stars in its galaxies. In the crash the two clusters' gas ran into each other, slowed
+    and was left in the middle, but most of the mass, measured by how it bends the light of galaxies behind
+    (gravitational lensing), went on through with the galaxies. So the mass is not in the gas but in something unseen
+    that barely collides at all (Clowe et al. 2006). The app's distance, about 3,590 million light years, is where it is
+    now (comoving), from its redshift of 0.296 on the same scale as the app's other galaxies (H0 = 75). The light we see
+    left it some 3,200 million years ago; the 3,700 to 3,800 million light years NASA and the
+    news use is close to what a lower H0 gives. The app draws it
+    at its true size and puts it where it is now, further than when the light left, so on the app's sky it looks about
+    1.3 times smaller than in pictures. The places of each cluster's brightest galaxy and gas peak are from Clowe et al.
+    2006. The two are about 2.7 arcminutes apart on the sky, some 670 kpc on the app's scale, and the small one's galaxies
+    recede 616 km/s faster than the big one's (Barrena et al. 2002). Ahead of the bullet runs a shock of Mach about 3
+    (Markevitch et al. 2002), moving some 4,700 km/s (Clowe et al. 2006). In the app it is a restricted N-body model. Each cluster is a rigid
+    round NFW halo, with Lage & Farrar 2014's masses and impact parameter: the big one about 1.9 million billion suns,
+    the small one about a seventh of that. The big one's concentration is 3, Springel & Farrar 2007's best match, as
+    Lage & Farrar's 1.17 was for a stretched halo, and a round halo that loose has no middle to see. Galaxies, dark
+    matter and gas are test particles pulled by both halos. The gas is not worked out as a fluid: each parcel is pushed
+    back by the other cluster's gas like a headwind, with the push set so each cluster's gas trails its own dark matter
+    by about 180 kpc, as far as Chandra shows and close to what Mastropietro & Burkert 2008 found in a model with real
+    gas. The app found the tilt itself: the line of the crash is about 9 degrees from the plane of the sky, close to the
+    10 Lage & Farrar found, and it chose the side the orbit curves to so the gas lies a little north of the line of
+    galaxies, as on the Chandra picture. In the model the two passed about 100 kpc apart some 140 million years ago and
+    are now separating at about 4,200 km/s. Rigid halos lose no mass in the crash, so this is on the high side next to
+    models with gas, which find some 2,600 to 3,100 km/s against the centre of mass. The model has no gas pressure or
+    temperature, so the shock ahead of the bullet is not drawn, and gas pulled out does not heat up as the real gas
+    does. Blue is the dark matter, as NASA's pictures show it; in reality it cannot be seen. Pink is the hot gas, the
+    brighter the denser, as in X-ray pictures. The yellow dots are galaxies, not their real number. Here the app's
+    timeline runs 500 million years either way: back in time you see the small one coming in from the east; ahead, the
+    two keep moving apart, slowing all the while. Times in the app are as
+    we see them: its light takes about 3,200 million years to reach us.
 m87:
   desc: >-
     A giant elliptical galaxy at the heart of the Virgo Cluster, some 55 million light years away. At its centre is

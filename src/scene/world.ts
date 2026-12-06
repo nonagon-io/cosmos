@@ -1237,8 +1237,10 @@ export class World {
       store.setLeo(leo);
     }
     const sunLy = Math.hypot(...this.camPos) / AU_PER_LY;
-    if (store.deep ? (store.cosmic ? sunLy < COSMIC_OUT : sunLy > COSMIC_IN) : store.cosmic) {
-      store.setCosmic(!store.cosmic);
+    // but not by an encounter, however far, as its model runs on the Galaxy's timeline
+    const cosmic = store.deep && !store.deepWide && (store.cosmic ? sunLy >= COSMIC_OUT : sunLy > COSMIC_IN);
+    if (cosmic !== store.cosmic) {
+      store.setCosmic(cosmic);
     }
     // the future is the Local Group's: back in the Galaxy, or out among the far galaxies, it ends. Asked for from
     // the Solar System, it waits for the camera to get out there first
@@ -1646,7 +1648,7 @@ export class World {
       const g = e.group.position;
       const toCam: Vec = [cx - g.x, cy - g.y, cz - g.z];
       // near enough that it is what the timeline is for
-      wide ||= Math.hypot(...toCam) < ENCOUNTER_WIDE;
+      wide ||= Math.hypot(...toCam) < Math.max(ENCOUNTER_WIDE, 15 * e.reach);
       if (this.rig.focusId === `region:${e.id}` || this.rig.focusId.startsWith(`view:${e.id}`)) {
         e.prepare();
       }

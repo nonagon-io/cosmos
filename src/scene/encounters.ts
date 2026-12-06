@@ -1,5 +1,6 @@
 // The galaxy encounters the app runs as restricted N-body models, in a form both the page and the worker use
 import * as ant from './antennae.sim';
+import * as bc from './bullet.sim';
 import * as cw from './cartwheel.sim';
 import * as sq from './quintet.sim';
 
@@ -85,5 +86,17 @@ const quintet: EncounterSim = {
   view: sq.viewMatrix,
 };
 
-export const ENCOUNTERS = { antennae, cartwheel, 'stephans-quintet': quintet };
+const bullet: EncounterSim = {
+  from: bc.SETUP.from,
+  dt: bc.SETUP.dt,
+  now: 0,
+  anchor: [1, 0],
+  orbit: bc.orbit,
+  centres: bc.centres,
+  stars: (track, count) => bc.stars(track, count, 657),
+  step: bc.stepStars,
+  view: bc.viewMatrix,
+};
+
+export const ENCOUNTERS = { antennae, cartwheel, 'stephans-quintet': quintet, 'bullet-cluster': bullet };
 export type EncounterId = keyof typeof ENCOUNTERS;

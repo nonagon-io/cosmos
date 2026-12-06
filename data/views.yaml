@@ -233,6 +233,16 @@
   focus: stephans-quintet
   distance: 20000000000
   ladder: stephans-quintet
+- id: bullet-pair
+  name: สองกระจุกกับแก๊สตรงกลาง
+  focus: bullet-cluster
+  distance: 500000000000
+  ladder: bullet-cluster
+- id: bullet-wide
+  name: ทั้งสองฮาโล
+  focus: bullet-cluster
+  distance: 1500000000000
+  ladder: bullet-cluster
 - id: m51-pair
   name: กาแล็กซีน้ำวนกับ NGC 5195
   focus: m51
