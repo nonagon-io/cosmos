@@ -121,7 +121,7 @@ export const DEEP_SPEEDS = [0.1, 1, 10] as const;
 /** That timeline runs this many million years either side of now, about one turn of the Sun round the Galaxy. */
 export const DEEP_RANGE = 250;
 /** At the Antennae it runs further, to before the two galaxies first met and long after they merge. */
-export const WIDE_RANGE = 1000;
+export const WIDE_RANGE = 500;
 /** Billions of years per second, on the universe's own timeline. */
 export const COSMIC_SPEEDS = [0.1, 0.5, 2] as const;
 /** That timeline goes back this many billion years, to when the universe was about 400 million years old. */
