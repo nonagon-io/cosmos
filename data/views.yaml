@@ -223,6 +223,16 @@
   focus: cartwheel
   distance: 90000000000
   ladder: cartwheel
+- id: quintet-group
+  name: ทั้งกลุ่มกับ NGC 7320C
+  focus: stephans-quintet
+  distance: 90000000000
+  ladder: stephans-quintet
+- id: quintet-core
+  name: NGC 7319 กับ NGC 7318A และ B
+  focus: stephans-quintet
+  distance: 20000000000
+  ladder: stephans-quintet
 - id: m51-pair
   name: กาแล็กซีน้ำวนกับ NGC 5195
   focus: m51

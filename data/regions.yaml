@@ -1535,6 +1535,42 @@
     - { title: "NED, redshifts of the Cartwheel, G1, G2 and G3", url: "https://ned.ipac.caltech.edu/" }
     - { title: "Dark Energy Survey DR2 picture, through CDS hips2fits", url: "https://alasky.cds.unistra.fr/hips-image-services/hips2fits" }
 
+- id: stephans-quintet
+  name: กลุ่มกาแล็กซีห้าดวงของสเตฟาน (Stephan's Quintet)
+  en: Stephan's Quintet
+  at: { type: galaxy, ra: 339.01477, dec: 33.97572, ly: 272000000, radius: 200000 }
+  view: 40000000000
+  desc: >-
+    กลุ่มกาแล็กซีอัดแน่นในกลุ่มดาวม้าบิน (Hickson 92) ที่ห้าดวงในภาพมีสี่ดวงอยู่ด้วยกันจริง คือ NGC 7319, NGC 7318A, NGC 7318B และ NGC 7317
+    ส่วน NGC 7320 ดวงใหญ่ทางใต้อยู่ใกล้เรากว่ามาก ราว 40 ล้านปีแสง แค่บังอยู่ในแนวเดียวกัน แอปจึงไม่ได้วาดไว้ตรงนี้
+    ดวงที่ห้าของกลุ่มจริงคือ NGC 7320C ที่อยู่ห่างไปทางตะวันออก
+    ระยะราว 272 ล้านปีแสงในแอปมาจาก redshift บนสเกลเดียวกับกาแล็กซีอื่นในแอป (H0 = 75) ส่วน NASA ใช้ราว 290 ล้านปีแสง
+    กาแล็กซีในกลุ่มเฉียดกันมาหลายรอบ NGC 7319 จึงมีหางดาวสองเส้นลากไปทางตะวันออกเฉียงใต้
+    และ NGC 7318B กำลังพุ่งเข้ามาจากด้านหลังด้วยความเร็วเกือบ 1,000 กิโลเมตรต่อวินาทีเทียบกับกลุ่ม
+    ชนแก๊สระหว่างกาแล็กซีจนเกิดคลื่นกระแทกยาวราว 40 กิโลพาร์เซกที่ร้อนจนเรืองรังสีเอกซ์
+    ในแอปเป็นแบบจำลองที่คำนวณแบบจำกัด (restricted N-body) ตามลำดับเหตุการณ์ที่ Renaud, Appleton & Xu 2010 หาไว้
+    NGC 7320C เฉียด NGC 7319 เมื่อราว 240 ล้านปีก่อน NGC 7318A เฉียดตามมาเมื่อราว 100 ล้านปีก่อนและดึงหางเส้นใหม่ออกมา
+    ส่วน NGC 7318B กำลังผ่าน NGC 7318A ไปตอนนี้ แต่ละกาแล็กซีเป็นทรงกลมมวลตาม Hwang et al. 2012 ดาวในจานของ NGC 7319 และ NGC 7318B เป็นอนุภาคทดสอบที่ถูกทั้งสี่ดึง
+    แอปไม่ได้เริ่มจากจุดตั้งต้นของ Renaud et al. เพราะถ้าไม่มีแรงเสียดทานของฮาโลจริงวงโคจรจะไปทางอื่น
+    แต่เริ่มจากตอนนี้ ตำแหน่งบนฟ้าและความเร็วตามแนวสายตาของแต่ละดวงมาจาก NED (ของ NGC 7320C ใช้ค่าจากแผนที่แก๊สของ SITELLE เพราะค่าใน NED ไม่ตรงกัน)
+    ส่วนระยะตามแนวสายตาและความเร็วข้ามฟ้า แอปหาเองให้การเฉียดกันเกิดตามเวลาที่ Renaud et al. ได้ และหาความเอียงของจาน NGC 7319 ให้หางตรงกับภาพ Pan-STARRS
+    ค่าพวกนี้ไม่มีใครวัด หางที่ได้ไปทางเดียวกับหางเส้นใหม่แต่สั้นกว่าของจริง และหางเส้นเก่าไม่ออกมา
+    Hwang et al. 2012 ก็เสนออีกแบบว่าหางทั้งสองเกิดจากการเฉียดของ NGC 7320C ครั้งเดียว ลำดับเหตุการณ์จึงยังไม่ลงตัว
+    แบบจำลองแบบนี้ไม่มีแก๊ส คลื่นกระแทกและแก๊สร้อนจึงไม่ได้วาด และไม่มีแรงเสียดทาน
+    ในแบบจำลองกาแล็กซีจึงบินแยกออกจากกันในอนาคต ส่วนในแบบจำลองที่มีฮาโลจริง NGC 7318A จะรวมกับ NGC 7319 ในอีกราว 100 ล้านปี
+    NGC 7318A ซึ่งเป็นกาแล็กซีรี และ NGC 7320C วาดเป็นทรงกลมของดาวทั้งดวง จุดสีชมพูและฟ้าในจานวางสุ่ม
+    NGC 7317 ไม่ได้อยู่ในแบบจำลอง แอปวางไว้ตรงที่เห็นบนฟ้าแค่ช่วงใกล้ตอนนี้
+    ที่นี่เส้นเวลาของแอปยาว 500 ล้านปีทั้งย้อนหลังและไปข้างหน้า ย้อนไปจะเห็น NGC 7318B วิ่งมาจากไกลด้านหลังกลุ่ม
+    เวลาในแอปเป็นเวลาที่เราเห็น แสงจากมันใช้เวลาราว 272 ล้านปีกว่าจะถึงเรา
+  sources:
+    - { title: "Renaud, Appleton & Xu 2010, N-body models of Stephan's Quintet (ApJ)", url: "https://arxiv.org/abs/1009.2740" }
+    - { title: "Hwang et al. 2012, hydrodynamic models of Stephan's Quintet (MNRAS)", url: "https://arxiv.org/abs/1109.4161" }
+    - { title: "Moles, Márquez & Sulentic 1998, the observational status of Stephan's Quintet (A&A)", url: "https://arxiv.org/abs/astro-ph/9802328" }
+    - { title: "Arnaudova et al. 2024, the shock front with WEAVE (MNRAS)", url: "https://arxiv.org/abs/2411.13635" }
+    - { title: "Duarte Puertas et al. 2019, ionised gas in Stephan's Quintet with SITELLE (A&A)", url: "https://arxiv.org/abs/1909.05797" }
+    - { title: "NED, positions and redshifts of the group's galaxies", url: "https://ned.ipac.caltech.edu/" }
+    - { title: "Pan-STARRS DR1 picture, through CDS hips2fits", url: "https://alasky.cds.unistra.fr/hips-image-services/hips2fits" }
+
 - id: m87
   name: M87 และหลุมดำ M87*
   en: M87 and its black hole M87*

@@ -446,6 +446,32 @@ cartwheel:
     back, G3 comes in from behind the disk toward us; going ahead, the ring grows out to the edge of the disk and fades,
     and a second, inner ring follows. Time in the app is as we see it: its light takes some 380 million years to reach
     us, so the ring we see has most likely faded a good deal by now.
+stephans-quintet:
+  desc: >-
+    A compact group in Pegasus (Hickson 92). Four of the five galaxies in the picture really are together: NGC 7319,
+    NGC 7318A, NGC 7318B and NGC 7317. The big NGC 7320 to the south is much nearer, about 40 million light years, and
+    only lies in the same line of sight, so the app does not draw it here. The group's real fifth member is NGC 7320C,
+    off to the east. The app's distance, about 272 million light years, is from the redshift on the same scale as the
+    app's other galaxies (H0 = 75); NASA uses about 290 million. The galaxies have swung past each other several
+    times, so NGC 7319 trails two tails of stars to the southeast, and NGC 7318B is falling in from behind at nearly
+    1,000 km/s relative to the group, ramming the gas between the galaxies and driving a shock some 40 kpc long, hot
+    enough to shine in X-rays. In the app it is a restricted N-body model following the sequence Renaud, Appleton &
+    Xu 2010 found: NGC 7320C passed NGC 7319 some 240 million years ago, NGC 7318A followed about 100 million years ago
+    and drew out the young tail, and NGC 7318B is going past NGC 7318A now. Each galaxy is a sphere with Hwang et al.
+    2012's masses, and the disk stars of NGC 7319 and NGC 7318B are test particles that feel all four. The app does
+    not start from Renaud et al.'s starting point, as without their real halos' friction the orbits go elsewhere, but
+    from now: each galaxy's place on the sky and speed along our line of sight are from NED (NGC 7320C's from
+    SITELLE's map of its gas, as NED's values disagree). The depths along the line of sight and the motions across the
+    sky the app found itself, so the passes come when Renaud et al. found, and it fitted NGC 7319's tilt so its tail
+    matches the Pan-STARRS picture. Nobody has measured those. The tail it gets runs the same way as the young tail but
+    is shorter than the real one, and the old tail does not form. Hwang et al. 2012 also proposed that a single pass
+    of NGC 7320C made both tails, so the sequence is not settled. A model like this has no gas, so the shock and the
+    hot gas are not drawn, and no friction, so in the model the galaxies fly apart in future, while in models with
+    real halos NGC 7318A merges with NGC 7319 in about 100 million years. NGC 7318A, an elliptical, and NGC 7320C are
+    drawn as whole balls of stars, and the pink and blue dots in the disks are placed at random. NGC 7317 is not in
+    the model; the app puts it where it is on the sky only around now. Here the app's timeline runs 500 million years
+    either way; back in time you see NGC 7318B coming in from far behind the group. Times in the app are as we see
+    them: its light takes about 272 million years to reach us.
 m87:
   desc: >-
     A giant elliptical galaxy at the heart of the Virgo Cluster, some 55 million light years away. At its centre is

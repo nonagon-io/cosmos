@@ -33,7 +33,7 @@ const OLD = new Color('#ffe0b8');
 
 /** A ball of stars carried with one galaxy's middle: a bulge, or a whole small galaxy. */
 interface Ball {
-  gal: 0 | 1;
+  gal: number;
   count: number;
   /** Hernquist scale, kpc, cut at five of them. */
   a: number;
@@ -134,6 +134,38 @@ export const LOOKS: Record<EncounterId, EncounterLook> = {
         { east: 28.9, north: 50.5, count: 4000, a: 2.2, color: new Color('#cfdcff') },
         { east: 49.5, north: 39.4, count: 5000, a: 1.8, color: OLD },
       ],
+    },
+  },
+  'stephans-quintet': {
+    model: 'stephans-quintet',
+    stars: 20000,
+    reach: 95,
+    full: 10,
+    balls: [
+      { gal: 0, count: 6000, a: 1, color: OLD },
+      // NGC 7320C and NGC 7318A, carried whole, the second an elliptical
+      { gal: 1, count: 3000, a: 1.5, color: new Color('#e8e4ff') },
+      { gal: 2, count: 7000, a: 2, color: OLD },
+      { gal: 3, count: 3000, a: 0.8, color: OLD },
+    ],
+    seeds: [7318, 7320],
+    paint(r, rand, c) {
+      c.copy(OLD).lerp(DISK, MathUtils.smoothstep(r, 2, 8));
+      let glow = (0.5 + rand() * 0.4) * Math.exp(r / 15);
+      let size: number | undefined;
+      if (r > 4 && rand() < 0.05) {
+        c.copy(rand() < 0.4 ? PINK : BLUE);
+        glow *= 1.6;
+        size = 2.4;
+      }
+      c.multiplyScalar(glow);
+      return size;
+    },
+    dot: [25, '#ffe8cc'],
+    // NGC 7317, from NED
+    bystanders: {
+      kpcPerArcsec: 0.404,
+      list: [{ east: -145.3, north: -110.8, count: 5000, a: 1.6, color: OLD }],
     },
   },
 };
@@ -398,17 +430,10 @@ export class Encounter {
       return;
     }
     this.drawn = at;
-    // each middle at its share of the separation, between orbit steps
-    const k0 = Math.max(0, Math.min(this.sep.length / 3 - 2, Math.floor(at)));
-    const u = at - k0;
-    const sx = (1 - u) * this.sep[k0 * 3] + u * this.sep[k0 * 3 + 3];
-    const sy = (1 - u) * this.sep[k0 * 3 + 1] + u * this.sep[k0 * 3 + 4];
-    const sz = (1 - u) * this.sep[k0 * 3 + 2] + u * this.sep[k0 * 3 + 5];
+    const cs = sim.centres(this.sep, at);
     const m = this.toScene;
     const out = this.pos;
-    const ox = sim.anchor * sx;
-    const oy = sim.anchor * sy;
-    const oz = sim.anchor * sz;
+    const [ox, oy, oz] = [0, 1, 2].map((c) => cs.reduce((q, g, i) => q + sim.anchor[i] * g[c], 0));
     const put = (o: number, px: number, py: number, pz: number) => {
       const x = px - ox;
       const y = py - oy;
@@ -424,16 +449,15 @@ export class Encounter {
     }
     let i = 0;
     for (const ball of this.look.balls) {
-      const h = sim.shares[ball.gal];
+      const g = cs[ball.gal];
       for (let k = 0; k < ball.count; k++, i++) {
         const b = i * 3;
-        put((stars + i) * 3, h * sx + this.bulge[b], h * sy + this.bulge[b + 1], h * sz + this.bulge[b + 2]);
+        put((stars + i) * 3, g[0] + this.bulge[b], g[1] + this.bulge[b + 1], g[2] + this.bulge[b + 2]);
       }
     }
     (this.points.geometry.getAttribute('position') as BufferAttribute).needsUpdate = true;
     if (this.look.squeeze) {
-      const h0 = sim.shares[0];
-      this.light(p, frac, [h0 * sx, h0 * sy, h0 * sz], this.look.squeeze);
+      this.light(p, frac, cs[0], this.look.squeeze);
     }
   }
 
