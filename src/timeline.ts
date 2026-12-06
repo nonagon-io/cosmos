@@ -210,7 +210,7 @@ export function setupTimeline(
         lane = room.indexOf(Math.max(...room));
       }
       lanes[lane].push(x);
-      // the millions of years run further at the Antennae, so those marks move with the range
+      // the millions of years run further at the galaxy encounters, so those marks move with the range
       buttons[i].style.left = `${(posOf(e) * 100).toFixed(3)}%`;
       buttons[i].style.setProperty('--h', `${IMPORTANCE_HEIGHT[e.importance] + lane * LANE_STEP}px`);
     }

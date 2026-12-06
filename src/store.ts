@@ -120,7 +120,7 @@ export const LEO_SPEEDS = [1 / 86400, 1 / 1440, 5 / 1440, 10 / 1440, 15 / 1440] 
 export const DEEP_SPEEDS = [0.1, 1, 10] as const;
 /** That timeline runs this many million years either side of now, about one turn of the Sun round the Galaxy. */
 export const DEEP_RANGE = 250;
-/** At the Antennae it runs further, to before the two galaxies first met and long after they merge. */
+/** At the Antennae and the Cartwheel it runs further, to well before the galaxies met and long after. */
 export const WIDE_RANGE = 500;
 /** Billions of years per second, on the universe's own timeline. */
 export const COSMIC_SPEEDS = [0.1, 0.5, 2] as const;
@@ -205,7 +205,7 @@ export class Store {
   futureReach = true;
   /** On the future, the camera kept on the Milky Way and Andromeda, close enough to both to see them merge. */
   futureNear = false;
-  /** The camera at the Antennae, where the Galaxy's timeline runs WIDE_RANGE either side of now. */
+  /** The camera at a galaxy encounter, where the Galaxy's timeline runs WIDE_RANGE either side of now. */
   deepWide = false;
   futureSpeedIndex = 2;
   /** Centred on something in low Earth orbit, where the timeline runs at most 15 minutes a second. */

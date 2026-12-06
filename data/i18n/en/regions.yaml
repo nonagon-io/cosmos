@@ -415,6 +415,36 @@ m82:
 antennae:
   desc: >-
     Two spiral galaxies, NGC 4038 to the north and NGC 4039 to the south, in the middle of colliding, some 69 million light years away in Corvus. When they first swung past each other the tides flung stars and gas out of both disks into two long tails, like an insect's antennae. Tip to tip the tails cover about 18 arcminutes of sky, some 110 kpc or 360,000 light years (measured by the app off a DSS picture). Where the two galaxies overlap, squeezed gas is making a great many new stars. The distance, 21 megaparsecs, is from Cepheids and red giants measured with JWST (CCHP 2025), close to the 22 from the supernova SN 2007sr; a 13 megaparsec distance proposed earlier turned out to have taken the wrong stars for the tip of the red giant branch. In the app it is a restricted N-body model, the kind Toomre & Toomre first explained its tails with in 1972. Each galaxy is a sphere of 400 billion Suns, and the stars of its disk are test particles pulled by both. The parabolic orbit, 5 kpc apart at the first pass, and the disks' tilts are Privon et al. 2013's, but the app turned NGC 4038's disk by about 40 degrees and fitted the time and the view itself so the tails match their shape on the sky. It matched only the shape, not the speeds along our line of sight, so which side is nearer may be the wrong way round. The dynamical friction that brings them back together is set so they pass a second time in about 20 million years; after that the app draws the two middles together until they merge in about 70 million, close to Privon et al.'s figure. Karl et al. 2010 instead find the second pass happened some 40 million years ago, so the timing is still open. A model like this has no gas, no new stars and no pull of the stars on each other, so its tails come out close to the real ones but its middle is only rough. The pink and blue points in the disks are placed at random. Here the app's timeline runs further than elsewhere, 500 million years back and ahead. Going back, the two disks come in toward each other before their first pass, some 243 million years ago. After they have merged, a model like this can only show the tails falling back; the shape of the merged galaxy is not the real one. Time in the app is as we see it: its light takes some 69 million years to reach us, so by now the two have most likely already merged.
+cartwheel:
+  desc: >-
+    A ring galaxy in Sculptor (ESO 350-40). It was once a big spiral, until a smaller galaxy plunged through close
+    to the middle of its disk. Its pull as it passed drew the stars and gas in toward the centre; once it had gone they
+    all swung back out together as a ring-shaped wave running out through the disk. Gas squeezed by the wave is making
+    blue new stars all round the ring. The app measured the ring off a DES picture at 73 arcseconds across, about 41
+    kpc or 134,000 light years, tilted 43 degrees from face-on, close to the 44 Higdon found from its HI gas, with the
+    nucleus some 9 arcseconds east of the ring's middle. The distance, about 380 million light years, is from its
+    redshift on the same scale as the app's other galaxies (H0 = 75); nobody has measured it any other way. With an H0
+    of about 70 it would be some 410 million, and NASA gives about 500. The two small galaxies right by the ring, G1 and
+    G2, look like the culprits, but Higdon 1996 found a plume of HI gas reaching more than 80 kpc toward G3, 3.3
+    arcminutes to the north, and proposed G3 as the one that went through. Which it was is still open; the app takes
+    G3, after Higdon. In the app it is a restricted N-body model, the kind Lynds & Toomre first explained ring galaxies
+    with in 1976. The Cartwheel is a sphere of 350 billion Suns, close to the mass Higdon found from how its gas turns,
+    and the stars of its disk are test particles. The app fitted G3's mass, path and speed and the time and the view
+    itself, so that the ring's ellipse matches the DES picture, G3 sits where it is on the sky, and it moves toward us
+    296 km/s faster than the Cartwheel, as measured from their redshifts (NED). It found G3 has about a quarter of the
+    Cartwheel's mass and went through 3.3 kpc from its middle, 18 degrees off the disk's axis, at about 830 km/s, some
+    218 million years ago, and is now about 73 kpc nearer to us than the Cartwheel; that depth is the model's guess,
+    which nobody has measured. Others have found very different ages for the ring: Higdon about 300 million years,
+    from its size and how fast it is growing; models with gas no more than 250 million; and Ditrani et al. 2024 find
+    the stars in the ring older than the time the wave would have taken to get there, so the timing is still open. A
+    model like this has no gas, no new stars and no pull of the stars on each other. The spokes in the real galaxy are
+    mostly gas and dust, so they do not come out in the model, and neither does the gas plume toward G3; other
+    people's models with a rigid intruder could not make it either. The pink and blue points in the disk are placed at
+    random. G1 and G2 are not in the model: the app puts them where they are on the sky only around now, as it does not
+    know where they were before or will be after. Here the app's timeline runs 500 million years back and ahead. Going
+    back, G3 comes in from behind the disk toward us; going ahead, the ring grows out to the edge of the disk and fades,
+    and a second, inner ring follows. Time in the app is as we see it: its light takes some 380 million years to reach
+    us, so the ring we see has most likely faded a good deal by now.
 m87:
   desc: >-
     A giant elliptical galaxy at the heart of the Virgo Cluster, some 55 million light years away. At its centre is

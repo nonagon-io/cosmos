@@ -213,6 +213,16 @@
   focus: antennae
   distance: 3500000000
   ladder: antennae
+- id: cartwheel-ring
+  name: วงแหวนกับ G1 และ G2
+  focus: cartwheel
+  distance: 36000000000
+  ladder: cartwheel
+- id: cartwheel-g3
+  name: Cartwheel กับ G3
+  focus: cartwheel
+  distance: 90000000000
+  ladder: cartwheel
 - id: m51-pair
   name: กาแล็กซีน้ำวนกับ NGC 5195
   focus: m51

@@ -24,7 +24,6 @@ import { type PeriElements, periodDays, type Vec } from '../astro/kepler';
 import type { Body, Kind } from '../data/schema';
 import { locale, t } from '../i18n';
 import { COSMIC_AGE, clockSpeeds, DEEP_RANGE, type Store, scaleFactor } from '../store';
-import { Antennae } from './antennae';
 import { Area } from './area';
 import { R_STAR as BETELGEUSE_R, Betelgeuse } from './betelgeuse';
 import { BH_BINARIES, BhBinary } from './bhbinary';
@@ -36,6 +35,7 @@ import { Constellations } from './constellations';
 import { Cosmicflows, SEEN, WEB_LAYER } from './cosmicflows';
 import { CraftScene, type Frame } from './craft';
 import { Dust } from './dust';
+import { Encounter, LOOKS } from './encounter';
 import { EtaCar } from './etacar';
 import { FOMALHAUT } from './fomalhaut';
 import { ARMS, armBeta, Galaxy, galactic, LY_PER_KPC, toEcliptic } from './galaxy';
@@ -101,8 +101,8 @@ const FUTURE_OUT = 8e6;
 // of the merged galaxy, still seen whole, to show
 const PAIR = 'view:future-pair';
 const PAIR_MIN_LY = 300_000;
-// how near the Antennae the Galaxy's timeline runs the wider range, AU: a few times its whole view
-const ANTENNAE_WIDE = 3e6 * AU_PER_LY;
+// how near an encounter the Galaxy's timeline runs the wider range, AU: a few times its whole view
+const ENCOUNTER_WIDE = 3e6 * AU_PER_LY;
 // what moves with the Milky Way or in the model of the Local Group's future, by region
 const LOCAL_GROUP = new Set([
   'milky-way',
@@ -272,7 +272,7 @@ export class World {
   private readonly planetSystems: PlanetSystem[] = [];
   private betelgeuse?: Betelgeuse;
   private hlTau?: HlTau;
-  private antennae?: Antennae;
+  private readonly encounters: Encounter[] = [];
   private clockQueue: { id: string; dist: number } | null = null;
 
   private mergerStart(gw: Gw170817) {
@@ -597,10 +597,12 @@ export class World {
       }
     }
     this.clusters.push(...this.pulsars.flatMap((p) => (p.cluster ? [p.cluster] : [])));
-    const ant = store.regionById.get('antennae');
-    const antPos = this.deepSky.find((o) => o.id === 'region:antennae')?.pos;
-    if (ant?.at && antPos) {
-      this.antennae = new Antennae(this.world, antPos, ant.at.ra, ant.at.dec);
+    for (const look of Object.values(LOOKS)) {
+      const r = store.regionById.get(look.model);
+      const p = this.deepSky.find((o) => o.id === `region:${look.model}`)?.pos;
+      if (r?.at && p) {
+        this.encounters.push(new Encounter(this.world, p, r.at.ra, r.at.dec, look));
+      }
     }
     const wr = store.regionById.get('wr-140');
     const wrPos = this.deepSky.find((o) => o.id === 'region:wr-140')?.pos;
@@ -1064,7 +1066,9 @@ export class World {
         h.setMyr(turn);
       }
     }
-    this.antennae?.setMyr(this.store.myr);
+    for (const e of this.encounters) {
+      e.setMyr(this.store.myr);
+    }
     this.localGroup.move(
       inFuture ? this.lgFuture.dwarfOffsets(this.store.futurePath, this.store.fgyr) : NONE,
       drift,
@@ -1161,7 +1165,9 @@ export class World {
     for (const h of this.holes) {
       h.group.position.set(...(this.positions.get(`region:${h.id}`) ?? [0, 0, 0]));
     }
-    this.antennae?.group.position.set(...(this.positions.get('region:antennae') ?? [0, 0, 0]));
+    for (const e of this.encounters) {
+      e.group.position.set(...(this.positions.get(`region:${e.id}`) ?? [0, 0, 0]));
+    }
     this.placeFuture(inFuture, mwMoved);
     for (const b of this.order) {
       if (!this.eph.exists(b.id, day)) {
@@ -1635,16 +1641,18 @@ export class World {
         Stars3D.exposure(sunDist),
       );
     }
-    if (this.antennae) {
-      const g = this.antennae.group.position;
+    let wide = false;
+    for (const e of this.encounters) {
+      const g = e.group.position;
       const toCam: Vec = [cx - g.x, cy - g.y, cz - g.z];
       // near enough that it is what the timeline is for
-      store.setDeepWide(Math.hypot(...toCam) < ANTENNAE_WIDE);
-      if (this.rig.focusId === 'region:antennae' || this.rig.focusId.startsWith('view:antennae')) {
-        this.antennae.prepare();
+      wide ||= Math.hypot(...toCam) < ENCOUNTER_WIDE;
+      if (this.rig.focusId === `region:${e.id}` || this.rig.focusId.startsWith(`view:${e.id}`)) {
+        e.prepare();
       }
-      this.antennae.update(toCam, this.rig.pxPerAu(Math.hypot(...toCam), this.height), pr);
+      e.update(toCam, this.rig.pxPerAu(Math.hypot(...toCam), this.height), pr);
     }
+    store.setDeepWide(wide);
     if (this.wr140) {
       const g = this.wr140.group.position;
       this.wr140.update(

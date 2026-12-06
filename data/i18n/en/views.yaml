@@ -31,6 +31,8 @@ m104-shadow: { name: Shadow of the black hole }
 m104-galaxy: { name: The bulge and the dust ring }
 antennae-tails: { name: The two tails }
 antennae-pair: { name: NGC 4038 and NGC 4039 }
+cartwheel-ring: { name: The ring with G1 and G2 }
+cartwheel-g3: { name: The Cartwheel and G3 }
 m51-pair: { name: The Whirlpool and NGC 5195 }
 andromeda-shadow: { name: Shadow of the black hole }
 andromeda-bulge: { name: The bulge }
