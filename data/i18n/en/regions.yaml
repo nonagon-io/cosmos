@@ -458,7 +458,8 @@ stephans-quintet:
     enough to shine in X-rays. In the app it is a restricted N-body model following the sequence Renaud, Appleton &
     Xu 2010 found: NGC 7320C passed NGC 7319 some 240 million years ago, NGC 7318A followed about 100 million years ago
     and drew out the young tail, and NGC 7318B is going past NGC 7318A now. Each galaxy is a sphere with Hwang et al.
-    2012's masses, and the disk stars of NGC 7319 and NGC 7318B are test particles that feel all four. The app does
+    2012's masses, and the disk stars of NGC 7319 and NGC 7318B are test particles that feel all four. So the model blends the two papers, Renaud's timing with Hwang's masses, and
+    reproduces neither. The app does
     not start from Renaud et al.'s starting point, as without their real halos' friction the orbits go elsewhere, but
     from now: each galaxy's place on the sky and speed along our line of sight are from NED (NGC 7320C's from
     SITELLE's map of its gas, as NED's values disagree). The depths along the line of sight and the motions across the
