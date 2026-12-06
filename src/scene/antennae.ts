@@ -10,7 +10,7 @@ import {
   ShaderMaterial,
 } from 'three';
 import type { Vec } from '../astro/kepler';
-import { DEEP_RANGE } from '../store';
+import { WIDE_RANGE } from '../store';
 import { NOW, orbit, SETUP, stepStars, viewMatrix } from './antennae.sim';
 import type { AntennaeKept, AntennaeStart } from './antennae.worker';
 import { skyAxes } from './hole';
@@ -24,7 +24,7 @@ const PER = 20000;
 const BULGE = 6000;
 const BULGE_A = 0.8;
 // how far apart the states the worker keeps, Myr: the page steps on from the nearest
-const EVERY = 25;
+const EVERY = 50;
 // most steps taken in a frame; a long jump finishes over the next few
 const BUDGET = 20;
 // how far the model reaches from its middle now, kpc: the tails
@@ -32,7 +32,7 @@ const REACH = 55;
 
 /**
  * The Antennae, NGC 4038 and NGC 4039, as antennae.sim.ts models them: two disks of stars drawn out into tails as
- * the galaxies pass and fall back together, moving with the deep timeline.
+ * the galaxies pass and fall back together, moving with the deep timeline, which runs further here.
  */
 export class Antennae {
   readonly id = 'antennae';
@@ -67,7 +67,7 @@ export class Antennae {
         );
       }
     }
-    this.sep = orbit(SETUP, NOW + DEEP_RANGE + 1);
+    this.sep = orbit(SETUP, NOW + WIDE_RANGE + 1);
     const n = 2 * PER + 2 * BULGE;
     this.pos = new Float32Array(n * 3);
     const rand = rng(4039);
@@ -132,7 +132,7 @@ export class Antennae {
 
   /** As it is `myr` million years from now, on the deep timeline. */
   setMyr(myr: number) {
-    this.myr = MathUtils.clamp(myr, -DEEP_RANGE, DEEP_RANGE);
+    this.myr = MathUtils.clamp(myr, -WIDE_RANGE, WIDE_RANGE);
   }
 
   private start() {
@@ -142,7 +142,7 @@ export class Antennae {
       this.colour(e.data);
       w.terminate();
     };
-    w.postMessage({ perGalaxy: PER, range: DEEP_RANGE, every: EVERY } satisfies AntennaeStart);
+    w.postMessage({ perGalaxy: PER, range: WIDE_RANGE, every: EVERY } satisfies AntennaeStart);
     this.worker = w;
   }
 

@@ -3,15 +3,7 @@ import type { SpaceEvent } from './data/schema';
 import { esc } from './format';
 import { t } from './i18n';
 import type { LocalGroupFuture } from './scene/lgfuture';
-import {
-  COSMIC_AGE,
-  COSMIC_RANGE,
-  DEEP_RANGE,
-  FUTURE_RANGE,
-  type FuturePath,
-  type Store,
-  scaleFactor,
-} from './store';
+import { COSMIC_AGE, COSMIC_RANGE, FUTURE_RANGE, type FuturePath, type Store, scaleFactor } from './store';
 import { eventWhen } from './when';
 
 const SLIDER_MAX = 10000;
@@ -89,7 +81,7 @@ export function setupTimeline(
   const pct = (day: number) => `${(scale.toPos(day) * 100).toFixed(3)}%`;
   // where an event sits on its track: on the years, or for one long ago, on the millions of years
   const posOf = (e: (typeof store.data.events)[number]) =>
-    e.myr !== undefined ? (e.myr / DEEP_RANGE + 1) / 2 : scale.toPos(store.eventDay(e));
+    e.myr !== undefined ? (e.myr / store.deepRange + 1) / 2 : scale.toPos(store.eventDay(e));
 
   // ticks, with the current year highlighted
   const nowYear = new Date().getUTCFullYear();
@@ -99,10 +91,11 @@ export function setupTimeline(
       return `<span style="left:${pct(day)}"${y === nowYear ? ' class="now"' : ''}>${t.year(y)}</span>`;
     })
     .join('');
-  const deepTicks = Array.from({ length: 11 }, (_, i) => {
-    const m = -DEEP_RANGE + i * 50;
-    return `<span style="left:${i * 10}%"${m === 0 ? ' class="now"' : ''}>${t.myrTick(m)}</span>`;
-  }).join('');
+  const deepTicks = () =>
+    Array.from({ length: 11 }, (_, i) => {
+      const m = Math.round(-store.deepRange + (i * store.deepRange) / 5);
+      return `<span style="left:${i * 10}%"${m === 0 ? ' class="now"' : ''}>${t.myrTick(m)}</span>`;
+    }).join('');
   // billions of years back to the young universe, every two
   const cosmicTicks = [-12, -10, -8, -6, -4, -2, 0]
     .map((g) => {
@@ -217,6 +210,8 @@ export function setupTimeline(
         lane = room.indexOf(Math.max(...room));
       }
       lanes[lane].push(x);
+      // the millions of years run further at the Antennae, so those marks move with the range
+      buttons[i].style.left = `${(posOf(e) * 100).toFixed(3)}%`;
       buttons[i].style.setProperty('--h', `${IMPORTANCE_HEIGHT[e.importance] + lane * LANE_STEP}px`);
     }
   };
@@ -269,7 +264,7 @@ export function setupTimeline(
     } else if (store.inFuture) {
       store.setFgyr(v * FUTURE_RANGE);
     } else if (store.deep) {
-      store.setMyr((v * 2 - 1) * DEEP_RANGE);
+      store.setMyr((v * 2 - 1) * store.deepRange);
     } else {
       store.setDay(scale.toDay(v));
     }
@@ -295,7 +290,13 @@ export function setupTimeline(
     panel.classList.toggle('cosmic', store.cosmic);
     panel.classList.toggle('future', store.inFuture);
     layoutMarks();
-    ticks.innerHTML = store.cosmic ? cosmicTicks : store.inFuture ? futureTicks : on ? deepTicks : yearTicks;
+    ticks.innerHTML = store.cosmic
+      ? cosmicTicks
+      : store.inFuture
+        ? futureTicks
+        : on
+          ? deepTicks()
+          : yearTicks;
     layoutTicks();
     stopOpt.hidden = on;
     futureBtn.hidden = !on || store.cosmic || !store.futureReach;
@@ -313,6 +314,7 @@ export function setupTimeline(
     render();
   };
   store.on('deep', modeChanged);
+  store.on('deepWide', modeChanged);
   store.on('timeline', (on: boolean) => {
     panel.hidden = !on;
   });
@@ -434,7 +436,7 @@ export function setupTimeline(
       dMain.textContent = text;
       dAlt.textContent = t.deepNote;
       if (document.activeElement !== slider) {
-        slider.value = String(Math.round(((store.myr / DEEP_RANGE + 1) / 2) * SLIDER_MAX));
+        slider.value = String(Math.round(((store.myr / store.deepRange + 1) / 2) * SLIDER_MAX));
       }
       return;
     }

@@ -17,7 +17,7 @@ import { AU_PER_LY, eclipticDir, type StarData, type StarField } from './scene/s
 import type { SurveyManifest, SurveyName } from './scene/survey';
 import { World } from './scene/world';
 import { type Hit, setupSearch } from './search';
-import { COSMIC_RANGE, DEEP_RANGE, FUTURE_RANGE, type Selection, Store } from './store';
+import { COSMIC_RANGE, FUTURE_RANGE, type Selection, Store } from './store';
 import { setupTimeline } from './timeline';
 import { setupUI } from './ui';
 
@@ -728,7 +728,7 @@ async function start() {
     } else if (store.deep && !store.cosmic) {
       if (store.playing) {
         store.setMyr(store.myr + store.deepSpeed * dt);
-        if (Math.abs(store.myr) === DEEP_RANGE) {
+        if (Math.abs(store.myr) === store.deepRange) {
           store.setPlaying(false);
         }
       }

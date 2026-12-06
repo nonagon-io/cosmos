@@ -40,6 +40,7 @@ interface Events {
   futurePath: FuturePath;
   futureReach: boolean;
   futureNear: boolean;
+  deepWide: boolean;
 }
 
 type Handler<T> = (v: T) => void;
@@ -119,6 +120,8 @@ export const LEO_SPEEDS = [1 / 86400, 1 / 1440, 5 / 1440, 10 / 1440, 15 / 1440] 
 export const DEEP_SPEEDS = [0.1, 1, 10] as const;
 /** That timeline runs this many million years either side of now, about one turn of the Sun round the Galaxy. */
 export const DEEP_RANGE = 250;
+/** At the Antennae it runs further, to before the two galaxies first met and long after they merge. */
+export const WIDE_RANGE = 1000;
 /** Billions of years per second, on the universe's own timeline. */
 export const COSMIC_SPEEDS = [0.1, 0.5, 2] as const;
 /** That timeline goes back this many billion years, to when the universe was about 400 million years old. */
@@ -202,6 +205,8 @@ export class Store {
   futureReach = true;
   /** On the future, the camera kept on the Milky Way and Andromeda, close enough to both to see them merge. */
   futureNear = false;
+  /** The camera at the Antennae, where the Galaxy's timeline runs WIDE_RANGE either side of now. */
+  deepWide = false;
   futureSpeedIndex = 2;
   /** Centred on something in low Earth orbit, where the timeline runs at most 15 minutes a second. */
   leo = false;
@@ -405,8 +410,24 @@ export class Store {
     this.emit('gyr', g);
   }
 
+  /** How far either side of now the Galaxy's timeline runs, where the camera is. */
+  get deepRange() {
+    return this.deepWide ? WIDE_RANGE : DEEP_RANGE;
+  }
+
+  setDeepWide(on: boolean) {
+    if (on === this.deepWide) {
+      return;
+    }
+    this.deepWide = on;
+    this.emit('deepWide', on);
+    // back to the narrow range, a time past its end is brought in to it
+    this.setMyr(this.myr);
+  }
+
   setMyr(v: number) {
-    const m = Math.min(DEEP_RANGE, Math.max(-DEEP_RANGE, v));
+    const r = this.deepRange;
+    const m = Math.min(r, Math.max(-r, v));
     if (m === this.myr) {
       return;
     }

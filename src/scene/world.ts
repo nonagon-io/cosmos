@@ -101,6 +101,8 @@ const FUTURE_OUT = 8e6;
 // of the merged galaxy, still seen whole, to show
 const PAIR = 'view:future-pair';
 const PAIR_MIN_LY = 300_000;
+// how near the Antennae the Galaxy's timeline runs the wider range, AU: a few times its whole view
+const ANTENNAE_WIDE = 3e6 * AU_PER_LY;
 // what moves with the Milky Way or in the model of the Local Group's future, by region
 const LOCAL_GROUP = new Set([
   'milky-way',
@@ -1636,6 +1638,8 @@ export class World {
     if (this.antennae) {
       const g = this.antennae.group.position;
       const toCam: Vec = [cx - g.x, cy - g.y, cz - g.z];
+      // near enough that it is what the timeline is for
+      store.setDeepWide(Math.hypot(...toCam) < ANTENNAE_WIDE);
       this.antennae.update(toCam, this.rig.pxPerAu(Math.hypot(...toCam), this.height), pr);
     }
     if (this.wr140) {
