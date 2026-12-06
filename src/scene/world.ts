@@ -24,6 +24,7 @@ import { type PeriElements, periodDays, type Vec } from '../astro/kepler';
 import type { Body, Kind } from '../data/schema';
 import { locale, t } from '../i18n';
 import { COSMIC_AGE, clockSpeeds, DEEP_RANGE, type Store, scaleFactor } from '../store';
+import { Antennae } from './antennae';
 import { Area } from './area';
 import { R_STAR as BETELGEUSE_R, Betelgeuse } from './betelgeuse';
 import { BH_BINARIES, BhBinary } from './bhbinary';
@@ -269,6 +270,7 @@ export class World {
   private readonly planetSystems: PlanetSystem[] = [];
   private betelgeuse?: Betelgeuse;
   private hlTau?: HlTau;
+  private antennae?: Antennae;
   private clockQueue: { id: string; dist: number } | null = null;
 
   private mergerStart(gw: Gw170817) {
@@ -593,6 +595,11 @@ export class World {
       }
     }
     this.clusters.push(...this.pulsars.flatMap((p) => (p.cluster ? [p.cluster] : [])));
+    const ant = store.regionById.get('antennae');
+    const antPos = this.deepSky.find((o) => o.id === 'region:antennae')?.pos;
+    if (ant?.at && antPos) {
+      this.antennae = new Antennae(this.world, antPos, ant.at.ra, ant.at.dec);
+    }
     const wr = store.regionById.get('wr-140');
     const wrPos = this.deepSky.find((o) => o.id === 'region:wr-140')?.pos;
     if (wr?.at && wrPos) {
@@ -1055,6 +1062,7 @@ export class World {
         h.setMyr(turn);
       }
     }
+    this.antennae?.setMyr(this.store.myr);
     this.localGroup.move(
       inFuture ? this.lgFuture.dwarfOffsets(this.store.futurePath, this.store.fgyr) : NONE,
       drift,
@@ -1151,6 +1159,7 @@ export class World {
     for (const h of this.holes) {
       h.group.position.set(...(this.positions.get(`region:${h.id}`) ?? [0, 0, 0]));
     }
+    this.antennae?.group.position.set(...(this.positions.get('region:antennae') ?? [0, 0, 0]));
     this.placeFuture(inFuture, mwMoved);
     for (const b of this.order) {
       if (!this.eph.exists(b.id, day)) {
@@ -1623,6 +1632,11 @@ export class World {
         trueSize,
         Stars3D.exposure(sunDist),
       );
+    }
+    if (this.antennae) {
+      const g = this.antennae.group.position;
+      const toCam: Vec = [cx - g.x, cy - g.y, cz - g.z];
+      this.antennae.update(toCam, this.rig.pxPerAu(Math.hypot(...toCam), this.height), pr);
     }
     if (this.wr140) {
       const g = this.wr140.group.position;

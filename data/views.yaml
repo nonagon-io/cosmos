@@ -203,6 +203,16 @@
   focus: m104
   distance: 6000000000
   ladder: m104
+- id: antennae-tails
+  name: หางทั้งสองเส้น
+  focus: antennae
+  distance: 24000000000
+  ladder: antennae
+- id: antennae-pair
+  name: NGC 4038 กับ NGC 4039
+  focus: antennae
+  distance: 3500000000
+  ladder: antennae
 - id: m51-pair
   name: กาแล็กซีน้ำวนกับ NGC 5195
   focus: m51

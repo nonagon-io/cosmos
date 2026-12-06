@@ -186,6 +186,8 @@ const Event = z
     distance: z.number().positive(),
     importance: z.union([z.literal(1), z.literal(2), z.literal(3)]).default(1),
     uncertain: z.string().optional(),
+    // placed when it happened out there, not when its light reached us, as nearly all else outside the Solar System is
+    clock: z.literal('happened').optional(),
     // UTC, when noon (the default) is the wrong side of what happened, as for a launch
     time: z
       .string()

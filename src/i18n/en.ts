@@ -423,6 +423,21 @@ export const en: Dict = {
   speedEarth: 'Speed relative to Earth',
   span: 'Distance from the Sun',
   lightTime: (s: string) => `light takes ${s}`,
+  timeKind: {
+    seen: 'Time as seen from Earth',
+    instant: 'Time as it is at that moment',
+    happened: 'Time when it really happened',
+  },
+  clockSeen: (lt: string) =>
+    `Time in the app here is when its light reaches Earth. What is shown is how it was when that light set out, ${lt} before, so by now the real thing has moved on by as much. Everything outside the Solar System in the app counts time this way, except events said to be placed when they happened.`,
+  clockInstant:
+    'Positions in the app are worked out for that very moment, with no allowance for the time light takes to reach Earth. In the Solar System that is only minutes to hours. Things outside the Solar System the app shows as seen from Earth.',
+  clockHappened: (lt: string) =>
+    `This event is placed on the timeline when it really happened, not when we saw it. Its light takes ${lt} to reach Earth, so we saw it that much later. That is unlike everything else outside the Solar System in the app, which is shown as seen from Earth.`,
+  clockYears: (y: number) =>
+    y >= 1e6
+      ? `about ${n(y / 1e6, y < 1e7 ? 1 : 0)} million years`
+      : `about ${n(y < 100 ? y : Math.round(y / 10) * 10, y < 10 ? 1 : 0)} years`,
   retrograde: 'retrograde',
   coasting: 'After 2050, where JPL’s trajectory ends, the position is carried on under the Sun’s gravity.',
   twoBody: 'Outside the JPL data; this position comes from a two-body orbit.',

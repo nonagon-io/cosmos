@@ -549,7 +549,7 @@ void main() {
 `;
 
 // A galaxy's stars, as Sgr A*'s cluster and bulge are drawn (sgra.ts), without the orbits or the Milky Way's dust
-const starVert = /* glsl */ `
+export const starVert = /* glsl */ `
 ${LOGDEPTH_VERT_PARS}
 #include <clipping_planes_pars_vertex>
 attribute vec3 aColor;
@@ -585,7 +585,7 @@ void main() {
   #include <clipping_planes_vertex>
 }
 `;
-const starFrag = /* glsl */ `
+export const starFrag = /* glsl */ `
 ${LOGDEPTH_FRAG_PARS}
 #include <clipping_planes_pars_fragment>
 varying vec3 vColor;

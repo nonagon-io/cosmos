@@ -29,6 +29,8 @@ cena-galaxy: { name: The dust lane and the jet }
 cena-lobes: { name: The giant radio lobes }
 m104-shadow: { name: Shadow of the black hole }
 m104-galaxy: { name: The bulge and the dust ring }
+antennae-tails: { name: The two tails }
+antennae-pair: { name: NGC 4038 and NGC 4039 }
 m51-pair: { name: The Whirlpool and NGC 5195 }
 andromeda-shadow: { name: Shadow of the black hole }
 andromeda-bulge: { name: The bulge }

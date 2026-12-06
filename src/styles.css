@@ -1841,3 +1841,38 @@ select:focus-visible {
   display: inline-flex;
   margin-bottom: 6px;
 }
+
+.clock {
+  margin: 4px 0 10px;
+  font-size: 12.5px;
+  color: var(--soft);
+}
+
+.clock summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.clock summary::-webkit-details-marker {
+  display: none;
+}
+
+.clock summary:hover {
+  color: var(--accent);
+}
+
+.clock svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.clock p {
+  margin: 6px 0 0;
+}

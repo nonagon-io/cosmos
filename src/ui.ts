@@ -334,6 +334,7 @@ export function setupUI(store: Store, act: Actions) {
       <h2>${esc(b.name)}</h2>${sub}</header>
       <dl data-live></dl>
       <dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+      ${clockNote('instant')}
       ${notes.map((x) => `<p class="note">${esc(x)}</p>`).join('')}
       ${(b.desc ?? '')
         .split('\n')
@@ -354,6 +355,7 @@ export function setupUI(store: Store, act: Actions) {
       <header class="info-head"><p class="eyebrow">${at ? t.dsoKinds[at.type] : t.region}${r.model ? ` · ${t.model}` : ''}</p>
       <h2>${esc(r.name)}</h2><p class="sub"></p></header>
       <dl>${rows}</dl>
+      ${at ? clockNote('seen', at.home ? 0 : at.ly) : clockNote('instant')}
       ${store.future ? futureBox(r.id) : ''}
       <p class="note" data-young hidden></p>
       ${r.stars ? `<p class="note">${esc(t.starField)}</p>` : ''}
@@ -393,6 +395,18 @@ export function setupUI(store: Store, act: Actions) {
       <p class="note">${esc(t.futureStars)}</p>
       <p class="note">${esc(t.futureModel)}</p><p class="note">${esc(t.futureDwarfs)}</p>
       <p class="sources">${t.sources}: <a href="https://arxiv.org/abs/2408.00064" target="_blank" rel="noopener">Sawala et al. 2025 (Nature Astronomy)</a> · <a href="https://ui.adsabs.harvard.edu/abs/1972ApJ...178..623T/abstract" target="_blank" rel="noopener">Toomre &amp; Toomre 1972</a> · <a href="https://arxiv.org/abs/1205.6865" target="_blank" rel="noopener">van der Marel et al. 2012</a> · <a href="https://arxiv.org/abs/1809.09116" target="_blank" rel="noopener">Cautun et al. 2019</a> · <a href="https://arxiv.org/abs/2009.10726" target="_blank" rel="noopener">Vasiliev, Belokurov &amp; Erkal 2021</a> · <a href="https://arxiv.org/abs/2006.02929" target="_blank" rel="noopener">Vasiliev &amp; Belokurov 2020</a></p></div>`;
+  };
+
+  // which way the app counts time for what a card is on, folded away till asked for
+  const clockNote = (how: 'seen' | 'instant' | 'happened', ly = 0) => {
+    const lt = ly >= 2 ? t.clockYears(ly) : fmtLightTime(ly * AU_PER_LY);
+    const more =
+      how === 'instant'
+        ? t.clockInstant
+        : how === 'seen'
+          ? t.clockSeen(` ${lt} `)
+          : t.clockHappened(` ${lt} `);
+    return `<details class="clock"><summary><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5V8l2.5 1.5"/></svg>${esc(t.timeKind[how])}</summary><p>${esc(more)}</p></details>`;
   };
 
   const sourceRow = (list: { title: string; url: string }[] | undefined) =>
@@ -447,12 +461,21 @@ export function setupUI(store: Store, act: Actions) {
       <p class="note">${esc(note)}</p>`;
   };
 
+  const eventClock = (e: SpaceEvent) => {
+    const at = store.regionById.get(e.focus)?.at;
+    if (!at || at.home) {
+      return clockNote('instant');
+    }
+    return clockNote(e.clock === 'happened' ? 'happened' : 'seen', at.ly);
+  };
+
   const eventCard = (e: SpaceEvent) => {
     const target = store.bodyById.get(e.focus);
     return `
       <header class="info-head"><p class="eyebrow">${t.event} · ${eventWhen(store, e)}</p>
       <h2>${esc(e.title)}</h2>
       <p class="sub">${target ? esc(target.name) : ''}</p></header>
+      ${eventClock(e)}
       ${e.desc ? `<p>${esc(e.desc)}</p>` : ''}
       ${e.uncertain ? `<p class="note">${esc(e.uncertain)}</p>` : ''}
       ${sourceRow(e.sources)}
