@@ -507,6 +507,28 @@ bullet-cluster:
     timeline runs 500 million years either way: back in time you see the small one coming in from the east; ahead, the
     two keep moving apart, slowing all the while. Times in the app are as
     we see them: its light takes about 3,200 million years to reach us.
+hoags-object:
+  desc: >-
+    A ring galaxy in Serpens, found by Arthur Hoag in 1950: a nearly perfectly round yellow core inside a ring of
+    young blue stars, with an almost dark gap between. The app's distance, about 554 million light years, is from its
+    redshift on the same scale as the app's other galaxies (H0 = 75); nobody has measured it any other way, and the
+    600 million NASA uses is close to what a lower H0 gives. The core is old stars, more than ten billion years old,
+    half its light within 2.8 arcseconds, about 7,200 light years, and its light fades out by some 13 arcseconds. The
+    ring is brightest 19.1 arcseconds out, about 49,000 light years from the middle, then fades slowly out to some 29
+    (Finkelman et al. 2011). It is tilted 18 degrees from face-on, its north-east side turning away from us at 260
+    km/s. The ring makes about 0.7 suns of new stars a year, and round it lies a ring of hydrogen gas some 71 kpc
+    across (Brosch et al. 2013). Nobody knows how the ring formed. Schweizer et al. 1987 ruled out a crash like the
+    Cartwheel's, as the core and ring move at almost exactly the same speed and there is no galaxy near by to have
+    been the intruder, and proposed it swallowed another galaxy or gas more than 2 to 3 billion years ago. Finkelman
+    et al. 2011 judged it too isolated to have swallowed a galaxy and proposed cold gas from between the galaxies
+    slowly settling round an old elliptical. Brosch et al. 2013 found the gas turning smoothly, so nothing is likely
+    to have fallen in over the last 1 to 2 billion years. As the origin is not settled, the app does not model how
+    the ring formed but draws it still, at its measured sizes. How wide the ring is and the fainter light outside it
+    the app judged from the Pan-STARRS picture. The ring of gas is not drawn, and nobody has measured a black hole at
+    its middle, so none is drawn. Hubble's picture also shows another ring galaxy in the gap to the north-west,
+    probably much further away; its redshift has not been measured, so it is not drawn. On the app's timeline the
+    whole galaxy turns as one at the ring's rate, once in about 360 million years; in reality each part turns at its own rate.
+    Times in the app are as we see them: its light takes about 540 million years to reach us.
 m87:
   desc: >-
     A giant elliptical galaxy at the heart of the Virgo Cluster, some 55 million light years away. At its centre is

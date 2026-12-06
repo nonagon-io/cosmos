@@ -45,7 +45,14 @@ interface QuasarModel {
    * Its galaxy, an elliptical: half its light within `reLy`, its outline `axisRatio` as wide across as along,
    * the long way at position angle `pa` on the sky.
    */
-  host?: { reLy: number; axisRatio: number; pa: number; count?: number };
+  host?: {
+    reLy: number;
+    axisRatio: number;
+    pa: number;
+    count?: number;
+    /** Where its light ends, in half-light radii, if short of the usual eight. */
+    edgeRe?: number;
+  };
   /**
    * A warped disk of dust and gas across the galaxy, as tilted rings: radius in light years, the ring's
    * inclination (past 90 its other side is the near one) and the position angle of its long axis on the sky.
@@ -65,6 +72,9 @@ interface QuasarModel {
     /** How many of its stars, and how bright each against the bulge's (edge on, a thin disk piles them up). */
     count: number;
     glow: number;
+    /** Rings of young stars: radius and full width at half the peak, light years, and the share of the disk's
+     * stars in each. */
+    rings?: { ly: number; widthLy: number; share: number }[];
   };
   /**
    * Spiral arms in the disk of stars: `arms` of them, opening out at `pitch` degrees, one passing the disk's long
@@ -229,6 +239,42 @@ export const QUASARS: Record<string, QuasarModel> = {
     host: { reLy: 7740, axisRatio: 0.79, pa: 79, count: 100000 },
     clockSpeed: 2,
     seed: 5195,
+  },
+  // Hoag's Object, 170 Mpc from its redshift (v_CMB 12,865 km/s, H0 = 75), 2,575 light years an arcsecond. Its
+  // core a round old spheroid, Sersic n of about 4 with half its light within 2.8 arcseconds (Finkelman et al.
+  // 2011). The ring peaks 19.1 arcseconds out, near flat in light from 17 to 21.5 and fading out to some 29
+  // (Finkelman et al. 2011; Schweizer et al. 1987 put its edges at 13 and 24); tilted 18 degrees to us, its long
+  // axis at 43, the north-east side going away at 260 km/s (Finkelman et al. 2011, Schweizer et al. 1987). How
+  // wide each ring of stars is the app reads off the Pan-STARRS picture. No black hole is measured
+  'hoags-object': {
+    mass: 1,
+    z: 0.0424,
+    tIn: 0,
+    outer: 14,
+    blrLy: 0,
+    torusInLy: 0.05,
+    torusOutLy: 0.1,
+    inclination: 18,
+    tiltPa: 43,
+    quiet: true,
+    noHole: true,
+    // the core's light falls to 26 magnitudes an arcsecond squared 13.1 arcseconds out (Finkelman et al. 2011)
+    host: { reLy: 7200, axisRatio: 0.97, pa: 45, count: 200000, edgeRe: 4.7 },
+    starDisk: {
+      scaleLy: 20000,
+      outerLy: 80000,
+      inclination: 18,
+      pa: 43,
+      count: 50000,
+      glow: 0.6,
+      rings: [
+        { ly: 49000, widthLy: 12000, share: 0.85 },
+        { ly: 60000, widthLy: 22000, share: 0.15 },
+      ],
+    },
+    spin: { kmsKpc: 17.2, recedingPa: 43 },
+    clockSpeed: 2,
+    seed: 54559,
   },
   // M81: 3.63 Mpc from Cepheids (Freedman et al. 1994; the tip of the red giant branch gives 3.73), 57 light years
   // an arcsecond. Tilted 59 degrees, its long axis at 330 (de Blok et al. 2008), the west side near (de
@@ -1268,8 +1314,8 @@ export class Quasar implements Hole {
     // no fainter from afar than the disk round it, or a whole galaxy seen from outside had a dark middle
     const spread = Math.max(a * STAR_SPREAD, d ? d.scaleLy * AU_PER_LY * 4 : 0);
     for (let i = 0; i < (h.count ?? (d ? 90000 : 120000)); i++) {
-      // the radius holding a fraction u of the light, cut at eight half-light radii
-      const u = Math.sqrt(rand() * 0.86);
+      // the radius holding a fraction u of the light, cut at eight half-light radii or where it is said to end
+      const u = Math.sqrt(rand() * (h.edgeRe ? (h.edgeRe / (h.edgeRe + 1 / 1.8153)) ** 2 : 0.86));
       add(inBulge((a * u) / (1 - u)), spread);
     }
     const bar = this.m.bar;
@@ -1296,9 +1342,19 @@ export class Quasar implements Hole {
       const young = new Color('#cfe0ff');
       for (let i = 0; i < d.count; i++) {
         let ly = 0;
-        do {
-          ly = -d.scaleLy * Math.log(rand() * rand());
-        } while (ly > d.outerLy);
+        const roll = rand();
+        let below = 0;
+        const ring = d.rings?.find((q) => {
+          below += q.share;
+          return roll < below;
+        });
+        if (ring) {
+          ly = Math.abs(ring.ly + (gauss(rand) * ring.widthLy) / 2.355);
+        } else {
+          do {
+            ly = -d.scaleLy * Math.log(rand() * rand());
+          } while (ly > d.outerLy);
+        }
         const arm = sp && rand() < sp.share ? this.armAngle(sp, d.scaleLy, ly, rand) : null;
         const inArm = arm !== null;
         const f = inArm ? arm + gauss(rand) * (sp?.widthLy ? sp.widthLy / ly : 0.28) : rand() * 2 * Math.PI;
@@ -1310,8 +1366,8 @@ export class Quasar implements Hole {
           d.scaleLy * AU_PER_LY * 4,
           d.glow,
         );
-        // the arms are where stars are being born: bluer
-        if (inArm && rand() < 0.5) {
+        // the arms and rings are where stars are being born: bluer
+        if ((inArm || ring) && rand() < (ring ? 0.8 : 0.5)) {
           const c = young.clone().multiplyScalar(d.glow * (0.4 + rand() * 0.5));
           col.splice(col.length - 3, 3, c.r, c.g, c.b);
         }
