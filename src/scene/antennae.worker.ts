@@ -16,6 +16,8 @@ export interface AntennaeKept {
   gal: Uint8Array;
   /** Where each star started in its own disk, kpc from its middle, for its colour. */
   r0: Float32Array;
+  /** Whether all the states are in, or only those up to now, sent ahead so the stars show sooner. */
+  done: boolean;
 }
 
 self.onmessage = (e: MessageEvent<AntennaeStart>) => {
@@ -38,7 +40,19 @@ self.onmessage = (e: MessageEvent<AntennaeStart>) => {
   const gap = Math.round(every / s.dt);
   const steps: number[] = [];
   const states: Float32Array[] = [];
+  const now = Math.round((NOW - s.from) / s.dt);
   for (let k = 0; k <= last; k++) {
+    if (k === now) {
+      // copies, as the rest are handed over at the end
+      const ahead: AntennaeKept = {
+        steps: [...steps, k],
+        states: [...states.map((f) => f.slice()), Float32Array.from([...st.pos, ...st.vel])],
+        gal: st.gal.slice(),
+        r0: r0.slice(),
+        done: false,
+      };
+      (self as unknown as Worker).postMessage(ahead);
+    }
     if (k >= first && (k - first) % gap === 0) {
       const f = new Float32Array(n * 6);
       f.set(st.pos, 0);
@@ -50,6 +64,6 @@ self.onmessage = (e: MessageEvent<AntennaeStart>) => {
       stepStars(s, sep, k, 1, st.pos, st.vel);
     }
   }
-  const out: AntennaeKept = { steps, states, gal: st.gal, r0 };
+  const out: AntennaeKept = { steps, states, gal: st.gal, r0, done: true };
   (self as unknown as Worker).postMessage(out, [...states.map((f) => f.buffer), st.gal.buffer, r0.buffer]);
 };

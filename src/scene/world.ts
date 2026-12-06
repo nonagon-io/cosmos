@@ -1640,6 +1640,9 @@ export class World {
       const toCam: Vec = [cx - g.x, cy - g.y, cz - g.z];
       // near enough that it is what the timeline is for
       store.setDeepWide(Math.hypot(...toCam) < ANTENNAE_WIDE);
+      if (this.rig.focusId === 'region:antennae' || this.rig.focusId.startsWith('view:antennae')) {
+        this.antennae.prepare();
+      }
       this.antennae.update(toCam, this.rig.pxPerAu(Math.hypot(...toCam), this.height), pr);
     }
     if (this.wr140) {

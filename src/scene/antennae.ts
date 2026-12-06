@@ -29,6 +29,8 @@ const EVERY = 50;
 const BUDGET = 20;
 // how far the model reaches from its middle now, kpc: the tails
 const REACH = 55;
+// how long the stars take to fade in once they are ready, ms
+const FADE_MS = 700;
 
 /**
  * The Antennae, NGC 4038 and NGC 4039, as antennae.sim.ts models them: two disks of stars drawn out into tails as
@@ -50,6 +52,7 @@ export class Antennae {
   private step = -1;
   private drawn = Number.NaN;
   private myr = 0;
+  private readyAt = -1;
   private readonly reach = REACH * AU_PER_KPC;
 
   constructor(parent: Group, pos: Vec, ra: number, dec: number) {
@@ -135,12 +138,23 @@ export class Antennae {
     this.myr = MathUtils.clamp(myr, -WIDE_RANGE, WIDE_RANGE);
   }
 
+  /** Starts working out the stars, if not already: as soon as the camera sets off for it. */
+  prepare() {
+    if (!this.worker) {
+      this.start();
+    }
+  }
+
   private start() {
     const w = new Worker(new URL('./antennae.worker.ts', import.meta.url), { type: 'module' });
     w.onmessage = (e: MessageEvent<AntennaeKept>) => {
+      if (!this.kept) {
+        this.colour(e.data);
+      }
       this.kept = e.data;
-      this.colour(e.data);
-      w.terminate();
+      if (e.data.done) {
+        w.terminate();
+      }
     };
     w.postMessage({ perGalaxy: PER, range: WIDE_RANGE, every: EVERY } satisfies AntennaeStart);
     this.worker = w;
@@ -255,11 +269,19 @@ export class Antennae {
     const camDist = Math.hypot(...toCam);
     const span = 2 * this.reach * pxPerAu * pr;
     this.group.visible = span > 0.2;
-    const grown = MathUtils.smoothstep(span, 24, 160);
-    if (span > 24 && !this.worker) {
+    // started while it is still a dot on the way in: the run takes a second or two, and begun only once there was
+    // room for the stars it finished after the camera had arrived, and they all popped in at once
+    if (span > 0.2 && !this.worker) {
       this.start();
     }
     const ready = this.kept !== null;
+    // and if they come in after all, faded in over a moment
+    const now = performance.now();
+    if (ready && this.readyAt < 0) {
+      this.readyAt = now;
+    }
+    const fresh = ready ? MathUtils.smoothstep(now - this.readyAt, 0, FADE_MS) : 0;
+    const grown = MathUtils.smoothstep(span, 24, 160) * fresh;
     if (ready && grown > 0) {
       this.advance();
       this.place();
@@ -274,6 +296,6 @@ export class Antennae {
     const dot = this.dot.material as PointsMaterial;
     const px = 2 * 6 * AU_PER_KPC * pxPerAu * pr;
     dot.size = MathUtils.clamp(px * 1.5, 4, 48);
-    dot.opacity = 0.9 * MathUtils.smoothstep(px, 0.1, 2) * (1 - (ready ? grown : 0));
+    dot.opacity = 0.9 * MathUtils.smoothstep(px, 0.1, 2) * (1 - grown);
   }
 }

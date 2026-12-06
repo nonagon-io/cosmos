@@ -40,7 +40,7 @@ export const SETUP: AntennaeSetup = {
   rmax: 10,
   drag: 7.3,
   merge: 50,
-  from: -800,
+  from: -300,
   dt: 0.5,
 };
 
