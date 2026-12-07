@@ -285,6 +285,17 @@ gaia-bh1:
     They found 9.6 suns. Gaia DR4, out in December 2026 with nearly twice as long a run of measurements, gives a
     new orbit and 8.7 suns (8.5 to 8.9) at 473 parsecs, which the app uses, its distance from the parallax with
     the bias correction DR4 gives.
+gaia-bh3:
+  desc: >-
+    A black hole in Aquila some 1,900 light years away, of about 31 suns: the heaviest black hole known in the
+    Milky Way made from a star, and the second nearest after Gaia BH1. An old giant star goes round it every 12
+    years on a very eccentric orbit, from 4.3 AU at its closest to 29 AU. The star has some 360 times less of
+    the heavy elements than the Sun: a halo star from an old cluster torn out into the ED-2 stream (Balbinot et
+    al. 2024). Stars that poor in metals blow weak winds and lose little mass before they collapse, which is how
+    a black hole this heavy can form, like the 30-sun ones LIGO sees merging. Nothing falls in, so Chandra,
+    Swift and GRAVITY see no light or X-rays from it. Panuzzo et al. 2024 found it while checking Gaia's data
+    ahead of DR4, at 32.7 suns. Gaia DR4, out in December 2026, gives a new orbit, 12.05 years round, and 31.1
+    suns, which the app uses. The star is next closest to the hole around March 2030.
 eta-carinae:
   desc: A pair of very massive stars in the middle of the Carina Nebula, about 7,500 light years away. The larger, some 100 times the Sun's mass and about 5 million times as bright, goes round its companion every 5.5 years on a very eccentric orbit. From 1838 to 1858 it erupted, becoming the second brightest star in the sky around the start of 1845 and throwing off more than ten suns' worth of gas in the two-lobed cloud called the Homunculus, whose dust then hid it from the naked eye for decades. It erupted again, less, in 1890.
 gw170817:

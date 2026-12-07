@@ -870,6 +870,28 @@
     - { title: "El-Badry et al. 2023 (MNRAS)", url: "https://arxiv.org/abs/2209.06833" }
     - { title: "Chakrabarti et al. 2023 (AJ)", url: "https://arxiv.org/abs/2210.05003" }
 
+- id: gaia-bh3
+  name: Gaia BH3 หลุมดำดาวฤกษ์ที่หนักที่สุดในทางช้างเผือก
+  en: Gaia BH3, the heaviest stellar black hole in the Milky Way
+  at: { type: binary, ra: 294.82785022, dec: 14.93091911, ly: 1902, radius: 0.00047 }
+  view: 70
+  desc: >-
+    หลุมดำในกลุ่มดาวนกอินทรี ห่างราว 1,900 ปีแสง หนักราว 31 เท่าดวงอาทิตย์ หนักที่สุดในบรรดาหลุมดำที่เกิดจากดาวฤกษ์ที่รู้จักในทางช้างเผือก
+    และใกล้โลกเป็นอันดับสองรองจาก Gaia BH1 มีดาวยักษ์เก่าแก่ดวงหนึ่งโคจรรอบทุก 12 ปี บนวงรีที่แบนมาก เข้าใกล้สุด 4.3 AU และไกลสุด 29 AU
+    ดาวดวงนั้นมีธาตุหนักน้อยกว่าดวงอาทิตย์ราว 360 เท่า เป็นดาวในฮาโลที่มาจากกระจุกดาวเก่าซึ่งถูกฉีกเป็นสาย ED-2 (Balbinot et al. 2024)
+    ดาวที่ธาตุหนักน้อยแบบนี้พ่นลมเบาบาง จึงเสียมวลไปน้อยก่อนจะยุบตัว นี่คือเหตุที่หลุมดำหนักขนาดนี้เกิดได้ ซึ่งตรงกับหลุมดำหนักราว 30 เท่าที่ LIGO เห็นชนกัน
+    ไม่มีอะไรตกลงไป กล้องจันทรา Swift และ GRAVITY จึงไม่เห็นแสงหรือรังสีเอกซ์จากมันเลย
+    Panuzzo et al. 2024 พบมันระหว่างตรวจข้อมูล Gaia ก่อนออก DR4 ได้มวล 32.7 เท่าดวงอาทิตย์ ข้อมูล Gaia DR4 ที่ออกธันวาคม 2026 ให้วงโคจรใหม่ รอบละ 12.05 ปี และมวล 31.1
+    แอปใช้ค่าชุดใหม่นี้ ดาวจะเข้าใกล้หลุมดำที่สุดครั้งถัดไปราวมีนาคม 2030
+  sources:
+    - { title: "Gaia DR4 (2026), the black hole's orbit and mass", url: "https://www.cosmos.esa.int/web/gaia/dr4" }
+    - { title: "Gaia Collaboration, Mazeh, Panuzzo et al. 2026, dormant black holes in Gaia DR4", url: "https://arxiv.org/abs/2612.04279" }
+    - { title: "Gaia Collaboration, Panuzzo et al. 2024 (A&A)", url: "https://arxiv.org/abs/2404.10486" }
+    - { title: "Balbinot et al. 2024, the ED-2 stream (A&A)", url: "https://arxiv.org/abs/2404.11604" }
+    - { title: "Cappelluti et al. 2024, Chandra (ApJL)", url: "https://arxiv.org/abs/2406.07602" }
+    - { title: "Sbarufatti et al. 2025, Swift", url: "https://arxiv.org/abs/2503.01679" }
+    - { title: "Kervella et al. 2025, VLTI/GRAVITY", url: "https://arxiv.org/abs/2502.19473" }
+
 - id: wr-140
   name: WR 140 ดาวคู่ที่พ่นเปลือกฝุ่น
   en: WR 140, the binary that blows dust shells

@@ -632,6 +632,17 @@
   focus: gaia-bh1
   distance: 6
   ladder: gaia-bh1
+- id: gaiabh3-hole
+  name: หลุมดำ
+  focus: gaia-bh3
+  on: companion
+  distance: 0.004
+  ladder: gaia-bh3
+- id: gaiabh3-orbit
+  name: วงโคจร
+  focus: gaia-bh3
+  distance: 70
+  ladder: gaia-bh3
 # HL Tauri
 - id: hltau-inner
   name: วงในของจาน

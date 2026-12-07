@@ -106,6 +106,8 @@ ss433-jets: { name: The corkscrew jets }
 ss433-w50: { name: The W50 nebula }
 gaiabh1-hole: { name: The black hole }
 gaiabh1-orbit: { name: The orbit }
+gaiabh3-hole: { name: The black hole }
+gaiabh3-orbit: { name: The orbit }
 etacar-pair: { name: The pair }
 etacar-homunculus: { name: The Homunculus }
 gw-pair: { name: The two neutron stars }

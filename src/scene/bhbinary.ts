@@ -210,6 +210,36 @@ export const BH_BINARIES: Record<string, BhBinarySpec> = {
     clockSpeed: 2,
     clockReach: 300,
   },
+  // Gaia DR4's orbit (bh_two_body_orbit, its improved solution from Gaia's astrometry and radial velocities with
+  // Panuzzo et al. 2024's from the ground): a 31.11-sun black hole and a 0.81-sun metal-poor giant, every
+  // 4,399.6 days, e 0.739. 16.7 AU apart on average by Kepler's law, from 4.35 at periastron to 29.0. Its
+  // periastron, 240.86 days after J2017.5, matches Panuzzo et al.'s JD 2458177.39 to within a day
+  'gaia-bh3': {
+    orbit: {
+      name: 'BH',
+      en: 'BH',
+      period: 4399.63,
+      a: 16.67,
+      e: 0.73925,
+      omega: 78.116,
+      t0: 58177.23,
+      i: 110.329,
+      node: 136.437,
+      share: 31.11 / (31.11 + 0.807),
+      radiusKm: 0,
+      color: '#000',
+    },
+    // 4.94 suns across at 5,212 K (Panuzzo et al. 2024)
+    starR: 4.94,
+    starColor: '#ffe6c4',
+    // M_G 1.78 less the extinction, and V about 0.3 fainter than G at its colour
+    starMv: 2.1,
+    mass: 31.11,
+    clockKind: 'orbit',
+    // a year a second: round in 12 seconds
+    clockSpeed: 4,
+    clockReach: 2000,
+  },
 };
 
 const starVert = /* glsl */ `
