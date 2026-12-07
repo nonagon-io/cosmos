@@ -110,6 +110,9 @@ const PAIR_MIN_LY = 300_000;
 // how near an encounter the Galaxy's timeline runs the wider range, AU: a few times its whole view
 const ENCOUNTER_WIDE = 3e6 * AU_PER_LY;
 // what moves with the Milky Way or in the model of the Local Group's future, by region
+// what the timeline's galaxy view can show from out where it runs in millions of years, so it goes round with
+// the Galaxy there; the rest in the Galaxy stays with the Sun
+const TURNING = new Set(['ss-433']);
 const LOCAL_GROUP = new Set([
   'milky-way',
   'sgr-a',
@@ -1188,6 +1191,13 @@ export class World {
           o.pos[i] = o.base[i] + m[i];
         }
         this.planetSystems.find((s) => s.id === rid)?.group.position.set(...o.pos);
+      }
+      if (TURNING.has(rid)) {
+        const p = Galaxy.turned(o.base, this.store.myr);
+        for (let i = 0; i < 3; i++) {
+          o.pos[i] = p[i];
+        }
+        this.bhBinaries.find((b) => b.id === rid)?.place(o.pos);
       }
       this.positions.set(o.id, o.pos);
     }

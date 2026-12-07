@@ -506,6 +506,21 @@ export class Galaxy {
   }
 
   /**
+   * Where something in the Galaxy's disk, at `p` ecliptic AU from the Sun now, is `myr` million years from now,
+   * relative to where the Sun is then: carried round the centre at the circular speed for its radius, as the
+   * model's stars are.
+   */
+  static turned(p: Vec, myr: number): Vec {
+    const c = galactic(0, 0, 0);
+    const n = new Vector3(...toEcliptic(0, 0, 1)).normalize();
+    const v = new Vector3(p[0] - c[0], p[1] - c[1], p[2] - c[2]);
+    const r = Math.hypot(...v.clone().addScaledVector(n, -v.dot(n)).toArray()) / (LY_PER_KPC * AU_PER_LY);
+    v.applyAxisAngle(n, -omega(r) * myr);
+    const s = Galaxy.sunShift(myr);
+    return [c[0] + v.x - s[0], c[1] + v.y - s[1], c[2] + v.z - s[2]];
+  }
+
+  /**
    * Moves the Galaxy past the Sun to `myr` million years from now; `update` then turns its spiral pattern, and the
    * Clouds, as far as `turn`, on the Local Group's future further on than the Sun is moved.
    */
