@@ -1827,6 +1827,45 @@
     - { title: "Bahcall et al. 1997 (ApJ)", url: "https://arxiv.org/abs/astro-ph/9611163" }
     - { title: "Hönig 2019 (ApJ)", url: "https://arxiv.org/abs/1909.08639" }
 
+- id: phoenix-a
+  name: Phoenix A ใจกลางกระจุกกาแล็กซีฟีนิกซ์
+  en: Phoenix A, heart of the Phoenix Cluster
+  at: { type: quasar, ra: 356.1829521, dec: -42.7201167, ly: 6703000000, radius: 0.0146 }
+  view: 40000
+  desc: >-
+    กาแล็กซีใจกลางกระจุกกาแล็กซีฟีนิกซ์ (SPT-CL J2344-4243) ในทิศกลุ่มดาวนกฟีนิกซ์ ที่ z = 0.597
+    กล้อง South Pole Telescope พบกระจุกนี้ในปี 2011 จากรอยที่แก๊สร้อนของมันทิ้งไว้บนรังสีไมโครเวฟพื้นหลัง (Williamson et al. 2011)
+    เป็นกระจุกที่หนักที่สุดกลุ่มหนึ่งที่รู้จัก ราว 1.2 ถึง 1.3 ล้านล้านล้าน (1.2 × 10¹⁵) เท่ามวลดวงอาทิตย์ภายในราว 1.3 ล้านพาร์เซก
+    (McDonald et al. 2012, Bleem et al. 2015) แต่ถ้าคิดจากแก๊สที่สมดุลกับแรงโน้มถ่วงได้ถึงราว 2.3 × 10¹⁵ (Tozzi et al. 2015)
+    แก๊สในกระจุกร้อนราว 150 ล้านเคลวิน และสว่างในรังสีเอกซ์มากที่สุดเท่าที่พบในกระจุกกาแล็กซี
+    ตรงกลางแก๊สเย็นตัวเร็วที่สุดที่รู้จัก ใจกลางเย็นตัวในเวลาแค่ราว 10 ถึง 50 ล้านปี (McDonald et al. 2019)
+    ตามรังสีเอกซ์ แก๊สน่าจะเย็นตัวลงราว 3,000 ถึง 3,800 เท่ามวลดวงอาทิตย์ต่อปี ในกระจุกอื่นการเย็นตัวแบบนี้ถูกหลุมดำกลางกดไว้เกือบหมด
+    แต่ที่นี่กาแล็กซีกลาง Phoenix A สร้างดาวราว 500 ถึง 800 เท่ามวลดวงอาทิตย์ต่อปี (McDonald et al. 2012, 2019)
+    ค่าล่าสุดจาก JWST คือราว 740 ต่อปีเฉลี่ยในร้อยล้านปีหลัง และราว 1,300 ในสิบล้านปีหลัง (Reefe et al. 2025b) ส่วนทางช้างเผือกสร้างแค่ราว 1 ถึง 2
+    JWST ยังเห็นแก๊สที่กำลังเย็นตัวผ่านราว 300,000 เคลวิน จากแสงของนีออน ในอัตราราว 5,000 ถึง 23,000 เท่ามวลดวงอาทิตย์ต่อปี
+    ซึ่งทีมวิจัยมองว่าเป็นช่วงพุ่งสั้นๆ ราวสิบล้านปี (Reefe et al. 2025)
+    Phoenix A เป็นกาแล็กซีรูปไข่ยักษ์ มีดาวราว 2.6 ถึง 3 ล้านล้านเท่ามวลดวงอาทิตย์ ครึ่งหนึ่งของแสงอยู่ในรัศมีราว 17 กิโลพาร์เซก
+    มีแก๊สโมเลกุลราว 20,000 ล้านเท่ามวลดวงอาทิตย์ (Russell et al. 2017) เส้นใยของแก๊สและดาวเกิดใหม่ยื่นออกไปราว 60 กิโลพาร์เซกทางเหนือ
+    และ 40 กิโลพาร์เซกทางใต้ (McDonald et al. 2019)
+    ใจกลางคือหลุมดำที่มักเรียกกันว่า Phoenix A* แต่ชื่อนี้ไม่ได้ใช้ในงานวิจัย มันเป็นเควซาร์ที่ฝุ่นบังไว้ ส่องแสงราว 6 × 10⁴⁷ erg/s
+    ราวหนึ่งในสี่ของที่หลุมดำขนาดนี้ส่องได้ (Ueda et al. 2013) เจ็ตของมันพุ่งไปทางเหนือและใต้ เป่าแก๊สร้อนเป็นโพรงสองโพรงห่างออกไปราว 17 กิโลพาร์เซก
+    (McDonald et al. 2015) และยังมีโพรงเก่าจากรอบก่อนที่ราว 100 กิโลพาร์เซก แต่พลังทั้งหมดนี้ก็ยังหยุดการเย็นตัวได้ไม่หมด
+    มวลของหลุมดำยังไม่มีใครวัดได้ ตัวเลขราวแสนล้านเท่ามวลดวงอาทิตย์ที่มักพูดถึงมาจากแบบจำลองที่ Brockamp et al. 2016 ว่าเป็นไปได้ ไม่ใช่การวัด
+    ส่วนค่าที่ประเมินจากมวลดาวของกาแล็กซีคือราว 18,000 ล้าน (McDonald et al. 2012) แอปวาดตามค่านี้
+    ด้วยสเกลของแอป (H0 = 75) แสงที่เห็นเดินทางมาราว 5,300 ล้านปี ตอนนี้มันอยู่ห่างราว 6,700 ล้านปีแสง งานวิจัยใช้ H0 = 70 ได้ราว 5,750 ล้านปี
+  sources:
+    - { title: "McDonald et al. 2012, A massive, cooling-flow-induced starburst in the core of a luminous cluster (Nature)", url: "https://arxiv.org/abs/1208.2962" }
+    - { title: "McDonald et al. 2019, Anatomy of a cooling flow in the core of the Phoenix cluster (ApJ)", url: "https://arxiv.org/abs/1904.08942" }
+    - { title: "Reefe et al. 2025, Directly imaging the cooling flow in the Phoenix cluster (Nature)", url: "https://arxiv.org/abs/2502.08619" }
+    - { title: "Reefe et al. 2025b, JWST view of the Phoenix cluster's central galaxy", url: "https://arxiv.org/abs/2501.08527" }
+    - { title: "Russell et al. 2017, ALMA: molecular filaments in the Phoenix cluster (ApJ)", url: "https://arxiv.org/abs/1611.00017" }
+    - { title: "McDonald et al. 2015, Deep Chandra, HST-COS and Megacam observations of the Phoenix cluster (ApJ)", url: "https://arxiv.org/abs/1508.05941" }
+    - { title: "McDonald et al. 2013, HST imaging of the Phoenix cluster (ApJ)", url: "https://arxiv.org/abs/1305.2915" }
+    - { title: "Ueda et al. 2013, Suzaku: an obscured quasar in the Phoenix cluster (ApJ)", url: "https://arxiv.org/abs/1309.3672" }
+    - { title: "Brockamp et al. 2016, black hole growth in brightest cluster galaxies (A&A)", url: "https://arxiv.org/abs/1509.04782" }
+    - { title: "Tozzi et al. 2015, XMM-Newton view of the Phoenix cluster (A&A)", url: "https://arxiv.org/abs/1505.06913" }
+    - { title: "Williamson et al. 2011, SPT discovery of SPT-CL J2344-4243 (ApJ)", url: "https://arxiv.org/abs/1101.1290" }
+
 - id: cmb
   name: รังสีไมโครเวฟพื้นหลัง
   en: Cosmic microwave background

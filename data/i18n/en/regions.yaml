@@ -616,6 +616,31 @@ m87:
     southern side of the ring is brighter, where the gas is coming toward us.
 3c-273:
   desc: The first quasar to be recognised and the brightest in the sky, towards Virgo. In 1963 Maarten Schmidt found its hydrogen lines shifted 16% to the red, which put it very far away, though it looks like an ordinary star, so it had to be unbelievably bright. It is now known to be the centre of a galaxy whose black hole of some 260 million suns is swallowing gas, shining about 4 trillion times as bright as the Sun, around a hundred times the whole Milky Way. Its light left about 2 billion years ago. It is now some 1.985 billion light years off, worked out the same way as the quasar points in the app; with the values from the Planck satellite it comes to about 2.2 billion. At about magnitude 12.9 it shows in a mid-sized amateur telescope, the farthest thing most people can see for themselves. A jet comes out of it to the southwest, about 200,000 light years long in pictures. In 2018 the GRAVITY team, joining the four VLT telescopes, resolved the clouds of gas going round its black hole for the first time and weighed the hole by how they turn.
+phoenix-a:
+  desc: >-
+    The galaxy in the middle of the Phoenix Cluster (SPT-CL J2344-4243), towards Phoenix, at z = 0.597. The South
+    Pole Telescope found the cluster in 2011 by the mark its hot gas leaves on the cosmic microwave background
+    (Williamson et al. 2011). It is one of the most massive clusters known, some 1.2 to 1.3 × 10¹⁵ suns within about
+    1.3 Mpc (McDonald et al. 2012, Bleem et al. 2015), though taking its gas as balanced against gravity gives as
+    much as 2.3 × 10¹⁵ (Tozzi et al. 2015). Its gas is at about 150 million kelvin and is the brightest in X-rays of
+    any cluster found. In the middle that gas cools faster than anywhere known, its core in only about 10 to 50
+    million years (McDonald et al. 2019); the X-rays say some 3,000 to 3,800 suns of it a year. In other clusters
+    the black hole in the middle holds that cooling almost all back, but here the central galaxy, Phoenix A, makes
+    some 500 to 800 suns of stars a year (McDonald et al. 2012, 2019); JWST's latest is about 740 a year averaged
+    over the last hundred million years and about 1,300 over the last ten (Reefe et al. 2025b), where the Milky Way
+    makes 1 or 2. JWST also saw gas cooling through about 300,000 kelvin in the light of neon, at some 5,000 to
+    23,000 suns a year, which the team take for a short burst of about ten million years (Reefe et al. 2025).
+    Phoenix A is a giant elliptical of some 2.6 to 3 trillion suns of stars, half its light within about 17 kpc,
+    with some 20 billion suns of molecular gas (Russell et al. 2017); filaments of gas and young stars run about 60
+    kpc north and 40 south (McDonald et al. 2019). At its heart is the black hole often called Phoenix A*, though
+    papers do not use that name: a quasar hidden in dust, giving out about 6 × 10⁴⁷ erg/s, a quarter or so of what
+    a hole its size can (Ueda et al. 2013). Its jets run north and south and have blown two cavities in the hot gas
+    some 17 kpc out (McDonald et al. 2015), with older ones from an earlier outburst about 100 kpc out; and all that
+    still does not stop the cooling. Nobody has weighed the hole. The hundred billion suns often quoted is what a
+    model by Brockamp et al. 2016 finds possible, not a measurement; the estimate from the galaxy's mass of stars is
+    about 18 billion (McDonald et al. 2012), which the app draws. On the app's scale (H0 = 75) its light has
+    travelled about 5.3 billion years and it is now some 6.7 billion light years off; papers, with H0 = 70, give
+    about 5.75 billion years.
 cmb:
   desc: "The oldest light there is to see. It set out when the universe was about 380,000 years old and had cooled enough to let light through for the first time, and has travelled some 13.8 billion years since, stretched into microwaves as the universe grew. The place it left is now about 41 billion light years away The figure usually quoted is 46 billion. The difference is the expansion rate, the Hubble constant H0: every galaxy here is placed with H0 = 75 km/s/Mpc, while the 46 billion uses Planck's 67.7. Nearby galaxies give about 73 and Planck about 67 to 68, and why the two methods disagree is still unexplained. So everything this far out is about 10% closer than Planck's numbers would put it, all together, and the sphere sits where it should relative to the galaxies. Before that the universe was a hot opaque gas, so there is no seeing past it: this sphere is the edge of the observable universe. The map is from the Planck satellite (2018). Red is warmer than average and blue cooler, by only about a part in 100,000 of 2.7 kelvin. Those small differences are the seeds that grew into galaxies and the cosmic web. Between the farthest galaxies here and this sphere is what has not been mapped yet, not empty space. The band along the Milky Way is filled in by estimate, where our Galaxy's dust is in the way."
 alpha-centauri:

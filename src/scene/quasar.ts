@@ -131,7 +131,16 @@ interface QuasarModel {
    */
   lobes?: { innerLy: number; giant: { ly: number; pa: number; lengthLy: number; widthLy: number }[] };
   /** A nebula of glowing hydrogen round it: how far it reaches, how wide across as along, and which way. */
-  nebula?: { radiusLy: number; axisRatio: number; pa: number };
+  nebula?: {
+    radiusLy: number;
+    axisRatio: number;
+    pa: number;
+    /** How bright it is drawn, if not as bright as round TON 618. */
+    glow?: number;
+    /** Filaments running out of it, each to `ly` on the sky at position angle `pa`, some `widthLy` across, strung
+     * with young blue stars. */
+    filaments?: { pa: number; ly: number; widthLy: number }[];
+  };
   /** Galaxies near it, by how far off on the sky in light years and the position angle they lie at. */
   companions?: { ly: number; pa: number; reLy?: number; name?: string }[];
   /** A hole feeding slowly, with no broad-line region or ring of dust to speak of, its gas too thin and hot to
@@ -647,6 +656,44 @@ export const QUASARS: Record<string, QuasarModel> = {
     clockSpeed: 3,
     seed: 273,
   },
+  // The galaxy in the middle of the Phoenix Cluster, at z 0.597. Papers use 6.75 kpc an arcsecond; at the app's
+  // distance it is 6.23, so sizes below are the measured angles at the app's scale, 3,012 light years to a paper's
+  // kpc. Nobody has weighed its hole: 18 billion suns is McDonald et al. 2012's guess from the galaxy's 3 trillion
+  // suns of stars, so a Schwarzschild radius of some 355 AU (the 100 billion often quoted is a model's scenario,
+  // Brockamp et al. 2016). It is a quasar hidden in dust, a type 2, feeding at about a fifth of the most it could
+  // (Ueda et al. 2013), so hot like TON 618's and seen from well off its axis, 70 degrees, a guess. Its jets run
+  // north-south (McDonald et al. 2019). The dust from where its light, 6e47 erg/s, no longer boils it off. The inner
+  // edge laps in about 150 days as we see it, so the clock starts at a day a second
+  'phoenix-a': {
+    mass: 1.8e10,
+    z: 0.597,
+    tIn: 30000,
+    outer: 30,
+    blrLy: 2,
+    torusInLy: 30,
+    torusOutLy: 100,
+    inclination: 70,
+    tiltPa: 0,
+    // a giant elliptical, half its light within 17 kpc (McDonald et al. 2013); near round in pictures, its angle
+    // not measured
+    host: { reLy: 51200, axisRatio: 0.9, pa: 0 },
+    // the X-ray cavities the jets blew, 17.3 kpc out (McDonald et al. 2015), filled with the radio lobes
+    lobes: { innerLy: 52100, giant: [] },
+    // the most luminous hydrogen nebula of any cool core, over 30 kpc (McDonald et al. 2014); its filaments of gas
+    // and young stars run some 60 kpc north, a little west, and 40 south ([O II] in McDonald et al. 2019)
+    nebula: {
+      radiusLy: 90400,
+      axisRatio: 0.8,
+      pa: 0,
+      glow: 0.3,
+      filaments: [
+        { pa: 350, ly: 180700, widthLy: 9000 },
+        { pa: 180, ly: 120500, widthLy: 9000 },
+      ],
+    },
+    clockSpeed: 3,
+    seed: 2344,
+  },
 };
 
 /** How many cells a side a galaxy with a dust lane is cut into (see `cells`). */
@@ -883,9 +930,12 @@ export class Quasar implements Hole {
         (m.host?.reLy ?? 0) * 8,
         m.starDisk?.outerLy ?? 0,
         m.nebula?.radiusLy ?? 0,
+        ...(m.nebula?.filaments ?? []).map((f) => f.ly),
         ...(m.companions ?? []).map((c) => c.ly),
       ) * AU_PER_LY;
-    this.lobeReach = Math.max(...(m.lobes?.giant ?? []).map((g) => g.ly + g.lengthLy), 0) * AU_PER_LY;
+    this.lobeReach =
+      Math.max(...(m.lobes?.giant ?? []).map((g) => g.ly + g.lengthLy), (m.lobes?.innerLy ?? 0) * 1.5) *
+      AU_PER_LY;
     this.clockReach = m.torusOutLy * AU_PER_LY * 30;
     this.clockSpeed = m.clockSpeed;
     this.at = pos;
@@ -1079,10 +1129,38 @@ export class Quasar implements Hole {
       }
       axis.push(0, 0, 1);
       omega.push(0);
-      const c = pink.clone().multiplyScalar(0.004 + rand() * 0.006);
+      const c = pink.clone().multiplyScalar((0.004 + rand() * 0.006) * (h?.glow ?? 1));
       col.push(c.r, c.g, c.b);
       size.push(Math.max(r, scale * 0.3) * (0.3 + rand() * 0.3));
       alpha.push(0.5);
+    }
+    const blue = new Color('#cfdcff');
+    for (const f of h?.filaments ?? []) {
+      const along = onSky(f.pa);
+      const across = onSky(f.pa + 90);
+      // a gentle bend, so it is not ruled straight; which way is made up
+      const bend = (rand() - 0.5) * 0.3;
+      const w = f.widthLy * AU_PER_LY;
+      for (let i = 0; i < 3000; i++) {
+        const s = 0.1 + 0.9 * Math.sqrt(rand());
+        const r = s * f.ly * AU_PER_LY;
+        const off = bend * s * s * f.ly * AU_PER_LY;
+        const g = () => Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(2 * Math.PI * rand()) * w * 0.4;
+        const a = g();
+        const b = g();
+        for (let k = 0; k < 3; k++) {
+          pos.push(r * along[k] + (off + a) * across[k] + b * away[k]);
+        }
+        axis.push(0, 0, 1);
+        omega.push(0);
+        const star = rand() < 0.25;
+        const c = (star ? blue : pink)
+          .clone()
+          .multiplyScalar((star ? 0.006 : 0.008) * (0.5 + rand() * 0.5) * (1.3 - s));
+        col.push(c.r, c.g, c.b);
+        size.push(w * (star ? 0.25 : 0.6) * (0.5 + rand() * 0.5));
+        alpha.push(0.5);
+      }
     }
     const warm = new Color('#ffe2b8');
     for (const cmp of companions) {
