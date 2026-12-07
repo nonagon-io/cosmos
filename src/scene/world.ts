@@ -76,6 +76,7 @@ import { PULSARS, Pulsar } from './pulsar';
 import { QUASARS, Quasar } from './quasar';
 import { SgrStream } from './sagittarius';
 import { SgrA } from './sgra';
+import { SIRIUS } from './sirius';
 import { Sn1987a } from './sn1987a';
 import { AU_PER_LY, eclipticDir, type StarData, type StarField, Stars3D, skyStars } from './stars';
 import { Survey, type SurveyManifest, type SurveyName } from './survey';
@@ -633,7 +634,7 @@ export class World {
         );
       }
     }
-    for (const spec of [TRAPPIST_1, HR_8799, PROXIMA, PEG_51, FOMALHAUT, KEPLER_16, ALPHA_CEN]) {
+    for (const spec of [TRAPPIST_1, HR_8799, PROXIMA, PEG_51, FOMALHAUT, KEPLER_16, ALPHA_CEN, SIRIUS]) {
       const r = store.regionById.get(spec.id);
       const pos = this.deepSky.find((o) => o.id === `region:${spec.id}`)?.pos;
       if (r?.at && pos) {

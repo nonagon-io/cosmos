@@ -907,6 +907,39 @@
 
 # Alpha Centauri A and B at their centre of mass, its J2000 place carried back from Akeson et al. 2021's 2019.5
 # position by its proper motion, and their parallax; the stars are drawn in src/scene/alphacen.ts.
+- id: sirius
+  name: ซิริอุส A และ B (Sirius)
+  en: Sirius A and B
+  at: { type: planetary, ra: 101.28715533, dec: -16.71611586, ly: 8.608, radius: 0.0005 }
+  view: 70
+  desc: >-
+    ดาวที่สว่างที่สุดบนท้องฟ้ายามค่ำคืน ในกลุ่มดาวสุนัขใหญ่ ห่างราว 8.6 ปีแสง ที่เห็นเป็นดวงเดียวคือดาวสองดวงที่โคจรรอบกันทุก 50.13 ปี
+    ซิริอุส A เป็นดาวสีขาวประเภท A1 V หนัก 2.06 เท่าดวงอาทิตย์ ใหญ่ 1.71 เท่า ผิวร้อนราว 9,850 เคลวิน สว่างราว 25 เท่า
+    ขนาดวัดด้วยอินเตอร์เฟอโรมิเตอร์ (Kervella et al. 2003, Davis et al. 2011) ผิวของมันมีธาตุหนักมากกว่าดวงอาทิตย์หลายสิบเท่า
+    แต่ทั้งดวงน่าจะมีพอๆ กับดวงอาทิตย์ ธาตุหนักแค่ลอยขึ้นมากองที่ผิว หมุนรอบตัวช้า ที่เส้นศูนย์สูตรเร็วอย่างน้อย 16 กม./วิ
+    ซิริอุส B เป็นดาวแคระขาว หนัก 1.02 เท่าดวงอาทิตย์ แต่เล็กแค่ 0.0081 เท่า ราวขนาดโลก ผิวร้อนราว 25,400 เคลวิน
+    แรงโน้มถ่วงที่ผิวแรงจนแสงของมันยืดไปทางแดงเท่ากับวิ่งหนีด้วยความเร็วราว 80 กม./วิ ซึ่งวัดได้ตรงกับมวลและขนาด (Joyce et al. 2018)
+    มันจางกว่า A ราวหนึ่งหมื่นเท่า และอยู่ใกล้ A บนท้องฟ้าจึงมองเห็นยากมาก
+    วงโคจรมาจาก Bond et al. 2017 ที่ฟิตจากการวัด 2,354 ครั้งตั้งแต่ปี 1862 ถึง 2016 รวมภาพจาก Hubble
+    ห่างกันตั้งแต่ราว 8.1 ถึง 31.5 AU วงโคจรเอียงจากหน้าตรง 136 องศา เข้าใกล้กันที่สุดครั้งล่าสุดปี 1994 ครั้งหน้าราวกันยายน 2044
+    ไกลกันที่สุดเมื่อปี 2019 ตอนนี้ (ปลายปี 2026) ห่างกันบนท้องฟ้าราว 11 พิลิปดา ทางตะวันออกเฉียงเหนือของ A และ B อยู่ใกล้เรากว่า A ราว 4.7 AU
+    มวลทั้งสองได้จากวงโคจรกับพารัลแลกซ์ 0.3789 พิลิปดา
+    ปี 1844 Friedrich Bessel เห็นว่า Sirius ส่ายไปมาเหมือนมีดาวที่มองไม่เห็นดึงอยู่ ปี 1862 Alvan Clark กับลูกชายเห็น B เป็นครั้งแรก
+    ตอนทดสอบกล้องเลนส์ตัวใหม่ ต่อมาสเปกตรัมของมันในปี 1915 ทำให้รู้ว่ามันร้อนแต่เล็กมาก กลายเป็นดาวแคระขาวดวงแรกๆ ที่รู้จัก
+    ระบบนี้อายุราว 230 ล้านปี B เคยเป็นดาวหนักราว 5 เท่าดวงอาทิตย์ ใช้เชื้อเพลิงหมดก่อน และกลายเป็นดาวแคระขาวเมื่อราว 126 ล้านปีก่อน
+    (Bond et al. 2017) เคยมีคนเสนอว่ามีดาวดวงที่สามโคจรอยู่ (Benest & Duvent 1995) แต่ภาพจาก Hubble ไม่พบ
+    และการถ่ายภาพโดยตรงยังไม่พบดาวเคราะห์ใหญ่รอบดวงไหน (Lucas et al. 2022, Long et al. 2023)
+    แอปวางระบบไว้ที่ศูนย์กลางมวล ตำแหน่งที่ Hipparcos ให้ ส่วนความเร็วบนท้องฟ้าของศูนย์กลางมวลจาก Hipparcos กับ Gaia ยังต่างกันอยู่บ้าง
+  sources:
+    - { title: "Bond et al. 2017, The Sirius system and its astrophysical puzzles (ApJ)", url: "https://arxiv.org/abs/1703.10625" }
+    - { title: "Joyce et al. 2018, The gravitational redshift of Sirius B (MNRAS)", url: "https://arxiv.org/abs/1809.01240" }
+    - { title: "Joyce et al. 2018, Testing the white dwarf mass-radius relation with Gaia (MNRAS)", url: "https://arxiv.org/abs/1806.00061" }
+    - { title: "Barstow et al. 2005, Hubble STIS spectroscopy of Sirius B (MNRAS)", url: "https://arxiv.org/abs/astro-ph/0506600" }
+    - { title: "Davis et al. 2011, The angular diameter of Sirius A (PASA)", url: "https://arxiv.org/abs/1010.3790" }
+    - { title: "Kervella et al. 2003, The diameter and limb darkening of Sirius A (A&A)", url: "https://arxiv.org/abs/astro-ph/0306604" }
+    - { title: "Lucas et al. 2022, Keck search for planets round Sirius B (AJ)", url: "https://arxiv.org/abs/2112.05234" }
+    - { title: "Long et al. 2023, Search for planets round Sirius A", url: "https://arxiv.org/abs/2303.05559" }
+
 - id: alpha-centauri
   name: แอลฟาคนครึ่งม้า (Alpha Centauri)
   en: Alpha Centauri

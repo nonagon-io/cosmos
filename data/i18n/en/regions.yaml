@@ -643,6 +643,28 @@ phoenix-a:
     about 5.75 billion years.
 cmb:
   desc: "The oldest light there is to see. It set out when the universe was about 380,000 years old and had cooled enough to let light through for the first time, and has travelled some 13.8 billion years since, stretched into microwaves as the universe grew. The place it left is now about 41 billion light years away The figure usually quoted is 46 billion. The difference is the expansion rate, the Hubble constant H0: every galaxy here is placed with H0 = 75 km/s/Mpc, while the 46 billion uses Planck's 67.7. Nearby galaxies give about 73 and Planck about 67 to 68, and why the two methods disagree is still unexplained. So everything this far out is about 10% closer than Planck's numbers would put it, all together, and the sphere sits where it should relative to the galaxies. Before that the universe was a hot opaque gas, so there is no seeing past it: this sphere is the edge of the observable universe. The map is from the Planck satellite (2018). Red is warmer than average and blue cooler, by only about a part in 100,000 of 2.7 kelvin. Those small differences are the seeds that grew into galaxies and the cosmic web. Between the farthest galaxies here and this sphere is what has not been mapped yet, not empty space. The band along the Milky Way is filled in by estimate, where our Galaxy's dust is in the way."
+sirius:
+  desc: >-
+    The brightest star in the night sky, in Canis Major, about 8.6 light years off. What we see as one star is two
+    going round each other every 50.13 years. Sirius A is a white A1 V star of 2.06 suns, 1.71 times the Sun's size,
+    at about 9,850 K and some 25 times as bright, its size measured by interferometry (Kervella et al. 2003, Davis et
+    al. 2011). Its surface has tens of times the Sun's heavy elements, though the star as a whole likely has about as
+    much as the Sun: they have floated up to gather at the surface. It turns slowly, at least 16 km/s at its
+    equator. Sirius B is a white dwarf of 1.02 suns in a ball only 0.0081 the Sun's size, about the Earth's, at some
+    25,400 K. Gravity at its surface is so strong it reddens its light as much as moving away at about 80 km/s would,
+    measured to match its mass and size (Joyce et al. 2018). It is some ten thousand times fainter than A and so
+    close to it on the sky that it is very hard to see. The orbit is Bond et al. 2017's, fitted to 2,354 measures from
+    1862 to 2016, Hubble's among them: the two are from about 8.1 to 31.5 AU apart, on an orbit tipped 136 degrees
+    from face on. They were last closest in 1994 and will be next in about September 2044; they were furthest in
+    2019. Now, late in 2026, B is about 11 arcseconds north-east of A on the sky and some 4.7 AU nearer us. Their
+    masses come from the orbit and the parallax of 0.3789 arcseconds. In 1844 Friedrich Bessel saw Sirius wobble as if
+    pulled by a star no one could see; in 1862 Alvan Clark and his son first saw B, testing a new lens. Its spectrum
+    in 1915 showed it hot but tiny, one of the first white dwarfs known. The system is about 230 million years old: B
+    was once a star of about 5 suns, which burnt through its fuel first and became a white dwarf some 126 million years
+    ago (Bond et al. 2017). A third star was once proposed (Benest & Duvent 1995), but Hubble finds none, and direct
+    imaging finds no giant planets round either (Lucas et al. 2022, Long et al. 2023). The app places the system at
+    its centre of mass, where Hipparcos puts it; Hipparcos and Gaia still differ somewhat on how fast that moves across
+    the sky.
 alpha-centauri:
   desc: >-
     The nearest star system to the Sun, about 4.34 light years off in Centaurus: two stars going round each other
