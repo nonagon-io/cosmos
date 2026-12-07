@@ -135,6 +135,8 @@ kepler16-pair: { name: The pair of stars }
 kepler16-planet: { name: The planet's orbit }
 proxima-star: { name: The red dwarf }
 proxima-planets: { name: Both planets }
+barnard-star: { name: The red dwarf }
+barnard-planets: { name: All four planets }
 hr8799-inner: { name: The inner planets }
 hr8799-all: { name: All four planets }
 wr140-orbit: { name: The pair's orbit }

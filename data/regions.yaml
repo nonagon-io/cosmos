@@ -1111,6 +1111,32 @@
     - { title: "Kopparapu et al. 2013 (ApJ), habitable zones", url: "https://arxiv.org/abs/1301.6674" }
     - { title: "Gaia DR4 (2026), parallax", url: "https://www.cosmos.esa.int/web/gaia/dr4" }
 
+- id: barnards-star
+  name: ดาวของบาร์นาร์ด ดาวที่เคลื่อนบนฟ้าเร็วที่สุด
+  en: Barnard's Star, the fastest across our sky
+  at: { type: planetary, ra: 269.448167, dec: 4.743738, ly: 5.9628, radius: 0.000001 }
+  view: 0.1
+  desc: >-
+    ดาวฤกษ์ดวงเดี่ยวที่อยู่ใกล้ดวงอาทิตย์ที่สุด ห่างราว 5.96 ปีแสง ในกลุ่มดาวคนแบกงู รองจากระบบแอลฟาคนครึ่งม้าเท่านั้น
+    เป็นดาวแคระแดงเก่าแก่ อายุราว 10,000 ล้านปี ขนาดราว 1 ใน 5 ของดวงอาทิตย์ หนักราว 16% ผิวร้อนราว 3,200 เคลวิน
+    สว่างแค่ราว 0.36% ของดวงอาทิตย์ จางเกินกว่าจะเห็นด้วยตาเปล่า
+    มันเคลื่อนบนฟ้าเร็วกว่าดาวดวงไหนที่รู้จัก ปีละ 10.4 พิลิปดา หรือเท่าความกว้างของดวงจันทร์ทุก 180 ปี
+    E. E. Barnard วัดได้ในปี 1916 มันกำลังพุ่งเข้าหาเราด้วยความเร็ว 111 กม./วินาที
+    และจะเข้ามาใกล้ที่สุดราว 3.75 ปีแสงในอีกราว 9,700 ปี ซึ่งตอนนั้นจะใกล้กว่าพร็อกซิมาคนครึ่งม้า
+    Basant et al. 2025 ยืนยันดาวเคราะห์สี่ดวง ต่อจาก b ที่ González Hernández et al. 2024 พบก่อน
+    ทั้งสี่หนักอย่างน้อยราว 1 ใน 5 ถึง 1 ใน 3 ของโลก จึงเล็กกว่าโลก
+    โคจรรอบละ 2.3 ถึง 6.7 วัน ใกล้ดาวเกินกว่าน้ำจะเป็นของเหลวได้ทุกดวง
+    ทั้งหมดพบจากการที่ดาวแกว่งเข้าออกไม่ถึง 0.5 เมตรต่อวินาที ไม่ได้ผ่านหน้าดาว จึงยังไม่รู้ขนาดจริง
+    ดาวเคราะห์รอบละ 233 วันที่เคยประกาศในปี 2018 กลายเป็นสัญญาณจากการหมุนของตัวดาวเอง (Lubin et al. 2021)
+  sources:
+    - { title: "Basant et al. 2025 (ApJL), four planets", url: "https://arxiv.org/abs/2503.08095" }
+    - { title: "González Hernández et al. 2024 (A&A), Barnard b", url: "https://arxiv.org/abs/2410.00569" }
+    - { title: "Lubin et al. 2021 (AJ), the 233-day signal", url: "https://arxiv.org/abs/2105.07005" }
+    - { title: "Bobylev 2010 (Astron. Lett.), close approaches", url: "https://arxiv.org/abs/1003.2160" }
+    - { title: "France et al. 2020 (AJ), its age and flares", url: "https://arxiv.org/abs/2009.01259" }
+    - { title: "Kopparapu et al. 2013 (ApJ), habitable zones", url: "https://arxiv.org/abs/1301.6674" }
+    - { title: "Gaia DR4 (2026), position, parallax and motion", url: "https://www.cosmos.esa.int/web/gaia/dr4" }
+
 # A Sun-like star and the first planet found round one, at Hipparcos's position and Gaia DR4's parallax
 # (64.593 mas); the planet is drawn in src/scene/peg51.ts.
 - id: 51-pegasi

@@ -27,6 +27,7 @@ import { COSMIC_AGE, clockSpeeds, DEEP_RANGE, type Store, scaleFactor } from '..
 import { ALGOL } from './algol';
 import { ALPHA_CEN } from './alphacen';
 import { Area } from './area';
+import { BARNARD } from './barnard';
 import { R_STAR as BETELGEUSE_R, Betelgeuse } from './betelgeuse';
 import { BH_BINARIES, BhBinary } from './bhbinary';
 import { BodyVisual } from './bodies';
@@ -663,6 +664,7 @@ export class World {
       SIRIUS,
       ALGOL,
       EPS_AUR,
+      BARNARD,
     ]) {
       const r = store.regionById.get(spec.id);
       const pos = this.deepSky.find((o) => o.id === `region:${spec.id}`)?.pos;
@@ -672,7 +674,13 @@ export class World {
           // the catalogue's own point for it, if it has one, at an older distance
           const ly = Math.hypot(...pos) / AU_PER_LY;
           // far off, the catalogue's distance can be well out from the one used here
-          this.stars3d.hideNear(pos.map((v) => v / (ly * AU_PER_LY)) as Vec, ly, Math.max(10, ly / 2));
+          // one that crosses the sky fast has moved off the catalogue's J2000 place by its own epoch
+          this.stars3d.hideNear(
+            pos.map((v) => v / (ly * AU_PER_LY)) as Vec,
+            ly,
+            Math.max(10, ly / 2),
+            spec.motion ? 0.1 : 0.01,
+          );
         }
       }
     }
@@ -1231,7 +1239,17 @@ export class World {
       }
       // in the Milky Way: carried round with it on the Galaxy's clock
       const ours = this.inGalaxy(o);
-      if (ours) {
+      // a star on its own way through space, over the years
+      const goes = this.planetSystems.find((s) => s.id === rid && s.spec.motion);
+      if (goes) {
+        const h = this.store.hole;
+        const d = goes.drift(h.shown && h.id === rid ? h.day : day, o.base);
+        const p = [0, 1, 2].map((i) => o.base[i] + d[i]) as Vec;
+        const q = ours ? ours(p) : p;
+        for (let i = 0; i < 3; i++) {
+          o.pos[i] = q[i];
+        }
+      } else if (ours) {
         const p = ours(o.base);
         for (let i = 0; i < 3; i++) {
           o.pos[i] = p[i];

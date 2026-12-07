@@ -77,6 +77,9 @@ export interface SystemSpec {
     mv: number;
     pointColor: string;
   };
+  /** its own way through space: proper motion in mas a year (RA's times cos dec), radial velocity in km/s, and
+   * the epoch they and its place are given at, in days from J2000 */
+  motion?: { pmRa: number; pmDec: number; rv: number; epoch: number };
   /** the clock's speeds, if not an orbit's of years: an eclipsing pair's of hours and days */
   clockKind?: 'orbit' | 'eclipse' | 'giant';
   /** the plane, for a system with no planets to take it from: inclination, node and the argument of periapsis
@@ -201,7 +204,7 @@ export class PlanetSystem {
   readonly clockReach: number;
   readonly clockSpeed: number;
   readonly clockKind: 'orbit' | 'eclipse' | 'giant';
-  private readonly spec: SystemSpec;
+  readonly spec: SystemSpec;
   private readonly axes: [Vec, Vec, Vec];
   private readonly planets: Planet[] = [];
   private readonly marks: Points;
@@ -228,6 +231,22 @@ export class PlanetSystem {
   private readonly zoneAt = new Vector3();
   /** across the orbits from above */
   readonly normal: Vector3;
+
+  /** How far it has gone on its own way through space at `day`, from where it is at its motion's epoch, AU. */
+  drift(day: number, pos: Vec): Vec {
+    const m = this.spec.motion;
+    if (!m) {
+      return [0, 0, 0];
+    }
+    const [N, E, A] = this.axes;
+    const pc = Math.hypot(...pos) / 206264.806;
+    const years = (day - m.epoch) / 365.25;
+    // a milliarcsecond a year at a parsec is a thousandth of an AU a year; a km/s is 0.2109 AU a year
+    const n = (m.pmDec / 1000) * pc * years;
+    const e = (m.pmRa / 1000) * pc * years;
+    const a = m.rv * 0.210945 * years;
+    return [0, 1, 2].map((k) => N[k] * n + E[k] * e + A[k] * a) as Vec;
+  }
 
   constructor(parent: Group, pos: Vec, ra: number, dec: number, spec: SystemSpec) {
     this.spec = spec;

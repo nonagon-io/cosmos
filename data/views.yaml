@@ -735,6 +735,16 @@
   focus: proxima-centauri
   distance: 0.2
   ladder: proxima-centauri
+- id: barnard-star
+  name: ดาวแคระแดง
+  focus: barnards-star
+  distance: 0.006
+  ladder: barnards-star
+- id: barnard-planets
+  name: ดาวเคราะห์ทั้งสี่
+  focus: barnards-star
+  distance: 0.1
+  ladder: barnards-star
 - id: hr8799-inner
   name: ดาวเคราะห์วงใน
   focus: hr-8799

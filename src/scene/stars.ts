@@ -238,8 +238,9 @@ export class Stars3D {
   }
 
   /** Takes out the catalogue's star in the direction `dir` within `within` light years of `ly`, for one drawn
-   * elsewhere at a better distance: its point goes, but its name stays, moved to where the star is drawn. */
-  hideNear(dir: Vec, ly: number, within: number) {
+   * elsewhere at a better distance: its point goes, but its name stays, moved to where the star is drawn. Within
+   * `deg` on the sky, more for a star that has moved since the catalogue's epoch. */
+  hideNear(dir: Vec, ly: number, within: number, deg = 0.01) {
     const f = this.field;
     const abs = this.points.geometry.attributes.aAbs as BufferAttribute;
     for (let i = 0; i < this.count; i++) {
@@ -249,7 +250,7 @@ export class Stars3D {
       const d = Math.hypot(x, y, z);
       if (
         Math.abs(d - ly) < within &&
-        (x * dir[0] + y * dir[1] + z * dir[2]) / d > Math.cos(0.01 * MathUtils.DEG2RAD)
+        (x * dir[0] + y * dir[1] + z * dir[2]) / d > Math.cos(deg * MathUtils.DEG2RAD)
       ) {
         f[i * 5] = dir[0] * ly;
         f[i * 5 + 1] = dir[1] * ly;
