@@ -1,8 +1,13 @@
 /** A star whose light we see change: its apparent V magnitude on a day (days from J2000), and over how long it
  * repeats, which sets how much of it the graph shows. */
 export interface LightCurve {
+  /** NaN where nothing was measured */
   mag: (day: number) => number;
   period: number;
+  /** Measured, not worked out from a model. */
+  measured?: boolean;
+  /** Brightest and faintest the graph runs to, if not what one period from J2000 spans. */
+  range?: [number, number];
 }
 
 export const LIGHT_CURVES: Record<string, LightCurve> = {};

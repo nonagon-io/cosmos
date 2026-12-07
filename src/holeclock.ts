@@ -158,9 +158,9 @@ export function setupHoleClock(store: Store) {
     const span = c.period * 1.25;
     if (lcFor !== h.id) {
       lcFor = h.id;
-      lo = Number.POSITIVE_INFINITY;
-      hi = Number.NEGATIVE_INFINITY;
-      for (let i = 0; i <= 2000; i++) {
+      lo = c.range?.[0] ?? Number.POSITIVE_INFINITY;
+      hi = c.range?.[1] ?? Number.NEGATIVE_INFINITY;
+      for (let i = 0; i <= 2000 && !c.range; i++) {
         const m = c.mag((i / 2000) * c.period);
         lo = Math.min(lo, m);
         hi = Math.max(hi, m);
@@ -168,7 +168,10 @@ export function setupHoleClock(store: Store) {
       const pad = (hi - lo) * 0.12;
       lo -= pad;
       hi += pad;
-      setText(lc.querySelector('figcaption') as HTMLElement, t.lightCurve);
+      setText(
+        lc.querySelector('figcaption') as HTMLElement,
+        c.measured ? t.lightCurveMeasured : t.lightCurve,
+      );
       setText(lc.querySelector('.lc-top') as HTMLElement, (lo + pad).toFixed(1));
       setText(lc.querySelector('.lc-bottom') as HTMLElement, (hi - pad).toFixed(1));
       setText(lc.querySelector('.lc-left') as HTMLElement, t.daysAgo(span));
@@ -176,15 +179,26 @@ export function setupHoleClock(store: Store) {
       setText(lc.querySelector('.lc-right') as HTMLElement, t.daysAhead(span));
     }
     const y = (m: number) => ((m - lo) / (hi - lo)) * 80;
+    // a gap where nothing was measured breaks the line
     const pts: string[] = [];
+    let pen = false;
     for (let i = 0; i <= 280; i++) {
       const x = i * 2;
-      pts.push(`${i ? 'L' : 'M'}${x} ${y(c.mag(h.day + ((x - 280) / 280) * span)).toFixed(2)}`);
+      const m = c.mag(h.day + ((x - 280) / 280) * span);
+      if (Number.isNaN(m)) {
+        pen = false;
+        continue;
+      }
+      pts.push(`${pen ? 'L' : 'M'}${x} ${y(m).toFixed(2)}`);
+      pen = true;
     }
     lcLine.setAttribute('d', pts.join(''));
     const now = c.mag(h.day);
-    lcDot.style.top = `${18 + (y(now) / 80) * lcSvg.clientHeight}px`;
-    lcDot.textContent = now.toFixed(2);
+    setHidden(lcDot, Number.isNaN(now));
+    if (!Number.isNaN(now)) {
+      lcDot.style.top = `${18 + (y(now) / 80) * lcSvg.clientHeight}px`;
+      lcDot.textContent = now.toFixed(2);
+    }
   };
 
   let last = '';

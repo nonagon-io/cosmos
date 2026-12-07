@@ -14,9 +14,10 @@ import {
   Vector3,
 } from 'three';
 import type { Vec } from '../astro/kepler';
-import { BETELGEUSE_V } from './betelgeuse-v';
+import { BETELGEUSE_V, BETELGEUSE_V_AAVSO, BETELGEUSE_V_AAVSO_30D } from './betelgeuse-v';
 import { LOGDEPTH_FRAG, LOGDEPTH_FRAG_PARS, LOGDEPTH_VERT, LOGDEPTH_VERT_PARS } from './glsl';
 import { skyAxes } from './hole';
+import { LIGHT_CURVES } from './lightcurves';
 import { pointFade } from './planets';
 import { type Companion, orbitAt } from './pulsar';
 import { POINT_FRAG, POINT_VERT } from './sn1987a';
@@ -40,13 +41,24 @@ const FAINTEST = 1.593;
 // when the dust cloud of the Great Dimming covered the southern half; the star's other dips are its own pulsation
 const CLOUD = [dayOf('2019-10-15'), dayOf('2020-05-01')];
 
-/** V on `day` since J2000: Ogane et al. 2022's measurements, joined by straight lines over the gaps when the star
- * is too near the Sun to be seen, each northern summer. */
-export function brightness(day: number) {
-  const v = BETELGEUSE_V;
+// Ogane et al. 2022's measurements, then AAVSO's from where theirs end, on the same system within 0.02 mag
+const OGANE_END = BETELGEUSE_V[BETELGEUSE_V.length - 2];
+const SERIES = [...BETELGEUSE_V];
+for (const s of [BETELGEUSE_V_AAVSO, BETELGEUSE_V_AAVSO_30D]) {
+  for (let i = 0; i < s.length; i += 2) {
+    if (s[i] > OGANE_END) {
+      SERIES.push(s[i], s[i + 1]);
+    }
+  }
+}
+
+/** V on `day` since J2000, measured, joined by straight lines over the gaps when the star is too near the Sun to
+ * be seen, each northern summer; `gap`, if given, the most days between measurements to join, NaN past it. */
+export function brightness(day: number, gap = Number.POSITIVE_INFINITY) {
+  const v = SERIES;
   const n = v.length / 2;
   if (day <= v[0] || day >= v[(n - 1) * 2]) {
-    return BASE_V;
+    return Number.isFinite(gap) ? Number.NaN : BASE_V;
   }
   let lo = 0;
   let hi = n - 1;
@@ -59,8 +71,20 @@ export function brightness(day: number) {
     }
   }
   const [d0, v0, d1, v1] = [v[lo * 2], v[lo * 2 + 1], v[hi * 2], v[hi * 2 + 1]];
+  if (d1 - d0 > gap) {
+    return Number.NaN;
+  }
   return v0 + ((v1 - v0) * (day - d0)) / (d1 - d0);
 }
+
+// a graph of what was measured, the 30-day medians joined up and the gaps of each summer left open; its span
+// shows a little over a year either side, about two of the star's 400-day pulsations
+LIGHT_CURVES.betelgeuse = {
+  mag: (day) => brightness(day, 45),
+  period: 480,
+  measured: true,
+  range: [0.1, 1.65],
+};
 
 // Siwarha, the companion: MacLeod et al. 2024's period, conjunction (in front of the star, JD 2459984) and
 // near edge-on tilt. Their astrometry put the line of nodes at 60 degrees, but Howell et al. 2025 saw the companion
