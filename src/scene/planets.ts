@@ -51,6 +51,12 @@ export interface SystemSpec {
     radius: number;
     centre: [number, number, number];
     edge: [number, number, number];
+    /** Each star's path round their centre of mass drawn, with the planets' orbits, and the first named A. */
+    paths?: boolean;
+    /** Its own absolute visual magnitude and colour, for a pair wide enough to be seen as two points of light;
+     * the first's `mv` is then the first's alone. */
+    mv?: number;
+    pointColor?: string;
   };
   /** the plane, for a system with no planets to take it from: inclination, node and the argument of periapsis
    * of its eccentric belts, in degrees as for an orbit */
@@ -180,9 +186,11 @@ export class PlanetSystem {
   private readonly zone?: Mesh;
   private readonly star: Mesh;
   private readonly star2?: Mesh;
+  private readonly pairPaths: LineLoop[] = [];
   private readonly debris?: Mesh;
   // the star as a point of light, from far off until its disc shows
   private readonly point?: Points;
+  private readonly point2?: Points;
   private readonly widest: number;
   private visibleLabels = false;
   // where on the band its name goes: the side nearest the camera, so the name isn't behind the star
@@ -212,20 +220,39 @@ export class PlanetSystem {
     if (spec.pair) {
       this.star2 = star(spec.pair.radius, spec.pair.centre, spec.pair.edge);
       this.group.add(this.star2);
+      if (spec.pair.paths) {
+        const k = spec.pair.orbit.share;
+        for (const f of [-k, 1 - k]) {
+          const ring: number[] = [];
+          for (let j = 0; j < 720; j++) {
+            ring.push(
+              ...this.toEcl(orbitAt(spec.pair.orbit, 0, j * 0.5 * DEG))
+                .multiplyScalar(f)
+                .toArray(),
+            );
+          }
+          const lg = new BufferGeometry();
+          lg.setAttribute('position', new BufferAttribute(new Float32Array(ring), 3));
+          const line = new LineLoop(lg, this.lineMat);
+          line.frustumCulled = false;
+          this.group.add(line);
+          this.pairPaths.push(line);
+        }
+      }
     }
-    if (spec.mv !== undefined) {
+    const point = (mv: number, color: string) => {
       const pg = new BufferGeometry();
       pg.setAttribute('position', new BufferAttribute(new Float32Array(3), 3));
-      this.point = new Points(
+      const p = new Points(
         pg,
         new ShaderMaterial({
           vertexShader: POINT_VERT,
           fragmentShader: POINT_FRAG,
           uniforms: {
-            mv: { value: spec.mv },
+            mv: { value: mv },
             scale: { value: 1 },
             fade: { value: 0 },
-            color: { value: new Color(spec.pointColor ?? '#ffffff') },
+            color: { value: new Color(color) },
           },
           transparent: true,
           depthWrite: false,
@@ -234,8 +261,15 @@ export class PlanetSystem {
           blending: AdditiveBlending,
         }),
       );
-      this.point.frustumCulled = false;
-      this.group.add(this.point);
+      p.frustumCulled = false;
+      this.group.add(p);
+      return p;
+    };
+    if (spec.mv !== undefined) {
+      this.point = point(spec.mv, spec.pointColor ?? '#ffffff');
+    }
+    if (spec.pair?.mv !== undefined) {
+      this.point2 = point(spec.pair.mv, spec.pair.pointColor ?? '#ffffff');
     }
 
     for (const { letter, orbit: c } of spec.planets) {
@@ -260,7 +294,9 @@ export class PlanetSystem {
       this.group.add(body, line);
       this.planets.push({ letter, c, body, mat, line });
     }
+    const po = spec.pair?.paths ? spec.pair.orbit : null;
     this.widest = Math.max(
+      po ? po.a * (1 + po.e) * Math.max(po.share, 1 - po.share) : 0,
       ...this.planets.map((p) => p.c.a * (1 + p.c.e)),
       ...(spec.debris?.belts.map((b) => b.peak[1]) ?? []),
     );
@@ -346,18 +382,23 @@ export class PlanetSystem {
     exposure: number,
   ) {
     const camDist = Math.hypot(...toCam);
-    if (this.point) {
-      const starPx = 2 * this.spec.starRadius * pxPerAu(camDist) * pixelRatio;
-      const pu = (this.point.material as ShaderMaterial).uniforms;
-      const mv = (this.spec.mv ?? 0) - exposure;
+    const glow = (p: Points | undefined, absMag: number | undefined, radius: number) => {
+      if (!p) {
+        return;
+      }
+      const starPx = 2 * radius * pxPerAu(camDist) * pixelRatio;
+      const pu = (p.material as ShaderMaterial).uniforms;
+      const mv = (absMag ?? 0) - exposure;
       pu.mv.value = mv;
       pu.scale.value = pixelRatio;
       pu.fade.value = pointFade(mv, camDist, starPx, pixelRatio);
-    }
+    };
+    glow(this.point, this.spec.mv, this.spec.starRadius);
+    glow(this.point2, this.spec.pair?.mv, this.spec.pair?.radius ?? 0);
     // the point of light stands for the star in the sky from anywhere; the rest only from close by
     const near = camDist < AU_PER_LY;
     for (const c of this.group.children) {
-      c.visible = near || c === this.point;
+      c.visible = near || c === this.point || c === this.point2;
     }
     if (!near) {
       this.visibleLabels = false;
@@ -368,6 +409,10 @@ export class PlanetSystem {
       const k = this.spec.pair.orbit.share;
       this.star.position.copy(rel).multiplyScalar(-k);
       this.star2.position.copy(rel).multiplyScalar(1 - k);
+      if (this.point2) {
+        this.point?.position.copy(this.star.position);
+        this.point2.position.copy(this.star2.position);
+      }
     }
     const pos = this.marks.geometry.attributes.position as BufferAttribute;
     const alpha = this.marks.geometry.attributes.alpha as BufferAttribute;
@@ -383,6 +428,9 @@ export class PlanetSystem {
       // seen from far off, the planets crowd onto the star; they show once their orbits open out
       alpha.setX(k, open * (1 - smooth((px - 2) / 4)));
       p.line.visible = orbits;
+    }
+    for (const l of this.pairPaths) {
+      l.visible = orbits;
     }
     pos.needsUpdate = true;
     alpha.needsUpdate = true;
@@ -417,7 +465,12 @@ export class PlanetSystem {
         : [];
     const pair =
       this.star2 && this.spec.pair
-        ? [{ id: `${this.id}:B`, text: 'B', rel: rel(this.star2.position), color: '#ffb38a' }]
+        ? [
+            { id: `${this.id}:B`, text: 'B', rel: rel(this.star2.position), color: '#ffb38a' },
+            ...(this.spec.pair.paths
+              ? [{ id: `${this.id}:A`, text: 'A', rel: rel(this.star.position), color: '#fff1d6' }]
+              : []),
+          ]
         : [];
     return [
       ...zone,

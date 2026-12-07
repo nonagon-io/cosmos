@@ -618,3 +618,27 @@ m87:
   desc: The first quasar to be recognised and the brightest in the sky, towards Virgo. In 1963 Maarten Schmidt found its hydrogen lines shifted 16% to the red, which put it very far away, though it looks like an ordinary star, so it had to be unbelievably bright. It is now known to be the centre of a galaxy whose black hole of some 260 million suns is swallowing gas, shining about 4 trillion times as bright as the Sun, around a hundred times the whole Milky Way. Its light left about 2 billion years ago. It is now some 1.985 billion light years off, worked out the same way as the quasar points in the app; with the values from the Planck satellite it comes to about 2.2 billion. At about magnitude 12.9 it shows in a mid-sized amateur telescope, the farthest thing most people can see for themselves. A jet comes out of it to the southwest, about 200,000 light years long in pictures. In 2018 the GRAVITY team, joining the four VLT telescopes, resolved the clouds of gas going round its black hole for the first time and weighed the hole by how they turn.
 cmb:
   desc: "The oldest light there is to see. It set out when the universe was about 380,000 years old and had cooled enough to let light through for the first time, and has travelled some 13.8 billion years since, stretched into microwaves as the universe grew. The place it left is now about 41 billion light years away The figure usually quoted is 46 billion. The difference is the expansion rate, the Hubble constant H0: every galaxy here is placed with H0 = 75 km/s/Mpc, while the 46 billion uses Planck's 67.7. Nearby galaxies give about 73 and Planck about 67 to 68, and why the two methods disagree is still unexplained. So everything this far out is about 10% closer than Planck's numbers would put it, all together, and the sphere sits where it should relative to the galaxies. Before that the universe was a hot opaque gas, so there is no seeing past it: this sphere is the edge of the observable universe. The map is from the Planck satellite (2018). Red is warmer than average and blue cooler, by only about a part in 100,000 of 2.7 kelvin. Those small differences are the seeds that grew into galaxies and the cosmic web. Between the farthest galaxies here and this sphere is what has not been mapped yet, not empty space. The band along the Milky Way is filled in by estimate, where our Galaxy's dust is in the way."
+alpha-centauri:
+  desc: >-
+    The nearest star system to the Sun, about 4.34 light years off in Centaurus: two stars going round each other
+    every 79.76 years. To the naked eye they are one star, the third brightest in the night sky after Sirius and
+    Canopus. A is a Sun-like star (G2V), 1.22 times the Sun's size and 1.08 its mass, about 5,800 K and some 1.5 times
+    as bright; B is an orange star (K1V), 0.86 the size and 0.91 the mass, about 5,200 K and about half as bright.
+    Their sizes are measured by interferometry (Kervella et al. 2017); their masses and distance are from the orbit
+    Akeson et al. 2021 fitted to over a century of positions on the sky and the stars' radial velocities. Both are
+    about 5.3 billion years old, a little older than the Sun, and richer in heavy elements (Joyce & Chaboyer 2018).
+    The orbit is very eccentric, taking them from 11.2 to 35.4 AU apart, about Saturn's distance to Pluto's, and is
+    tipped 79 degrees from face-on, so we see it nearly edge on. They were last closest in 1955 and will be next in
+    2035, but on the sky they look closest, about 1.7 arcseconds, in 2037, when a small telescope can hardly split
+    them. The app draws both stars at real size, where this orbit puts them on any date, how near or far from us
+    included, from the measured radial velocities. The lines are each star's path round their centre of mass. Small
+    effects of the system's motion across the sky and of light's travel time are left out; they come to under 0.03
+    arcseconds. Both stars have activity cycles like the Sun's sunspot cycle, B about 8 years and A about 19 (Ayres
+    2014), which are not drawn. Proxima Centauri goes round the pair, now about 13,000 AU off near its furthest, once
+    in about half a million years, still bound to them by gravity (Kervella et al. 2017, Akeson et al. 2021); but the
+    two find very different directions for its orbit, so the app does not draw it. As for planets, one round B, Bb,
+    was announced in 2012 but later found to be a ghost of when the star was observed (Rajpaul et al. 2016). In 2024
+    JWST saw a faint spot that may be a gas giant of about 90 to 150 Earth masses some 2 AU from A (Beichman et al.
+    2025, Sanghi et al. 2025), but it was not seen again in 2025, perhaps because it had moved too close to the star
+    to see, so it is still only a candidate and its orbit could be any of several; the app does not draw it. The
+    system's clock is as we see it: its light takes about 4.3 years to reach us.

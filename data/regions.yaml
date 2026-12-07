@@ -905,6 +905,42 @@
     - { title: "Joyce et al. 2020 (ApJ), mass, radius and distance", url: "https://ui.adsabs.harvard.edu/abs/2020ApJ...902...63J" }
     - { title: "Dupree et al. 2026 (preprint), the companion's wake", url: "https://arxiv.org/abs/2601.00470" }
 
+# Alpha Centauri A and B at their centre of mass, its J2000 place carried back from Akeson et al. 2021's 2019.5
+# position by its proper motion, and their parallax; the stars are drawn in src/scene/alphacen.ts.
+- id: alpha-centauri
+  name: แอลฟาคนครึ่งม้า (Alpha Centauri)
+  en: Alpha Centauri
+  at: { type: planetary, ra: 219.899375, dec: -60.835425, ly: 4.344, radius: 0.0006 }
+  view: 90
+  desc: >-
+    ระบบดาวที่ใกล้ดวงอาทิตย์ที่สุด ห่างราว 4.34 ปีแสง ในกลุ่มดาวคนครึ่งม้า เป็นดาวคู่ที่โคจรรอบกันทุก 79.76 ปี
+    มองด้วยตาเปล่าเห็นเป็นดาวดวงเดียว สว่างเป็นอันดับสามของท้องฟ้ายามค่ำคืน รองจากซิริอุสและคาโนปัส
+    ดาว A เป็นดาวแบบดวงอาทิตย์ (G2V) ใหญ่กว่าดวงอาทิตย์ 1.22 เท่า หนัก 1.08 เท่า ผิวร้อนราว 5,800 เคลวิน และสว่างราว 1.5 เท่า
+    ดาว B เป็นดาวสีส้ม (K1V) ขนาด 0.86 เท่า หนัก 0.91 เท่า ผิวร้อนราว 5,200 เคลวิน และสว่างราวครึ่งหนึ่งของดวงอาทิตย์
+    ขนาดวัดด้วยอินเตอร์เฟอโรมิเตอร์ (Kervella et al. 2017) ส่วนมวลและระยะมาจากวงโคจรที่ Akeson et al. 2021 ฟิตจากตำแหน่งบนท้องฟ้ากว่าร้อยปีและความเร็วเข้าออกของดาว
+    ดาวทั้งสองอายุราว 5,300 ล้านปี แก่กว่าดวงอาทิตย์เล็กน้อย และมีธาตุหนักมากกว่า (Joyce & Chaboyer 2018)
+    วงโคจรรีมาก ห่างกันตั้งแต่ 11.2 ถึง 35.4 AU ราวระยะดาวเสาร์ถึงดาวพลูโต และเอียงจากหน้าตรง 79 องศา เราจึงเห็นเกือบตะแคง
+    เข้าใกล้กันที่สุดครั้งล่าสุดปี 1955 ครั้งหน้าปี 2035 แต่บนท้องฟ้าจะดูชิดกันที่สุดราว 1.7 พิลิปดาในปี 2037 จึงแยกด้วยกล้องเล็กได้ยาก
+    แอปวาดดาวทั้งสองขนาดจริง อยู่ตรงตำแหน่งตามวงโคจรนี้ในวันใดก็ได้ ระยะใกล้ไกลจากเราก็มาจากความเร็วเข้าออกที่วัดได้
+    เส้นในภาพคือทางที่ดาวแต่ละดวงโคจรรอบจุดศูนย์กลางมวล ผลเล็กๆ จากที่ระบบเคลื่อนที่ผ่านท้องฟ้าและแสงใช้เวลาเดินทางไม่ได้คิด ต่างกันน้อยกว่า 0.03 พิลิปดา
+    ดาวทั้งสองมีวัฏจักรกัมมันตภาพแบบจุดมืดของดวงอาทิตย์ B รอบละราว 8 ปี A รอบละราว 19 ปี (Ayres 2014) ซึ่งไม่ได้วาด
+    พร็อกซิมาคนครึ่งม้าโคจรรอบดาวคู่นี้ ตอนนี้อยู่ห่างราว 13,000 AU ใกล้จุดไกลที่สุด รอบละราว 500,000 ปี และยังผูกกับดาวคู่ด้วยแรงโน้มถ่วง
+    (Kervella et al. 2017, Akeson et al. 2021) แต่สองงานนี้ได้ทิศของวงโคจรต่างกันมาก แอปจึงไม่ได้วาดวงโคจรของพร็อกซิมา
+    เรื่องดาวเคราะห์ ปี 2012 มีการประกาศดาวเคราะห์ Bb รอบดาว B แต่ภายหลังพบว่าเป็นสัญญาณหลอกจากช่วงเวลาที่สังเกต (Rajpaul et al. 2016)
+    ปี 2024 กล้อง JWST เห็นจุดจางที่อาจเป็นดาวเคราะห์แก๊สยักษ์ราว 90 ถึง 150 เท่ามวลโลกห่างดาว A ราว 2 AU (Beichman et al. 2025, Sanghi et al. 2025)
+    แต่การถ่ายซ้ำในปี 2025 ไม่เห็น อาจเพราะมันโคจรไปอยู่ใกล้ดาวเกินจะเห็น จึงยังเป็นแค่ตัวเลือก และวงโคจรยังเป็นได้หลายแบบ แอปจึงไม่ได้วาด
+    นาฬิกาของระบบนี้เป็นเวลาที่เราเห็น แสงจากมันใช้เวลาราว 4.3 ปีกว่าจะถึงเรา
+  sources:
+    - { title: "Akeson et al. 2021 (AJ), the orbit, masses and parallax", url: "https://arxiv.org/abs/2104.10086" }
+    - { title: "Kervella et al. 2017 (A&A), the stars' diameters by interferometry", url: "https://arxiv.org/abs/1610.06185" }
+    - { title: "Kervella et al. 2016 (A&A), the orbit and brightness", url: "https://arxiv.org/abs/1610.06079" }
+    - { title: "Kervella, Thévenin & Lovis 2017 (A&A), Proxima's orbit", url: "https://arxiv.org/abs/1611.03495" }
+    - { title: "Joyce & Chaboyer 2018 (ApJ), the stars' age", url: "https://arxiv.org/abs/1806.07567" }
+    - { title: "Ayres 2014 (AJ), the stars' activity cycles", url: "https://arxiv.org/abs/1401.0847" }
+    - { title: "Rajpaul, Aigrain & Roberts 2016 (MNRAS), the ghost of Alpha Centauri Bb", url: "https://arxiv.org/abs/1510.05598" }
+    - { title: "Beichman et al. 2025 (ApJL), a candidate planet round A with JWST", url: "https://arxiv.org/abs/2508.03814" }
+    - { title: "Sanghi et al. 2025 (ApJL), the candidate's possible orbits", url: "https://arxiv.org/abs/2508.03812" }
+
 # The nearest star and its two planets, at its J2000 position and Gaia DR4's parallax (768.085 mas, after its
 # tentative bias correction); the planets
 # are drawn in src/scene/proxima.ts.

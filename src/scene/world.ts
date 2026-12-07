@@ -24,6 +24,7 @@ import { type PeriElements, periodDays, type Vec } from '../astro/kepler';
 import type { Body, Kind } from '../data/schema';
 import { locale, t } from '../i18n';
 import { COSMIC_AGE, clockSpeeds, DEEP_RANGE, type Store, scaleFactor } from '../store';
+import { ALPHA_CEN } from './alphacen';
 import { Area } from './area';
 import { R_STAR as BETELGEUSE_R, Betelgeuse } from './betelgeuse';
 import { BH_BINARIES, BhBinary } from './bhbinary';
@@ -632,7 +633,7 @@ export class World {
         );
       }
     }
-    for (const spec of [TRAPPIST_1, HR_8799, PROXIMA, PEG_51, FOMALHAUT, KEPLER_16]) {
+    for (const spec of [TRAPPIST_1, HR_8799, PROXIMA, PEG_51, FOMALHAUT, KEPLER_16, ALPHA_CEN]) {
       const r = store.regionById.get(spec.id);
       const pos = this.deepSky.find((o) => o.id === `region:${spec.id}`)?.pos;
       if (r?.at && pos) {
