@@ -54,6 +54,13 @@ interface QuasarModel {
     edgeRe?: number;
     /** Light spread evenly rather than heaped in the middle, a Gaussian: a Sersic index near 0.5. */
     even?: boolean;
+    /**
+     * Light falling off exponentially on the sky, a Sersic index of 1, `reLy` along its long axis. How deep it is
+     * along our line of sight is not seen, so as deep as it is wide.
+     */
+    exponential?: boolean;
+    /** Its stars all newly formed, blue-white. */
+    young?: boolean;
     /** The share of its stars that are cool orange giants, if not seven in ten: fewer in a metal-poor galaxy. */
     giants?: number;
     /** How bright its stars are drawn, if not as an elliptical's: a diffuse galaxy is faint. */
@@ -262,6 +269,28 @@ export const QUASARS: Record<string, QuasarModel> = {
   // Dokkum et al. 2018); which way it is long is not given, so the app's is judged from the Legacy Survey picture.
   // No nucleus and no black hole measured. Its eleven globular clusters at their places on the sky, with their
   // magnitudes against the galaxy's -15.4 (van Dokkum et al. 2018c)
+  // MoM-z14, the furthest galaxy whose redshift has been measured from its spectrum: z = 14.44 from five
+  // emission lines in JWST's NIRSpec prism (Naidu et al. 2025). Placed where it is now on the app's scale (H0 = 75),
+  // 2,980 parsecs an arcsecond. Half its light within 147 pc along its long axis, a quarter as wide as long, its
+  // light falling off exponentially; which way it is long is not given, so the app's is a guess. Its stars only some
+  // 4 million years old on average, and no black hole found
+  'mom-z14': {
+    mass: 1,
+    z: 14.44,
+    tIn: 0,
+    outer: 14,
+    blrLy: 0,
+    torusInLy: 0.05,
+    torusOutLy: 0.1,
+    inclination: 0,
+    tiltPa: 0,
+    quiet: true,
+    noHole: true,
+    noCore: true,
+    host: { reLy: 479, axisRatio: 0.25, pa: 45, count: 60000, exponential: true, young: true },
+    clockSpeed: 2,
+    seed: 1444,
+  },
   'ngc-1052-df2': {
     mass: 1,
     z: 0.006,
@@ -1379,9 +1408,10 @@ export class Quasar implements Hole {
     const full: number[] = [];
     const giant = new Color('#ffb27a');
     const yellow = new Color('#fff0d8');
+    const blue = new Color('#cfe0ff');
     const add = (p: number[], reach: number, glow = h.glow ?? 1) => {
       pos.push(...p);
-      const c = (rand() < (h.giants ?? 0.7) ? giant : yellow)
+      const c = (h.young ? blue : rand() < (h.giants ?? 0.7) ? giant : yellow)
         .clone()
         .multiplyScalar(glow * (0.3 + rand() * 0.45));
       col.push(c.r, c.g, c.b);
@@ -1403,6 +1433,20 @@ export class Quasar implements Hole {
     // seen in projection a Gaussian keeps its form, half its light within 1.1774 of its sigma
     const sigma = (h.reLy * AU_PER_LY) / 1.1774;
     for (let i = 0; i < count; i++) {
+      if (h.exponential) {
+        // a 2D exponential's radius is a gamma variate of shape 2; half the light within 1.678 scale lengths
+        const s = (h.reLy * AU_PER_LY) / 1.678;
+        const r = -s * Math.log(rand() * rand());
+        const ph = rand() * 2 * Math.PI;
+        const deep = gauss(rand) * s * h.axisRatio;
+        add(
+          [0, 1, 2].map(
+            (k) => r * Math.cos(ph) * major[k] + r * Math.sin(ph) * h.axisRatio * minor[k] + deep * away[k],
+          ),
+          s * STAR_SPREAD,
+        );
+        continue;
+      }
       if (h.even) {
         const p = [gauss(rand), gauss(rand), gauss(rand)].map((x) => x * sigma);
         add(

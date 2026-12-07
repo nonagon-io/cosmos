@@ -582,6 +582,29 @@ ngc-1052-df2:
     that NGC 1052, some 80 kpc away on the sky, tore its dark matter off (Ogiya 2018). DF4 and NGC 1052 are not
     drawn. The app models it still, not turning, as its stars turn very slowly and which way is still argued over.
     Times in the app are as we see them: its light takes about 72 million years to reach us.
+mom-z14:
+  desc: >-
+    The most distant galaxy whose redshift has been measured from its spectrum, as of late 2026, in Sextans, in the
+    COSMOS survey field. JWST's NIRSpec took its spectrum in April 2025 and found five bright lines, giving z = 14.44
+    (Naidu et al. 2025), past JADES-GS-z14-0, which ALMA put at z = 14.18. Galaxies that pictures suggest are further,
+    out to z of some 15 to 25, have not been confirmed by a spectrum, and some turned out to be dusty galaxies much
+    nearer, as CEERS-93316 did: thought to be at z of about 16, it is at 4.9. By the paper and NASA, which use
+    Planck's numbers, we see it when the universe was about 280 million years old; its light travelled about 13.5
+    billion of the universe's 13.8 billion years, and it is now some 33.9 billion light years away (comoving). The app
+    places every galaxy on one scale, H0 = 75, the rate measured from nearby galaxies, which puts it at about 30.9
+    billion light years, some 9% nearer than on Planck's. On that scale the universe is about 12.6 billion years old
+    and its light travelled about 12.3 billion, so the numbers differ from the news. For nearby galaxies the two
+    differ by only a few percent; this far out the difference is large. The app's cosmic timeline uses Planck's.
+    It is tiny: half its light within 147 parsecs along its long axis, about 480 light years, and only a quarter as
+    wide as long, its light falling off exponentially. Which way it is long nobody has said, so the app's is a guess,
+    and how deep it is along our line of sight nobody knows. It has about 100 million suns of stars, most just formed,
+    about 4 million years old on average, very blue and with little dust, and is making about 13 suns of new stars a
+    year in that small space. It has few heavy elements, about 4% of the Sun's share, but oddly much nitrogen, which
+    may come from very massive early stars. No black hole has been found at its middle, so none is drawn. Its
+    spectrum also suggests its light has begun to ionise the hydrogen round it. Bright galaxies like this are some
+    hundred times commoner than models predicted, and how the early universe made stars this fast is still a puzzle.
+    Times in the app are as we see them: we see it when the universe was very young. By now it has surely grown into
+    a big galaxy, but what it looks like today nobody knows.
 m87:
   desc: >-
     A giant elliptical galaxy at the heart of the Virgo Cluster, some 55 million light years away. At its centre is
