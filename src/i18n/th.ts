@@ -229,9 +229,9 @@ export const th = {
   nearStar: 'ดาวฤกษ์ใกล้เคียง',
   // keyed by the catalogue name in stars.json
   starNames: new Map<string, string>([
-    ['Proxima Centauri', 'พร็อกซิมาเซ็นทอรี'],
-    ['Rigil Kentaurus', 'แอลฟาเซ็นทอรี A'],
-    ['Toliman', 'แอลฟาเซ็นทอรี B'],
+    ['Proxima Centauri', 'พร็อกซิมาคนครึ่งม้า'],
+    ['Rigil Kentaurus', 'แอลฟาคนครึ่งม้า A'],
+    ['Toliman', 'แอลฟาคนครึ่งม้า B'],
     ["Barnard's Star", 'ดาวของบาร์นาร์ด'],
     ['Wolf 359', 'วูล์ฟ 359'],
     ['Sirius', 'ซิริอุส'],
