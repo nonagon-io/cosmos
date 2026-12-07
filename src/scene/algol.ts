@@ -87,7 +87,7 @@ export const ALGOL: SystemSpec = {
   planets: [],
   plane: { i: 83.66, node: 132.66, omega: 310.02 },
   clockKind: 'eclipse',
-  clockSpeed: 1,
+  clockSpeed: 2,
   clockReach: 400,
   // nearly from Earth, so B is seen to cross A as it does for us
   lookAbove: 6,
