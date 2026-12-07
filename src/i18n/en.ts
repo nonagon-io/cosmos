@@ -84,7 +84,7 @@ export const en: Dict = {
     afterglow: "The jet's afterglow at its brightest",
   },
   mergerTicks: ['-100 s', '-1 s', 'merger', '1 s', '1 hr', '1 day', '1 mo', '10 yr'],
-  giantSpeeds: ['Real time', '1 wk/s', '1 mo/s', '1 yr/s', '10 yr/s'],
+  giantSpeeds: ['Real time', '1 mo/s', '1 yr/s', '10 yr/s'],
   eclipseSpeeds: ['Real time', '1 hr/s', '1 day/s', '1 wk/s'],
   binarySpeeds: ['1/1000×', '1/100×', '1/10×', 'Real time', '1 min/s', '1 hr/s', '1 day/s', '1 wk/s'],
   play: 'Play',
