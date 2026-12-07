@@ -115,7 +115,7 @@ interface QuasarModel {
   /** A nebula of glowing hydrogen round it: how far it reaches, how wide across as along, and which way. */
   nebula?: { radiusLy: number; axisRatio: number; pa: number };
   /** Galaxies near it, by how far off on the sky in light years and the position angle they lie at. */
-  companions?: { ly: number; pa: number }[];
+  companions?: { ly: number; pa: number; reLy?: number }[];
   /** A hole feeding slowly, with no broad-line region or ring of dust to speak of, its gas too thin and hot to
    * glow as a disk: drawn as Sgr A* is, with only the ring round its shadow. */
   quiet?: boolean;
@@ -301,8 +301,9 @@ export const QUASARS: Record<string, QuasarModel> = {
     spiral: { arms: 2, pitch: 12, phase: 0, winding: -1, share: 0.4, widthLy: 24000 },
     spin: { kmsKpc: 6.1, recedingPa: 43 },
     companions: [
-      { ly: 43600, pa: 237 },
-      { ly: 1107000, pa: 37 },
+      // Malin 1B some 3 arcseconds long (Reshetnikov et al. 2010); the other's size is a guess at one like it
+      { ly: 43600, pa: 237, reLy: 5000 },
+      { ly: 1107000, pa: 37, reLy: 5000 },
     ],
     clockSpeed: 2,
     seed: 1987,
@@ -835,7 +836,7 @@ export class Quasar implements Hole {
     if (m.host) {
       this.stars = this.makeStars(axes, m.host, m.starDisk);
     }
-    if (m.nebula) {
+    if (m.nebula || m.companions) {
       this.nebula = this.makeNebula(axes, m.nebula, m.companions ?? []);
       this.group.add(this.nebula);
     }
@@ -970,7 +971,7 @@ export class Quasar implements Hole {
    */
   private makeNebula(
     axes: [Vec, Vec, Vec],
-    h: NonNullable<QuasarModel['nebula']>,
+    h: QuasarModel['nebula'],
     companions: NonNullable<QuasarModel['companions']>,
   ) {
     const rand = rng(this.m.seed + 4000);
@@ -979,9 +980,6 @@ export class Quasar implements Hole {
       const a = deg * MathUtils.DEG2RAD;
       return [0, 1, 2].map((k) => Math.cos(a) * north[k] + Math.sin(a) * east[k]);
     };
-    const major = onSky(h.pa);
-    const minor = onSky(h.pa + 90);
-    const scale = (h.radiusLy * AU_PER_LY) / 4;
     const pos: number[] = [];
     const axis: number[] = [];
     const omega: number[] = [];
@@ -989,12 +987,15 @@ export class Quasar implements Hole {
     const size: number[] = [];
     const alpha: number[] = [];
     const pink = new Color('#ff7aa8');
-    for (let i = 0; i < 9000; i++) {
+    const major = onSky(h?.pa ?? 0);
+    const minor = onSky((h?.pa ?? 0) + 90);
+    const scale = ((h?.radiusLy ?? 0) * AU_PER_LY) / 4;
+    for (let i = 0; i < (h ? 9000 : 0); i++) {
       // an exponential fall-off, with lumps
       const r = -scale * Math.log(1 - rand() * 0.98);
       const d = unit(rand);
       for (let k = 0; k < 3; k++) {
-        pos.push(r * (d[0] * major[k] + d[1] * h.axisRatio * minor[k] + d[2] * away[k]));
+        pos.push(r * (d[0] * major[k] + d[1] * (h?.axisRatio ?? 1) * minor[k] + d[2] * away[k]));
       }
       axis.push(0, 0, 1);
       omega.push(0);
@@ -1006,7 +1007,7 @@ export class Quasar implements Hole {
     const warm = new Color('#ffe2b8');
     for (const cmp of companions) {
       const at = onSky(cmp.pa).map((x) => x * cmp.ly * AU_PER_LY);
-      const re = 10000 * AU_PER_LY;
+      const re = (cmp.reLy ?? 10000) * AU_PER_LY;
       this.companions.push(at as Vec);
       for (let i = 0; i < 4000; i++) {
         const u = Math.sqrt(rand() * 0.86);
