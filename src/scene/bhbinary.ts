@@ -74,6 +74,8 @@ export interface BhBinarySpec {
 
 // the speed of light in AU a day
 const C_AU_DAY = 173.1446;
+// how far off, in light years, what shows from past the rest of the system fades out: within the clock's reach
+const FAR_LY = [6000, 8000];
 
 export const BH_BINARIES: Record<string, BhBinarySpec> = {
   // Miller-Jones et al. 2021: a 21.2-sun black hole and a 40.6-sun O9.7 supergiant 22.3 suns across, 0.244 AU
@@ -181,7 +183,8 @@ export const BH_BINARIES: Record<string, BhBinarySpec> = {
     clockKind: 'orbit',
     // a week a second: the jets round in about 23 seconds, the orbit in 2
     clockSpeed: 2,
-    clockReach: 1e8,
+    // as far out as any of it shows (see FAR_LY), so the timeline is gone before it comes into view
+    clockReach: FAR_LY[1] * AU_PER_LY,
   },
   // Gaia DR4's orbit (bh_two_body_orbit), from its astrometry and radial velocities: an 8.69-sun black hole and
   // a 0.93-sun G dwarf just like the Sun, every 185.42 days, e 0.432 (El-Badry et al. 2023 had 9.62 suns and
@@ -861,8 +864,7 @@ export class BhBinary {
     trueSize: boolean,
     exposure: number,
   ) {
-    // out where the catalogued stars give way to the Galaxy model, so does all this
-    const gone = MathUtils.smoothstep(Math.log10(camDist / AU_PER_LY), 4.3, 4.9);
+    const gone = MathUtils.smoothstep(camDist / AU_PER_LY, FAR_LY[0], FAR_LY[1]);
     this.far.visible = gone < 1;
     this.group.visible = camDist < 3000 * AU_PER_LY;
     this.markMat.uniforms.scale.value = pixelRatio;
@@ -870,7 +872,7 @@ export class BhBinary {
     // the dust taken as spread evenly along the way from us
     this.markMat.uniforms.dust.value = (this.spec.av ?? 0) * Math.min(1, camDist / this.earthDist);
     if (this.farMark) {
-      this.farMark.visible = !this.group.visible;
+      this.farMark.visible = !this.group.visible && gone < 0.5;
     }
     if (this.nebula) {
       // haze from inside it, so it fades in from well out. Further than it fills the view, its light falls off as
