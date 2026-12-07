@@ -9,6 +9,7 @@ import {
   Mesh,
   ShaderMaterial,
 } from 'three';
+import type { Vec } from '../astro/kepler';
 import { LY_PER_KPC, toEcliptic } from './galaxy';
 import { LOGDEPTH_FRAG, LOGDEPTH_FRAG_PARS, LOGDEPTH_VERT, LOGDEPTH_VERT_PARS } from './glsl';
 import { AU_PER_LY } from './stars';
@@ -47,6 +48,7 @@ void main() {
  */
 export class LocalBubble {
   private mesh: Mesh | null = null;
+  private at: Vec = [0, 0, 0];
   private loading = false;
   private readonly mat = new ShaderMaterial({
     vertexShader: vert,
@@ -98,7 +100,14 @@ export class LocalBubble {
     g.computeVertexNormals();
     this.mesh = new Mesh(g, this.mat);
     this.mesh.frustumCulled = false;
+    this.mesh.position.set(...this.at);
     this.parent.add(this.mesh);
+  }
+
+  /** Moves it to `p`, as the Galaxy carries it round. */
+  place(p: Vec) {
+    this.at = p;
+    this.mesh?.position.set(...p);
   }
 
   /** `sunDist` the camera's from the Sun in AU; `focused` while the bubble is the camera's target. */

@@ -41,7 +41,16 @@ import { Encounter, LOOKS } from './encounter';
 import { EPS_AUR } from './epsaur';
 import { EtaCar } from './etacar';
 import { FOMALHAUT } from './fomalhaut';
-import { ARMS, armBeta, Galaxy, galactic, LY_PER_KPC, toEcliptic } from './galaxy';
+import {
+  ARMS,
+  armBeta,
+  GALACTIC_TURN,
+  GALACTIC_TURN_GLSL,
+  Galaxy,
+  galactic,
+  LY_PER_KPC,
+  toEcliptic,
+} from './galaxy';
 import { Gw170817, MERGER_DAY, MERGER_END_S, mergerRate } from './gw170817';
 import { HaloStars } from './halostars';
 import { Heliosphere } from './heliosphere';
@@ -110,9 +119,11 @@ const PAIR_MIN_LY = 300_000;
 // how near an encounter the Galaxy's timeline runs the wider range, AU: a few times its whole view
 const ENCOUNTER_WIDE = 3e6 * AU_PER_LY;
 // what moves with the Milky Way or in the model of the Local Group's future, by region
-// what the timeline's galaxy view can show from out where it runs in millions of years, so it goes round with
-// the Galaxy there; the rest in the Galaxy stays with the Sun
-const TURNING = new Set(['ss-433']);
+// in the Milky Way's halo, on orbits of their own rather than round with the disk: the globular clusters, and
+// Gaia BH3, a halo star from the ED-2 stream
+const HALO = new Set(['gaia-bh3']);
+// the Milky Way's own, out to its farthest globular clusters
+const IN_GALAXY_LY = 2e5;
 const LOCAL_GROUP = new Set([
   'milky-way',
   'sgr-a',
@@ -439,7 +450,7 @@ export class World {
     this.l2.visible = false;
     this.world.add(this.l2);
     this.tails = new CometTails(this.world, store.data.bodies, (id) => eph.perihelion(id));
-    this.stars3d = new Stars3D(this.world, field);
+    this.stars3d = new Stars3D(this.world, field, { glsl: GALACTIC_TURN_GLSL, uniforms: GALACTIC_TURN });
     this.constellations = new Constellations(this.world, this.stars3d);
     const gl = this.renderer.getContext();
     this.nebulae = new Nebulae(
@@ -1048,6 +1059,61 @@ export class World {
     });
   }
 
+  /**
+   * How a region in the Milky Way moves on the Galaxy's clock, or null for one elsewhere or round the Sun:
+   * the disk's carried round at its circular speed, the halo's left where it is as the Sun goes round.
+   */
+  private inGalaxy(o: { id: string; base: Vec; galactic: boolean; expands: boolean }) {
+    const rid = o.id.slice(7);
+    const ly = Math.hypot(...o.base) / AU_PER_LY;
+    if (
+      o.galactic ||
+      o.expands ||
+      ly < 2 ||
+      ly > IN_GALAXY_LY ||
+      this.store.regionById.get(rid)?.at?.type === 'agn'
+    ) {
+      return null;
+    }
+    const myr = this.store.myr;
+    const halo = HALO.has(rid) || !!GLOBULARS[rid] || !!this.pulsars.find((p) => p.id === rid)?.cluster;
+    return (p: Vec) => (halo ? Galaxy.halo(p, myr) : Galaxy.turned(p, myr));
+  }
+
+  /** Each model in the Milky Way where its region now is. */
+  private placeModels() {
+    const at = (id: string) => this.positions.get(`region:${id}`);
+    const put = (id: string, g: { position: Vector3 } | undefined) => {
+      const p = at(id);
+      if (p && g) {
+        g.position.set(...p);
+      }
+    };
+    for (const s of this.planetSystems) {
+      put(s.id, s.group);
+    }
+    for (const p of this.pulsars) {
+      put(p.id, p.group);
+    }
+    for (const b of this.bhBinaries) {
+      const p = at(b.id);
+      if (p) {
+        b.place(p);
+      }
+    }
+    put('betelgeuse', this.betelgeuse?.group);
+    put('hl-tau', this.hlTau?.group);
+    put('eta-carinae', this.etaCar?.group);
+    put('wr-140', this.wr140?.group);
+    for (const c of this.clusters) {
+      c.place();
+    }
+    const myr = this.store.myr;
+    this.stars3d.turnBy = (p) => Galaxy.turnBy(p, myr);
+    this.historicSn.place((p) => Galaxy.turned(p, myr));
+    this.localBubble.place(Galaxy.turned([0, 0, 0], myr));
+  }
+
   /** Positions of every body at `day`, parents first. */
   private computePositions(day: number, time: AstroTime) {
     this.positions.clear();
@@ -1163,11 +1229,22 @@ export class World {
       if (o.galactic) {
         this.holes.find((h): h is Quasar => h instanceof Quasar && h.id === rid)?.follow();
       }
+      // in the Milky Way: carried round with it on the Galaxy's clock
+      const ours = this.inGalaxy(o);
+      if (ours) {
+        const p = ours(o.base);
+        for (let i = 0; i < 3; i++) {
+          o.pos[i] = p[i];
+        }
+        o.glow?.position.set(...o.pos);
+        this.nebulae.move(rid, o.pos);
+      }
       // a young remnant grows out of the point its star went off at
       const mid = remnantCentre(rid, o.base, day);
       if (mid !== o.base) {
+        const p = ours ? ours(mid) : mid;
         for (let i = 0; i < 3; i++) {
-          o.pos[i] = mid[i] - shift[i];
+          o.pos[i] = p[i];
         }
         o.glow?.position.set(...o.pos);
         this.nebulae.move(rid, o.pos);
@@ -1176,10 +1253,10 @@ export class World {
       const h = this.store.hole;
       const was = pulsarAt(rid, o.base, h.shown && h.id === rid ? h.day : day);
       if (was) {
+        const p = ours ? ours(was) : was;
         for (let i = 0; i < 3; i++) {
-          o.pos[i] = was[i] - shift[i];
+          o.pos[i] = p[i];
         }
-        this.pulsars.find((p) => `region:${p.id}` === o.id)?.group.position.set(...o.pos);
       }
       // a star going round another system, moved along its orbit: the camera on it, and it drawn, go with it
       const outer = this.planetSystems.find((s) => s.wideId === rid);
@@ -1187,20 +1264,14 @@ export class World {
         const h = this.store.hole;
         const on = h.shown && (h.id === rid || h.id === outer.id) ? h.day : day;
         const m = outer.wideMoved(on);
+        const p = ours ? ours(o.base) : o.base;
         for (let i = 0; i < 3; i++) {
-          o.pos[i] = o.base[i] + m[i];
+          o.pos[i] = p[i] + m[i];
         }
-        this.planetSystems.find((s) => s.id === rid)?.group.position.set(...o.pos);
-      }
-      if (TURNING.has(rid)) {
-        const p = Galaxy.turned(o.base, this.store.myr);
-        for (let i = 0; i < 3; i++) {
-          o.pos[i] = p[i];
-        }
-        this.bhBinaries.find((b) => b.id === rid)?.place(o.pos);
       }
       this.positions.set(o.id, o.pos);
     }
+    this.placeModels();
     for (const h of this.holes) {
       h.group.position.set(...(this.positions.get(`region:${h.id}`) ?? [0, 0, 0]));
     }
@@ -1673,7 +1744,7 @@ export class World {
     // the measured stars reach only a few thousand light years, so from out where the whole Galaxy shows they
     // would only pile up into a blob at the Sun
     const starsGone = MathUtils.smoothstep(Math.log10(sunDist / AU_PER_LY), 4.3, 4.9);
-    this.constellations.update(layers.constellations && !onVoid, sunDist);
+    this.constellations.update(layers.constellations && !onVoid, sunDist, this.store.myr);
     this.stars3d.update(1, sunDist, onVoid ? 0 : (1 - 0.75 * galaxy) * (1 - starsGone));
     // past the catalogue, made-up stars round the camera until it is far enough out for the Galaxy model alone
     const sgr = this.sgr?.group.position;

@@ -301,6 +301,19 @@ export class Cluster {
     parent.add(this.far);
   }
 
+  /** Moves it all to where `centre`, shared with its region, now is. */
+  place() {
+    const c = this.centre;
+    const f = this.far.position;
+    const d = [c[0] - f.x, c[1] - f.y, c[2] - f.z];
+    if (d[0] === 0 && d[1] === 0 && d[2] === 0) {
+      return;
+    }
+    for (const o of [this.far, this.field, this.localGroup]) {
+      o?.position.set(o.position.x + d[0], o.position.y + d[1], o.position.z + d[2]);
+    }
+  }
+
   /** King's (1962) density at `x` core radii, against the centre's: it falls smoothly to nothing at the tidal
    * radius, where a cut-off profile would leave the cluster an edge. */
   private king(x: number) {

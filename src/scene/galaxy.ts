@@ -115,6 +115,48 @@ export function galactic(r: number, beta: number, z: number): Vec {
   return toEcliptic(R0 - r * Math.cos(beta), r * Math.sin(beta), z - Z_SUN);
 }
 
+let axis: [Vec, Vec] | null = null;
+/** The Galactic centre and the Galaxy's north pole, in ecliptic AU from the Sun. */
+function turnAxis(): [Vec, Vec] {
+  if (!axis) {
+    const n = toEcliptic(0, 0, 1);
+    const l = Math.hypot(...n);
+    axis = [galactic(0, 0, 0), [n[0] / l, n[1] / l, n[2] / l]];
+  }
+  return axis;
+}
+
+/** Shared uniforms for GALACTIC_TURN_GLSL, kept up to date by the Galaxy's clock. */
+export const GALACTIC_TURN = {
+  gtCentre: { value: new Vector3() },
+  gtNormal: { value: new Vector3(0, 0, 1) },
+  gtMyr: { value: 0 },
+  gtShift: { value: new Vector3() },
+};
+{
+  const [c, n] = turnAxis();
+  GALACTIC_TURN.gtCentre.value.set(...c);
+  GALACTIC_TURN.gtNormal.value.set(...n);
+}
+
+/** In a shader, Galaxy.turnBy: how far a point in the disk has gone round, as seen from the Sun. */
+export const GALACTIC_TURN_GLSL = /* glsl */ `
+uniform vec3 gtCentre;
+uniform vec3 gtNormal;
+uniform float gtMyr;
+uniform vec3 gtShift;
+vec3 galacticTurn(vec3 p) {
+  if (gtMyr == 0.0) return vec3(0.0);
+  vec3 v = p - gtCentre;
+  float up = dot(v, gtNormal);
+  float r = length(v - up * gtNormal) / ${(LY_PER_KPC * AU_PER_LY).toFixed(1)};
+  float w = 233.0 * sqrt(min(1.0, r / 2.5)) * ${KMS} / (max(r, 0.3) * 1000.0);
+  float th = -w * gtMyr;
+  float vers = 2.0 * sin(th * 0.5) * sin(th * 0.5);
+  return -v * vers + cross(gtNormal, v) * sin(th) + gtNormal * up * vers - gtShift;
+}
+`;
+
 /** Where arm `a` crosses radius r, as an azimuth in radians. */
 export function armBeta(a: (typeof ARMS)[number], r: number) {
   return (a.beta * Math.PI) / 180 - Math.log(r / a.r) / Math.tan((a.pitch * Math.PI) / 180);
@@ -511,13 +553,31 @@ export class Galaxy {
    * model's stars are.
    */
   static turned(p: Vec, myr: number): Vec {
-    const c = galactic(0, 0, 0);
-    const n = new Vector3(...toEcliptic(0, 0, 1)).normalize();
-    const v = new Vector3(p[0] - c[0], p[1] - c[1], p[2] - c[2]);
-    const r = Math.hypot(...v.clone().addScaledVector(n, -v.dot(n)).toArray()) / (LY_PER_KPC * AU_PER_LY);
-    v.applyAxisAngle(n, -omega(r) * myr);
+    const d = Galaxy.turnBy(p, myr);
+    return [p[0] + d[0], p[1] + d[1], p[2] + d[2]];
+  }
+
+  /** How far `turned` moves `p`, worked out as a change so a point near the Sun keeps its precision. */
+  static turnBy(p: Vec, myr: number): Vec {
+    if (myr === 0) {
+      return [0, 0, 0];
+    }
+    const [c, n] = turnAxis();
+    const v = [p[0] - c[0], p[1] - c[1], p[2] - c[2]];
+    const up = v[0] * n[0] + v[1] * n[1] + v[2] * n[2];
+    const r = Math.hypot(v[0] - up * n[0], v[1] - up * n[1], v[2] - up * n[2]) / (LY_PER_KPC * AU_PER_LY);
+    const th = -omega(r) * myr;
+    const sn = Math.sin(th);
+    const vers = 2 * Math.sin(th / 2) ** 2;
+    const x = [n[1] * v[2] - n[2] * v[1], n[2] * v[0] - n[0] * v[2], n[0] * v[1] - n[1] * v[0]];
     const s = Galaxy.sunShift(myr);
-    return [c[0] + v.x - s[0], c[1] + v.y - s[1], c[2] + v.z - s[2]];
+    return [0, 1, 2].map((k) => -v[k] * vers + x[k] * sn + n[k] * up * vers - s[k]) as Vec;
+  }
+
+  /** A halo object's place `myr` million years on: the halo hardly turns, so it stays as the Sun goes round. */
+  static halo(p: Vec, myr: number): Vec {
+    const s = Galaxy.sunShift(myr);
+    return [p[0] - s[0], p[1] - s[1], p[2] - s[2]];
   }
 
   /**
@@ -527,6 +587,8 @@ export class Galaxy {
   setTime(myr: number, turn = myr) {
     this.myr = turn;
     this.shift = Galaxy.sunShift(myr);
+    GALACTIC_TURN.gtMyr.value = myr;
+    GALACTIC_TURN.gtShift.value.set(...this.shift);
     this.stars.mat.uniforms.myr.value = turn;
     this.haze.mat.uniforms.myr.value = turn;
     for (const d of this.dwarfs) {

@@ -15,6 +15,8 @@ import { AU_PER_LY, type Stars3D } from './stars';
 export class Constellations {
   private lines: LineSegments | null = null;
   private loading = false;
+  private seg: number[] = [];
+  private placedAt = 0;
   private readonly mat = new LineBasicMaterial({
     color: '#7f9fd8',
     transparent: true,
@@ -34,26 +36,29 @@ export class Constellations {
       return;
     }
     const figures = (await res.json()) as { id: string; seg: number[] }[];
-    const pos: number[] = [];
-    for (const f of figures) {
-      for (const i of f.seg) {
-        pos.push(...this.stars.position(i));
-      }
-    }
+    this.seg = figures.flatMap((f) => f.seg);
     const g = new BufferGeometry();
-    g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
+    g.setAttribute('position', new BufferAttribute(this.place(), 3));
     this.lines = new LineSegments(g, this.mat);
     this.lines.frustumCulled = false;
     this.parent.add(this.lines);
   }
 
-  /** `sunDist` the camera's from the Sun in AU. */
-  update(on: boolean, sunDist: number) {
+  private place() {
+    return new Float32Array(this.seg.flatMap((i) => this.stars.position(i)));
+  }
+
+  /** `sunDist` the camera's from the Sun in AU; `myr` the Galaxy's clock, which carries the stars round. */
+  update(on: boolean, sunDist: number, myr = 0) {
     if (on && !this.lines && !this.loading) {
       void this.load();
     }
     if (!this.lines) {
       return;
+    }
+    if (myr !== this.placedAt) {
+      this.placedAt = myr;
+      this.lines.geometry.setAttribute('position', new BufferAttribute(this.place(), 3));
     }
     // fainter as they come apart into a tangle, and gone a few thousand light years out
     const fade = 1 - 0.7 * MathUtils.smoothstep(Math.log10(Math.max(sunDist, 1) / AU_PER_LY), 1.5, 2.5);

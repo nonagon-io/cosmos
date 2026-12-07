@@ -124,8 +124,9 @@ export function skyStars(parent: Group, data: StarData): ShaderMaterial {
   return mat;
 }
 
-const fieldVert = /* glsl */ `
+const fieldVert = (turn: string) => /* glsl */ `
 ${LOGDEPTH_VERT_PARS}
+${turn}
 attribute vec3 aColor;
 attribute float aAbs;
 uniform float scale;
@@ -136,7 +137,7 @@ varying float vAlpha;
 varying float vSize;
 ${STAR_SIZE}
 void main() {
-  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  vec4 mv = modelViewMatrix * vec4(position + galacticTurn(position), 1.0);
   // apparent magnitude from the camera, brightened by the exposure once we are out among the stars
   float pc = max(length(mv.xyz) / 206264.806, 1e-7);
   float mag = aAbs + 5.0 * log(pc) / log(10.0) - 5.0 - exposure;
@@ -176,10 +177,17 @@ export class Stars3D {
   private readonly mat: ShaderMaterial;
   private readonly points: Points;
   readonly count: number;
+  /** How far the Galaxy's turning has carried a star at a given place, set by the Galaxy's clock. */
+  turnBy: (p: Vec) => Vec = () => [0, 0, 0];
 
+  /** `turn` the shader code and uniforms that turn each star with the Galaxy, defining galacticTurn(p). */
   constructor(
     parent: Group,
     readonly field: StarField,
+    turn: { glsl: string; uniforms: Record<string, { value: unknown }> } = {
+      glsl: 'vec3 galacticTurn(vec3 p) { return vec3(0.0); }',
+      uniforms: {},
+    },
   ) {
     const n = field.length / 5;
     this.count = n;
@@ -199,9 +207,10 @@ export class Stars3D {
     g.setAttribute('aColor', new BufferAttribute(col, 3));
     g.setAttribute('aAbs', new BufferAttribute(abs, 1));
     this.mat = new ShaderMaterial({
-      vertexShader: fieldVert,
+      vertexShader: fieldVert(turn.glsl),
       fragmentShader: fieldFrag,
       uniforms: {
+        ...turn.uniforms,
         scale: { value: 1 },
         opacity: { value: 1 },
         exposure: { value: 0 },
@@ -216,10 +225,12 @@ export class Stars3D {
     parent.add(this.points);
   }
 
-  /** Ecliptic position in AU of star `i`. */
+  /** Ecliptic position in AU of star `i`, where the Galaxy's turning has carried it. */
   position(i: number): [number, number, number] {
     const f = this.field;
-    return [f[i * 5] * AU_PER_LY, f[i * 5 + 1] * AU_PER_LY, f[i * 5 + 2] * AU_PER_LY];
+    const p: Vec = [f[i * 5] * AU_PER_LY, f[i * 5 + 1] * AU_PER_LY, f[i * 5 + 2] * AU_PER_LY];
+    const d = this.turnBy(p);
+    return [p[0] + d[0], p[1] + d[1], p[2] + d[2]];
   }
 
   absmag(i: number) {

@@ -124,7 +124,14 @@ function lightCurve(peak: number, t: number) {
 /** Each supernova's flash, as a point of light at its remnant. */
 export class HistoricSupernovae {
   readonly group = new Group();
-  private readonly stars: { mat: ShaderMaterial; peak: number; seen: number; ly: number }[] = [];
+  private readonly stars: {
+    mat: ShaderMaterial;
+    peak: number;
+    seen: number;
+    ly: number;
+    point: Points;
+    base: Vec;
+  }[] = [];
 
   constructor(parent: Group, at: (id: string) => { pos: Vec; ly: number } | undefined) {
     parent.add(this.group);
@@ -151,7 +158,14 @@ export class HistoricSupernovae {
       p.position.set(...a.pos);
       p.frustumCulled = false;
       this.group.add(p);
-      this.stars.push({ mat, peak: s.peak, seen: s.seen, ly: a.ly });
+      this.stars.push({ mat, peak: s.peak, seen: s.seen, ly: a.ly, point: p, base: [...a.pos] });
+    }
+  }
+
+  /** Each where `at` puts its remnant's place now. */
+  place(at: (p: Vec) => Vec) {
+    for (const s of this.stars) {
+      s.point.position.set(...at(s.base));
     }
   }
 
