@@ -54,6 +54,8 @@ phoenix-galaxy: { name: The galaxy Phoenix A }
 phoenix-cluster: { name: The whole cluster }
 algol-pair: { name: The eclipsing pair (A and B) }
 algol-c: { name: C's orbit }
+epsilon-aurigae-eclipse: { name: The disk crossing the star }
+epsilon-aurigae-orbit: { name: The whole orbit }
 c273-shadow: { name: Shadow of the black hole }
 c273-disk: { name: The disk }
 c273-blr: { name: The broad-line region }

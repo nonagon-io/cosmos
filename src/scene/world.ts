@@ -38,6 +38,7 @@ import { Cosmicflows, SEEN, WEB_LAYER } from './cosmicflows';
 import { CraftScene, type Frame } from './craft';
 import { Dust } from './dust';
 import { Encounter, LOOKS } from './encounter';
+import { EPS_AUR } from './epsaur';
 import { EtaCar } from './etacar';
 import { FOMALHAUT } from './fomalhaut';
 import { ARMS, armBeta, Galaxy, galactic, LY_PER_KPC, toEcliptic } from './galaxy';
@@ -87,6 +88,8 @@ import { TRAPPIST_1 } from './trappist1';
 import { Wr140 } from './wr140';
 
 const LY_PER_PC = 3.26156;
+// views that follow a point of a star system rather than of a pulsar or a black hole pair
+const onSystem = (on: string | undefined): on is 'pair' | 'primary' => on === 'pair' || on === 'primary';
 // star names shown at once out among the stars
 const STAR_LABELS = 24;
 // where along each spiral arm its name goes, as a galactocentric radius in kpc
@@ -645,6 +648,7 @@ export class World {
       ALPHA_CEN,
       SIRIUS,
       ALGOL,
+      EPS_AUR,
     ]) {
       const r = store.regionById.get(spec.id);
       const pos = this.deepSky.find((o) => o.id === `region:${spec.id}`)?.pos;
@@ -653,7 +657,8 @@ export class World {
         if (spec.mv !== undefined) {
           // the catalogue's own point for it, if it has one, at an older distance
           const ly = Math.hypot(...pos) / AU_PER_LY;
-          this.stars3d.hideNear(pos.map((v) => v / (ly * AU_PER_LY)) as Vec, ly, 10);
+          // far off, the catalogue's distance can be well out from the one used here
+          this.stars3d.hideNear(pos.map((v) => v / (ly * AU_PER_LY)) as Vec, ly, Math.max(10, ly / 2));
         }
       }
     }
@@ -745,9 +750,9 @@ export class World {
     return this.gw170817 && id === this.gw170817.id ? this.gw170817.look(distance) : undefined;
   }
 
-  planetsLook(id: string): Vec | undefined {
+  planetsLook(id: string, distance: number): Vec | undefined {
     return (
-      this.planetSystems.find((s) => s.id === id)?.look() ??
+      this.planetSystems.find((s) => s.id === id)?.look(distance) ??
       (this.betelgeuse && id === this.betelgeuse.id ? this.betelgeuse.look() : undefined)
     );
   }
@@ -1218,17 +1223,18 @@ export class World {
       if (a && b) {
         this.positions.set(`view:${v.id}`, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]);
       }
-      const sys = v.on === 'pair' && a ? this.planetSystems.find((q) => q.id === v.focus) : undefined;
+      const sys = onSystem(v.on) && a ? this.planetSystems.find((q) => q.id === v.focus) : undefined;
       if (sys && a) {
         const clocked = this.store.hole.shown && this.store.hole.id === sys.id;
-        const o = sys.pairCentre(clocked ? this.store.hole.day : day).ecl;
+        const d = clocked ? this.store.hole.day : day;
+        const o = v.on === 'primary' ? sys.primaryAt(d) : sys.pairCentre(d).ecl;
         this.positions.set(`view:${v.id}`, [a[0] + o.x, a[1] + o.y, a[2] + o.z]);
       }
       const p =
-        v.on && v.on !== 'pair' && a
+        v.on && !onSystem(v.on) && a
           ? (this.pulsars.find((q) => q.id === v.focus) ?? this.bhBinaries.find((q) => q.id === v.focus))
           : undefined;
-      if (p && v.on && v.on !== 'pair' && a) {
+      if (p && v.on && !onSystem(v.on) && a) {
         const clocked = this.store.hole.shown && this.store.hole.id === p.id;
         const o = p.offset(v.on, clocked ? this.store.hole.day : day);
         this.positions.set(`view:${v.id}`, [a[0] + o.x, a[1] + o.y, a[2] + o.z]);
@@ -1343,11 +1349,11 @@ export class World {
       : undefined;
     const target = this.positions.get(this.rig.focusId);
     const sitting =
-      followed?.on && followed.on !== 'pair' && target?.every((x, c) => x === focus[c])
+      followed?.on && !onSystem(followed.on) && target?.every((x, c) => x === focus[c])
         ? this.pulsars.find((q) => q.id === followed.focus)
         : undefined;
     for (const p of this.pulsars) {
-      p.track = p === sitting && followed?.on && followed.on !== 'pair' ? followed.on : null;
+      p.track = p === sitting && followed?.on && !onSystem(followed.on) ? followed.on : null;
     }
     const origin: Vec = sitting
       ? [sitting.group.position.x, sitting.group.position.y, sitting.group.position.z]
@@ -1542,7 +1548,7 @@ export class World {
     for (const p of this.pulsars) {
       // from its centre; sitting on one of its stars, the camera is that star's offset plus its own from it
       const day1 = clocked === p ? store.hole.day : day;
-      const o = p === sitting && followed?.on && followed.on !== 'pair' ? p.offset(followed.on, day1) : null;
+      const o = p === sitting && followed?.on && !onSystem(followed.on) ? p.offset(followed.on, day1) : null;
       const toCam: Vec = o
         ? [o.x + camOffset[0], o.y + camOffset[1], o.z + camOffset[2]]
         : rel(p.group.position);

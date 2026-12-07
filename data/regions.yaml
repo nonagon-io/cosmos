@@ -938,6 +938,32 @@
     - { title: "Jetsu 2020, Algol eclipse timings 1782–2018", url: "https://arxiv.org/abs/2005.13360" }
     - { title: "TESS light curves of Algol (MAST, HALO-TESS)", url: "https://archive.stsci.edu/hlsp/halo-tess" }
 
+- id: epsilon-aurigae
+  name: เอปไซลอนสารถี (Epsilon Aurigae) ดาวที่ถูกจานฝุ่นบัง
+  en: Epsilon Aurigae, eclipsed by a disk of dust
+  at: { type: planetary, ra: 75.49222654, dec: 43.82331031, ly: 2129.8, radius: 0.0003 }
+  view: 70
+  desc: >-
+    ดาวเอปไซลอนในกลุ่มดาวสารถี ห่างราว 2,100 ปีแสง แต่ระยะยังไม่แน่นอน Hipparcos ให้ราว 650 พาร์เซก ส่วน Gaia DR3 ให้ราว 1,000
+    ทุก 27.1 ปีมันหรี่ลงจากแมกนิจูดราว 3.0 เหลือราว 3.7 นานเกือบสองปี ครั้งล่าสุดตั้งแต่สิงหาคม 2009 ถึงมิถุนายน 2011 รวม 674 วัน
+    ดาวที่เราเห็นเป็นดาวประเภท F0 ร้อนราว 7,750 เคลวิน ใหญ่ราว 150 เท่าของดวงอาทิตย์ ตามขนาดที่วัดได้ด้วยกล้อง CHARA
+    คู่ของมันแทบไม่ปล่อยแสงที่ตาเห็น มันคือจานฝุ่นหนาทึบที่เราเห็นเกือบตะแคง กว้างราว 9 AU หนาราวครึ่ง AU อุ่นแค่ราว 550 เคลวิน
+    กลางจานมีดาวร้อนประเภท B5 V หนักราว 6 เท่าดวงอาทิตย์ซ่อนอยู่ ซึ่งรู้ได้จากแสงอัลตราไวโอเลต (Hoard et al. 2010)
+    จานบางกว่าดาว เมื่อผ่านหน้าจึงบังดาวได้แค่ราวครึ่งล่าง แสงจึงลดลงราวครึ่งหนึ่งและคงอยู่อย่างนั้นนานกว่าปี
+    ปี 2009 ถึง 2011 กล้อง CHARA ถ่ายภาพเงาของจานที่เลื่อนผ่านหน้าดาวได้เป็นครั้งแรก (Kloppenborg et al. 2010, 2015)
+    ยืนยันแบบจำลองจานทึบที่ Su-Shu Huang เสนอไว้ปี 1965
+    ดาว F นี้หนักเท่าไหร่ยังเถียงกันอยู่ ว่าเป็นดาวยักษ์ใหญ่หนักราว 15 เท่าดวงอาทิตย์ หรือเป็นดาวแก่ที่ผ่านช่วง AGB มาแล้วและหนักแค่ราว 2 ถึง 4 เท่า
+    มีบันทึกว่า Fritsch เห็นมันหรี่ลงต้นศตวรรษที่ 19 ปี 1903 Hans Ludendorff พบว่ามันหรี่ทุกราว 27 ปี
+    การบังครั้งหน้าราวปลายปี 2036 ถึงกลางปี 2038
+  sources:
+    - { title: "Stefanik et al. 2010, Epsilon Aurigae: an improved spectroscopic orbital solution (AJ)", url: "https://arxiv.org/abs/1001.5011" }
+    - { title: "Kloppenborg et al. 2010, Infrared images of the transiting disk in the epsilon Aurigae system (Nature)", url: "https://arxiv.org/abs/1004.2464" }
+    - { title: "Kloppenborg et al. 2015, Interferometry of epsilon Aurigae: characterization of the asymmetric eclipsing disk (ApJS)", url: "https://arxiv.org/abs/1508.01909" }
+    - { title: "Hoard et al. 2010, Taking the measure of epsilon Aurigae's disk with Spitzer (ApJ)", url: "https://arxiv.org/abs/1003.3694" }
+    - { title: "Karlsson 2012, Photometry of the 2009–2011 eclipse of epsilon Aurigae (JAAVSO)", url: "https://app.aavso.org/media/jaavso/2868.pdf" }
+    - { title: "Stencel 2012, Epsilon Aurigae: an overview of the 2009–2011 eclipse (JAAVSO)", url: "https://app.aavso.org/media/jaavso/2865.pdf" }
+    - { title: "Chadima et al. 2010, Spectroscopic and photometric observations of epsilon Aur (IBVS)", url: "https://arxiv.org/abs/1005.0285" }
+
 - id: sirius
   name: ซิริอุส A และ B (Sirius)
   en: Sirius A and B

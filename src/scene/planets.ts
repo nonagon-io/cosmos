@@ -3,6 +3,7 @@ import {
   BufferAttribute,
   BufferGeometry,
   Color,
+  CylinderGeometry,
   DoubleSide,
   Group,
   LineBasicMaterial,
@@ -10,6 +11,7 @@ import {
   Mesh,
   MeshBasicMaterial,
   Points,
+  Quaternion,
   RingGeometry,
   ShaderMaterial,
   SphereGeometry,
@@ -19,7 +21,7 @@ import type { Vec } from '../astro/kepler';
 import { type Belt, debrisMesh } from './debris';
 import { LOGDEPTH_FRAG, LOGDEPTH_FRAG_PARS, LOGDEPTH_VERT, LOGDEPTH_VERT_PARS } from './glsl';
 import { skyAxes } from './hole';
-import { hidden } from './lightcurves';
+import { diskHides, hidden } from './lightcurves';
 import { type Companion, orbitAt } from './pulsar';
 import { POINT_FRAG, POINT_VERT } from './sn1987a';
 import { AU_PER_LY } from './stars';
@@ -58,6 +60,9 @@ export interface SystemSpec {
      * the first's `mv` is then the first's alone. */
     mv?: number;
     pointColor?: string;
+    /** A thick, dark disk of dust round it, in the orbits' plane: its radius and half its thickness, in AU, and
+     * its colour where the first star lights it. */
+    disk?: { radius: number; halfHeight: number; color: string };
   };
   /** a star far out round the system's centre of mass that is drawn as a system of its own (`wideId`): its orbit,
    * as a line, and that system moved along it from where it is at J2000 */
@@ -74,7 +79,7 @@ export interface SystemSpec {
     pointColor: string;
   };
   /** the clock's speeds, if not an orbit's of years: an eclipsing pair's of hours and days */
-  clockKind?: 'orbit' | 'eclipse';
+  clockKind?: 'orbit' | 'eclipse' | 'giant';
   /** the plane, for a system with no planets to take it from: inclination, node and the argument of periapsis
    * of its eccentric belts, in degrees as for an orbit */
   plane?: { i: number; node: number; omega: number };
@@ -83,6 +88,9 @@ export interface SystemSpec {
   clockReach: number;
   /** how far above the orbits' plane the camera looks from, in degrees */
   lookAbove: number;
+  /** nearer than this, in AU, the camera looks along our own line of sight, so what passes in front of a star
+   * close by is seen to cover it as it does from Earth */
+  earthWithin?: number;
 }
 
 const starVert = /* glsl */ `
@@ -193,7 +201,7 @@ export class PlanetSystem {
   readonly group = new Group();
   readonly clockReach: number;
   readonly clockSpeed: number;
-  readonly clockKind: 'orbit' | 'eclipse';
+  readonly clockKind: 'orbit' | 'eclipse' | 'giant';
   private readonly spec: SystemSpec;
   private readonly axes: [Vec, Vec, Vec];
   private readonly planets: Planet[] = [];
@@ -206,6 +214,7 @@ export class PlanetSystem {
   private readonly star: Mesh;
   private readonly star2?: Mesh;
   private readonly star3?: Mesh;
+  private readonly disk?: Mesh;
   private readonly point3?: Points;
   // the pair's own paths, which go round with the pair when a third star swings it
   private readonly innerPaths: LineLoop[] = [];
@@ -371,6 +380,27 @@ export class PlanetSystem {
     const x = this.toEcl(orbitAt(h, 0, 0)).normalize();
     const y = this.toEcl(orbitAt(h, 0, 90 * DEG)).normalize();
     this.normal = new Vector3().crossVectors(x, y).normalize();
+    const dk = spec.pair?.disk;
+    if (dk) {
+      this.disk = new Mesh(
+        new CylinderGeometry(dk.radius, dk.radius, 2 * dk.halfHeight, 160, 1),
+        new ShaderMaterial({
+          vertexShader: planetVert,
+          fragmentShader: planetFrag,
+          uniforms: {
+            color: { value: new Color(dk.color) },
+            light: { value: spec.light },
+            toStar: { value: new Vector3(1, 0, 0) },
+          },
+        }),
+      );
+      this.disk.quaternion.copy(new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), this.normal));
+      this.group.add(this.disk);
+      // the star's glow set just in front of it and hidden where the disk is in front, so it shows the disk's edge
+      if (this.point) {
+        (this.point.material as ShaderMaterial).depthTest = true;
+      }
+    }
     if (spec.zone) {
       this.zone = new Mesh(
         new RingGeometry(spec.zone[0], spec.zone[1], 160, 1),
@@ -458,12 +488,26 @@ export class PlanetSystem {
     };
   }
 
-  /** The way the camera looks at it: from our side, but `lookAbove` degrees above the orbits' plane. */
-  look(): Vec {
+  /** Where the first star is on `day`, from the system's centre of mass. */
+  primaryAt(day: number) {
+    const mid = this.pairCentre(day);
+    const p = this.spec.pair;
+    if (!p) {
+      return mid.ecl;
+    }
+    return this.toEcl(orbitAt(p.orbit, day - mid.late))
+      .multiplyScalar(-p.orbit.share)
+      .add(mid.ecl);
+  }
+
+  /** The way the camera looks at it from `distance` AU: from our side, but `lookAbove` degrees above the orbits'
+   * plane. */
+  look(distance = Number.POSITIVE_INFINITY): Vec {
     const a = this.axes[2];
     const up = this.normal;
-    const k = Math.cos(this.spec.lookAbove * DEG);
-    const s = Math.sin(this.spec.lookAbove * DEG);
+    const above = distance <= (this.spec.earthWithin ?? 0) ? 0 : this.spec.lookAbove;
+    const k = Math.cos(above * DEG);
+    const s = Math.sin(above * DEG);
     return [k * a[0] - s * up.x, k * a[1] - s * up.y, k * a[2] - s * up.z];
   }
 
@@ -517,9 +561,16 @@ export class PlanetSystem {
         .copy(rel)
         .multiplyScalar(1 - k)
         .add(mid.ecl);
-      if (this.point2) {
-        this.point?.position.copy(this.star.position);
-        this.point2.position.copy(this.star2.position);
+      this.point?.position.copy(this.star.position);
+      this.point2?.position.copy(this.star2.position);
+      if (this.disk && this.point) {
+        const out = new Vector3(...toCam).sub(this.star.position);
+        this.point.position.addScaledVector(out.normalize(), this.spec.starRadius * 1.02);
+      }
+      if (this.disk) {
+        this.disk.position.copy(this.star2.position);
+        const u = (this.disk.material as ShaderMaterial).uniforms;
+        u.toStar.value.copy(this.star.position).sub(this.star2.position).normalize();
       }
     }
     const pos = this.marks.geometry.attributes.position as BufferAttribute;
@@ -562,8 +613,24 @@ export class PlanetSystem {
       };
       const a = cover(this.star, this.spec.starRadius, this.star2, this.spec.pair.radius);
       const b = cover(this.star2, this.spec.pair.radius, this.star, this.spec.starRadius);
+      const dk = this.spec.pair.disk;
+      const v = (w: Vector3) => w.toArray() as [number, number, number];
+      const d = dk
+        ? diskHides(
+            v(cam),
+            v(this.star.position),
+            this.spec.starRadius,
+            0.5,
+            v(this.star2.position),
+            v(this.normal),
+            dk.radius,
+            dk.halfHeight,
+            0,
+            16,
+          )
+        : 0;
       for (const [p, k] of [
-        [this.point, a],
+        [this.point, Math.max(a, d)],
         [this.point2, b],
       ] as const) {
         if (p && k > 0) {

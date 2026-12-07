@@ -919,6 +919,17 @@
   focus: algol
   distance: 9
   ladder: algol
+- id: epsilon-aurigae-eclipse
+  name: จานบังดาว
+  focus: epsilon-aurigae
+  on: primary
+  distance: 45
+  ladder: epsilon-aurigae
+- id: epsilon-aurigae-orbit
+  name: วงโคจรทั้งหมด
+  focus: epsilon-aurigae
+  distance: 70
+  ladder: epsilon-aurigae
 # any other region, framed whole; the name shown is the region's
 - id: region
   name: ทั้งวัตถุ

@@ -660,6 +660,19 @@ algol:
     so the eclipses run up to about seven minutes early or late; the app reckons with that too. Geminiano Montanari
     is recorded seeing it change in the 17th century; in 1783 John Goodricke measured the period and suggested
     something was eclipsing it; Hermann Vogel showed from its spectrum that it was a binary, published in 1890.
+epsilon-aurigae:
+  desc: >-
+    A star of Auriga, about 2,100 light years off, though the distance is unsure: Hipparcos gives about 650 parsecs, Gaia DR3 about 1,000. Every 27.1 years it fades from magnitude about 3.0 to about 3.7 for
+    almost two years; the last time from August 2009 to June 2011, 674 days in all. The star we see is an F0 star at
+    about 7,750 K, some 150 times the Sun's size as CHARA measured it. Its companion gives off hardly any light the
+    eye can see: it is a thick, dark disk of dust we see nearly edge on, about 9 AU across and half an AU thick, at
+    only about 550 K, with a hot B5 V star of some 6 suns hidden in the middle, known from its ultraviolet light
+    (Hoard et al. 2010). The disk is thinner than the star, so passing in front it hides only about the lower half,
+    and the light drops by about half and stays there for over a year. In 2009 to 2011 CHARA pictured the disk's
+    shadow crossing the star for the first time (Kloppenborg et al. 2010, 2015), bearing out the dark disk Su-Shu
+    Huang put forward in 1965. How heavy the F star is is still argued over: a supergiant of some 15 suns, or an old
+    star past the AGB of only about 2 to 4. Fritsch is recorded seeing it fade early in the 19th century; in
+    1903 Hans Ludendorff found it fades about every 27 years. The next eclipse runs from about late 2036 to mid-2038.
 sirius:
   desc: >-
     The brightest star in the night sky, in Canis Major, about 8.6 light years off. What we see as one star is two

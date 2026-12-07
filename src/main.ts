@@ -269,7 +269,7 @@ async function start() {
         : at?.type === 'binary'
           ? world.binaryLook(id, distance)
           : at?.type === 'planetary' || at?.type === 'star'
-            ? world.planetsLook(id)
+            ? world.planetsLook(id, distance)
             : world.gwLook(id, distance);
     if (tilted) {
       return [tilted, 0];
