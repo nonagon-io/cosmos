@@ -276,6 +276,37 @@ export const QUASARS: Record<string, QuasarModel> = {
     clockSpeed: 2,
     seed: 54559,
   },
+  // Malin 1, 328 Mpc from its redshift (v_CMB 25,113 km/s, H0 = 75), 4,790 light years an arcsecond. The bright
+  // inner galaxy, an SB0/a whose bulge, bar and inner disk Bothun et al. 1987 measured together as one with half
+  // its light within 2.9 arcseconds; round it the faint giant disk, falling off over 30.2 arcseconds (Saha et al.
+  // 2021) and traced out to at least 83 (Boissier et al. 2016). Tilted 38 degrees to us, its long axis at 43 (Moore
+  // & Parker 2006), the north-east side going away (Lelli et al. 2010's velocity field), 216 km/s 24 arcseconds out.
+  // An inner pair of arms and a looser outer one (Reshetnikov et al. 2010); how open they are nobody has measured,
+  // so the app's are tightly wound as they look. Its black hole 3.6 million suns from its broad H-alpha line
+  // (Subramanian et al. 2016). Malin 1B 9.1 arcseconds south-west, and SDSS J1237+1422 231 north-east
+  'malin-1': {
+    mass: 3.6e6,
+    z: 0.0827,
+    tIn: 0,
+    outer: 14,
+    blrLy: 0,
+    torusInLy: 0.05,
+    torusOutLy: 0.1,
+    inclination: 38,
+    tiltPa: 43,
+    quiet: true,
+    host: { reLy: 13900, axisRatio: 0.86, pa: 43, count: 120000 },
+    starDisk: { scaleLy: 145000, outerLy: 398000, inclination: 38, pa: 43, count: 220000, glow: 0.12 },
+    // the arms' sections 5 to 10 kpc thick (Galaz et al. 2015)
+    spiral: { arms: 2, pitch: 12, phase: 0, winding: -1, share: 0.4, widthLy: 24000 },
+    spin: { kmsKpc: 6.1, recedingPa: 43 },
+    companions: [
+      { ly: 43600, pa: 237 },
+      { ly: 1107000, pa: 37 },
+    ],
+    clockSpeed: 2,
+    seed: 1987,
+  },
   // M81: 3.63 Mpc from Cepheids (Freedman et al. 1994; the tip of the red giant branch gives 3.73), 57 light years
   // an arcsecond. Tilted 59 degrees, its long axis at 330 (de Blok et al. 2008), the west side near (de
   // Vaucouleurs' atlas) and the arms trailing, so they turn clockwise on our sky going out, opening at 14 degrees

@@ -529,6 +529,34 @@ hoags-object:
     probably much further away; its redshift has not been measured, so it is not drawn. On the app's timeline the
     whole galaxy turns as one at the ring's rate, once in about 360 million years; in reality each part turns at its own rate.
     Times in the app are as we see them: its light takes about 540 million years to reach us.
+malin-1:
+  desc: >-
+    The spiral galaxy with the largest disk known, in Coma Berenices. David Malin found it in 1986 by boosting the
+    contrast of photographic plates, and Bothun et al. 1987 showed it is a galaxy. Its disk is extremely faint,
+    fainter than the glow of the night sky itself, so ordinary pictures such as Pan-STARRS's show only the bright
+    inner galaxy; it takes very deep pictures to see the whole disk. The app's distance, about 1,071 million light
+    years, is where it is now (comoving), from its redshift on the same scale as the app's other galaxies (H0 = 75);
+    the 1,190 million usually quoted is a distance worked out from brightness, which comes out further. The inner part
+    is a lens-shaped galaxy with a bar, some 10 kpc across (Barth 2007). The app draws it as one ball with half its
+    light within 2.9 arcseconds, as Bothun et al. measured them together, so the bar is not drawn. Round it lies the
+    faint disk, its light falling off over 30.2 arcseconds (Saha et al. 2021) and traced at least 83 arcseconds out
+    (Boissier et al. 2016), about 400,000 light years, so the disk is some 800,000 light years across, about eight
+    times the Milky Way's; the 650,000 usually quoted is from shallower pictures. The disk is tilted 38 degrees from
+    face-on, its long axis at 43 degrees (Moore & Parker 2006), though other work finds anything from 14 to 45, and
+    the outer gas disk warps round toward the north-east (Lelli et al. 2010). Its gas turns at about 200 to 220 km/s
+    all the way out to some 90 kpc, the north-east side going away from us. It has about 67 billion suns of hydrogen,
+    some ten times the Milky Way's, yet makes only about 1 to 2 suns of new stars a year, spread over the whole disk.
+    The black hole at its middle is about 3.6 million suns, from the width of its hydrogen line (Subramanian et al.
+    2016). Deep pictures show a tightly wound inner pair of arms and lopsided outer ones (Reshetnikov et al. 2010);
+    nobody has measured how open they are, so the app's two arms are a sketch, 5 to 10 kpc thick as on Galaz et al.
+    2015's pictures. How a disk this big formed is not settled. Boissier et al. 2016 see it as building stars slowly
+    over a long time in a quiet place with few galaxies; other work proposes gas flowing in, or passing neighbours
+    shaping the arms (Reshetnikov et al. 2010), and in the IllustrisTNG model universe a disk like it forms when small
+    galaxies plunging through make the hot gas round it cool and fall in (Zhu et al. 2018). Malin 1B lies some 14 kpc
+    to the south-west and SDSS J1237+1422 some 340 kpc to the north-east, both at nearly the same redshift; the app
+    draws them as faint smudges at the same distance. On the app's timeline the whole galaxy turns as one at the rate
+    some 35 kpc out, once in about 1,000 million years; in reality each part turns at its own rate. Times in the app
+    are as we see them: its light takes about 1,030 million years to reach us.
 m87:
   desc: >-
     A giant elliptical galaxy at the heart of the Virgo Cluster, some 55 million light years away. At its centre is

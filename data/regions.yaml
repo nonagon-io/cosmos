@@ -1643,6 +1643,49 @@
     - { title: "NED, position and redshift", url: "https://ned.ipac.caltech.edu/" }
     - { title: "Pan-STARRS DR1 picture, through CDS hips2fits", url: "https://alasky.cds.unistra.fr/hips-image-services/hips2fits" }
 
+- id: malin-1
+  name: มาลิน 1 (Malin 1)
+  en: Malin 1
+  at: { type: galaxy, ra: 189.24731, dec: 14.33032, ly: 1071000000, radius: 400000 }
+  view: 80000000000
+  desc: >-
+    กาแล็กซีกังหันที่มีจานใหญ่ที่สุดเท่าที่รู้จัก ในกลุ่มดาวผมเบเรนิซ David Malin พบมันในปี 1986 จากการเร่งความต่างแสงบนแผ่นฟิล์มถ่ายภาพ
+    และ Bothun et al. 1987 ยืนยันว่าเป็นกาแล็กซี จานของมันจางมาก จางกว่าแสงเรืองของท้องฟ้ายามค่ำคืนเอง
+    ภาพทั่วไปอย่าง Pan-STARRS จึงเห็นแค่กาแล็กซีส่วนในที่สว่าง ต้องใช้ภาพที่ถ่ายลึกมากถึงจะเห็นจานทั้งหมด
+    ระยะราว 1,071 ล้านปีแสงในแอปคือระยะที่มันอยู่ตอนนี้ (comoving) จาก redshift บนสเกลเดียวกับกาแล็กซีอื่นในแอป (H0 = 75)
+    ส่วนตัวเลข 1,190 ล้านปีแสงที่ใช้กันทั่วไปมาจากระยะที่คิดจากความสว่าง ซึ่งไกลกว่าระยะแบบนี้
+    ส่วนในเป็นกาแล็กซีรูปเลนส์มีคานขนาดราว 10 กิโลพาร์เซก (Barth 2007) แอปวาดเป็นก้อนเดียว ครึ่งหนึ่งของแสงอยู่ในรัศมี 2.9 พิลิปดา
+    ตามที่ Bothun et al. วัดรวมกัน คานจึงไม่ได้วาด รอบนอกเป็นจานจางที่แสงลดลงทุก 30.2 พิลิปดา (Saha et al. 2021)
+    และวัดได้ไกลอย่างน้อย 83 พิลิปดาจากใจกลาง (Boissier et al. 2016) ราว 400,000 ปีแสง จานจึงกว้างราว 800,000 ปีแสง
+    ราวแปดเท่าของทางช้างเผือก ส่วนตัวเลข 650,000 ปีแสงที่ใช้กันทั่วไปมาจากภาพที่ลึกน้อยกว่า
+    จานเอียงจากหน้าตรง 38 องศา แนวยาวที่มุม 43 องศา (Moore & Parker 2006) แต่ค่าเอียงจากงานอื่นมีตั้งแต่ 14 ถึง 45 องศา
+    และจานแก๊สด้านนอกบิดตัวไปทางตะวันออกเฉียงเหนือ (Lelli et al. 2010)
+    แก๊สหมุนราว 200 ถึง 220 กิโลเมตรต่อวินาทีแทบเท่ากันไปจนถึงราว 90 กิโลพาร์เซก ด้านตะวันออกเฉียงเหนือหมุนหนีเรา
+    มีแก๊สไฮโดรเจนราว 67,000 ล้านเท่ามวลดวงอาทิตย์ ราวสิบเท่าของทางช้างเผือก แต่สร้างดาวใหม่แค่ราว 1 ถึง 2 เท่ามวลดวงอาทิตย์ต่อปี กระจายไปทั่วจาน
+    หลุมดำใจกลางราว 3.6 ล้านเท่ามวลดวงอาทิตย์ คิดจากเส้นไฮโดรเจนที่กว้างออก (Subramanian et al. 2016)
+    แขนกังหันในภาพลึกมีคู่ในที่พันแน่นกับแขนด้านนอกที่ไม่สมมาตร (Reshetnikov et al. 2010) ยังไม่มีใครวัดว่ามันกางออกแค่ไหน
+    แขนสองเส้นในแอปจึงเป็นภาพร่าง หนาราว 5 ถึง 10 กิโลพาร์เซกตามภาพของ Galaz et al. 2015
+    ยังไม่ลงตัวว่าจานใหญ่ขนาดนี้เกิดขึ้นได้อย่างไร Boissier et al. 2016 เห็นว่ามันค่อยๆ สร้างดาวช้าๆ มานานในย่านที่มีกาแล็กซีน้อย
+    งานอื่นเสนอว่าแก๊สไหลเข้ามาเพิ่ม หรือกาแล็กซีข้างเคียงที่ผ่านมาช่วยปั้นแขน (Reshetnikov et al. 2010)
+    และในแบบจำลองเอกภพ IllustrisTNG ก็เกิดจานแบบนี้ได้เมื่อกาแล็กซีเล็กพุ่งผ่านแล้วกระตุ้นให้แก๊สร้อนรอบๆ เย็นลงตกลงมา (Zhu et al. 2018)
+    Malin 1B ห่างไปทางตะวันตกเฉียงใต้ราว 14 กิโลพาร์เซก และ SDSS J1237+1422 ห่างไปทางตะวันออกเฉียงเหนือราว 340 กิโลพาร์เซก
+    ทั้งคู่ redshift ใกล้กัน แอปวาดเป็นจุดจางๆ ที่ระยะเดียวกัน
+    ตามเวลาในแอป ทั้งกาแล็กซีหมุนไปพร้อมกันตามความเร็วที่ราว 35 กิโลพาร์เซก รอบละราว 1,000 ล้านปี ของจริงแต่ละส่วนหมุนเร็วไม่เท่ากัน
+    เวลาในแอปเป็นเวลาที่เราเห็น แสงจากมันใช้เวลาราว 1,030 ล้านปีกว่าจะถึงเรา
+  sources:
+    - { title: "Bothun et al. 1987, Malin 1 (AJ)", url: "https://ui.adsabs.harvard.edu/abs/1987AJ.....94...23B" }
+    - { title: "Barth 2007, a normal stellar disk in Malin 1 (ApJL)", url: "https://arxiv.org/abs/astro-ph/0701018" }
+    - { title: "Moore & Parker 2006, Malin 1: a deeper look", url: "https://arxiv.org/abs/astro-ph/0702551" }
+    - { title: "Lelli, Fraternali & Sancisi 2010, giant low surface brightness galaxies (A&A)", url: "https://arxiv.org/abs/1003.1312" }
+    - { title: "Reshetnikov et al. 2010, Malin 1: interacting galaxy pair? (A&A)", url: "https://arxiv.org/abs/1005.5294" }
+    - { title: "Galaz et al. 2015, deep optical images of Malin 1 (ApJL)", url: "https://arxiv.org/abs/1512.01095" }
+    - { title: "Boissier et al. 2016, Malin 1's giant disk from NGVS and GALEX (A&A)", url: "https://arxiv.org/abs/1610.00918" }
+    - { title: "Subramanian et al. 2016, black holes of low surface brightness galaxies (MNRAS)", url: "https://arxiv.org/abs/1510.07743" }
+    - { title: "Zhu et al. 2018, a Malin 1 analogue in IllustrisTNG (MNRAS)", url: "https://arxiv.org/abs/1805.09341" }
+    - { title: "Saha et al. 2021, the central region of Malin 1 (A&A)", url: "https://arxiv.org/abs/2101.07002" }
+    - { title: "Junais et al. 2024, MUSE: HII regions across Malin 1 (A&A)", url: "https://arxiv.org/abs/2310.11872" }
+    - { title: "NED, position and redshift", url: "https://ned.ipac.caltech.edu/" }
+
 - id: m87
   name: M87 และหลุมดำ M87*
   en: M87 and its black hole M87*
