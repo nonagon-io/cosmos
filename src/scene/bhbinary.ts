@@ -60,9 +60,9 @@ export interface BhBinarySpec {
     sense: 1 | -1;
     days: number;
   };
-  /** A nebula round it blown by the jets: a shell `shell` AU in radius with an ear along the jets' axis on each
-   * side, reaching `ears` AU out on the near jet's side and the far one's. */
-  nebula?: { shell: number; ears: [number, number]; color: string };
+  /** A nebula round it blown by the jets, its outline on the sky as flat triples of degrees: east of the binary,
+   * and the southern and northern edges north of it; each slice taken as round about the nebula's long axis. */
+  nebula?: { outline: number[]; color: string };
   clockKind: 'binary' | 'orbit';
   clockSpeed: number;
   clockReach: number;
@@ -150,9 +150,29 @@ export const BH_BINARIES: Record<string, BhBinarySpec> = {
       sense: -1,
       days: 600,
     },
-    // W50 at 5.5 kpc, as Bowler & Keppens 2018 measure it: a shell about 45 pc in radius, its ears out to 121 pc
-    // east and 86 pc west
-    nebula: { shell: 45 * 206264.8, ears: [121 * 206264.8, 86 * 206264.8], color: '#b8a8ff' },
+    // W50's outline traced from GLEAM's 170 to 231 MHz picture (Hurley-Walker et al. 2017, through SkyView),
+    // smoothed, every 0.03 degrees from 0.86 west to 1.19 east
+    nebula: {
+      outline: [
+        -0.863, 0.037, 0.165, -0.833, 0.019, 0.176, -0.802, 0.007, 0.191, -0.772, -0.007, 0.214, -0.743,
+        -0.022, 0.229, -0.713, -0.03, 0.236, -0.682, -0.045, 0.356, -0.652, -0.06, 0.401, -0.623, -0.083,
+        0.431, -0.593, -0.113, 0.454, -0.562, -0.12, 0.461, -0.532, -0.128, 0.469, -0.502, -0.142, 0.499,
+        -0.472, -0.338, 0.499, -0.443, -0.338, 0.499, -0.412, -0.338, 0.499, -0.383, -0.33, 0.499, -0.352,
+        -0.33, 0.484, -0.323, -0.323, 0.409, -0.292, -0.315, 0.416, -0.263, -0.3, 0.439, -0.233, -0.292,
+        0.446, -0.203, -0.278, 0.446, -0.172, -0.278, 0.454, -0.142, -0.278, 0.461, -0.113, -0.278, 0.476,
+        -0.083, -0.255, 0.484, -0.052, -0.247, 0.499, -0.022, -0.24, 0.506, 0.007, -0.233, 0.506, 0.037,
+        -0.225, 0.491, 0.068, -0.225, 0.484, 0.098, -0.27, 0.476, 0.128, -0.307, 0.469, 0.158, -0.338, 0.439,
+        0.188, -0.345, 0.416, 0.217, -0.398, 0.401, 0.247, -0.502, 0.386, 0.278, -0.51, 0.379, 0.307, -0.495,
+        0.364, 0.338, -0.36, 0.341, 0.367, -0.36, 0.319, 0.398, -0.352, 0.289, 0.427, -0.323, 0.266, 0.458,
+        -0.315, 0.259, 0.487, -0.3, 0.221, 0.517, -0.292, 0.146, 0.547, -0.315, 0.131, 0.578, -0.33, 0.124,
+        0.608, -0.315, 0.116, 0.637, -0.217, 0.086, 0.667, -0.217, 0.086, 0.698, -0.285, 0.094, 0.728, -0.307,
+        0.094, 0.757, -0.21, 0.071, 0.787, -0.21, 0.071, 0.818, -0.233, 0.079, 0.848, -0.323, 0.079, 0.877,
+        -0.338, 0.064, 0.907, -0.33, 0.049, 0.938, -0.3, 0.034, 0.968, -0.292, 0.019, 0.998, -0.292, 0.011,
+        1.028, -0.3, 0.004, 1.058, -0.3, 0.004, 1.087, -0.3, -0.011, 1.117, -0.315, -0.071, 1.147, -0.315,
+        -0.079, 1.177, -0.304, -0.082, 1.192, -0.221, -0.09,
+      ],
+      color: '#b8a8ff',
+    },
     clockKind: 'orbit',
     // a week a second: the jets round in about 23 seconds, the orbit in 2
     clockSpeed: 2,
@@ -449,6 +469,9 @@ export class BhBinary {
   private readonly jets: ReturnType<typeof flow>[] = [];
   private readonly cones: ShaderMaterial[] = [];
   private readonly nebula?: ShaderMaterial;
+  // apart from the rest, as it shows from much further off
+  private readonly nebulaGroup = new Group();
+  private nebulaSize = 0;
   private readonly axes: [Vec, Vec, Vec];
   private readonly normal: Vector3;
   readonly traced: HoleDisk | null = null;
@@ -587,9 +610,14 @@ export class BhBinary {
       // all the blobs shown, and as many again only a few days old, so the jets show close in too
       this.cones.push(this.precessing(spec.precess, spec.precess.days, 30000, 0.5));
       this.cones.push(this.precessing(spec.precess, 3, 8000, 0.6));
+      for (const c of this.cones) {
+        c.userData.opacity = c.uniforms.opacity.value;
+      }
     }
-    if (spec.nebula && spec.precess) {
-      this.nebula = this.blown(spec.nebula, spec.precess);
+    if (spec.nebula) {
+      this.nebulaGroup.position.set(...pos);
+      parent.add(this.nebulaGroup);
+      this.nebula = this.blown(spec.nebula, Math.hypot(...pos));
     }
     if (spec.jet) {
       // the side coming toward us bright, its twin going away dimmed by the same Doppler boosting that hides it
@@ -681,12 +709,25 @@ export class BhBinary {
   }
 
   /**
-   * The nebula the jets have blown: points over a shell, drawn out into an ear along the jets' axis each side.
+   * The nebula the jets have blown: points over its surface, each slice of it round about its long axis as wide as
+   * its outline on the sky, `dist` AU off.
    */
-  private blown(nb: NonNullable<BhBinarySpec['nebula']>, c: NonNullable<BhBinarySpec['precess']>) {
-    const { axis } = this.coneAxes(c);
-    const e1 = new Vector3(1, 0, 0).cross(axis).normalize();
-    const e2 = new Vector3().crossVectors(axis, e1);
+  private blown(nb: NonNullable<BhBinarySpec['nebula']>, dist: number) {
+    const au = (dist * Math.PI) / 180;
+    const E = this.toEcl([0, 1, 0]);
+    const N = this.toEcl([1, 0, 0]);
+    const A = this.toEcl([0, 0, 1]);
+    const o = nb.outline;
+    const m = o.length / 3;
+    // each stretch between two slices as likely as its share of the surface
+    const area: number[] = [];
+    let total = 0;
+    for (let k = 0; k + 1 < m; k++) {
+      total +=
+        Math.abs(o[k * 3 + 3] - o[k * 3]) * (o[k * 3 + 2] - o[k * 3 + 1] + o[k * 3 + 5] - o[k * 3 + 4]);
+      area.push(total);
+    }
+    this.nebulaSize = (Math.abs(o[(m - 1) * 3] - o[0]) * au) / 2;
     const n = 140000;
     const pos = new Float32Array(n * 3);
     const alpha = new Float32Array(n);
@@ -698,34 +739,28 @@ export class BhBinary {
       return (s >>> 0) / 4294967296;
     };
     const v = new Vector3();
-    // the ears as long lobes about half the shell's radius wide, rounded at their tips
-    const half = 0.5 * nb.shell;
-    const surface = (cz: number) => {
-      const ear = cz > 0 ? nb.ears[0] : nb.ears[1];
-      const off = Math.acos(Math.min(1, Math.abs(cz)));
-      return Math.max(nb.shell, Math.min(ear, half / Math.max(Math.sin(off), 1e-6)));
-    };
-    for (let k = 0; k < n; ) {
-      const cz = 2 * r() - 1;
-      const ph = 2 * Math.PI * r();
-      const reach = surface(cz);
-      // spread evenly over the surface rather than over directions, or the ears would be faint
-      if (r() > (reach / nb.ears[0]) ** 2 * 6) {
-        continue;
+    for (let k = 0; k < n; k++) {
+      const pick = r() * total;
+      let j = 0;
+      while (area[j] < pick) {
+        j++;
       }
-      const sz = Math.sqrt(1 - cz * cz);
+      const f = r();
+      const at = (c: number) => o[j * 3 + c] * (1 - f) + o[j * 3 + 3 + c] * f;
+      const east = at(0);
+      const mid = (at(1) + at(2)) / 2;
+      const half = (at(2) - at(1)) / 2;
+      const ph = 2 * Math.PI * r();
       // as a shell, its edges brightest: most of the points near the surface
-      const depth = 1 - 0.12 * r() ** 2;
-      v.copy(axis)
-        .multiplyScalar(cz)
-        .addScaledVector(e1, sz * Math.cos(ph))
-        .addScaledVector(e2, sz * Math.sin(ph))
-        .multiplyScalar(reach * depth);
-      // a filamentary look: brighter in streaks
-      const streak = 0.5 + 0.5 * Math.sin(ph * 7 + cz * 13) * Math.sin(ph * 3 - cz * 9);
+      const rr = half * (1 - 0.15 * r() ** 2);
+      v.copy(E)
+        .multiplyScalar(east * au)
+        .addScaledVector(N, (mid + rr * Math.cos(ph)) * au)
+        .addScaledVector(A, rr * Math.sin(ph) * au);
+      // a filamentary look, made up: brighter in streaks
+      const streak = 0.5 + 0.5 * Math.sin(ph * 7 + east * 23) * Math.sin(ph * 3 - east * 17);
       pos.set([v.x, v.y, v.z], k * 3);
       alpha[k] = 0.25 + 0.75 * streak * streak;
-      k++;
     }
     const g = new BufferGeometry();
     g.setAttribute('position', new BufferAttribute(pos, 3));
@@ -744,7 +779,7 @@ export class BhBinary {
     });
     const pts = new Points(g, mat);
     pts.frustumCulled = false;
-    this.group.add(pts);
+    this.nebulaGroup.add(pts);
     return mat;
   }
 
@@ -801,6 +836,16 @@ export class BhBinary {
     trueSize: boolean,
     exposure: number,
   ) {
+    if (this.nebula) {
+      // haze from inside it, so it fades in from well out; further than it fills the view its light falls off as
+      // the square of the distance, as the jets' does
+      const size = this.nebulaSize;
+      const inside = Math.min(1, Math.max(0, (camDist / size - 0.6) / 1.4));
+      const far = Math.min(1, (size * 4) / camDist) ** 2;
+      this.nebula.uniforms.opacity.value = 0.35 * inside * far;
+      this.nebula.uniforms.scale.value = pixelRatio;
+      this.nebulaGroup.visible = inside * far > 0.002;
+    }
     this.group.visible = camDist < 3000 * AU_PER_LY;
     if (!this.group.visible) {
       return;
@@ -834,15 +879,14 @@ export class BhBinary {
       u.t.value = (day * 4) % 1000;
       u.scale.value = pixelRatio;
     }
+    // each point stands for a patch of gas whose light, from further than the jets fill the view, falls off as
+    // the square of the distance, or the points, a fixed size on screen, would pile up brighter the further off
+    const reach = (this.spec.precess?.beta ?? 0) * C_AU_DAY * (this.spec.precess?.days ?? 0);
+    const dim = Math.min(1, (reach * 2.5) / camDist) ** 2;
     for (const c of this.cones) {
       c.uniforms.t.value = day;
       c.uniforms.scale.value = pixelRatio;
-    }
-    if (this.nebula) {
-      // the nebula is some 100 parsecs across: from inside it, it is only haze, so it shows from well out
-      const shell = this.spec.nebula?.shell ?? 1;
-      this.nebula.uniforms.opacity.value = 0.35 * Math.min(1, Math.max(0, (camDist / shell - 0.6) / 1.4));
-      this.nebula.uniforms.scale.value = pixelRatio;
+      c.uniforms.opacity.value = c.userData.opacity * dim;
     }
     for (const j of this.jets) {
       // over half the speed of light, out in a fraction of a day

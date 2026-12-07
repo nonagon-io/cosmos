@@ -837,7 +837,7 @@
     ในสเปกตรัม เส้นของไฮโดรเจนจากไอพ่นสองข้างเลื่อนไปทางแดงและทางน้ำเงินสลับกันตามรอบนี้ ไกลถึงราว 50,000 กิโลเมตรต่อวินาที
     เป็นดาวดวงเดียวที่เห็นทั้งกำลังเข้ามาและถอยออกไปพร้อมกัน
     มวลยังเถียงกันอยู่ Picchi et al. 2020 ได้วัตถุอัดแน่นราว 4.2 เท่าดวงอาทิตย์ ส่วน Cherepashchuk et al. ว่าราว 8 เท่าขึ้นไป ซึ่งก็คือหลุมดำ
-    รอบมันคือเนบิวลา W50 ซึ่งไอพ่นเป่าออกเป็นเปลือกกว้างราว 90 พาร์เซก มีหูยื่นออกสองข้างตามแนวไอพ่นไกลถึงราว 120 พาร์เซก
+    รอบมันคือเนบิวลา W50 ซึ่งไอพ่นเป่าให้ยืดยาวไปตามแนวไอพ่น รูปร่างคล้ายเปลือกหอย ยาวราว 200 พาร์เซก ฝั่งตะวันออกยื่นไกลกว่า
     H.E.S.S. และ LHAASO พบรังสีแกมมาพลังงานสูงมากจากไอพ่นช่วงนอก ห่างจากดาวราว 25 ถึง 100 พาร์เซก
     Stephenson & Sanduleak จัดมันไว้เป็นดวงที่ 433 ในบัญชีดาวที่มีเส้นไฮโดรเจนสว่างปี 1977 ปี 1979 Margon et al. พบเส้นที่เลื่อนไปมา
     และในปีเดียวกัน Abell & Margon อธิบายได้ด้วยไอพ่นที่ส่ายเป็นกรวย
@@ -849,6 +849,7 @@
     - { title: "Picchi et al. 2020, the mass of the compact object in SS 433 (A&A)", url: "https://arxiv.org/abs/2007.09615" }
     - { title: "Fabrika 2004, the jets and supercritical accretion disk in SS 433", url: "https://arxiv.org/abs/astro-ph/0603390" }
     - { title: "Bowler & Keppens 2018, W50 and SS 433 (A&A)", url: "https://arxiv.org/abs/1805.10094" }
+    - { title: "Hurley-Walker et al. 2017, GLEAM: the GaLactic and Extragalactic All-sky MWA survey (MNRAS), via NASA SkyView", url: "https://arxiv.org/abs/1610.08318" }
     - { title: "H.E.S.S. Collaboration 2024, acceleration and transport of particles in the SS 433 jets (Science)", url: "https://arxiv.org/abs/2401.16019" }
     - { title: "LHAASO Collaboration 2024, ultrahigh-energy gamma rays from SS 433/W50", url: "https://arxiv.org/abs/2410.08988" }
 
