@@ -66,6 +66,7 @@ export const ALPHA_CEN: SystemSpec = {
     radiusKm: 0,
     color: '#ffb084',
   },
+  wideId: 'proxima-centauri',
   plane: { i: 79.243, node: 205.073, omega: 231.519 },
   clockSpeed: 4,
   clockReach: 400,

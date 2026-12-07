@@ -58,8 +58,10 @@ export interface SystemSpec {
     mv?: number;
     pointColor?: string;
   };
-  /** a star far out round the system's centre of mass that is drawn as a system of its own: its orbit, as a line */
+  /** a star far out round the system's centre of mass that is drawn as a system of its own (`wideId`): its orbit,
+   * as a line, and that system moved along it from where it is at J2000 */
   wide?: Companion;
+  wideId?: string;
   /** the plane, for a system with no planets to take it from: inclination, node and the argument of periapsis
    * of its eccentric belts, in degrees as for an orbit */
   plane?: { i: number; node: number; omega: number };
@@ -377,6 +379,21 @@ export class PlanetSystem {
   private toEcl([nn, e, a]: [number, number, number]) {
     const [N, E, A] = this.axes;
     return new Vector3(...[0, 1, 2].map((c) => nn * N[c] + e * E[c] + a * A[c]));
+  }
+
+  /** How far the wide star has moved along its orbit on `day` since J2000, in AU. */
+  get wideId() {
+    return this.spec.wideId;
+  }
+
+  wideMoved(day: number): Vec {
+    const w = this.spec.wide;
+    if (!w) {
+      return [0, 0, 0];
+    }
+    return this.toEcl(orbitAt(w, day))
+      .sub(this.toEcl(orbitAt(w, 0)))
+      .toArray() as Vec;
   }
 
   /** The way the camera looks at it: from our side, but `lookAbove` degrees above the orbits' plane. */

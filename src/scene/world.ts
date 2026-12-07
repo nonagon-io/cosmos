@@ -1161,6 +1161,17 @@ export class World {
         }
         this.pulsars.find((p) => `region:${p.id}` === o.id)?.group.position.set(...o.pos);
       }
+      // a star going round another system, moved along its orbit: the camera on it, and it drawn, go with it
+      const outer = this.planetSystems.find((s) => s.wideId === rid);
+      if (outer) {
+        const h = this.store.hole;
+        const on = h.shown && (h.id === rid || h.id === outer.id) ? h.day : day;
+        const m = outer.wideMoved(on);
+        for (let i = 0; i < 3; i++) {
+          o.pos[i] = o.base[i] + m[i];
+        }
+        this.planetSystems.find((s) => s.id === rid)?.group.position.set(...o.pos);
+      }
       this.positions.set(o.id, o.pos);
     }
     for (const h of this.holes) {
