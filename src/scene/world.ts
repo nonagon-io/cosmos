@@ -1226,8 +1226,19 @@ export class World {
       this.rig.focusId.startsWith('region:') &&
       appears(this.rig.focusId.slice(7)) !== undefined &&
       !store.hole.shown;
+    // nor zoomed into a galaxy past where it is seen whole, or onto a black hole with a clock of its own; an
+    // encounter's model still runs on it close in
+    const focusAt = this.otherGalaxies.has(this.rig.focusId)
+      ? store.regionById.get(this.rig.focusId.slice(7))?.at
+      : undefined;
+    const intoGalaxy =
+      !!focusAt &&
+      !this.encounters.some((e) => this.rig.focusId === `region:${e.id}`) &&
+      this.rig.distance < focusAt.radius * AU_PER_LY;
     const shown =
-      store.deep || remnant || (this.inSolarSystem(this.rig.focusId) && this.rig.distance < SOLAR_OUT);
+      (store.deep && !store.hole.shown && !intoGalaxy) ||
+      remnant ||
+      (this.inSolarSystem(this.rig.focusId) && this.rig.distance < SOLAR_OUT);
     if (shown !== store.timeline) {
       store.setTimeline(shown);
     }
