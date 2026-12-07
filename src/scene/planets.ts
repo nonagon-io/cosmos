@@ -58,6 +58,8 @@ export interface SystemSpec {
     mv?: number;
     pointColor?: string;
   };
+  /** a star far out round the system's centre of mass that is drawn as a system of its own: its orbit, as a line */
+  wide?: Companion;
   /** the plane, for a system with no planets to take it from: inclination, node and the argument of periapsis
    * of its eccentric belts, in degrees as for an orbit */
   plane?: { i: number; node: number; omega: number };
@@ -183,6 +185,8 @@ export class PlanetSystem {
   private readonly marks: Points;
   private readonly markMat: ShaderMaterial;
   private readonly lineMat = new LineBasicMaterial({ color: 0x8aa0c8, transparent: true, opacity: 0.4 });
+  // the wide orbit opens out much further off than the rest
+  private readonly wideMat = this.lineMat.clone();
   private readonly zone?: Mesh;
   private readonly star: Mesh;
   private readonly star2?: Mesh;
@@ -293,6 +297,18 @@ export class PlanetSystem {
       line.frustumCulled = false;
       this.group.add(body, line);
       this.planets.push({ letter, c, body, mat, line });
+    }
+    if (spec.wide) {
+      const ring: number[] = [];
+      for (let j = 0; j < 1440; j++) {
+        ring.push(...this.toEcl(orbitAt(spec.wide, 0, j * 0.25 * DEG)).toArray());
+      }
+      const lg = new BufferGeometry();
+      lg.setAttribute('position', new BufferAttribute(new Float32Array(ring), 3));
+      const line = new LineLoop(lg, this.wideMat);
+      line.frustumCulled = false;
+      this.group.add(line);
+      this.pairPaths.push(line);
     }
     const po = spec.pair?.paths ? spec.pair.orbit : null;
     this.widest = Math.max(
@@ -439,6 +455,10 @@ export class PlanetSystem {
     }
     this.markMat.uniforms.size.value = 7 * pixelRatio;
     this.lineMat.opacity = 0.4 * open;
+    if (this.spec.wide) {
+      const w = this.spec.wide;
+      this.wideMat.opacity = 0.4 * smooth((2 * w.a * (1 + w.e) * pxPerAu(camDist) * pixelRatio - 8) / 22);
+    }
     if (this.zone && this.spec.zone) {
       this.zone.visible = orbits;
       const c = new Vector3(...toCam);

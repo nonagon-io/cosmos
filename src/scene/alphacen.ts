@@ -48,6 +48,24 @@ export const ALPHA_CEN: SystemSpec = {
     pointColor: '#ffd9b0',
   },
   planets: [],
+  // Proxima's orbit round the pair: Akeson et al. 2021's size, shape, period, tilt and argument of periastron, but
+  // with their node of 165 degrees the orbit misses where Proxima is by some 4,500 AU, and the paper does not say
+  // how its angles are measured. Turned to 185.6, the node that takes it through Proxima's place, within 5 AU;
+  // Proxima is then 168.9 degrees past periastron at J2000, next there in some 296,000 years (they give 278,000)
+  wide: {
+    name: 'Proxima Centauri',
+    en: 'Proxima Centauri',
+    period: 511000 * 365.25,
+    a: 8200,
+    e: 0.497,
+    omega: 151 - 180,
+    t0: yearToMjd(2000 - 215127),
+    i: 124.9,
+    node: 185.55,
+    share: 0,
+    radiusKm: 0,
+    color: '#ffb084',
+  },
   plane: { i: 79.243, node: 205.073, omega: 231.519 },
   clockSpeed: 4,
   clockReach: 400,

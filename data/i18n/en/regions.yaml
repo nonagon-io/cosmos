@@ -634,9 +634,14 @@ alpha-centauri:
     included, from the measured radial velocities. The lines are each star's path round their centre of mass. Small
     effects of the system's motion across the sky and of light's travel time are left out; they come to under 0.03
     arcseconds. Both stars have activity cycles like the Sun's sunspot cycle, B about 8 years and A about 19 (Ayres
-    2014), which are not drawn. Proxima Centauri goes round the pair, now about 13,000 AU off near its furthest, once
-    in about half a million years, still bound to them by gravity (Kervella et al. 2017, Akeson et al. 2021); but the
-    two find very different directions for its orbit, so the app does not draw it. As for planets, one round B, Bb,
+    2014), which are not drawn. Proxima Centauri goes round the pair, still bound to them by gravity (Kervella et al.
+    2017, Akeson et al. 2021). The big ellipse is that orbit as Akeson et al. 2021 give it: 8,200 AU across its
+    semi-major axis, eccentricity 0.497, once in about 511,000 years, taking it from about 4,100 to 12,300 AU from
+    the pair; Proxima is now near its furthest, about 12,000 AU off. With the orbit's node at the published 165
+    degrees, though, the line misses where Proxima is by some 4,500 AU, and the paper does not say how its angles are
+    measured; so the app turns that one angle to 185.6 degrees to take it through Proxima and keeps the rest as
+    published. Proxima is then next closest in about 296,000 years (the paper gives about 278,000). Kervella et al.
+    2017 found yet another direction, so which way the orbit lies is still uncertain. As for planets, one round B, Bb,
     was announced in 2012 but later found to be a ghost of when the star was observed (Rajpaul et al. 2016). In 2024
     JWST saw a faint spot that may be a gas giant of about 90 to 150 Earth masses some 2 AU from A (Beichman et al.
     2025, Sanghi et al. 2025), but it was not seen again in 2025, perhaps because it had moved too close to the star
