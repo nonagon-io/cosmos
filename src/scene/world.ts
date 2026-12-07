@@ -2308,20 +2308,23 @@ export class World {
         }
       }
     }
-    // the galaxies found round a quasar, while it is drawn
+    // the galaxies found round a quasar, while it is drawn, and only once they stand apart from it on screen, or
+    // from far off a neighbour's label would sit on the galaxy itself and stand in for it
     for (const h of this.holes) {
       if (!(h instanceof Quasar) || !h.shown) {
         continue;
       }
+      const host = place(h.placeOf([0, 0, 0]));
       for (const [i, at] of h.companions.entries()) {
         const s = place(h.placeOf(at));
-        if (s) {
+        if (s && (!host || Math.hypot(s.x - host.x, s.y - host.y) > 120)) {
+          const name = h.companionNames[i];
           entries.push({
             id: `qc:${h.id}:${i}`,
-            text: t.companionGalaxy,
+            text: name ?? t.companionGalaxy,
             x: s.x,
             y: s.y,
-            priority: 30,
+            priority: 10,
             color: '#e8d9b8',
             className: 'region',
             offset: 7,

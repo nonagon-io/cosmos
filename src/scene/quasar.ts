@@ -126,7 +126,7 @@ interface QuasarModel {
   /** A nebula of glowing hydrogen round it: how far it reaches, how wide across as along, and which way. */
   nebula?: { radiusLy: number; axisRatio: number; pa: number };
   /** Galaxies near it, by how far off on the sky in light years and the position angle they lie at. */
-  companions?: { ly: number; pa: number; reLy?: number }[];
+  companions?: { ly: number; pa: number; reLy?: number; name?: string }[];
   /** A hole feeding slowly, with no broad-line region or ring of dust to speak of, its gas too thin and hot to
    * glow as a disk: drawn as Sgr A* is, with only the ring round its shadow. */
   quiet?: boolean;
@@ -351,8 +351,8 @@ export const QUASARS: Record<string, QuasarModel> = {
     spin: { kmsKpc: 6.1, recedingPa: 43 },
     companions: [
       // Malin 1B some 3 arcseconds long (Reshetnikov et al. 2010); the other's size is a guess at one like it
-      { ly: 43600, pa: 237, reLy: 5000 },
-      { ly: 1107000, pa: 37, reLy: 5000 },
+      { ly: 43600, pa: 237, reLy: 5000, name: 'Malin 1B' },
+      { ly: 1107000, pa: 37, reLy: 5000, name: 'SDSS J1237+1422' },
     ],
     clockSpeed: 2,
     seed: 1987,
@@ -835,6 +835,8 @@ export class Quasar implements Hole {
   byStars = 0;
   /** Where the galaxies near it are, from the quasar, for their names on screen. */
   readonly companions: Vec[] = [];
+  /** Each companion's name, if it has one. */
+  readonly companionNames: (string | undefined)[] = [];
   private readonly m: QuasarModel;
   private readonly rs: number;
   private readonly reach: number;
@@ -1058,6 +1060,7 @@ export class Quasar implements Hole {
       const at = onSky(cmp.pa).map((x) => x * cmp.ly * AU_PER_LY);
       const re = (cmp.reLy ?? 10000) * AU_PER_LY;
       this.companions.push(at as Vec);
+      this.companionNames.push(cmp.name);
       for (let i = 0; i < 4000; i++) {
         const u = Math.sqrt(rand() * 0.86);
         const r = (re / 1.8153) * (u / (1 - u));
