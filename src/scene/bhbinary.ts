@@ -6,6 +6,7 @@ import {
   Group,
   LineBasicMaterial,
   LineLoop,
+  MathUtils,
   Mesh,
   Points,
   ShaderMaterial,
@@ -39,6 +40,9 @@ export interface BhBinarySpec {
   /** The star's absolute visual magnitude, and the hole's mass in suns. */
   starMv: number;
   mass: number;
+  /** Magnitudes of dust between us and it. With it the star also shows from past where the rest is drawn, as
+   * a point, dimmed by as much of that dust as the camera has between it and the star. */
+  av?: number;
   /** Fed by the star's wind: gas going round into the hole from this far out in AU, and its jet, this long in AU. */
   disk?: number;
   jet?: number;
@@ -133,6 +137,7 @@ export const BH_BINARIES: Record<string, BhBinarySpec> = {
     starColor: '#eef2ff',
     // V 14.0 dimmed by about 8 magnitudes of dust on the way (Fabrika 2004): the whole system's, mostly the disk's
     starMv: -7.7,
+    av: 7.8,
     mass: 4.2,
     // made up: inside the compact object's Roche lobe, about 0.08 AU
     disk: 0.06,
@@ -239,6 +244,7 @@ const markVert = /* glsl */ `
 ${LOGDEPTH_VERT_PARS}
 uniform float mv;
 uniform float exposure;
+uniform float dust;
 uniform float scale;
 varying float vA;
 varying float vSize;
@@ -247,7 +253,7 @@ void main() {
   vec4 p = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0);
   gl_Position = projectionMatrix * p;
   float pc = max(length(p.xyz) / 206264.806, 1e-9);
-  float m = mv + 5.0 * log(pc) / log(10.0) - 5.0 - exposure;
+  float m = mv + 5.0 * log(pc) / log(10.0) - 5.0 + dust - exposure;
   float flux = pow(10.0, -0.4 * m);
   vSize = starSize(flux);
   gl_PointSize = vSize * scale;
@@ -400,13 +406,20 @@ void main() {
 const nebulaVert = /* glsl */ `
 ${LOGDEPTH_VERT_PARS}
 attribute float aA;
+attribute float aPick;
 uniform float scale;
-uniform float opacity;
+uniform float keep;
 varying float vA;
 void main() {
+  // small on screen, a share of the points, each brighter, so the same light from fewer of them
+  if (aPick > keep) {
+    gl_PointSize = 0.0;
+    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+    return;
+  }
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   gl_PointSize = 2.0 * scale;
-  vA = aA * opacity;
+  vA = aA / keep;
   ${LOGDEPTH_VERT}
 }
 `;
@@ -469,8 +482,10 @@ export class BhBinary {
   private readonly jets: ReturnType<typeof flow>[] = [];
   private readonly cones: ShaderMaterial[] = [];
   private readonly nebula?: ShaderMaterial;
-  // apart from the rest, as it shows from much further off
-  private readonly nebulaGroup = new Group();
+  // apart from the rest, as these show from much further off
+  private readonly far = new Group();
+  private readonly farMark?: Points;
+  private readonly earthDist: number;
   private nebulaSize = 0;
   private readonly axes: [Vec, Vec, Vec];
   private readonly normal: Vector3;
@@ -539,6 +554,7 @@ export class BhBinary {
       uniforms: {
         mv: { value: spec.starMv },
         exposure: { value: 0 },
+        dust: { value: 0 },
         scale: { value: 1 },
         color: { value: new Color(spec.starColor) },
       },
@@ -549,6 +565,12 @@ export class BhBinary {
     this.marks = new Points(mg, this.markMat);
     this.marks.frustumCulled = false;
     this.star.add(this.marks);
+    this.earthDist = Math.hypot(...pos);
+    if (spec.av !== undefined) {
+      this.farMark = new Points(mg, this.markMat);
+      this.farMark.frustumCulled = false;
+      this.far.add(this.farMark);
+    }
 
     if (spec.disk) {
       this.e1.set(1, 0, 0).cross(this.normal).normalize();
@@ -614,9 +636,9 @@ export class BhBinary {
         c.userData.opacity = c.uniforms.opacity.value;
       }
     }
+    this.far.position.set(...pos);
+    parent.add(this.far);
     if (spec.nebula) {
-      this.nebulaGroup.position.set(...pos);
-      parent.add(this.nebulaGroup);
       this.nebula = this.blown(spec.nebula, Math.hypot(...pos));
     }
     if (spec.jet) {
@@ -627,6 +649,7 @@ export class BhBinary {
       ]) {
         const j = flow(2500, sign > 0 ? 0x77 : 0x99, new Color(0.7, 0.8, 1), op);
         j.mat.uniforms.fade.value = 1;
+        j.mat.userData.opacity = op;
         this.hole.add(j.pts);
         this.jets.push(j);
       }
@@ -765,6 +788,7 @@ export class BhBinary {
     const g = new BufferGeometry();
     g.setAttribute('position', new BufferAttribute(pos, 3));
     g.setAttribute('aA', new BufferAttribute(alpha, 1));
+    g.setAttribute('aPick', new BufferAttribute(Float32Array.from({ length: n }, r), 1));
     const mat = new ShaderMaterial({
       vertexShader: nebulaVert,
       fragmentShader: flowFrag,
@@ -772,6 +796,7 @@ export class BhBinary {
         scale: { value: 1 },
         color: { value: new Color(nb.color) },
         opacity: { value: 0.35 },
+        keep: { value: 1 },
       },
       transparent: true,
       depthWrite: false,
@@ -779,7 +804,7 @@ export class BhBinary {
     });
     const pts = new Points(g, mat);
     pts.frustumCulled = false;
-    this.nebulaGroup.add(pts);
+    this.far.add(pts);
     return mat;
   }
 
@@ -836,17 +861,32 @@ export class BhBinary {
     trueSize: boolean,
     exposure: number,
   ) {
+    // out where the catalogued stars give way to the Galaxy model, so does all this
+    const gone = MathUtils.smoothstep(Math.log10(camDist / AU_PER_LY), 4.3, 4.9);
+    this.far.visible = gone < 1;
+    this.group.visible = camDist < 3000 * AU_PER_LY;
+    this.markMat.uniforms.scale.value = pixelRatio;
+    this.markMat.uniforms.exposure.value = exposure;
+    // the dust taken as spread evenly along the way from us
+    this.markMat.uniforms.dust.value = (this.spec.av ?? 0) * Math.min(1, camDist / this.earthDist);
+    if (this.farMark) {
+      this.farMark.visible = !this.group.visible;
+    }
     if (this.nebula) {
-      // haze from inside it, so it fades in from well out; further than it fills the view its light falls off as
-      // the square of the distance, as the jets' does
+      // haze from inside it, so it fades in from well out. Further than it fills the view, its light falls off as
+      // the square of the distance while it shrinks as much, so it keeps its surface brightness, shrinking to a
+      // speck rather than coming in at some distance
       const size = this.nebulaSize;
       const inside = Math.min(1, Math.max(0, (camDist / size - 0.6) / 1.4));
       const far = Math.min(1, (size * 4) / camDist) ** 2;
-      this.nebula.uniforms.opacity.value = 0.35 * inside * far;
-      this.nebula.uniforms.scale.value = pixelRatio;
-      this.nebulaGroup.visible = inside * far > 0.002;
+      const rpx = size * pxPerAu(camDist) * pixelRatio;
+      const keep = Math.min(1, Math.max(0.002, (rpx * rpx) / 3000));
+      const u = this.nebula.uniforms;
+      u.opacity.value = 0.12 * inside * far * (1 - gone);
+      u.keep.value = keep;
+      u.scale.value = pixelRatio;
+      this.nebula.visible = inside > 0;
     }
-    this.group.visible = camDist < 3000 * AU_PER_LY;
     if (!this.group.visible) {
       return;
     }
@@ -857,8 +897,6 @@ export class BhBinary {
     for (const l of this.lines) {
       l.visible = orbits;
     }
-    this.markMat.uniforms.scale.value = pixelRatio;
-    this.markMat.uniforms.exposure.value = exposure;
     if (this.traced) {
       const d = cam.distanceTo(this.hole.getWorldPosition(v3));
       this.traced.update(day, pxPerAu(d), trueSize);
@@ -888,10 +926,12 @@ export class BhBinary {
       c.uniforms.scale.value = pixelRatio;
       c.uniforms.opacity.value = c.userData.opacity * dim;
     }
+    const jetDim = Math.min(1, ((this.spec.jet ?? 0) * 2.5) / camDist) ** 2;
     for (const j of this.jets) {
       // over half the speed of light, out in a fraction of a day
       j.mat.uniforms.t.value = (day * 3) % 1000;
       j.mat.uniforms.scale.value = pixelRatio;
+      j.mat.uniforms.opacity.value = j.mat.userData.opacity * jetDim;
     }
   }
 }
