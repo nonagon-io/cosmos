@@ -600,6 +600,27 @@
   focus: cygnus-x-1
   distance: 100
   ladder: cygnus-x-1
+- id: ss433-disk
+  name: จานรอบวัตถุอัดแน่น
+  focus: ss-433
+  on: companion
+  distance: 0.15
+  ladder: ss-433
+- id: ss433-system
+  name: คู่ดาว
+  focus: ss-433
+  distance: 1.2
+  ladder: ss-433
+- id: ss433-jets
+  name: ไอพ่นเกลียว
+  focus: ss-433
+  distance: 50000
+  ladder: ss-433
+- id: ss433-w50
+  name: เนบิวลา W50
+  focus: ss-433
+  distance: 80000000
+  ladder: ss-433
 - id: gaiabh1-hole
   name: หลุมดำ
   focus: gaia-bh1

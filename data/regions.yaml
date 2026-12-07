@@ -823,6 +823,35 @@
     - { title: "Gallo et al. 2005 (Nature), the ring its jet blew", url: "https://arxiv.org/abs/astro-ph/0508228" }
     - { title: "Ramachandran et al. 2025 (A&A), lighter masses", url: "https://arxiv.org/abs/2504.05885" }
 
+- id: ss-433
+  name: SS 433 ไอพ่นที่ส่ายเป็นเกลียว
+  en: SS 433, the corkscrew jets
+  at: { type: binary, ra: 287.95650637, dec: 4.98270853, ly: 17939, radius: 0.5 }
+  view: 50000
+  desc: >-
+    ระบบดาวคู่ในกลุ่มดาวนกอินทรี ห่างราว 18,000 ปีแสง (5.5 กิโลพาร์เซก ตาม Blundell & Bowler 2004) มีดาวยักษ์ใหญ่ประเภท A
+    กับวัตถุอัดแน่นที่อาจเป็นหลุมดำหรือดาวนิวตรอน โคจรรอบกันทุก 13.08 วัน ดาวยักษ์เทเนื้อดาวให้คู่ของมันเร็วเกินกว่าที่จะกลืนได้หมด
+    จึงเกิดจานหนาร้อนจัดและลมแรง และพ่นไอพ่นสองข้างออกไปทางตรงข้ามกันด้วยความเร็วราว 26% ของความเร็วแสง
+    จานนั้นส่ายเหมือนลูกข่างที่ใกล้ล้ม ทุก 162.3 วัน ไอพ่นจึงกวาดเป็นกรวยกว้างราว 20 องศารอบแกนกลาง
+    ก้อนแก๊สแต่ละก้อนพุ่งเป็นเส้นตรงไปตามทิศที่ไอพ่นชี้ตอนที่มันถูกพ่นออกมา รวมกันจึงเป็นรูปเกลียวที่เห็นในภาพคลื่นวิทยุ
+    ในสเปกตรัม เส้นของไฮโดรเจนจากไอพ่นสองข้างเลื่อนไปทางแดงและทางน้ำเงินสลับกันตามรอบนี้ ไกลถึงราว 50,000 กิโลเมตรต่อวินาที
+    เป็นดาวดวงเดียวที่เห็นทั้งกำลังเข้ามาและถอยออกไปพร้อมกัน
+    มวลยังเถียงกันอยู่ Picchi et al. 2020 ได้วัตถุอัดแน่นราว 4.2 เท่าดวงอาทิตย์ ส่วน Cherepashchuk et al. ว่าราว 8 เท่าขึ้นไป ซึ่งก็คือหลุมดำ
+    รอบมันคือเนบิวลา W50 ซึ่งไอพ่นเป่าออกเป็นเปลือกกว้างราว 90 พาร์เซก มีหูยื่นออกสองข้างตามแนวไอพ่นไกลถึงราว 120 พาร์เซก
+    H.E.S.S. และ LHAASO พบรังสีแกมมาพลังงานสูงมากจากไอพ่นช่วงนอก ห่างจากดาวราว 25 ถึง 100 พาร์เซก
+    Stephenson & Sanduleak จัดมันไว้เป็นดวงที่ 433 ในบัญชีดาวที่มีเส้นไฮโดรเจนสว่างปี 1977 ปี 1979 Margon et al. พบเส้นที่เลื่อนไปมา
+    และในปีเดียวกัน Abell & Margon อธิบายได้ด้วยไอพ่นที่ส่ายเป็นกรวย
+  sources:
+    - { title: "Cherepashchuk et al. 2025, SS 433: a review (the jets' kinematic model, 1978–2023)", url: "https://arxiv.org/abs/2506.01106" }
+    - { title: "Blundell & Bowler 2004, symmetry in the changing jets of SS 433 and its true distance (ApJL)", url: "https://arxiv.org/abs/astro-ph/0410456" }
+    - { title: "Blundell & Bowler 2005, jet velocity in SS 433 (ApJL)", url: "https://arxiv.org/abs/astro-ph/0410457" }
+    - { title: "Hjellming & Johnston 1981, an analysis of the proper motions of SS 433 radio jets (ApJL)", url: "https://articles.adsabs.harvard.edu/pdf/1981ApJ...246L.141H" }
+    - { title: "Picchi et al. 2020, the mass of the compact object in SS 433 (A&A)", url: "https://arxiv.org/abs/2007.09615" }
+    - { title: "Fabrika 2004, the jets and supercritical accretion disk in SS 433", url: "https://arxiv.org/abs/astro-ph/0603390" }
+    - { title: "Bowler & Keppens 2018, W50 and SS 433 (A&A)", url: "https://arxiv.org/abs/1805.10094" }
+    - { title: "H.E.S.S. Collaboration 2024, acceleration and transport of particles in the SS 433 jets (Science)", url: "https://arxiv.org/abs/2401.16019" }
+    - { title: "LHAASO Collaboration 2024, ultrahigh-energy gamma rays from SS 433/W50", url: "https://arxiv.org/abs/2410.08988" }
+
 - id: gaia-bh1
   name: Gaia BH1 หลุมดำที่ใกล้โลกที่สุด
   en: Gaia BH1, the nearest black hole

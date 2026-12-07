@@ -45,10 +45,31 @@ export interface BhBinarySpec {
   /** The inner disk ray traced as Sgr A*'s is: the disk out to `outer` Schwarzschild
    * radii, `tIn` kelvin at its inner edge, its axis `inclination` from our line of sight toward `tiltPa`. */
   traced?: { outer: number; tIn: number; inclination: number; tiltPa: number };
+  /** Jets that swing round a cone as the disk they come from turns: ballistic blobs at `beta` of the speed of
+   * light, each shot out along the cone where it pointed when it left, so together they
+   * trace a corkscrew. The cone's half-angle `theta`, its axis `i` degrees from our line of sight at position angle
+   * `pa`, one turn in `period` days, the near jet's side of the axis at `pa` and pointing nearest us at `t0` (MJD),
+   * turning `sense` (+1 counterclockwise about the near jet's side); blobs shown out to `days` old. */
+  precess?: {
+    beta: number;
+    theta: number;
+    i: number;
+    pa: number;
+    period: number;
+    t0: number;
+    sense: 1 | -1;
+    days: number;
+  };
+  /** A nebula round it blown by the jets: a shell `shell` AU in radius with an ear along the jets' axis on each
+   * side, reaching `ears` AU out on the near jet's side and the far one's. */
+  nebula?: { shell: number; ears: [number, number]; color: string };
   clockKind: 'binary' | 'orbit';
   clockSpeed: number;
   clockReach: number;
 }
+
+// the speed of light in AU a day
+const C_AU_DAY = 173.1446;
 
 export const BH_BINARIES: Record<string, BhBinarySpec> = {
   // Miller-Jones et al. 2021: a 21.2-sun black hole and a 40.6-sun O9.7 supergiant 22.3 suns across, 0.244 AU
@@ -86,6 +107,56 @@ export const BH_BINARIES: Record<string, BhBinarySpec> = {
     // an hour a second: the gas can be seen flowing, and the orbit comes round in a minute and a half
     clockSpeed: 5,
     clockReach: 300,
+  },
+  // SS 433, at Blundell & Bowler 2004's 5.5 kpc. Picchi et al. 2020's masses from the donor's turning, a 4.2-sun
+  // compact object and an 11.3-sun A supergiant (Cherepashchuk et al. argue for 8 suns or more), 0.271 AU apart
+  // by Kepler's law, every 13.0825 days (Cherepashchuk et al. 2023), taken as circular; the star passes in front
+  // of the disk at their primary minimum, JD 2451737.54. The orbit is taken square to the jets' mean axis, tilted
+  // as it is; which way round it goes on the sky is not known
+  'ss-433': {
+    orbit: {
+      name: 'X',
+      en: 'X',
+      period: 13.0825,
+      a: 0.2709,
+      e: 0,
+      omega: 270,
+      t0: 51737.04,
+      i: 78.92,
+      node: 188.2,
+      share: 4.2 / (4.2 + 11.3),
+      radiusKm: 0,
+      color: '#000',
+    },
+    // filling its Roche lobe, about 27 suns across for those masses (Eggleton 1983)
+    starR: 27,
+    starColor: '#eef2ff',
+    // V 14.0 dimmed by about 8 magnitudes of dust on the way (Fabrika 2004): the whole system's, mostly the disk's
+    starMv: -7.7,
+    mass: 4.2,
+    // made up: inside the compact object's Roche lobe, about 0.08 AU
+    disk: 0.06,
+    // Cherepashchuk et al. 2025's fit to 45 years of the moving lines: 0.2591c, a 19.64-degree cone, its axis
+    // 78.92 degrees from our line of sight, round in 162.310 days, the eastern jet nearest us at MJD 51298.41;
+    // the axis at position angle 98.2 (Stirling et al. 2002) and the cone turning clockwise as Hjellming &
+    // Johnston 1981 fit the radio jets
+    precess: {
+      beta: 0.2591,
+      theta: 19.64,
+      i: 78.92,
+      pa: 98.2,
+      period: 162.31,
+      t0: 51298.408,
+      sense: -1,
+      days: 600,
+    },
+    // W50 at 5.5 kpc, as Bowler & Keppens 2018 measure it: a shell about 45 pc in radius, its ears out to 121 pc
+    // east and 86 pc west
+    nebula: { shell: 45 * 206264.8, ears: [121 * 206264.8, 86 * 206264.8], color: '#b8a8ff' },
+    clockKind: 'orbit',
+    // a week a second: the jets round in about 23 seconds, the orbit in 2
+    clockSpeed: 2,
+    clockReach: 1e8,
   },
   // Gaia DR4's orbit (bh_two_body_orbit), from its astrometry and radial velocities: an 8.69-sun black hole and
   // a 0.93-sun G dwarf just like the Sun, every 185.42 days, e 0.432 (El-Badry et al. 2023 had 9.62 suns and
@@ -271,6 +342,55 @@ void main() {
 }
 `;
 
+// precessing jets: each point a blob shot out along the cone where it pointed when it left, at its own age
+const coneVert = /* glsl */ `
+${LOGDEPTH_VERT_PARS}
+// share of the way through the ages shown, unused, its time off in days, which jet
+attribute vec4 aSeed;
+uniform float t;
+uniform float days;
+uniform float beta;
+uniform float theta;
+uniform float period;
+uniform float t0;
+uniform float sense;
+uniform vec3 axis;
+uniform vec3 u;
+uniform vec3 w;
+uniform vec3 toUs;
+uniform float scale;
+varying float vA;
+void main() {
+  float age = fract(aSeed.x + t / days) * days;
+  float left = t - age + aSeed.z;
+  float phi = sense * 6.2831853 * (left - t0) / period;
+  vec3 dir = aSeed.w * (cos(theta) * axis + sin(theta) * (cos(phi) * u + sin(phi) * w));
+  float b = beta;
+  vec3 p = dir * b * ${C_AU_DAY} * age;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+  gl_PointSize = 2.0 * scale;
+  // brighter coming toward us, by the Doppler factor squared; fading as each blob spreads and cools
+  float g = 1.0 / sqrt(1.0 - b * b);
+  float dop = 1.0 / (g * (1.0 - b * dot(dir, toUs)));
+  vA = dop * dop * exp(-2.5 * age / days) * smoothstep(0.0, 0.002, age / days);
+  ${LOGDEPTH_VERT}
+}
+`;
+
+const nebulaVert = /* glsl */ `
+${LOGDEPTH_VERT_PARS}
+attribute float aA;
+uniform float scale;
+uniform float opacity;
+varying float vA;
+void main() {
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  gl_PointSize = 2.0 * scale;
+  vA = aA * opacity;
+  ${LOGDEPTH_VERT}
+}
+`;
+
 function flow(n: number, seed: number, color: Color, opacity: number) {
   let s = seed;
   const r = () => {
@@ -327,6 +447,8 @@ export class BhBinary {
   private readonly e1 = new Vector3();
   private readonly e2 = new Vector3();
   private readonly jets: ReturnType<typeof flow>[] = [];
+  private readonly cones: ShaderMaterial[] = [];
+  private readonly nebula?: ShaderMaterial;
   private readonly axes: [Vec, Vec, Vec];
   private readonly normal: Vector3;
   readonly traced: HoleDisk | null = null;
@@ -461,6 +583,14 @@ export class BhBinary {
       });
       this.hole.add(this.traced.quad);
     }
+    if (spec.precess) {
+      // all the blobs shown, and as many again only a few days old, so the jets show close in too
+      this.cones.push(this.precessing(spec.precess, spec.precess.days, 30000, 0.5));
+      this.cones.push(this.precessing(spec.precess, 3, 8000, 0.6));
+    }
+    if (spec.nebula && spec.precess) {
+      this.nebula = this.blown(spec.nebula, spec.precess);
+    }
     if (spec.jet) {
       // the side coming toward us bright, its twin going away dimmed by the same Doppler boosting that hides it
       for (const [sign, op] of [
@@ -481,6 +611,141 @@ export class BhBinary {
         j.mat.uniforms.spread.value = spec.jet * 0.03;
       }
     }
+  }
+
+  /**
+   * The cone's axis toward the near jet and two directions square to it, as Hjellming & Johnston 1981 set them
+   * out, toward us x, across the sky y and z: the axis cos i x + sin i z, turned on the sky to its position angle.
+   */
+  private coneAxes(c: NonNullable<BhBinarySpec['precess']>) {
+    const i = c.i * DEG;
+    const chi = (c.pa - 90) * DEG;
+    // x is toward us; y and z across the sky as north and east
+    const x = this.toEcl([0, 0, -1]);
+    const y = this.toEcl([Math.cos(chi), Math.sin(chi), 0]);
+    const z = this.toEcl([-Math.sin(chi), Math.cos(chi), 0]);
+    const axis = x.clone().multiplyScalar(Math.cos(i)).addScaledVector(z, Math.sin(i));
+    const u = x.clone().multiplyScalar(Math.sin(i)).addScaledVector(z, -Math.cos(i));
+    return { axis, u, w: y, x };
+  }
+
+  private precessing(c: NonNullable<BhBinarySpec['precess']>, days: number, n: number, opacity: number) {
+    const seeds = new Float32Array(n * 4);
+    let s = 0x433;
+    const r = () => {
+      s ^= s << 13;
+      s ^= s >>> 17;
+      s ^= s << 5;
+      return (s >>> 0) / 4294967296;
+    };
+    const gauss = () => Math.sqrt(-2 * Math.log(r() + 1e-9)) * Math.cos(2 * Math.PI * r());
+    // in pairs, one each way at the same speed, as Blundell & Bowler 2004 find
+    for (let k = 0; k < n; k += 2) {
+      const a = r();
+      // Blundell & Bowler 2005's scatter in when each blob is shot out along the cone, 3 days rms, here at random;
+      // their scatter in speed is left out, as at random it would smear the corkscrew out
+      const late = 2.96 * gauss();
+      seeds.set([a, 0, late, 1, a, 0, late, -1], k * 4);
+    }
+    const g = new BufferGeometry();
+    g.setAttribute('position', new BufferAttribute(new Float32Array(n * 3), 3));
+    g.setAttribute('aSeed', new BufferAttribute(seeds, 4));
+    const { axis, u, w, x } = this.coneAxes(c);
+    const mat = new ShaderMaterial({
+      vertexShader: coneVert,
+      fragmentShader: flowFrag,
+      uniforms: {
+        t: { value: 0 },
+        days: { value: days },
+        beta: { value: c.beta },
+        theta: { value: c.theta * DEG },
+        period: { value: c.period },
+        t0: { value: c.t0 - 51544.5 },
+        sense: { value: c.sense },
+        axis: { value: axis },
+        u: { value: u },
+        w: { value: w },
+        toUs: { value: x },
+        scale: { value: 1 },
+        color: { value: new Color(0.75, 0.82, 1) },
+        opacity: { value: opacity },
+      },
+      transparent: true,
+      depthWrite: false,
+      blending: AdditiveBlending,
+    });
+    const pts = new Points(g, mat);
+    pts.frustumCulled = false;
+    this.hole.add(pts);
+    return mat;
+  }
+
+  /**
+   * The nebula the jets have blown: points over a shell, drawn out into an ear along the jets' axis each side.
+   */
+  private blown(nb: NonNullable<BhBinarySpec['nebula']>, c: NonNullable<BhBinarySpec['precess']>) {
+    const { axis } = this.coneAxes(c);
+    const e1 = new Vector3(1, 0, 0).cross(axis).normalize();
+    const e2 = new Vector3().crossVectors(axis, e1);
+    const n = 140000;
+    const pos = new Float32Array(n * 3);
+    const alpha = new Float32Array(n);
+    let s = 0x50;
+    const r = () => {
+      s ^= s << 13;
+      s ^= s >>> 17;
+      s ^= s << 5;
+      return (s >>> 0) / 4294967296;
+    };
+    const v = new Vector3();
+    // the ears as long lobes about half the shell's radius wide, rounded at their tips
+    const half = 0.5 * nb.shell;
+    const surface = (cz: number) => {
+      const ear = cz > 0 ? nb.ears[0] : nb.ears[1];
+      const off = Math.acos(Math.min(1, Math.abs(cz)));
+      return Math.max(nb.shell, Math.min(ear, half / Math.max(Math.sin(off), 1e-6)));
+    };
+    for (let k = 0; k < n; ) {
+      const cz = 2 * r() - 1;
+      const ph = 2 * Math.PI * r();
+      const reach = surface(cz);
+      // spread evenly over the surface rather than over directions, or the ears would be faint
+      if (r() > (reach / nb.ears[0]) ** 2 * 6) {
+        continue;
+      }
+      const sz = Math.sqrt(1 - cz * cz);
+      // as a shell, its edges brightest: most of the points near the surface
+      const depth = 1 - 0.12 * r() ** 2;
+      v.copy(axis)
+        .multiplyScalar(cz)
+        .addScaledVector(e1, sz * Math.cos(ph))
+        .addScaledVector(e2, sz * Math.sin(ph))
+        .multiplyScalar(reach * depth);
+      // a filamentary look: brighter in streaks
+      const streak = 0.5 + 0.5 * Math.sin(ph * 7 + cz * 13) * Math.sin(ph * 3 - cz * 9);
+      pos.set([v.x, v.y, v.z], k * 3);
+      alpha[k] = 0.25 + 0.75 * streak * streak;
+      k++;
+    }
+    const g = new BufferGeometry();
+    g.setAttribute('position', new BufferAttribute(pos, 3));
+    g.setAttribute('aA', new BufferAttribute(alpha, 1));
+    const mat = new ShaderMaterial({
+      vertexShader: nebulaVert,
+      fragmentShader: flowFrag,
+      uniforms: {
+        scale: { value: 1 },
+        color: { value: new Color(nb.color) },
+        opacity: { value: 0.35 },
+      },
+      transparent: true,
+      depthWrite: false,
+      blending: AdditiveBlending,
+    });
+    const pts = new Points(g, mat);
+    pts.frustumCulled = false;
+    this.group.add(pts);
+    return mat;
   }
 
   private toEcl([n, e, a]: [number, number, number]) {
@@ -568,6 +833,16 @@ export class BhBinary {
       // about 1,000 km/s, across in a few hours
       u.t.value = (day * 4) % 1000;
       u.scale.value = pixelRatio;
+    }
+    for (const c of this.cones) {
+      c.uniforms.t.value = day;
+      c.uniforms.scale.value = pixelRatio;
+    }
+    if (this.nebula) {
+      // the nebula is some 100 parsecs across: from inside it, it is only haze, so it shows from well out
+      const shell = this.spec.nebula?.shell ?? 1;
+      this.nebula.uniforms.opacity.value = 0.35 * Math.min(1, Math.max(0, (camDist / shell - 0.6) / 1.4));
+      this.nebula.uniforms.scale.value = pixelRatio;
     }
     for (const j of this.jets) {
       // over half the speed of light, out in a fraction of a day

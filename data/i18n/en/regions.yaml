@@ -260,6 +260,22 @@ cygnus-x-1:
     almost as fast as theory allows (Zhao et al. 2021). Its masses are not settled: those used here are
     Miller-Jones et al. 2021's, but Ramachandran et al. 2025 found lighter ones, a hole of about 17.5 suns and a
     star of about 29, and take that hole's mass as likely an upper limit.
+ss-433:
+  desc: >-
+    A binary in Aquila, about 18,000 light years off (5.5 kpc, Blundell & Bowler 2004): an A supergiant and a
+    compact object, a black hole or a neutron star, going round each other every 13.08 days. The supergiant pours
+    gas onto its companion far faster than it can swallow it, making a thick, fiercely hot disk and a strong wind,
+    and two jets shoot out opposite ways at about 26 per cent of the speed of light. The disk wobbles like a top
+    about to fall, once every 162.3 days, so the jets sweep round a cone about 20 degrees wide about their mean
+    axis. Each blob of gas flies straight out the way the jet pointed when it left, so together they trace the
+    corkscrew seen in radio pictures. In the spectrum, hydrogen lines from the two jets swing to the red and the
+    blue and back with that cycle, by up to some 50,000 km/s: the one star seen coming and going at once. The masses
+    are argued over: Picchi et al. 2020 find a compact object of about 4.2 suns, Cherepashchuk et al. 8 or more, a
+    black hole. Round it is the nebula W50, which the jets have blown into a shell about 90 parsecs across with an
+    ear out along the jets on each side to some 120 parsecs. H.E.S.S. and LHAASO have found very high energy gamma
+    rays from the outer jets, some 25 to 100 parsecs out. Stephenson and Sanduleak listed it as number 433 in their
+    1977 catalogue of stars with bright hydrogen lines; in 1979 Margon et al. found the moving lines, and that year
+    Abell and Margon explained them by jets swinging round a cone.
 gaia-bh1:
   desc: >-
     The nearest known black hole, in Ophiuchus some 1,540 light years away, of 8.7 suns. A G dwarf almost like

@@ -100,6 +100,10 @@ cygx1-shadow: { name: The black hole }
 cygx1-disk: { name: The disk round the hole }
 cygx1-system: { name: The black hole and its giant }
 cygx1-jet: { name: The jet }
+ss433-disk: { name: The disk round the compact object }
+ss433-system: { name: The pair }
+ss433-jets: { name: The corkscrew jets }
+ss433-w50: { name: The W50 nebula }
 gaiabh1-hole: { name: The black hole }
 gaiabh1-orbit: { name: The orbit }
 etacar-pair: { name: The pair }
