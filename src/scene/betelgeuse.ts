@@ -256,8 +256,8 @@ export class Betelgeuse {
   readonly group = new Group();
   readonly clockReach = 3000;
   // a week a second: the dimming takes half a minute, an orbit five
-  readonly clockSpeed = 2;
-  readonly clockKind = 'orbit' as const;
+  readonly clockSpeed = 1;
+  readonly clockKind = 'giant' as const;
   private readonly axes: [Vec, Vec, Vec];
   // the star and all that is centred on it, which swings a little round the pair's centre of mass
   private readonly star = new Group();
