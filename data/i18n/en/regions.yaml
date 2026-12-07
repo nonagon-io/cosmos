@@ -557,6 +557,31 @@ malin-1:
     draws them as faint smudges at the same distance. On the app's timeline the whole galaxy turns as one at the rate
     some 35 kpc out, once in about 1,000 million years; in reality each part turns at its own rate. Times in the app
     are as we see them: its light takes about 1,030 million years to reach us.
+ngc-1052-df2:
+  desc: >-
+    An ultra-diffuse galaxy in Cetus, about the size of the Large Magellanic Cloud but with some ten times fewer stars.
+    van Dokkum et al. 2018 measured how fast ten of its globular clusters move and found them very slow, so its
+    whole mass is little more than its stars': a galaxy with almost no dark matter. That should not happen if every
+    galaxy forms inside a clump of dark matter; and if dark matter were only a misunderstanding of gravity, every
+    galaxy should seem to have it, so DF2 is taken as evidence that dark matter is real and can be parted from the
+    stars. It is still argued over. Martin et al. 2018 said there are too few clusters to be sure; Trujillo et al.
+    2019 put it nearer, about 13 Mpc, at which it would have dark matter after all. Shen et al. 2021 used 40 of
+    Hubble's orbits to measure its brightest red giants and got 22.1 Mpc, about 72 million light years, which the
+    app uses; Beasley et al. 2025 got about 16, and Fahrion et al. 2025 found that counting GC101, a cluster moving
+    oddly fast, it is not clearly short of dark matter. Its light is spread almost evenly, with no core, half of it
+    within 22.6 arcseconds, about 7,900 light years, 0.85 as wide as long (van Dokkum et al. 2018); which way it is
+    long nobody has given, so the app judged it from the Legacy Survey picture. Its stars are old, about 9 billion
+    years, and poor in heavy elements (Fensch et al. 2019), with no new ones forming; no black hole has been
+    measured at its middle, so none is drawn. Its globular clusters are odd too, some four times brighter than usual
+    (van Dokkum et al. 2018c). The app draws eleven at their places on the sky and their measured brightness, but
+    how deep along our line of sight each lies nobody knows, so the app picks at random. van Dokkum found them twice
+    the size of the Milky Way's, Beasley et al. 2025 the same size; the app draws them about 6 parsecs. How it
+    formed is not settled. van Dokkum et al. 2022 proposed that two gas-rich dwarf galaxies collided at over 300
+    km/s about 8 billion years ago: their dark matter passed through, while the gas crashed together and formed
+    galaxies without dark matter, strung along a line over 2 Mpc long that includes NGC 1052-DF4. Another idea is
+    that NGC 1052, some 80 kpc away on the sky, tore its dark matter off (Ogiya 2018). DF4 and NGC 1052 are not
+    drawn. The app models it still, not turning, as its stars turn very slowly and which way is still argued over.
+    Times in the app are as we see them: its light takes about 72 million years to reach us.
 m87:
   desc: >-
     A giant elliptical galaxy at the heart of the Virgo Cluster, some 55 million light years away. At its centre is

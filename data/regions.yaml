@@ -1686,6 +1686,43 @@
     - { title: "Junais et al. 2024, MUSE: HII regions across Malin 1 (A&A)", url: "https://arxiv.org/abs/2310.11872" }
     - { title: "NED, position and redshift", url: "https://ned.ipac.caltech.edu/" }
 
+- id: ngc-1052-df2
+  name: NGC 1052-DF2
+  en: NGC 1052-DF2
+  at: { type: galaxy, ra: 40.445, dec: -8.40333, ly: 72080000, radius: 15000 }
+  view: 6500000000
+  desc: >-
+    กาแล็กซีจางมาก (ultra-diffuse galaxy) ในกลุ่มดาวซีตัส ขนาดพอๆ กับเมฆแมเจลแลนใหญ่ แต่มีดาวน้อยกว่าราวสิบเท่า
+    van Dokkum et al. 2018 วัดความเร็วของกระจุกดาวทรงกลมสิบดวงในมัน พบว่าเคลื่อนที่ช้ามาก แปลว่ามวลทั้งหมดแทบเท่ากับมวลของดาว
+    จึงเป็นกาแล็กซีที่แทบไม่มีสสารมืด ซึ่งไม่ควรเกิดได้ถ้ากาแล็กซีทุกแห่งก่อตัวในกลุ่มสสารมืด
+    แต่ถ้าสสารมืดเป็นแค่ความเข้าใจผิดเรื่องแรงโน้มถ่วง กาแล็กซีทุกแห่งก็ควรดูเหมือนมีสสารมืด DF2 จึงเป็นหลักฐานว่าสสารมืดเป็นของจริงที่แยกออกจากดาวได้
+    เรื่องนี้ยังเถียงกันอยู่ Martin et al. 2018 ว่ากระจุกดาวน้อยเกินจะสรุป Trujillo et al. 2019 ว่ามันอยู่ใกล้กว่าที่คิด ราว 13 ล้านพาร์เซก ถ้าเป็นอย่างนั้นก็มีสสารมืดอยู่
+    Shen et al. 2021 ใช้กล้องฮับเบิล 40 รอบวงโคจรวัดดาวยักษ์แดงที่สว่างที่สุด ได้ระยะ 22.1 ล้านพาร์เซก ราว 72 ล้านปีแสง ซึ่งแอปใช้
+    ส่วน Beasley et al. 2025 ได้ราว 16 ล้านพาร์เซก และ Fahrion et al. 2025 พบว่าถ้านับกระจุกดาว GC101 ที่วิ่งเร็วผิดตัวด้วย มันก็ไม่ได้ขาดสสารมืดชัดเจนนัก
+    แสงของมันแผ่เรียบเกือบเท่ากันทั้งก้อน ไม่มีแกนกลาง ครึ่งหนึ่งของแสงอยู่ในรัศมี 22.6 พิลิปดา ราว 7,900 ปีแสง
+    กว้าง 0.85 เท่าของความยาว (van Dokkum et al. 2018) ยังไม่มีใครบอกว่ามันยาวไปทางไหน แอปกะเอาจากภาพ Legacy Survey
+    ดาวเป็นดาวแก่อายุราว 9 พันล้านปี ธาตุหนักน้อย (Fensch et al. 2019) ไม่มีดาวเกิดใหม่ ไม่มีใครวัดหลุมดำใจกลาง จึงไม่ได้วาด
+    กระจุกดาวทรงกลมของมันแปลกด้วย สว่างกว่ากระจุกดาวทั่วไปราวสี่เท่า (van Dokkum et al. 2018c)
+    แอปวาดสิบเอ็ดกระจุกตามตำแหน่งบนท้องฟ้าและความสว่างที่วัดได้ แต่ระยะลึกตามแนวสายตาของแต่ละกระจุกไม่มีใครรู้ แอปจึงสุ่มเอา
+    ส่วนขนาดของกระจุก van Dokkum ได้ใหญ่กว่าในทางช้างเผือกสองเท่า แต่ Beasley et al. 2025 ได้เท่ากัน แอปวาดราว 6 พาร์เซก
+    ที่มาของมันยังไม่ลงตัว van Dokkum et al. 2022 เสนอว่ากาแล็กซีแคระที่มีแก๊สมากสองแห่งชนกันเร็วกว่า 300 กิโลเมตรต่อวินาทีเมื่อราว 8 พันล้านปีก่อน
+    สสารมืดวิ่งทะลุไป แก๊สกระแทกกันแล้วกลายเป็นกาแล็กซีไร้สสารมืดเรียงเป็นแนวยาวกว่า 2 ล้านพาร์เซก ซึ่งรวมถึง NGC 1052-DF4 ด้วย
+    อีกทางคือ NGC 1052 ที่อยู่ห่างบนท้องฟ้าราว 80 กิโลพาร์เซก ฉีกสสารมืดของมันไป (Ogiya 2018) DF4 และ NGC 1052 ไม่ได้วาด
+    แอปจำลองมันเป็นแบบนิ่ง ไม่หมุน เพราะดาวของมันหมุนช้ามากและยังเถียงกันว่าหมุนทางไหน
+    เวลาในแอปเป็นเวลาที่เราเห็น แสงจากมันใช้เวลาราว 72 ล้านปีกว่าจะถึงเรา
+  sources:
+    - { title: "van Dokkum et al. 2018, a galaxy lacking dark matter (Nature)", url: "https://arxiv.org/abs/1803.10237" }
+    - { title: "van Dokkum et al. 2018c, its luminous globular clusters (ApJL)", url: "https://arxiv.org/abs/1803.10240" }
+    - { title: "Martin et al. 2018, how well its dark matter is constrained (ApJL)", url: "https://arxiv.org/abs/1804.04136" }
+    - { title: "Ogiya 2018, tidal stripping as an origin (MNRAS)", url: "https://arxiv.org/abs/1804.06421" }
+    - { title: "Trujillo et al. 2019, a distance of 13 Mpc (MNRAS)", url: "https://arxiv.org/abs/1806.10141" }
+    - { title: "Emsellem et al. 2019, MUSE kinematics (A&A)", url: "https://arxiv.org/abs/1812.07345" }
+    - { title: "Danieli et al. 2019, KCWI stellar velocity dispersion (ApJL)", url: "https://arxiv.org/abs/1901.03711" }
+    - { title: "Shen et al. 2021, TRGB distance of 22.1 Mpc (ApJL)", url: "https://arxiv.org/abs/2104.03319" }
+    - { title: "van Dokkum et al. 2022, a trail of dark-matter-free galaxies from a bullet-dwarf collision (Nature)", url: "https://arxiv.org/abs/2205.08552" }
+    - { title: "Beasley et al. 2025, its globular clusters' sizes and distance", url: "https://arxiv.org/abs/2503.03403" }
+    - { title: "Fahrion et al. 2025, globular cluster kinematics with MUSE", url: "https://arxiv.org/abs/2503.03404" }
+
 - id: m87
   name: M87 และหลุมดำ M87*
   en: M87 and its black hole M87*

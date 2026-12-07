@@ -52,7 +52,18 @@ interface QuasarModel {
     count?: number;
     /** Where its light ends, in half-light radii, if short of the usual eight. */
     edgeRe?: number;
+    /** Light spread evenly rather than heaped in the middle, a Gaussian: a Sersic index near 0.5. */
+    even?: boolean;
+    /** The share of its stars that are cool orange giants, if not seven in ten: fewer in a metal-poor galaxy. */
+    giants?: number;
+    /** How bright its stars are drawn, if not as an elliptical's: a diffuse galaxy is faint. */
+    glow?: number;
   };
+  /**
+   * Its globular clusters, each so far east and north of the middle in light years and its absolute V magnitude
+   * against the whole galaxy's `ofV`. How far each lies along our line of sight is not known.
+   */
+  clusters?: { ofV: number; at: [number, number, number][] };
   /**
    * A warped disk of dust and gas across the galaxy, as tilted rings: radius in light years, the ring's
    * inclination (past 90 its other side is the near one) and the position angle of its long axis on the sky.
@@ -246,6 +257,44 @@ export const QUASARS: Record<string, QuasarModel> = {
   // (Finkelman et al. 2011; Schweizer et al. 1987 put its edges at 13 and 24); tilted 18 degrees to us, its long
   // axis at 43, the north-east side going away at 260 km/s (Finkelman et al. 2011, Schweizer et al. 1987). How
   // wide each ring of stars is the app reads off the Pan-STARRS picture. No black hole is measured
+  // NGC 1052-DF2, 22.1 Mpc by the tip of its red giant branch (Shen et al. 2021), 349 light years an arcsecond.
+  // Its light nearly flat, a Sersic index of 0.6, half of it within 22.6 arcseconds, 0.85 as wide as long (van
+  // Dokkum et al. 2018); which way it is long is not given, so the app's is judged from the Legacy Survey picture.
+  // No nucleus and no black hole measured. Its eleven globular clusters at their places on the sky, with their
+  // magnitudes against the galaxy's -15.4 (van Dokkum et al. 2018c)
+  'ngc-1052-df2': {
+    mass: 1,
+    z: 0.006,
+    tIn: 0,
+    outer: 14,
+    blrLy: 0,
+    torusInLy: 0.05,
+    torusOutLy: 0.1,
+    inclination: 0,
+    tiltPa: 0,
+    quiet: true,
+    noHole: true,
+    noCore: true,
+    host: { reLy: 7890, axisRatio: 0.85, pa: 100, count: 120000, even: true, giants: 0.2, glow: 0.4 },
+    clusters: {
+      ofV: -15.4,
+      at: [
+        [-8977, -25464, -9.3],
+        [6637, -15893, -8.9],
+        [-8663, -3842, -9.0],
+        [7370, -2131, -10.1],
+        [-1362, -699, -9.6],
+        [4925, 2131, -9.2],
+        [-23997, 6287, -9.2],
+        [524, 7300, -9.4],
+        [-419, 7231, -8.6],
+        [2794, 12854, -8.7],
+        [-8243, 15264, -8.6],
+      ],
+    },
+    clockSpeed: 2,
+    seed: 2018,
+  },
   'hoags-object': {
     mass: 1,
     z: 0.0424,
@@ -1327,9 +1376,11 @@ export class Quasar implements Hole {
     const full: number[] = [];
     const giant = new Color('#ffb27a');
     const yellow = new Color('#fff0d8');
-    const add = (p: number[], reach: number, glow = 1) => {
+    const add = (p: number[], reach: number, glow = h.glow ?? 1) => {
       pos.push(...p);
-      const c = (rand() < 0.7 ? giant : yellow).clone().multiplyScalar(glow * (0.3 + rand() * 0.45));
+      const c = (rand() < (h.giants ?? 0.7) ? giant : yellow)
+        .clone()
+        .multiplyScalar(glow * (0.3 + rand() * 0.45));
       col.push(c.r, c.g, c.b);
       size.push(rand() < 0.03 ? 2.6 : 1.5);
       full.push(reach);
@@ -1345,10 +1396,37 @@ export class Quasar implements Hole {
     };
     // no fainter from afar than the disk round it, or a whole galaxy seen from outside had a dark middle
     const spread = Math.max(a * STAR_SPREAD, d ? d.scaleLy * AU_PER_LY * 4 : 0);
-    for (let i = 0; i < (h.count ?? (d ? 90000 : 120000)); i++) {
+    const count = h.count ?? (d ? 90000 : 120000);
+    // seen in projection a Gaussian keeps its form, half its light within 1.1774 of its sigma
+    const sigma = (h.reLy * AU_PER_LY) / 1.1774;
+    for (let i = 0; i < count; i++) {
+      if (h.even) {
+        const p = [gauss(rand), gauss(rand), gauss(rand)].map((x) => x * sigma);
+        add(
+          [0, 1, 2].map((k) => p[0] * major[k] + p[1] * h.axisRatio * minor[k] + p[2] * away[k]),
+          sigma * STAR_SPREAD,
+        );
+        continue;
+      }
       // the radius holding a fraction u of the light, cut at eight half-light radii or where it is said to end
       const u = Math.sqrt(rand() * (h.edgeRe ? (h.edgeRe / (h.edgeRe + 1 / 1.8153)) ** 2 : 0.86));
       add(inBulge((a * u) / (1 - u)), spread);
+    }
+    const gc = this.m.clusters;
+    for (const [e, n, mag] of gc?.at ?? []) {
+      // each its share of the galaxy's light; along the line of sight it is put somewhere the galaxy's stars are
+      const share = 10 ** (-0.4 * (mag - (gc?.ofV ?? 0)));
+      const depth = gauss(rand) * sigma;
+      const centre = [0, 1, 2].map((k) => (n * north[k] + e * east[k]) * AU_PER_LY + depth * away[k]);
+      for (let i = 0; i < Math.round(count * share); i++) {
+        // half its light within some 6 parsecs
+        const r = gauss(rand) * 17 * AU_PER_LY;
+        const u = unit(rand);
+        add(
+          [0, 1, 2].map((k) => centre[k] + r * u[k]),
+          sigma * STAR_SPREAD,
+        );
+      }
     }
     const bar = this.m.bar;
     if (bar && flat) {
