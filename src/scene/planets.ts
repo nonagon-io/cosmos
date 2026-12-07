@@ -73,8 +73,8 @@ export interface SystemSpec {
     mv: number;
     pointColor: string;
   };
-  /** the clock's speeds, if not an orbit's of years: a binary's of hours and days */
-  clockKind?: 'orbit' | 'binary';
+  /** the clock's speeds, if not an orbit's of years: an eclipsing pair's of hours and days */
+  clockKind?: 'orbit' | 'eclipse';
   /** the plane, for a system with no planets to take it from: inclination, node and the argument of periapsis
    * of its eccentric belts, in degrees as for an orbit */
   plane?: { i: number; node: number; omega: number };
@@ -193,7 +193,7 @@ export class PlanetSystem {
   readonly group = new Group();
   readonly clockReach: number;
   readonly clockSpeed: number;
-  readonly clockKind: 'orbit' | 'binary';
+  readonly clockKind: 'orbit' | 'eclipse';
   private readonly spec: SystemSpec;
   private readonly axes: [Vec, Vec, Vec];
   private readonly planets: Planet[] = [];

@@ -144,6 +144,7 @@ export function setupHoleClock(store: Store) {
   const lc = panel.querySelector<HTMLElement>('.lc') as HTMLElement;
   const lcLine = lc.querySelector('.lc-line') as SVGPathElement;
   const lcDot = lc.querySelector<HTMLElement>('.lc-dot') as HTMLElement;
+  const lcSvg = lc.querySelector('svg') as SVGSVGElement;
   let lcFor = '';
   let lo = 0;
   let hi = 1;
@@ -182,7 +183,7 @@ export function setupHoleClock(store: Store) {
     }
     lcLine.setAttribute('d', pts.join(''));
     const now = c.mag(h.day);
-    lcDot.style.top = `${18 + y(now)}px`;
+    lcDot.style.top = `${18 + (y(now) / 80) * lcSvg.clientHeight}px`;
     lcDot.textContent = now.toFixed(2);
   };
 
@@ -201,15 +202,17 @@ export function setupHoleClock(store: Store) {
       const names =
         h.kind === 'pulsar'
           ? t.pulsarSpeeds
-          : h.kind === 'binary'
-            ? t.binarySpeeds
-            : h.kind === 'orbit'
-              ? t.orbitSpeeds
-              : h.kind === 'merger'
-                ? t.mergerSpeeds
-                : h.kind === 'disk'
-                  ? t.diskSpeeds
-                  : t.holeSpeeds;
+          : h.kind === 'eclipse'
+            ? t.eclipseSpeeds
+            : h.kind === 'binary'
+              ? t.binarySpeeds
+              : h.kind === 'orbit'
+                ? t.orbitSpeeds
+                : h.kind === 'merger'
+                  ? t.mergerSpeeds
+                  : h.kind === 'disk'
+                    ? t.diskSpeeds
+                    : t.holeSpeeds;
       speeds.innerHTML = names.map((s, i) => `<button type="button" data-s="${i}">${s}</button>`).join('');
     }
     setHidden(track, h.kind !== 'merger');

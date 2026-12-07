@@ -1144,6 +1144,13 @@ select:focus-visible {
   right: 34px;
 }
 
+/* shorter on a phone, where the panel has little height to spare */
+@media (max-width: 560px) {
+  .lc svg {
+    height: 44px;
+  }
+}
+
 /* the speeds always on a row of their own, under the title and date */
 .hole-speeds {
   flex-basis: 100%;
