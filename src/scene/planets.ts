@@ -3,7 +3,6 @@ import {
   BufferAttribute,
   BufferGeometry,
   Color,
-  CylinderGeometry,
   DoubleSide,
   Group,
   LineBasicMaterial,
@@ -19,9 +18,10 @@ import {
 } from 'three';
 import type { Vec } from '../astro/kepler';
 import { type Belt, debrisMesh } from './debris';
+import { type DustDisk, dustDepth, dustHides, dustMesh, lightDust } from './dustdisk';
 import { LOGDEPTH_FRAG, LOGDEPTH_FRAG_PARS, LOGDEPTH_VERT, LOGDEPTH_VERT_PARS } from './glsl';
 import { skyAxes } from './hole';
-import { diskHides, hidden } from './lightcurves';
+import { hidden } from './lightcurves';
 import { type Companion, orbitAt } from './pulsar';
 import { POINT_FRAG, POINT_VERT } from './sn1987a';
 import { AU_PER_LY } from './stars';
@@ -60,9 +60,8 @@ export interface SystemSpec {
      * the first's `mv` is then the first's alone. */
     mv?: number;
     pointColor?: string;
-    /** A thick, dark disk of dust round it, in the orbits' plane: its radius and half its thickness, in AU, and
-     * its colour where the first star lights it. */
-    disk?: { radius: number; halfHeight: number; color: string };
+    /** A thick, dark disk of dust round it, in the orbits' plane. */
+    disk?: DustDisk;
   };
   /** a star far out round the system's centre of mass that is drawn as a system of its own (`wideId`): its orbit,
    * as a line, and that system moved along it from where it is at J2000 */
@@ -382,24 +381,9 @@ export class PlanetSystem {
     this.normal = new Vector3().crossVectors(x, y).normalize();
     const dk = spec.pair?.disk;
     if (dk) {
-      this.disk = new Mesh(
-        new CylinderGeometry(dk.radius, dk.radius, 2 * dk.halfHeight, 160, 1),
-        new ShaderMaterial({
-          vertexShader: planetVert,
-          fragmentShader: planetFrag,
-          uniforms: {
-            color: { value: new Color(dk.color) },
-            light: { value: spec.light },
-            toStar: { value: new Vector3(1, 0, 0) },
-          },
-        }),
-      );
+      this.disk = dustMesh(dk);
       this.disk.quaternion.copy(new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), this.normal));
       this.group.add(this.disk);
-      // the star's glow set just in front of it and hidden where the disk is in front, so it shows the disk's edge
-      if (this.point) {
-        (this.point.material as ShaderMaterial).depthTest = true;
-      }
     }
     if (spec.zone) {
       this.zone = new Mesh(
@@ -564,13 +548,14 @@ export class PlanetSystem {
       this.point?.position.copy(this.star.position);
       this.point2?.position.copy(this.star2.position);
       if (this.disk && this.point) {
+        // just in front of the star, so the dust in front of it is drawn over its glow, nearer the camera
         const out = new Vector3(...toCam).sub(this.star.position);
         this.point.position.addScaledVector(out.normalize(), this.spec.starRadius * 1.02);
       }
       if (this.disk) {
         this.disk.position.copy(this.star2.position);
-        const u = (this.disk.material as ShaderMaterial).uniforms;
-        u.toStar.value.copy(this.star.position).sub(this.star2.position).normalize();
+        this.disk.updateMatrixWorld();
+        lightDust(this.disk, this.star.position);
       }
     }
     const pos = this.marks.geometry.attributes.position as BufferAttribute;
@@ -615,23 +600,27 @@ export class PlanetSystem {
       const b = cover(this.star2, this.spec.pair.radius, this.star, this.spec.starRadius);
       const dk = this.spec.pair.disk;
       const v = (w: Vector3) => w.toArray() as [number, number, number];
+      // the dust in front dims each star's glow; close enough to see the dust, it is drawn over the glow instead
+      const far = dk ? 1 - smooth((2 * dk.radius * pxPerAu(camDist) * pixelRatio - 4) / 40) : 0;
       const d = dk
-        ? diskHides(
+        ? far *
+          dustHides(
+            dk,
             v(cam),
             v(this.star.position),
             this.spec.starRadius,
             0.5,
             v(this.star2.position),
             v(this.normal),
-            dk.radius,
-            dk.halfHeight,
-            0,
-            16,
+            12,
           )
+        : 0;
+      const dB = dk
+        ? 1 - Math.exp(-dustDepth(dk, v(cam), v(this.star2.position), v(this.star2.position), v(this.normal)))
         : 0;
       for (const [p, k] of [
         [this.point, Math.max(a, d)],
-        [this.point2, b],
+        [this.point2, Math.max(b, dB)],
       ] as const) {
         if (p && k > 0) {
           const u = (p.material as ShaderMaterial).uniforms;

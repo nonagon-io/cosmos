@@ -1,4 +1,5 @@
-import { diskHides, LIGHT_CURVES } from './lightcurves';
+import { type DustDisk, dustHides } from './dustdisk';
+import { LIGHT_CURVES } from './lightcurves';
 import type { SystemSpec } from './planets';
 import { type Companion, orbitAt } from './pulsar';
 
@@ -15,13 +16,20 @@ const MV = V_OUT - (5 * Math.log10(PC) - 5);
 const R_F = 1.11 * AU_PER_MAS;
 // the B5 V star in the disk, as Hoard et al. 2010 fit its ultraviolet light: about 3.9 suns across, 15,000 K
 const R_B = 3.9 * R_SUN_AU;
+// its absolute V from that size and heat, with a bolometric correction of -1.3 for a star so hot
+const MV_B = 4.74 - 2.5 * Math.log10(3.9 ** 2 * (15000 / 5772) ** 4) + 1.3;
 
-// The disk round it, in the plane of the orbit (Kloppenborg et al. 2015 find it tilted out of it by under 4
-// degrees), wholly opaque. Its radius and thickness are fitted to the eclipse of 2009 to 2011 as Karlsson 2012
-// measured it, 674 days from first contact to last and 0.69 mag deep in V: 6.65 mas, between the 6 their models
-// share and the 7.2 of their ringed one, and 0.37 mas each side of the plane, which with the orbit's 1.1 degrees
-// of tilt is 0.5 mas on the sky, less than the 0.61 of their blurred ellipse of 2010.
-const DISK = { radius: 6.65 * AU_PER_MAS, halfHeight: 0.37 * AU_PER_MAS, color: '#5a4030' };
+// The dust round it, in the plane of the orbit (Kloppenborg et al. 2015 find it tilted out of it by under 4
+// degrees). How far out and how thick it is are fitted to the eclipse of 2009 to 2011 as Karlsson 2012 measured
+// it, 674 days from first contact to last and 0.69 mag deep in V: 6.4 mas, between the 6 their models share and
+// the 7.2 of their ringed one, and 0.35 mas either side of the plane, thinning out past each. How much light gets
+// straight through it face on is not known: here about 30 per cent, so the star inside shows from above.
+const DISK: DustDisk = {
+  radius: 6.4 * AU_PER_MAS,
+  halfHeight: 0.35 * AU_PER_MAS,
+  tauUp: 1.2,
+  color: '#8a6a50',
+};
 
 // The F star's orbit from Stefanik et al. 2010, fitted to its radial velocities and the times of the eclipses;
 // its tilt and node, and how far apart the two are (31.2 mas), from Kloppenborg et al. 2015. With the node at
@@ -63,6 +71,8 @@ export const EPS_AUR: SystemSpec = {
     centre: [0.72, 0.8, 1.0],
     edge: [0.45, 0.55, 0.9],
     paths: true,
+    mv: MV_B,
+    pointColor: '#cfdcff',
     disk: DISK,
   },
   planets: [],
@@ -87,21 +97,10 @@ const AXIS = (() => {
 /** V on `day` since J2000: the share of the F star's light, darker to its edge, the disk is in front of. */
 function shadowed(day: number) {
   const [n, e, z] = orbitAt(ORBIT, day);
-  if (z > 0 || Math.hypot(n, e) > DISK.radius + R_F) {
+  if (z > 0 || Math.hypot(n, e) > 1.1 * DISK.radius + R_F) {
     return V_OUT;
   }
-  const lost = diskHides(
-    [0, 0, -1e6],
-    [0, 0, 0],
-    R_F,
-    0.5,
-    [n, e, z],
-    AXIS,
-    DISK.radius,
-    DISK.halfHeight,
-    0,
-    48,
-  );
+  const lost = dustHides(DISK, [0, 0, -1e6], [0, 0, 0], R_F, 0.5, [n, e, z], AXIS, 40);
   return V_OUT - 2.5 * Math.log10(1 - lost);
 }
 
