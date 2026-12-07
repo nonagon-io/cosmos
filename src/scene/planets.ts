@@ -19,6 +19,7 @@ import type { Vec } from '../astro/kepler';
 import { type Belt, debrisMesh } from './debris';
 import { LOGDEPTH_FRAG, LOGDEPTH_FRAG_PARS, LOGDEPTH_VERT, LOGDEPTH_VERT_PARS } from './glsl';
 import { skyAxes } from './hole';
+import { hidden } from './lightcurves';
 import { type Companion, orbitAt } from './pulsar';
 import { POINT_FRAG, POINT_VERT } from './sn1987a';
 import { AU_PER_LY } from './stars';
@@ -62,6 +63,18 @@ export interface SystemSpec {
    * as a line, and that system moved along it from where it is at J2000 */
   wide?: Companion;
   wideId?: string;
+  /** a third star going round the pair's centre of mass, which swings the other way: its orbit (its share of all
+   * three's mass), radius in AU, colours, absolute visual magnitude and colour as the pair's */
+  third?: {
+    orbit: Companion;
+    radius: number;
+    centre: [number, number, number];
+    edge: [number, number, number];
+    mv: number;
+    pointColor: string;
+  };
+  /** the clock's speeds, if not an orbit's of years: a binary's of hours and days */
+  clockKind?: 'orbit' | 'binary';
   /** the plane, for a system with no planets to take it from: inclination, node and the argument of periapsis
    * of its eccentric belts, in degrees as for an orbit */
   plane?: { i: number; node: number; omega: number };
@@ -180,7 +193,7 @@ export class PlanetSystem {
   readonly group = new Group();
   readonly clockReach: number;
   readonly clockSpeed: number;
-  readonly clockKind = 'orbit' as const;
+  readonly clockKind: 'orbit' | 'binary';
   private readonly spec: SystemSpec;
   private readonly axes: [Vec, Vec, Vec];
   private readonly planets: Planet[] = [];
@@ -192,6 +205,10 @@ export class PlanetSystem {
   private readonly zone?: Mesh;
   private readonly star: Mesh;
   private readonly star2?: Mesh;
+  private readonly star3?: Mesh;
+  private readonly point3?: Points;
+  // the pair's own paths, which go round with the pair when a third star swings it
+  private readonly innerPaths: LineLoop[] = [];
   private readonly pairPaths: LineLoop[] = [];
   private readonly debris?: Mesh;
   // the star as a point of light, from far off until its disc shows
@@ -209,6 +226,7 @@ export class PlanetSystem {
     this.id = spec.id;
     this.clockReach = spec.clockReach;
     this.clockSpeed = spec.clockSpeed;
+    this.clockKind = spec.clockKind ?? 'orbit';
     this.axes = skyAxes(ra, dec);
     this.group.position.set(...pos);
     parent.add(this.group);
@@ -243,7 +261,29 @@ export class PlanetSystem {
           line.frustumCulled = false;
           this.group.add(line);
           this.pairPaths.push(line);
+          this.innerPaths.push(line);
         }
+      }
+    }
+    if (spec.third) {
+      this.star3 = star(spec.third.radius, spec.third.centre, spec.third.edge);
+      this.group.add(this.star3);
+      const k = spec.third.orbit.share;
+      for (const f of [-k, 1 - k]) {
+        const ring: number[] = [];
+        for (let j = 0; j < 720; j++) {
+          ring.push(
+            ...this.toEcl(orbitAt(spec.third.orbit, 0, j * 0.5 * DEG))
+              .multiplyScalar(f)
+              .toArray(),
+          );
+        }
+        const lg = new BufferGeometry();
+        lg.setAttribute('position', new BufferAttribute(new Float32Array(ring), 3));
+        const line = new LineLoop(lg, this.lineMat);
+        line.frustumCulled = false;
+        this.group.add(line);
+        this.pairPaths.push(line);
       }
     }
     const point = (mv: number, color: string) => {
@@ -276,6 +316,9 @@ export class PlanetSystem {
     }
     if (spec.pair?.mv !== undefined) {
       this.point2 = point(spec.pair.mv, spec.pair.pointColor ?? '#ffffff');
+    }
+    if (spec.third) {
+      this.point3 = point(spec.third.mv, spec.third.pointColor);
     }
 
     for (const { letter, orbit: c } of spec.planets) {
@@ -313,8 +356,10 @@ export class PlanetSystem {
       this.pairPaths.push(line);
     }
     const po = spec.pair?.paths ? spec.pair.orbit : null;
+    const to = spec.third?.orbit;
     this.widest = Math.max(
       po ? po.a * (1 + po.e) * Math.max(po.share, 1 - po.share) : 0,
+      to ? to.a * (1 + to.e) * Math.max(to.share, 1 - to.share) : 0,
       ...this.planets.map((p) => p.c.a * (1 + p.c.e)),
       ...(spec.debris?.belts.map((b) => b.peak[1]) ?? []),
     );
@@ -396,6 +441,23 @@ export class PlanetSystem {
       .toArray() as Vec;
   }
 
+  /**
+   * Where the pair's centre of mass is on `day`, swung round by a third star, and how many days late its light
+   * reaches us for being further off than the centre of all three: the pair's clock as we see it runs that late.
+   */
+  pairCentre(day: number) {
+    const th = this.spec.third;
+    if (!th) {
+      return { ecl: new Vector3(), late: 0 };
+    }
+    const rel = orbitAt(th.orbit, day);
+    // light crosses an AU in 499.005 seconds
+    return {
+      ecl: this.toEcl(rel).multiplyScalar(-th.orbit.share),
+      late: (-th.orbit.share * rel[2] * 499.005) / 86400,
+    };
+  }
+
   /** The way the camera looks at it: from our side, but `lookAbove` degrees above the orbits' plane. */
   look(): Vec {
     const a = this.axes[2];
@@ -428,20 +490,33 @@ export class PlanetSystem {
     };
     glow(this.point, this.spec.mv, this.spec.starRadius);
     glow(this.point2, this.spec.pair?.mv, this.spec.pair?.radius ?? 0);
+    glow(this.point3, this.spec.third?.mv, this.spec.third?.radius ?? 0);
     // the point of light stands for the star in the sky from anywhere; the rest only from close by
     const near = camDist < AU_PER_LY;
     for (const c of this.group.children) {
-      c.visible = near || c === this.point || c === this.point2;
+      c.visible = near || c === this.point || c === this.point2 || c === this.point3;
     }
     if (!near) {
       this.visibleLabels = false;
       return;
     }
+    const mid = this.pairCentre(day);
+    if (this.star3 && this.spec.third) {
+      const rel = this.toEcl(orbitAt(this.spec.third.orbit, day));
+      this.star3.position.copy(rel).multiplyScalar(1 - this.spec.third.orbit.share);
+      this.point3?.position.copy(this.star3.position);
+      for (const l of this.innerPaths) {
+        l.position.copy(mid.ecl);
+      }
+    }
     if (this.star2 && this.spec.pair) {
-      const rel = this.toEcl(orbitAt(this.spec.pair.orbit, day));
+      const rel = this.toEcl(orbitAt(this.spec.pair.orbit, day - mid.late));
       const k = this.spec.pair.orbit.share;
-      this.star.position.copy(rel).multiplyScalar(-k);
-      this.star2.position.copy(rel).multiplyScalar(1 - k);
+      this.star.position.copy(rel).multiplyScalar(-k).add(mid.ecl);
+      this.star2.position
+        .copy(rel)
+        .multiplyScalar(1 - k)
+        .add(mid.ecl);
       if (this.point2) {
         this.point?.position.copy(this.star.position);
         this.point2.position.copy(this.star2.position);
@@ -464,6 +539,38 @@ export class PlanetSystem {
     }
     for (const l of this.pairPaths) {
       l.visible = orbits;
+    }
+    // a point of light is drawn over everything, so one star passing in front of the other dims it by as much of
+    // its disc as it covers from here
+    if (this.star2 && this.spec.pair) {
+      const cam = new Vector3(...toCam);
+      const cover = (back: Mesh, rBack: number, front: Mesh, rFront: number) => {
+        const toBack = cam.clone().sub(back.position);
+        const toFront = cam.clone().sub(front.position);
+        const lb = toBack.length();
+        const lf = toFront.length();
+        if (lf >= lb) {
+          return 0;
+        }
+        // the nearer star's disc scaled out to the further one's distance
+        const sep = toFront
+          .clone()
+          .multiplyScalar(lb / lf)
+          .sub(toBack)
+          .length();
+        return hidden(sep, rBack, (rFront * lb) / lf, 0.5);
+      };
+      const a = cover(this.star, this.spec.starRadius, this.star2, this.spec.pair.radius);
+      const b = cover(this.star2, this.spec.pair.radius, this.star, this.spec.starRadius);
+      for (const [p, k] of [
+        [this.point, a],
+        [this.point2, b],
+      ] as const) {
+        if (p && k > 0) {
+          const u = (p.material as ShaderMaterial).uniforms;
+          u.fade.value = Math.max(u.fade.value, k);
+        }
+      }
     }
     pos.needsUpdate = true;
     alpha.needsUpdate = true;
@@ -506,6 +613,9 @@ export class PlanetSystem {
             { id: `${this.id}:B`, text: 'B', rel: rel(this.star2.position), color: '#ffb38a' },
             ...(this.spec.pair.paths
               ? [{ id: `${this.id}:A`, text: 'A', rel: rel(this.star.position), color: '#fff1d6' }]
+              : []),
+            ...(this.star3
+              ? [{ id: `${this.id}:C`, text: 'C', rel: rel(this.star3.position), color: '#fff4e0' }]
               : []),
           ]
         : [];

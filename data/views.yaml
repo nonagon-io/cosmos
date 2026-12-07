@@ -908,6 +908,17 @@
   focus: phoenix-a
   distance: 750000000000
   ladder: phoenix-a
+- id: algol-pair
+  name: คู่ที่บังกัน (A และ B)
+  focus: algol
+  on: pair
+  distance: 0.5
+  ladder: algol
+- id: algol-c
+  name: วงโคจรของ C
+  focus: algol
+  distance: 9
+  ladder: algol
 # any other region, framed whole; the name shown is the region's
 - id: region
   name: ทั้งวัตถุ

@@ -643,6 +643,23 @@ phoenix-a:
     about 5.75 billion years.
 cmb:
   desc: "The oldest light there is to see. It set out when the universe was about 380,000 years old and had cooled enough to let light through for the first time, and has travelled some 13.8 billion years since, stretched into microwaves as the universe grew. The place it left is now about 41 billion light years away The figure usually quoted is 46 billion. The difference is the expansion rate, the Hubble constant H0: every galaxy here is placed with H0 = 75 km/s/Mpc, while the 46 billion uses Planck's 67.7. Nearby galaxies give about 73 and Planck about 67 to 68, and why the two methods disagree is still unexplained. So everything this far out is about 10% closer than Planck's numbers would put it, all together, and the sphere sits where it should relative to the galaxies. Before that the universe was a hot opaque gas, so there is no seeing past it: this sphere is the edge of the observable universe. The map is from the Planck satellite (2018). Red is warmer than average and blue cooler, by only about a part in 100,000 of 2.7 kelvin. Those small differences are the seeds that grew into galaxies and the cosmic web. Between the farthest galaxies here and this sphere is what has not been mapped yet, not empty space. The band along the Milky Way is filled in by estimate, where our Galaxy's dust is in the way."
+algol:
+  desc: >-
+    Beta Persei, about 94 light years off; the name is Arabic for the demon's head. Every 2.87 days it fades from
+    magnitude 2.1 to about 3.4 for some 10 hours and back, because it is two stars going round each other on an orbit
+    we see nearly edge on, so each passes in front of the other once a turn. Algol A is a blue-white B8 V star of 3.4
+    suns, 2.9 times the Sun's size, at about 12,550 K; Algol B an orange subgiant of only 0.77 suns but bigger, 3.4
+    times the Sun, and cool, about 4,900 K (Kolbas et al. 2015). When B passes in front of A much of the light goes,
+    as A gives some 92% of it: the primary eclipse. Half a turn later A passes in front of B and the light drops by
+    too little for the eye. The eclipses are partial, the orbit tipped 81 degrees to our line of sight, not quite 90.
+    The two are only about 0.064 AU apart, six times closer than Mercury to the Sun. B overflows the reach of its own
+    gravity and has given mass to A, so it is the lighter star yet the older, once a puzzle called the Algol paradox.
+    Algol C, a white star of 1.6 suns, goes round the pair every 680 days about 2.7 AU out. CHARA imaged all three and
+    found the two orbits square to each other, 90.2 degrees (Baron et al. 2012), the inner pair going round the
+    opposite way to C (Zavala et al. 2010). As C swings the pair about, their light has further or less far to come,
+    so the eclipses run up to about seven minutes early or late; the app reckons with that too. Geminiano Montanari
+    is recorded seeing it change in the 17th century; in 1783 John Goodricke measured the period and suggested
+    something was eclipsing it; Hermann Vogel showed from its spectrum that it was a binary, published in 1890.
 sirius:
   desc: >-
     The brightest star in the night sky, in Canis Major, about 8.6 light years off. What we see as one star is two

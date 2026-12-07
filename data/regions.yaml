@@ -907,6 +907,34 @@
 
 # Alpha Centauri A and B at their centre of mass, its J2000 place carried back from Akeson et al. 2021's 2019.5
 # position by its proper motion, and their parallax; the stars are drawn in src/scene/alphacen.ts.
+- id: algol
+  name: อัลกอล (Algol) ดาวคู่บังกัน
+  en: Algol, the eclipsing binary
+  at: { type: planetary, ra: 47.0422089, dec: 40.9556507, ly: 93.99, radius: 0.0001 }
+  view: 9
+  desc: >-
+    ดาวเบตาในกลุ่มดาวเพอร์ซิอุส ห่างราว 94 ปีแสง ชื่อมาจากภาษาอาหรับแปลว่าหัวปีศาจ ทุก 2.87 วันมันหรี่ลงจากแมกนิจูด 2.1 เหลือราว 3.4
+    นานราว 10 ชั่วโมง แล้วสว่างกลับ เพราะมันคือดาวสองดวงที่โคจรรอบกันบนวงที่เราเห็นเกือบตะแคง แต่ละรอบจึงผ่านหน้ากันสองครั้ง
+    อัลกอล A เป็นดาวสีขาวอมฟ้าประเภท B8 V หนัก 3.4 เท่าดวงอาทิตย์ ใหญ่ 2.9 เท่า ร้อนราว 12,550 เคลวิน
+    อัลกอล B เป็นดาวยักษ์เล็กสีส้ม หนักแค่ 0.77 เท่า แต่ใหญ่กว่า A คือ 3.4 เท่า และเย็นแค่ราว 4,900 เคลวิน (Kolbas et al. 2015)
+    เมื่อ B ผ่านหน้า A แสงหายไปมาก เพราะ A ให้แสงราว 92% ของทั้งระบบ เป็นการบังหลัก
+    ครึ่งรอบต่อมา A ผ่านหน้า B แสงลดลงนิดเดียวจนตาไม่เห็น การบังไม่มิด เพราะวงโคจรเอียงจากแนวสายตา 81 องศา ไม่ใช่ 90 พอดี
+    ทั้งคู่ห่างกันแค่ราว 0.064 AU ใกล้กว่าดาวพุธกับดวงอาทิตย์ราวหกเท่า B ล้นขอบเขตแรงโน้มถ่วงของตัวเอง และเคยส่งมวลไปให้ A
+    จึงเป็นดาวที่เบากว่าแต่แก่กว่า ซึ่งเคยเป็นปริศนาที่เรียกว่า Algol paradox
+    อัลกอล C เป็นดาวสีขาวหนัก 1.6 เท่าดวงอาทิตย์ โคจรรอบคู่นี้ทุก 680 วัน ห่างราว 2.7 AU
+    กล้อง CHARA ถ่ายภาพแยกดาวทั้งสามได้ และพบว่าวงโคจรทั้งสองตั้งฉากกันเกือบพอดี 90.2 องศา (Baron et al. 2012)
+    และคู่ใน A กับ B โคจรสวนทางกับ C (Zavala et al. 2010)
+    เมื่อ C ดึงคู่ในไปมา แสงจากคู่ในต้องเดินทางไกลขึ้นหรือสั้นลง เวลาบังจึงเลื่อนไปมาราวเจ็ดนาที แอปคิดตรงนี้ด้วย
+    มีบันทึกว่า Geminiano Montanari เห็นมันเปลี่ยนความสว่างในศตวรรษที่ 17 ปี 1783 John Goodricke วัดคาบได้และเสนอว่ามีอะไรบังมันอยู่
+    Hermann Vogel ยืนยันจากสเปกตรัมว่าเป็นดาวคู่ ตีพิมพ์ปี 1890
+  sources:
+    - { title: "Baron et al. 2012, Imaging the Algol triple system in H band with CHARA (ApJ)", url: "https://arxiv.org/abs/1205.0754" }
+    - { title: "Zavala et al. 2010, The Algol triple system spatially resolved at optical wavelengths (ApJL)", url: "https://arxiv.org/abs/1005.0626" }
+    - { title: "Kolbas et al. 2015, Spectroscopic orbits and physical properties of Algol (MNRAS)", url: "https://arxiv.org/abs/1506.01254" }
+    - { title: "Peterson et al. 2011, VLBA astrometry of Algol (ApJ)", url: "https://arxiv.org/abs/1104.5005" }
+    - { title: "Jetsu 2020, Algol eclipse timings 1782–2018", url: "https://arxiv.org/abs/2005.13360" }
+    - { title: "TESS light curves of Algol (MAST, HALO-TESS)", url: "https://archive.stsci.edu/hlsp/halo-tess" }
+
 - id: sirius
   name: ซิริอุส A และ B (Sirius)
   en: Sirius A and B

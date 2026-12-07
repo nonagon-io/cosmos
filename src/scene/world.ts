@@ -24,6 +24,7 @@ import { type PeriElements, periodDays, type Vec } from '../astro/kepler';
 import type { Body, Kind } from '../data/schema';
 import { locale, t } from '../i18n';
 import { COSMIC_AGE, clockSpeeds, DEEP_RANGE, type Store, scaleFactor } from '../store';
+import { ALGOL } from './algol';
 import { ALPHA_CEN } from './alphacen';
 import { Area } from './area';
 import { R_STAR as BETELGEUSE_R, Betelgeuse } from './betelgeuse';
@@ -634,7 +635,17 @@ export class World {
         );
       }
     }
-    for (const spec of [TRAPPIST_1, HR_8799, PROXIMA, PEG_51, FOMALHAUT, KEPLER_16, ALPHA_CEN, SIRIUS]) {
+    for (const spec of [
+      TRAPPIST_1,
+      HR_8799,
+      PROXIMA,
+      PEG_51,
+      FOMALHAUT,
+      KEPLER_16,
+      ALPHA_CEN,
+      SIRIUS,
+      ALGOL,
+    ]) {
       const r = store.regionById.get(spec.id);
       const pos = this.deepSky.find((o) => o.id === `region:${spec.id}`)?.pos;
       if (r?.at && pos) {
@@ -1207,11 +1218,17 @@ export class World {
       if (a && b) {
         this.positions.set(`view:${v.id}`, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]);
       }
+      const sys = v.on === 'pair' && a ? this.planetSystems.find((q) => q.id === v.focus) : undefined;
+      if (sys && a) {
+        const clocked = this.store.hole.shown && this.store.hole.id === sys.id;
+        const o = sys.pairCentre(clocked ? this.store.hole.day : day).ecl;
+        this.positions.set(`view:${v.id}`, [a[0] + o.x, a[1] + o.y, a[2] + o.z]);
+      }
       const p =
-        v.on && a
+        v.on && v.on !== 'pair' && a
           ? (this.pulsars.find((q) => q.id === v.focus) ?? this.bhBinaries.find((q) => q.id === v.focus))
           : undefined;
-      if (p && v.on && a) {
+      if (p && v.on && v.on !== 'pair' && a) {
         const clocked = this.store.hole.shown && this.store.hole.id === p.id;
         const o = p.offset(v.on, clocked ? this.store.hole.day : day);
         this.positions.set(`view:${v.id}`, [a[0] + o.x, a[1] + o.y, a[2] + o.z]);
@@ -1326,11 +1343,11 @@ export class World {
       : undefined;
     const target = this.positions.get(this.rig.focusId);
     const sitting =
-      followed?.on && target?.every((x, c) => x === focus[c])
+      followed?.on && followed.on !== 'pair' && target?.every((x, c) => x === focus[c])
         ? this.pulsars.find((q) => q.id === followed.focus)
         : undefined;
     for (const p of this.pulsars) {
-      p.track = p === sitting && followed?.on ? followed.on : null;
+      p.track = p === sitting && followed?.on && followed.on !== 'pair' ? followed.on : null;
     }
     const origin: Vec = sitting
       ? [sitting.group.position.x, sitting.group.position.y, sitting.group.position.z]
@@ -1525,7 +1542,7 @@ export class World {
     for (const p of this.pulsars) {
       // from its centre; sitting on one of its stars, the camera is that star's offset plus its own from it
       const day1 = clocked === p ? store.hole.day : day;
-      const o = p === sitting && followed?.on ? p.offset(followed.on, day1) : null;
+      const o = p === sitting && followed?.on && followed.on !== 'pair' ? p.offset(followed.on, day1) : null;
       const toCam: Vec = o
         ? [o.x + camOffset[0], o.y + camOffset[1], o.z + camOffset[2]]
         : rel(p.group.position);

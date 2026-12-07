@@ -4,6 +4,7 @@ import { esc } from './format';
 import { t } from './i18n';
 import { MERGER_DAY, MERGER_END_S, mergerRate } from './scene/gw170817';
 import { remnantOf } from './scene/historicsn';
+import { LIGHT_CURVES } from './scene/lightcurves';
 import { clockSpeeds, type Store } from './store';
 import { DayScale } from './timeline';
 
@@ -138,11 +139,59 @@ export function setupHoleClock(store: Store) {
     .querySelector('.ghost-btn')
     ?.addEventListener('click', () => store.setHole({ day: dayOf(new Date()) }));
 
+  // a star whose light changes: its light curve round the clock's time, which sits in the middle, the curve
+  // sliding past as the clock runs; brighter is up, as magnitudes run the other way
+  const lc = panel.querySelector<HTMLElement>('.lc') as HTMLElement;
+  const lcLine = lc.querySelector('.lc-line') as SVGPathElement;
+  const lcDot = lc.querySelector<HTMLElement>('.lc-dot') as HTMLElement;
+  let lcFor = '';
+  let lo = 0;
+  let hi = 1;
+  const drawCurve = () => {
+    const h = store.hole;
+    const c = h.shown ? LIGHT_CURVES[h.id] : undefined;
+    setHidden(lc, !c);
+    if (!c) {
+      return;
+    }
+    const span = c.period * 1.25;
+    if (lcFor !== h.id) {
+      lcFor = h.id;
+      lo = Number.POSITIVE_INFINITY;
+      hi = Number.NEGATIVE_INFINITY;
+      for (let i = 0; i <= 2000; i++) {
+        const m = c.mag((i / 2000) * c.period);
+        lo = Math.min(lo, m);
+        hi = Math.max(hi, m);
+      }
+      const pad = (hi - lo) * 0.12;
+      lo -= pad;
+      hi += pad;
+      setText(lc.querySelector('figcaption') as HTMLElement, t.lightCurve);
+      setText(lc.querySelector('.lc-top') as HTMLElement, (lo + pad).toFixed(1));
+      setText(lc.querySelector('.lc-bottom') as HTMLElement, (hi - pad).toFixed(1));
+      setText(lc.querySelector('.lc-left') as HTMLElement, t.daysAgo(span));
+      setText(lc.querySelector('.lc-mid') as HTMLElement, t.lightNow);
+      setText(lc.querySelector('.lc-right') as HTMLElement, t.daysAhead(span));
+    }
+    const y = (m: number) => ((m - lo) / (hi - lo)) * 80;
+    const pts: string[] = [];
+    for (let i = 0; i <= 280; i++) {
+      const x = i * 2;
+      pts.push(`${i ? 'L' : 'M'}${x} ${y(c.mag(h.day + ((x - 280) / 280) * span)).toFixed(2)}`);
+    }
+    lcLine.setAttribute('d', pts.join(''));
+    const now = c.mag(h.day);
+    lcDot.style.top = `${18 + y(now)}px`;
+    lcDot.textContent = now.toFixed(2);
+  };
+
   let last = '';
   let playing: boolean | undefined;
   const render = () => {
     const h = store.hole;
     setHidden(panel, !h.shown);
+    drawCurve();
     if (!h.shown) {
       return;
     }
