@@ -98,8 +98,8 @@ export const MERGER_SPEEDS = [
   30.44,
   365.25,
 ] as const;
-/** Days per second round an eclipsing star a few days a turn: real time, then a minute, an hour, a day, a week. */
-export const ECLIPSE_SPEEDS = [1 / 86400, 1 / 1440, 1 / 24, 1, 7] as const;
+/** Days per second round an eclipsing star a few days a turn: real time, then an hour, a day, a week. */
+export const ECLIPSE_SPEEDS = [1 / 86400, 1 / 24, 1, 7] as const;
 export const clockSpeeds = (kind: HoleClock['kind']): readonly number[] =>
   kind === 'eclipse'
     ? ECLIPSE_SPEEDS
