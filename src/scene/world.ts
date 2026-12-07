@@ -2331,6 +2331,10 @@ export class World {
         const s = place(h.placeOf(at));
         if (s && (!host || Math.hypot(s.x - host.x, s.y - host.y) > 120)) {
           const name = h.companionNames[i];
+          // a cluster's members go unnamed
+          if (name === '') {
+            continue;
+          }
           entries.push({
             id: `qc:${h.id}:${i}`,
             text: name ?? t.companionGalaxy,

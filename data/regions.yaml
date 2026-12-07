@@ -1837,6 +1837,7 @@
     กล้อง South Pole Telescope พบกระจุกนี้ในปี 2011 จากรอยที่แก๊สร้อนของมันทิ้งไว้บนรังสีไมโครเวฟพื้นหลัง (Williamson et al. 2011)
     เป็นกระจุกที่หนักที่สุดกลุ่มหนึ่งที่รู้จัก ราว 1.2 ถึง 1.3 ล้านล้านล้าน (1.2 × 10¹⁵) เท่ามวลดวงอาทิตย์ภายในราว 1.3 ล้านพาร์เซก
     (McDonald et al. 2012, Bleem et al. 2015) แต่ถ้าคิดจากแก๊สที่สมดุลกับแรงโน้มถ่วงได้ถึงราว 2.3 × 10¹⁵ (Tozzi et al. 2015)
+    มีกาแล็กซี 32 ดวงที่ redshift ยืนยันว่าเป็นสมาชิก วิ่งกระจายด้วยความเร็วราว 1,800 กม./วิ (Bayliss et al. 2016)
     แก๊สในกระจุกร้อนราว 150 ล้านเคลวิน และสว่างในรังสีเอกซ์มากที่สุดเท่าที่พบในกระจุกกาแล็กซี
     ตรงกลางแก๊สเย็นตัวเร็วที่สุดที่รู้จัก ใจกลางเย็นตัวในเวลาแค่ราว 10 ถึง 50 ล้านปี (McDonald et al. 2019)
     ตามรังสีเอกซ์ แก๊สน่าจะเย็นตัวลงราว 3,000 ถึง 3,800 เท่ามวลดวงอาทิตย์ต่อปี ในกระจุกอื่นการเย็นตัวแบบนี้ถูกหลุมดำกลางกดไว้เกือบหมด
@@ -1865,6 +1866,8 @@
     - { title: "Brockamp et al. 2016, black hole growth in brightest cluster galaxies (A&A)", url: "https://arxiv.org/abs/1509.04782" }
     - { title: "Tozzi et al. 2015, XMM-Newton view of the Phoenix cluster (A&A)", url: "https://arxiv.org/abs/1505.06913" }
     - { title: "Williamson et al. 2011, SPT discovery of SPT-CL J2344-4243 (ApJ)", url: "https://arxiv.org/abs/1101.1290" }
+    - { title: "Bayliss et al. 2016, SPT-GMOS spectroscopy of SPT-SZ clusters (ApJS)", url: "https://arxiv.org/abs/1609.05211" }
+    - { title: "Kitayama et al. 2020, ALMA SZ imaging of the Phoenix cluster core (PASJ)", url: "https://arxiv.org/abs/2001.11239" }
 
 - id: cmb
   name: รังสีไมโครเวฟพื้นหลัง

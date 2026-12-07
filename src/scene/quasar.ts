@@ -142,7 +142,23 @@ interface QuasarModel {
     filaments?: { pa: number; ly: number; widthLy: number }[];
   };
   /** Galaxies near it, by how far off on the sky in light years and the position angle they lie at. */
-  companions?: { ly: number; pa: number; reLy?: number; name?: string }[];
+  companions?: {
+    ly: number;
+    pa: number;
+    reLy?: number;
+    name?: string;
+    /** How far nearer (negative) or further than the quasar along our line of sight, if not level with it. */
+    deepLy?: number;
+    /** How much light, against a usual companion's. */
+    light?: number;
+    /** One of many in a cluster: no label of its own. */
+    member?: boolean;
+  }[];
+  /**
+   * A cluster's hot gas, glowing in X-rays: its density falling off as a beta model, (1 + (r/rcLy)^2)^(-3 beta/2),
+   * out to `outerLy`, and its glow, as X-rays go, as the density squared.
+   */
+  icm?: { rcLy: number; beta: number; outerLy: number };
   /** A hole feeding slowly, with no broad-line region or ring of dust to speak of, its gas too thin and hot to
    * glow as a disk: drawn as Sgr A* is, with only the ring round its shadow. */
   quiet?: boolean;
@@ -691,6 +707,47 @@ export const QUASARS: Record<string, QuasarModel> = {
         { pa: 180, ly: 120500, widthLy: 9000 },
       ],
     },
+    // the cluster's other 31 galaxies with redshifts that make them members (Bayliss et al. 2016), where they are on
+    // the sky. How far along our line of sight each is, is not known (their redshifts are mostly their motion), so
+    // made up, spread as widely as they are across the sky. Each as bright as its r magnitude, and as big as an
+    // elliptical that bright tends to be, 24,000 light years for the brightest; two without one are taken as 22.3
+    companions: [
+      { ly: 300100, pa: 192.7, deepLy: -933000, reLy: 24000, light: 1.0, member: true },
+      { ly: 3263000, pa: 320.2, deepLy: 913000, reLy: 19300, light: 0.65, member: true },
+      { ly: 544100, pa: 232.9, deepLy: -573000, reLy: 18700, light: 0.61, member: true },
+      { ly: 2648400, pa: 74.9, deepLy: 1310000, reLy: 18200, light: 0.58, member: true },
+      { ly: 1109200, pa: 122.6, deepLy: 490000, reLy: 18000, light: 0.56, member: true },
+      { ly: 732900, pa: 86.0, deepLy: 2768000, reLy: 16800, light: 0.49, member: true },
+      { ly: 3190100, pa: 249.0, deepLy: -301000, reLy: 16500, light: 0.47, member: true },
+      { ly: 2335900, pa: 41.2, deepLy: -933000, reLy: 16300, light: 0.46, member: true },
+      { ly: 1658800, pa: 251.4, deepLy: -830000, reLy: 16300, light: 0.46, member: true },
+      { ly: 1138800, pa: 135.5, deepLy: -1147000, reLy: 15900, light: 0.44, member: true },
+      { ly: 2337800, pa: 110.0, deepLy: 1733000, reLy: 15500, light: 0.42, member: true },
+      { ly: 624000, pa: 332.0, deepLy: 14000, reLy: 15200, light: 0.4, member: true },
+      { ly: 1884400, pa: 95.6, deepLy: 1688000, reLy: 14700, light: 0.37, member: true },
+      { ly: 1233700, pa: 215.3, deepLy: 239000, reLy: 14200, light: 0.35, member: true },
+      { ly: 1247200, pa: 84.5, deepLy: 2647000, reLy: 14100, light: 0.34, member: true },
+      { ly: 1669500, pa: 300.4, deepLy: 369000, reLy: 14100, light: 0.34, member: true },
+      { ly: 1526200, pa: 318.2, deepLy: -664000, reLy: 13700, light: 0.33, member: true },
+      { ly: 2575600, pa: 40.2, deepLy: -514000, reLy: 13000, light: 0.29, member: true },
+      { ly: 2632600, pa: 269.8, deepLy: 422000, reLy: 12700, light: 0.28, member: true },
+      { ly: 1604700, pa: 226.1, deepLy: 2842000, reLy: 12500, light: 0.27, member: true },
+      { ly: 2182000, pa: 123.4, deepLy: 99000, reLy: 12300, light: 0.26, member: true },
+      { ly: 3733800, pa: 346.1, deepLy: -192000, reLy: 11700, light: 0.24, member: true },
+      { ly: 1774100, pa: 276.6, deepLy: 627000, reLy: 9900, light: 0.17, member: true },
+      { ly: 1810300, pa: 293.4, deepLy: 1161000, reLy: 9900, light: 0.17, member: true },
+      { ly: 1593200, pa: 136.2, deepLy: 700000, reLy: 9600, light: 0.16, member: true },
+      { ly: 2164700, pa: 143.6, deepLy: 1474000, reLy: 9600, light: 0.16, member: true },
+      { ly: 2457100, pa: 265.8, deepLy: 64000, reLy: 8400, light: 0.12, member: true },
+      { ly: 4547300, pa: 321.7, deepLy: -1045000, reLy: 6800, light: 0.08, member: true },
+      { ly: 387200, pa: 218.6, deepLy: -1974000, reLy: 5500, light: 0.08, member: true },
+      { ly: 869800, pa: 146.2, deepLy: -2518000, reLy: 9700, light: 0.16, member: true }, // no magnitude, taken as 22.3
+      { ly: 4017000, pa: 242.2, deepLy: -1668000, reLy: 9700, light: 0.16, member: true }, // no magnitude, taken as 22.3
+    ],
+    // the hot gas, out to R500, 1.3 Mpc (McDonald et al. 2012). Nobody publishes a fitted profile; this beta model,
+    // a core of 30 kpc and beta 0.6, is made to fall off as steeply as the 1.29 measured at 0.04 R500 (McDonald et
+    // al. 2013). Near round, as its inner isophotes are (axis ratio 0.97, Kitayama et al. 2020)
+    icm: { rcLy: 90400, beta: 0.6, outerLy: 3920000 },
     clockSpeed: 3,
     seed: 2344,
   },
@@ -932,6 +989,7 @@ export class Quasar implements Hole {
         m.nebula?.radiusLy ?? 0,
         ...(m.nebula?.filaments ?? []).map((f) => f.ly),
         ...(m.companions ?? []).map((c) => c.ly),
+        m.icm?.outerLy ?? 0,
       ) * AU_PER_LY;
     this.lobeReach =
       Math.max(...(m.lobes?.giant ?? []).map((g) => g.ly + g.lengthLy), (m.lobes?.innerLy ?? 0) * 1.5) *
@@ -966,7 +1024,7 @@ export class Quasar implements Hole {
     if (m.host) {
       this.stars = this.makeStars(axes, m.host, m.starDisk);
     }
-    if (m.nebula || m.companions) {
+    if (m.nebula || m.companions || m.icm) {
       this.nebula = this.makeNebula(axes, m.nebula, m.companions ?? []);
       this.group.add(this.nebula);
     }
@@ -1162,20 +1220,51 @@ export class Quasar implements Hole {
         alpha.push(0.5);
       }
     }
+    const icm = this.m.icm;
+    if (icm) {
+      // X-ray glow in false colour, blue as in Chandra's pictures of clusters; sampled by rejection on r^3 n^2,
+      // which is how much glows per step in log r
+      const hot = new Color('#8fb4ff');
+      const lo = Math.log(icm.rcLy * 0.02);
+      const hi = Math.log(icm.outerLy);
+      const w = (r: number) => r ** 3 * (1 + (r / icm.rcLy) ** 2) ** (-3 * icm.beta);
+      let top = 0;
+      for (let i = 0; i <= 400; i++) {
+        top = Math.max(top, w(Math.exp(lo + ((hi - lo) * i) / 400)));
+      }
+      for (let n = 0; n < 40000; ) {
+        const r = Math.exp(lo + (hi - lo) * rand());
+        if (rand() * top > w(r)) {
+          continue;
+        }
+        n++;
+        const d = unit(rand);
+        for (let k = 0; k < 3; k++) {
+          pos.push(r * AU_PER_LY * d[k]);
+        }
+        axis.push(0, 0, 1);
+        omega.push(0);
+        const c = hot.clone().multiplyScalar(0.001 + rand() * 0.001);
+        col.push(c.r, c.g, c.b);
+        size.push(Math.max(r, icm.rcLy * 0.3) * AU_PER_LY * (0.2 + rand() * 0.2));
+        alpha.push(0.5);
+      }
+    }
     const warm = new Color('#ffe2b8');
     for (const cmp of companions) {
-      const at = onSky(cmp.pa).map((x) => x * cmp.ly * AU_PER_LY);
+      const sky = onSky(cmp.pa);
+      const at = [0, 1, 2].map((k) => (sky[k] * cmp.ly + away[k] * (cmp.deepLy ?? 0)) * AU_PER_LY);
       const re = (cmp.reLy ?? 10000) * AU_PER_LY;
       this.companions.push(at as Vec);
-      this.companionNames.push(cmp.name);
-      for (let i = 0; i < 4000; i++) {
+      this.companionNames.push(cmp.member ? '' : cmp.name);
+      for (let i = 0; i < Math.round(4000 * (cmp.light ?? 1)); i++) {
         const u = Math.sqrt(rand() * 0.86);
         const r = (re / 1.8153) * (u / (1 - u));
         const d = unit(rand);
         pos.push(at[0] + r * d[0], at[1] + r * d[1], at[2] + r * d[2]);
         axis.push(0, 0, 1);
         omega.push(0);
-        const c = warm.clone().multiplyScalar(0.0025 + rand() * 0.002);
+        const c = warm.clone().multiplyScalar((0.0025 + rand() * 0.002) * (cmp.member ? 2.5 : 1));
         col.push(c.r, c.g, c.b);
         size.push(Math.max(r, re * 0.25) * (0.35 + rand() * 0.25));
         alpha.push(0.5);

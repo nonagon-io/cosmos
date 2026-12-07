@@ -47,6 +47,11 @@ m81-shadow: { name: Shadow of the black hole }
 m81-galaxy: { name: The spiral arms }
 m81-group: { name: M81 and M82 }
 m82-wind: { name: The starburst wind }
+phoenix-shadow: { name: Shadow of the black hole }
+phoenix-disk: { name: The disk }
+phoenix-torus: { name: The ring of dust }
+phoenix-galaxy: { name: The galaxy Phoenix A }
+phoenix-cluster: { name: The whole cluster }
 c273-shadow: { name: Shadow of the black hole }
 c273-disk: { name: The disk }
 c273-blr: { name: The broad-line region }

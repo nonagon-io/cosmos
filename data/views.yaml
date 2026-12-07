@@ -883,6 +883,31 @@
   focus: bootes-void
   distance: 10400000000000
   ladder: bootes-void
+- id: phoenix-shadow
+  name: เงาหลุมดำ
+  focus: phoenix-a
+  distance: 7000
+  ladder: phoenix-a
+- id: phoenix-disk
+  name: จานก๊าซ
+  focus: phoenix-a
+  distance: 45000
+  ladder: phoenix-a
+- id: phoenix-torus
+  name: วงฝุ่น
+  focus: phoenix-a
+  distance: 16000000
+  ladder: phoenix-a
+- id: phoenix-galaxy
+  name: กาแล็กซี Phoenix A
+  focus: phoenix-a
+  distance: 25000000000
+  ladder: phoenix-a
+- id: phoenix-cluster
+  name: ทั้งกระจุก
+  focus: phoenix-a
+  distance: 750000000000
+  ladder: phoenix-a
 # any other region, framed whole; the name shown is the region's
 - id: region
   name: ทั้งวัตถุ
