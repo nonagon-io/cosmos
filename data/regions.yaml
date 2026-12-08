@@ -1553,7 +1553,7 @@
   sources:
     - { title: "Tully et al. 2008 (ApJ 676, 184), our motion away from it", url: "https://arxiv.org/abs/0705.4139" }
     - { title: "Tully et al. 2019 (ApJ 880, 24), Cosmography of the Local Void", url: "https://arxiv.org/abs/1905.08329" }
-    - { title: "3D model: \"Cosmicflows-3: Cosmography of the Local Void\" by Daniel Pomarède, CC BY 4.0 (cut into lines here)", url: "https://sketchfab.com/3d-models/cosmicflows-3-cosmography-of-the-local-void-78885b3d303d4b6e99cfe099b43929fb" }
+    - { title: "3D model: \"Cosmicflows-3: Cosmography of the Local Void\" by Daniel Pomarède, CC BY 4.0 (smoothed and cut into lines here)", url: "https://sketchfab.com/3d-models/cosmicflows-3-cosmography-of-the-local-void-78885b3d303d4b6e99cfe099b43929fb" }
     - { title: "Anand et al. 2019 (ApJ 880, 52)", url: "https://arxiv.org/abs/1905.11416" }
     - { title: "Pustilnik et al. 2019 (MNRAS 482, 4329), nearby voids and their galaxies", url: "https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=J/MNRAS/482/4329" }
     - { title: "Kurapati et al. 2024 (MNRAS 528, 542), MeerKAT behind the Galaxy", url: "https://arxiv.org/abs/2312.05237" }
@@ -1650,7 +1650,7 @@
     - { title: "Tarenghi et al. 1980 (ApJ 235, 724)", url: "https://ui.adsabs.harvard.edu/abs/1980ApJ...235..724T" }
     - { title: "Lindner et al. 1995 (A&A 301, 329)", url: "https://arxiv.org/abs/astro-ph/9503044" }
     - { title: "Tully et al. 2019 (ApJ 880, 24)", url: "https://arxiv.org/abs/1905.08329" }
-    - { title: "3D model: \"Cosmicflows-3: Cosmography of the Local Void\" by Daniel Pomarède, CC BY 4.0 (cut into lines here)", url: "https://sketchfab.com/3d-models/cosmicflows-3-cosmography-of-the-local-void-78885b3d303d4b6e99cfe099b43929fb" }
+    - { title: "3D model: \"Cosmicflows-3: Cosmography of the Local Void\" by Daniel Pomarède, CC BY 4.0 (smoothed and cut into lines here)", url: "https://sketchfab.com/3d-models/cosmicflows-3-cosmography-of-the-local-void-78885b3d303d4b6e99cfe099b43929fb" }
 
 # At the middle of Tully et al. 2019's surface at density -0.7, radius its furthest reach from there. SSRS2 void 5
 # of El-Ad & Piran 1997, the core, is at 23h48m, -24.65, 53.0 Mpc/h.
@@ -1672,7 +1672,7 @@
     - { title: "El-Ad & Piran 1997 (ApJ), voids in SSRS2", url: "https://arxiv.org/abs/astro-ph/9702135" }
     - { title: "Courtois et al. 2013 (AJ), cosmography", url: "https://arxiv.org/abs/1306.0091" }
     - { title: "Tully et al. 2019 (ApJ 880, 24)", url: "https://arxiv.org/abs/1905.08329" }
-    - { title: "3D model: \"Cosmicflows-3: Cosmography of the Local Void\" by Daniel Pomarède, CC BY 4.0 (cut into lines here)", url: "https://sketchfab.com/3d-models/cosmicflows-3-cosmography-of-the-local-void-78885b3d303d4b6e99cfe099b43929fb" }
+    - { title: "3D model: \"Cosmicflows-3: Cosmography of the Local Void\" by Daniel Pomarède, CC BY 4.0 (smoothed and cut into lines here)", url: "https://sketchfab.com/3d-models/cosmicflows-3-cosmography-of-the-local-void-78885b3d303d4b6e99cfe099b43929fb" }
 
 # Kopylov & Kopylova: 13h, +40, z 0.107; the largest sphere free of clusters, 150 Mpc/h across (200 Mpc at H0 = 75).
 - id: giant-void

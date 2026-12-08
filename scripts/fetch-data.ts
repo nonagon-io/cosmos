@@ -2054,7 +2054,9 @@ async function herculesWall() {
 // download it, so this reads the glTF from CF3_VOIDS_DIR. Its vertices are supergalactic km/s plus 30000 on each
 // axis, laid out as (SGX, -SGZ, SGY), as the paper's minima found in it show; Tully's H0 = 75 makes them Mpc.
 // They are long and folded, which lines of latitude round one centre can't follow, so the surface is drawn as
-// where it crosses planes of constant SGX and of constant SGZ, CF3_SLICES of each across the void. Written in
+// where it crosses planes of constant SGX and of constant SGZ, CF3_SLICES of each across the void. The model's
+// triangles are coarse and drawn so they zigzag, so the surface is first made finer and smoothed (smoothMesh):
+// prettier, but no longer quite the model. Written in
 // light years along J2000 axes from the middle of the surface (each triangle weighted by its area).
 const CF3_VOIDS = [
   { id: 'local-void', material: 'density_iso-0.7_LV_back' },
@@ -2063,6 +2065,74 @@ const CF3_VOIDS = [
 ];
 const H0_TULLY = 75;
 const CF3_SLICES = 10;
+
+// Each triangle split in four CF3_SPLITS times, then Taubin smoothing (each vertex moved towards the mean of its
+// neighbours, then back out a little, so the whole doesn't shrink) CF3_SMOOTH times. Vertices are welded by place
+// first, as the model repeats them.
+const CF3_SPLITS = 2;
+const CF3_SMOOTH = 30;
+
+function smoothMesh(points: number[][], index: number[]) {
+  const weld = new Map<string, number>();
+  const pts: number[][] = [];
+  const id = points.map((p) => {
+    const key = p.map((v) => v.toFixed(1)).join();
+    if (!weld.has(key)) {
+      weld.set(key, pts.length);
+      pts.push([...p]);
+    }
+    return weld.get(key) as number;
+  });
+  let faces: number[][] = [];
+  for (let i = 0; i < index.length; i += 3) {
+    faces.push([id[index[i]], id[index[i + 1]], id[index[i + 2]]]);
+  }
+  for (let s = 0; s < CF3_SPLITS; s++) {
+    const mid = new Map<string, number>();
+    const at = (a: number, b: number) => {
+      const key = a < b ? `${a},${b}` : `${b},${a}`;
+      if (!mid.has(key)) {
+        mid.set(key, pts.length);
+        pts.push(pts[a].map((v, k) => (v + pts[b][k]) / 2));
+      }
+      return mid.get(key) as number;
+    };
+    faces = faces.flatMap(([a, b, c]) => {
+      const ab = at(a, b);
+      const bc = at(b, c);
+      const ca = at(c, a);
+      return [
+        [a, ab, ca],
+        [ab, b, bc],
+        [ca, bc, c],
+        [ab, bc, ca],
+      ];
+    });
+  }
+  const near = pts.map(() => new Set<number>());
+  for (const [a, b, c] of faces) {
+    near[a].add(b).add(c);
+    near[b].add(a).add(c);
+    near[c].add(a).add(b);
+  }
+  const step = (f: number) => {
+    const next = pts.map((p, i) => {
+      const n = [...near[i]];
+      if (!n.length) {
+        return p;
+      }
+      return p.map((v, k) => v + f * (n.reduce((s, j) => s + pts[j][k], 0) / n.length - v));
+    });
+    next.forEach((p, i) => {
+      pts[i] = p;
+    });
+  };
+  for (let i = 0; i < CF3_SMOOTH; i++) {
+    step(0.5);
+    step(-0.53);
+  }
+  return { pts, faces };
+}
 
 async function cf3Voids() {
   console.log('cf3 voids');
@@ -2119,11 +2189,8 @@ async function cf3Voids() {
     for (let i = 0; i < raw.length; i += 3) {
       sg.push([raw[i] - 3e4, raw[i + 2] - 3e4, -(raw[i + 1] - 3e4)]);
     }
-    const idx = read(prim.indices);
-    const tris: number[][][] = [];
-    for (let i = 0; i < idx.length; i += 3) {
-      tris.push([sg[idx[i]], sg[idx[i + 1]], sg[idx[i + 2]]]);
-    }
+    const { pts, faces } = smoothMesh(sg, read(prim.indices));
+    const tris = faces.map((f) => f.map((i) => pts[i]));
     let area = 0;
     const mid = [0, 0, 0];
     for (const [a, b, c] of tris) {
