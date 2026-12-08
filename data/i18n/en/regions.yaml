@@ -445,7 +445,9 @@ local-void:
     pulls away from it, so the Local Group is pushed off it at about 260 km/s (Tully et al. 2008); with the Virgo
     Cluster it accounts for about half our 631 km/s motion against the cosmic background (Tully et al. 2019). It
     isn't empty: Pustilnik et al. 2019 count some 120 galaxies in its nearest part, within 80 million light
-    years, and MeerKAT has found more in the part behind the Milky Way (Kurapati et al. 2024).
+    years, and MeerKAT has found more in the part behind the Milky Way (Kurapati et al. 2024). In Tully et al.
+    2019's model its emptiest point is some 106 million light years away towards Lacerta; the surface drawn is up
+    to about 230 million light years long, and its middle about 76 million light years from us.
 dipole-repeller:
   desc: >-
     A region of low density some 700 million light years away towards Lacerta and Andromeda, put forward by
@@ -479,17 +481,21 @@ kbc-void:
     colleagues, who also put forward MOND gravity.
 hercules-void:
   desc: >-
-    A large void some 280 million light years away towards Hercules, right in front of the Hercules Cluster.
-    Tarenghi et al. found in 1980 that there were hardly any galaxies between us and the cluster that way, one of
-    the first voids noticed. Einasto et al. called most of it the Northern Local Supervoid; Tully et al. 2019,
-    from how galaxies move, measured it at about 155 × 104 × 187 megaparsecs. The name can mislead: it is not in
+    A large void whose emptiest part is some 280 million light years away towards Hercules, right in front of the
+    Hercules Cluster. Tarenghi et al. found in 1980 that there were hardly any galaxies between us and the cluster
+    that way, one of the first voids noticed. Einasto et al. called most of it the Northern Local Supervoid; Tully
+    et al. 2019, from how galaxies move, measured it at about 155 × 104 × 187 megaparsecs. At the level they use it
+    breaks into several pieces spread over some 760 million light years, whose middle together is about 200
+    million light years away towards Coma Berenices. The name can mislead: it is not in
     the Hercules Cluster or the Hercules superstructure but in front of them.
 sculptor-void:
   desc: >-
-    A void towards Sculptor some 230 million light years away, near the Milky Way's south pole, so seen clear of
-    dust. da Costa et al. 1988 found it in a southern redshift survey; El-Ad & Piran 1997 list it as SSRS2 void 5,
-    the size of a sphere about 150 million light years across. Courtois et al. 2013 call it the South Pole Void.
-    In Tully et al. 2019 it stretches to some 600 million light years and runs into the Local Void.
+    A void whose core is on the edge of Sculptor and Aquarius, some 230 million light years away, near the Milky Way's south pole, so
+    seen clear of dust. da Costa et al. 1988 found it in a southern redshift survey; El-Ad & Piran 1997 list it as
+    SSRS2 void 5, the size of a sphere about 150 million light years across. Courtois et al. 2013 call it the
+    South Pole Void. In Tully et al. 2019's model, which takes in less empty parts too, it is some 700 million
+    light years long and runs into the Local Void, so the middle of the whole is towards Indus, about 250 million
+    light years away.
 giant-void:
   desc: >-
     A region with no rich galaxy clusters at all, some 1.4 billion light years away towards Canes Venatici at a

@@ -59,8 +59,9 @@ const FOCUS_COLOR = '#c4de54';
 
 /**
  * The edge of a region drawn as such a sphere, for the Areas layer: a void, say, that has nothing else to show it.
- * With an `outline` its measured shape instead, from data/<outline>.json: its reach in light years on a grid of RA
- * (fast) and Dec from the south pole up, loaded the first time it shows.
+ * With an `outline` its measured shape instead, from data/<outline>.json, loaded the first time it shows: either
+ * its reach in light years on a grid of RA (fast) and Dec from the south pole up, or `seg`, line segments already
+ * drawn on its surface, in light years along J2000 axes from its centre.
  */
 export class Area {
   private readonly lines: LineSegments;
@@ -82,10 +83,25 @@ export class Area {
     if (!res.ok) {
       return;
     }
-    const { step, r } = (await res.json()) as { step: number; r: number[] };
+    const { step, r, seg } = (await res.json()) as { step: number; r: number[]; seg?: number[] };
+    const unit = this.radius / AU_PER_LY;
+    const g = this.lines.geometry;
+    if (seg) {
+      // J2000 to the scene's ecliptic frame
+      const c = Math.cos(OBLIQUITY);
+      const s = Math.sin(OBLIQUITY);
+      const pts = new Float32Array(seg.length);
+      for (let i = 0; i < seg.length; i += 3) {
+        pts[i] = seg[i] / unit;
+        pts[i + 1] = (seg[i + 1] * c + seg[i + 2] * s) / unit;
+        pts[i + 2] = (-seg[i + 1] * s + seg[i + 2] * c) / unit;
+      }
+      g.setAttribute('position', new BufferAttribute(pts, 3));
+      g.computeBoundingSphere();
+      return;
+    }
     const nLon = 360 / step;
     const nLat = 180 / step + 1;
-    const unit = this.radius / AU_PER_LY;
     const cell = (j: number, k: number) => r[Math.min(j, nLat - 1) * nLon + (k % nLon)];
     const reach = (d: Vec) => {
       // the scene's ecliptic frame back to the RA and Dec of the grid
@@ -104,7 +120,6 @@ export class Area {
       return (lo * (1 - v) + hi * v) / unit;
     };
     // more lines than a sphere's, or the lumps fall between them
-    const g = this.lines.geometry;
     g.setAttribute('position', new BufferAttribute(linePoints(reach, 8), 3));
     g.computeBoundingSphere();
   }

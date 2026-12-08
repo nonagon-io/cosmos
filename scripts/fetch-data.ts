@@ -2048,6 +2048,134 @@ async function herculesWall() {
   });
 }
 
+// The Local, Hercules and Sculptor voids' shapes, from Daniel Pomarède's 3D model of Tully et al. 2019's figure 6
+// (Cosmicflows-3: Cosmography of the Local Void, Sketchfab, CC BY 4.0): the surfaces where the density in the
+// Cosmicflows-3 model falls to 0.7 below average, the level the paper sizes them by. Sketchfab wants a login to
+// download it, so this reads the glTF from CF3_VOIDS_DIR. Its vertices are supergalactic km/s plus 30000 on each
+// axis, laid out as (SGX, -SGZ, SGY), as the paper's minima found in it show; Tully's H0 = 75 makes them Mpc.
+// They are long and folded, which lines of latitude round one centre can't follow, so the surface is drawn as
+// where it crosses planes of constant SGX and of constant SGZ, CF3_SLICES of each across the void. Written in
+// light years along J2000 axes from the middle of the surface (each triangle weighted by its area).
+const CF3_VOIDS = [
+  { id: 'local-void', material: 'density_iso-0.7_LV_back' },
+  { id: 'hercules-void', material: 'density_iso-0.7_HV_back' },
+  { id: 'sculptor-void', material: 'density_iso-0.7_SV_back' },
+];
+const H0_TULLY = 75;
+const CF3_SLICES = 10;
+
+async function cf3Voids() {
+  console.log('cf3 voids');
+  const dir = process.env.CF3_VOIDS_DIR;
+  if (!dir) {
+    console.log('  skipped: download the model from Sketchfab and set CF3_VOIDS_DIR');
+    return;
+  }
+  const g = JSON.parse(readFileSync(join(dir, 'scene.gltf'), 'utf8'));
+  const bin = readFileSync(join(dir, 'scene.bin'));
+  const read = (i: number) => {
+    const a = g.accessors[i];
+    const v = g.bufferViews[a.bufferView];
+    const n = a.type === 'VEC3' ? 3 : 1;
+    const off = (v.byteOffset ?? 0) + (a.byteOffset ?? 0);
+    const out: number[] = [];
+    for (let k = 0; k < a.count * n; k++) {
+      out.push(
+        a.componentType === 5126
+          ? bin.readFloatLE(off + k * 4)
+          : a.componentType === 5125
+            ? bin.readUInt32LE(off + k * 4)
+            : bin.readUInt16LE(off + k * 2),
+      );
+    }
+    return out;
+  };
+  // supergalactic to galactic axes (SGZ to l 47.37, b 6.32; SGX to l 137.37, b 0), then galactic to J2000
+  const gal = (l: number, b: number) => [
+    Math.cos(b * DEG) * Math.cos(l * DEG),
+    Math.cos(b * DEG) * Math.sin(l * DEG),
+    Math.sin(b * DEG),
+  ];
+  const ex = gal(137.37, 0);
+  const ez = gal(47.37, 6.32);
+  const ey = [ez[1] * ex[2] - ez[2] * ex[1], ez[2] * ex[0] - ez[0] * ex[2], ez[0] * ex[1] - ez[1] * ex[0]];
+  const T = [
+    [-0.0548755604, -0.8734370902, -0.4838350155],
+    [0.4941094279, -0.44482963, 0.7469822445],
+    [-0.867666149, -0.1980763734, 0.4559837762],
+  ];
+  const lyPerKms = (LY_PER_PC * 1e6) / H0_TULLY;
+  const toEq = (s: number[]) => {
+    const gv = [0, 1, 2].map((k) => s[0] * ex[k] + s[1] * ey[k] + s[2] * ez[k]);
+    return [0, 1, 2].map((k) => (T[0][k] * gv[0] + T[1][k] * gv[1] + T[2][k] * gv[2]) * lyPerKms);
+  };
+  for (const { id, material } of CF3_VOIDS) {
+    const m = g.materials.findIndex((x: { name: string }) => x.name === material);
+    const prim = g.meshes
+      .flatMap((x: { primitives: unknown[] }) => x.primitives)
+      .find((p: { material: number }) => p.material === m);
+    const raw = read(prim.attributes.POSITION);
+    const sg: number[][] = [];
+    for (let i = 0; i < raw.length; i += 3) {
+      sg.push([raw[i] - 3e4, raw[i + 2] - 3e4, -(raw[i + 1] - 3e4)]);
+    }
+    const idx = read(prim.indices);
+    const tris: number[][][] = [];
+    for (let i = 0; i < idx.length; i += 3) {
+      tris.push([sg[idx[i]], sg[idx[i + 1]], sg[idx[i + 2]]]);
+    }
+    let area = 0;
+    const mid = [0, 0, 0];
+    for (const [a, b, c] of tris) {
+      const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+      const v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+      const w =
+        Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) / 2;
+      area += w;
+      for (let k = 0; k < 3; k++) {
+        mid[k] += (w * (a[k] + b[k] + c[k])) / 3;
+      }
+    }
+    for (let k = 0; k < 3; k++) {
+      mid[k] /= area;
+    }
+    const seg: number[] = [];
+    let far = 0;
+    for (const axis of [0, 2]) {
+      const lo = Math.min(...sg.map((p) => p[axis]));
+      const hi = Math.max(...sg.map((p) => p[axis]));
+      const step = (hi - lo) / CF3_SLICES;
+      for (let n = 0; n < CF3_SLICES; n++) {
+        const at = lo + (n + 0.5) * step;
+        for (const tri of tris) {
+          const cut: number[][] = [];
+          for (let k = 0; k < 3; k++) {
+            const a = tri[k];
+            const b = tri[(k + 1) % 3];
+            if ((a[axis] - at) * (b[axis] - at) < 0) {
+              const f = (at - a[axis]) / (b[axis] - a[axis]);
+              cut.push([0, 1, 2].map((q) => a[q] + f * (b[q] - a[q]) - mid[q]));
+            }
+          }
+          if (cut.length === 2) {
+            for (const p of cut) {
+              const e = toEq(p);
+              far = Math.max(far, Math.hypot(...e));
+              seg.push(...e.map((v) => Math.round(v / 1e4) * 1e4));
+            }
+          }
+        }
+      }
+    }
+    const c = toEq(mid);
+    const ly = Math.hypot(...c);
+    console.log(
+      `  ${id}: middle ra ${((Math.atan2(c[1], c[0]) / DEG + 360) % 360).toFixed(2)} dec ${(Math.asin(c[2] / ly) / DEG).toFixed(2)} at ${(ly / 1e6).toFixed(1)} Mly, furthest ${(far / 1e6).toFixed(1)} Mly from it, ${seg.length / 6} segments`,
+    );
+    save(`${id}.json`, { seg });
+  }
+}
+
 const STEPS: Record<string, () => Promise<void>> = {
   smallBodies,
   named,
@@ -2067,6 +2195,7 @@ const STEPS: Record<string, () => Promise<void>> = {
   cmb,
   localBubble,
   bootesVoid,
+  cf3Voids,
   superstructures,
   herculesWall,
   sagittarius,
