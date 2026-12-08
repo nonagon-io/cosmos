@@ -1606,6 +1606,35 @@
     - { title: "Böhringer et al. 2025 (A&A 695, A59), the five superstructures", url: "https://doi.org/10.1051/0004-6361/202453582" }
     - { title: "VizieR J/A+A/695/A59, their 185 clusters", url: "https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=J/A%2BA/695/A59" }
 
+# A structure claimed from the sky positions of gamma-ray bursts, drawn as those bursts (scripts/fetch-data.ts,
+# herculesWall). Centred on the 25 inside the circle of Horváth et al. 2015's strongest count; the radius is
+# about half the claimed 2,000 to 3,000 Mpc, as those bursts spread wider than that.
+- id: hercules-corona-borealis-wall
+  name: กำแพงเมืองจีนเฮอร์คิวลีส–มงกุฎเหนือ (ยังไม่ยืนยัน)
+  en: Hercules–Corona Borealis Great Wall (unconfirmed)
+  at: { type: claimed, ra: 230.85, dec: 50.67, ly: 12500000000, radius: 8000000000 }
+  view: 1770000000000000
+  desc: >-
+    โครงสร้างที่ถูกอ้างว่าใหญ่ที่สุดในเอกภพ ยาวราว 2,000 ถึง 3,000 เมกะพาร์เซก หรือราว 6,500 ถึง 10,000 ล้านปีแสง
+    ที่ redshift 1.6 ถึง 2.1 ซึ่งแสงเดินทางมาราว 10,000 ล้านปี แต่ยังไม่ได้รับการยืนยัน
+    Horváth, Hakkila และ Bagoly ไม่ได้เห็นกาแล็กซีที่นั่น พวกเขาเห็นว่า gamma-ray burst ในช่วงระยะนั้น 14 จาก 31 ดวง
+    ตกอยู่ในราวหนึ่งในแปดของฟ้า ครอบกลุ่มดาวเฮอร์คิวลีสและมงกุฎเหนือ มากกว่าที่ความบังเอิญจะให้ (2013–2014)
+    ในปี 2015 ด้วย burst 44 ดวง พบ 25 ดวงในวงกลมรัศมี 51 องศา
+    ชื่อนี้ผู้ค้นพบไม่ได้ตั้งเอง มาจากบทความ Wikipedia หลังข่าวในปี 2014 แล้วพวกเขาจึงใช้ตาม
+    งานที่ตรวจสอบโดยอิสระ (Ukwatta & Woźniak 2016, Christian 2020) พบว่าเมื่อคิดการทดสอบหลายแบบที่ลองไปด้วย
+    การกระจุกนี้ไม่มีนัยสำคัญ และเควซาร์ในบริเวณเดียวกันก็กระจายตัวสม่ำเสมอ (Fujii 2022)
+    ทีมเดิมยังรายงานผลสนับสนุนต่อถึงปี 2026 แต่เปลี่ยนช่วง redshift ไปเรื่อยๆ และยังไม่มีหลักฐานจากกาแล็กซีหรือเควซาร์มายืนยัน
+    ถ้ามีจริง มันจะใหญ่เกินสเกลที่เอกภพควรดูเรียบเสมอกัน
+  sources:
+    - { title: "Horváth, Hakkila & Bagoly 2014 (A&A 561, L12)", url: "https://arxiv.org/abs/1401.0533" }
+    - { title: "Horváth et al. 2015 (A&A 584, A48), the 361 bursts", url: "https://arxiv.org/abs/1510.01933" }
+    - { title: "VizieR J/A+A/584/A48", url: "https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=J/A%2BA/584/A48" }
+    - { title: "Ukwatta & Woźniak 2016 (MNRAS 455, 703)", url: "https://arxiv.org/abs/1507.07117" }
+    - { title: "Christian 2020 (MNRAS 495, 4291)", url: "https://arxiv.org/abs/2006.00141" }
+    - { title: "Horváth et al. 2020 (MNRAS 498, 2544)", url: "https://arxiv.org/abs/2008.03679" }
+    - { title: "Fujii 2022 (Serb. Astron. J. 204, 29)", url: "https://doi.org/10.2298/saj2204029f" }
+    - { title: "Horváth et al. 2026 (MNRAS 548)", url: "https://arxiv.org/abs/2604.13712" }
+
 # A quasar, placed by its RA/Dec and its redshift turned into a distance the way the survey points are
 # (scripts/fetch-data.ts); what is round the hole is a model (src/scene/ton618.ts).
 - id: ton-618

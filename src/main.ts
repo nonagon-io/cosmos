@@ -222,13 +222,16 @@ async function start() {
    * whole, so takes in nothing smaller: Quipu's reach would take in the Sun and all round it. */
   const nested = (id: string) => {
     const me = regionAt(id);
-    if (!me || store.regionById.get(id)?.at?.type === 'supercluster') {
+    if (!me || ['supercluster', 'claimed'].includes(store.regionById.get(id)?.at?.type ?? '')) {
       return [];
     }
     return store.data.regions
       .filter(
         (o) =>
-          o.id !== id && o.id !== 'milky-way' && o.at && o.at.type !== 'void' && o.at.type !== 'supercluster',
+          o.id !== id &&
+          o.id !== 'milky-way' &&
+          o.at &&
+          !['void', 'supercluster', 'claimed'].includes(o.at.type),
       )
       .filter((o) => {
         const it = regionAt(o.id);
@@ -260,7 +263,7 @@ async function start() {
     }
     // a void is seen from well off our line of sight: zooming out straight back along it would fly the camera
     // through the Milky Way, where the galaxy catalogues give way to our own neighbourhood
-    if (at?.type === 'void' || at?.type === 'supercluster') {
+    if (at?.type === 'void' || at?.type === 'supercluster' || at?.type === 'claimed') {
       const d = eclipticDir(at.ra, at.dec);
       const side: Vec = [d[1], -d[0], 0];
       const sl = Math.hypot(...side) || 1;

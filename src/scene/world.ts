@@ -91,7 +91,15 @@ import { SgrA } from './sgra';
 import { SIRIUS } from './sirius';
 import { Sn1987a } from './sn1987a';
 import { AU_PER_LY, eclipticDir, type StarData, type StarField, Stars3D, skyStars } from './stars';
-import { Superstructures } from './superstructures';
+import {
+  HERCULES_WALL,
+  HERCULES_WALL_FAR,
+  SUPER_FAR,
+  SUPERSTRUCTURES,
+  Superstructures,
+  superstructurePoints,
+  wallPoints,
+} from './superstructures';
 import { Survey, type SurveyManifest, type SurveyName } from './survey';
 import { CometTails } from './tails';
 import { haze } from './textures';
@@ -329,6 +337,7 @@ export class World {
   private readonly localVolume: LocalVolume;
   private readonly cosmicflows: Cosmicflows;
   private readonly superstructures: Superstructures;
+  private readonly herculesWall: Superstructures;
   private readonly cmb: Cmb;
   private readonly surveys: Survey[] = [];
   /** Galaxies other than ours, where the Solar System's dates mean nothing however close the camera is. */
@@ -490,7 +499,7 @@ export class World {
         pos,
         base: [...pos],
         galactic: r.at.type === 'galaxy' || r.at.type === 'blackhole',
-        expands: r.at.type === 'void' || r.at.type === 'supercluster' || r.at.type === 'quasar',
+        expands: ['void', 'supercluster', 'claimed', 'quasar'].includes(r.at.type),
         radius: r.at.radius * AU_PER_LY,
         glow,
       });
@@ -582,8 +591,14 @@ export class World {
       store.data.regions.filter((r) => r.at?.type === 'galaxy' && !r.at.home).map((r) => `region:${r.id}`),
     );
     this.cosmicflows = new Cosmicflows(this.world);
-    this.superstructures = new Superstructures(this.world);
-    void this.superstructures.load(`${import.meta.env.BASE_URL}data/superstructures.json`);
+    this.superstructures = new Superstructures(this.world, SUPERSTRUCTURES, SUPER_FAR);
+    void superstructurePoints(`${import.meta.env.BASE_URL}data/superstructures.json`).then(
+      (d) => d && this.superstructures.load(d.points, d.links),
+    );
+    this.herculesWall = new Superstructures(this.world, [HERCULES_WALL], HERCULES_WALL_FAR);
+    void wallPoints(`${import.meta.env.BASE_URL}data/hercules-wall.json`).then(
+      (d) => d && this.herculesWall.load(d),
+    );
     this.cmb = new Cmb(this.world, `${import.meta.env.BASE_URL}textures/cmb_planck.png`);
     this.localVolume = new LocalVolume(
       this.world,
@@ -1175,6 +1190,7 @@ export class World {
     this.localVolume.setTime(far);
     this.cosmicflows.setTime(far);
     this.superstructures.setTime(far);
+    this.herculesWall.setTime(far);
     this.cmb.setTime(far);
     for (const s of this.surveys) {
       s.setTime(far);
@@ -1184,6 +1200,7 @@ export class World {
     const fade = MathUtils.lerp(0.06, 1, MathUtils.smoothstep(COSMIC_AGE + this.store.gyr, 0.4, 3));
     this.cosmicflows.setExpansion(a, fade);
     this.superstructures.setExpansion(a);
+    this.herculesWall.setExpansion(a);
     this.cmb.setExpansion(a);
     for (const s of this.surveys) {
       s.setExpansion(a, fade);
@@ -1469,7 +1486,7 @@ export class World {
     const fr = this.rig.focusId.startsWith('region:')
       ? store.regionById.get(this.rig.focusId.slice(7))
       : undefined;
-    this.onVoid = fr?.at?.type === 'void' || fr?.at?.type === 'supercluster';
+    this.onVoid = ['void', 'supercluster', 'claimed'].includes(fr?.at?.type ?? '');
     const onVoid = this.onVoid;
     const trueSize = layers.trueSize || onVoid;
 
@@ -1611,6 +1628,7 @@ export class World {
     SEEN.zoom.value = camDist;
     this.cosmicflows.update(Math.hypot(cx, cy, cz), pr);
     this.superstructures.update(Math.hypot(cx, cy, cz), pr, layers.area, fr?.id);
+    this.herculesWall.update(Math.hypot(cx, cy, cz), pr, layers.area, fr?.id);
     this.cmb.update(Math.hypot(cx, cy, cz));
     for (const s of this.surveys) {
       s.update(Math.hypot(cx, cy, cz), pr, dt, this.frameMs, layers[s.name]);
@@ -2263,8 +2281,7 @@ export class World {
       if (
         this.onVoid &&
         reg.at?.type !== 'galaxy' &&
-        reg.at?.type !== 'void' &&
-        reg.at?.type !== 'supercluster'
+        !['void', 'supercluster', 'claimed'].includes(reg.at?.type ?? '')
       ) {
         continue;
       }
@@ -2275,8 +2292,8 @@ export class World {
       // a void is named, like its sphere, only once the zoom reaches its scale: from inside the Galaxy, one
       // hundreds of millions of light years off would seem to hang among the stars
       if (
-        (reg.at?.type === 'void' || reg.at?.type === 'supercluster') &&
-        camDist < 0.05 * reg.at.radius * AU_PER_LY
+        ['void', 'supercluster', 'claimed'].includes(reg.at?.type ?? '') &&
+        camDist < 0.05 * (reg.at?.radius ?? 0) * AU_PER_LY
       ) {
         continue;
       }

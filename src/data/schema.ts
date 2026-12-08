@@ -111,6 +111,8 @@ const Region = z.object({
         'void',
         // a chain of galaxy clusters hundreds of millions of light years long
         'supercluster',
+        // one claimed from too few tracers to be sure of, shown as those tracers
+        'claimed',
       ]),
       ra: z.number(),
       dec: z.number(),

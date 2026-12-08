@@ -2017,6 +2017,35 @@ async function superstructures() {
   });
 }
 
+// The gamma-ray bursts behind the claimed Hercules-Corona Borealis Great Wall: of the 361 with a redshift that
+// Horváth et al. 2015 used (A&A 584, A48; VizieR J/A+A/584/A48), the 44 between z of 1.6 and 2.1, where they
+// found more on one part of the sky than chance would put there. Placed like the survey points; `in` marks the
+// 25 inside the 51.3 degree circle their strongest count used, centred where those 25 fall (211.3, +47.7, from
+// re-running the count on their table: the paper gives no centre).
+const WALL_CIRCLE = { ra: 211.3, dec: 47.7, radius: 51.3 };
+
+async function herculesWall() {
+  console.log('hercules wall');
+  const sep = (ra: number, dec: number) =>
+    Math.acos(
+      Math.sin(dec * DEG) * Math.sin(WALL_CIRCLE.dec * DEG) +
+        Math.cos(dec * DEG) * Math.cos(WALL_CIRCLE.dec * DEG) * Math.cos((ra - WALL_CIRCLE.ra) * DEG),
+    ) / DEG;
+  const bursts = (await vizier('J/A+A/584/A48/tablea1'))
+    .map((r) => ({ ra: Number(r.RAJ2000), dec: Number(r.DEJ2000), z: Number(r.z) }))
+    .filter((b) => b.z > 1.6 && b.z <= 2.1);
+  const inside = bursts.filter((b) => sep(b.ra, b.dec) <= WALL_CIRCLE.radius).length;
+  console.log(`  ${bursts.length} bursts, ${inside} inside the circle`);
+  save('hercules-wall.json', {
+    bursts: bursts.map((b) => [
+      +b.ra.toFixed(4),
+      +b.dec.toFixed(4),
+      +comoving(b.z).toFixed(1),
+      sep(b.ra, b.dec) <= WALL_CIRCLE.radius ? 1 : 0,
+    ]),
+  });
+}
+
 const STEPS: Record<string, () => Promise<void>> = {
   smallBodies,
   named,
@@ -2037,6 +2066,7 @@ const STEPS: Record<string, () => Promise<void>> = {
   localBubble,
   bootesVoid,
   superstructures,
+  herculesWall,
   sagittarius,
   textures,
 };

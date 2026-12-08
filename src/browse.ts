@@ -51,7 +51,10 @@ export function setupBrowse(store: Store, choose: (h: Hit) => void) {
         },
       ],
     },
-    { key: 'superstructures', groups: [{ hits: region((r) => r.at?.type === 'supercluster') }] },
+    {
+      key: 'superstructures',
+      groups: [{ hits: region((r) => r.at?.type === 'supercluster' || r.at?.type === 'claimed') }],
+    },
     {
       key: 'events',
       groups: [

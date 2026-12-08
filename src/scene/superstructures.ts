@@ -16,7 +16,7 @@ import { AU_PER_LY, eclipticDir } from './stars';
 const AU_PER_MPC = 3.26156e6 * AU_PER_LY;
 // about where Quipu, the biggest, is framed from: further out the clusters crowd into fewer pixels, so their light
 // goes down with the square of the distance instead of piling up
-const FAR = 2.5e9 * AU_PER_LY;
+export const SUPER_FAR = 2.5e9 * AU_PER_LY;
 
 /** Böhringer et al. 2025's superstructures in their table's order, by region id. */
 export const SUPERSTRUCTURES = [
@@ -77,17 +77,41 @@ void main() {
 }
 `;
 
-interface Data {
-  /** superstructure (1-5), RA, Dec, comoving Mpc and M200 in 1e14 suns, five to a cluster */
-  members: number[][];
-  names: string[];
-  /** pairs of member indices */
-  links: number[];
+/** A point to draw: which set it is in, RA and Dec in degrees, comoving Mpc, and its size in pixels. */
+export interface WebPoint {
+  set: number;
+  ra: number;
+  dec: number;
+  mpc: number;
+  size: number;
+}
+
+/** Böhringer et al. 2025's table: superstructure (1-5), RA, Dec, comoving Mpc and M200 in 1e14 suns, with the
+ * friends-of-friends links as pairs of member indices. */
+export async function superstructurePoints(url: string) {
+  const res = await fetch(url);
+  if (!res.ok) {
+    return null;
+  }
+  const data = (await res.json()) as { members: number[][]; links: number[] };
+  const points = data.members.map(
+    ([ss, ra, dec, mpc, m200]): WebPoint => ({
+      set: ss - 1,
+      ra,
+      dec,
+      mpc,
+      // 2 to 9 pixels over the catalogue's 0.3 to 12 times 1e14 suns
+      size: 2.4 * Math.cbrt(m200) + 1.5,
+    }),
+  );
+  return { points, links: data.links };
 }
 
 /**
- * The clusters of the five superstructures, each a dot growing with its mass, with the friends-of-friends links
- * that make each one. They sit among the survey galaxies, placed by redshift the same way.
+ * Points out among the survey galaxies, placed by redshift the same way, each set with its region and colour,
+ * and links between them if any: the clusters of the five superstructures, each a dot growing with its mass,
+ * with the friends-of-friends links that make each one; or the bursts behind a claimed one. Past `far` AU from
+ * the Sun they dim with the square of the distance.
  */
 export class Superstructures {
   private readonly group = new Group();
@@ -95,7 +119,11 @@ export class Superstructures {
   private readonly lines: ShaderMaterial;
   private loaded = false;
 
-  constructor(parent: Group) {
+  constructor(
+    parent: Group,
+    private readonly sets: { id: string; color: string }[],
+    private readonly far: number,
+  ) {
     const uniforms = (opacity: number) => ({
       zoom: SEEN.zoom,
       reach: SEEN.reach,
@@ -119,28 +147,22 @@ export class Superstructures {
     parent.add(this.group);
   }
 
-  async load(url: string) {
-    const res = await fetch(url);
-    if (!res.ok) {
-      return;
-    }
-    const data = (await res.json()) as Data;
-    const n = data.members.length;
+  load(points: WebPoint[], links: number[] = []) {
+    const n = points.length;
     const pos = new Float32Array(n * 3);
     const col = new Float32Array(n * 3);
     const size = new Float32Array(n);
     const set = new Float32Array(n);
     const c = new Color();
-    data.members.forEach(([ss, ra, dec, mpc, m200], i) => {
-      const d = eclipticDir(ra, dec);
+    points.forEach((q, i) => {
+      const d = eclipticDir(q.ra, q.dec);
       for (let k = 0; k < 3; k++) {
-        pos[i * 3 + k] = d[k] * mpc * AU_PER_MPC;
+        pos[i * 3 + k] = d[k] * q.mpc * AU_PER_MPC;
       }
-      c.set(SUPERSTRUCTURES[ss - 1].color);
+      c.set(this.sets[q.set].color);
       col.set([c.r, c.g, c.b], i * 3);
-      // 2 to 9 pixels over the catalogue's 0.3 to 12 times 1e14 suns
-      size[i] = 2.4 * Math.cbrt(m200) + 1.5;
-      set[i] = ss - 1;
+      size[i] = q.size;
+      set[i] = q.set;
     });
     const dots = new BufferGeometry();
     dots.setAttribute('position', new BufferAttribute(pos, 3));
@@ -152,7 +174,7 @@ export class Superstructures {
     lines.setAttribute('aColor', dots.getAttribute('aColor'));
     lines.setAttribute('aSize', dots.getAttribute('aSize'));
     lines.setAttribute('aSet', dots.getAttribute('aSet'));
-    lines.setIndex(data.links);
+    lines.setIndex(links);
     const p = new Points(dots, this.dots);
     const l = new LineSegments(lines, this.lines);
     p.frustumCulled = l.frustumCulled = false;
@@ -171,9 +193,9 @@ export class Superstructures {
 
   /** `focus` the region id in view, which shows brighter than the rest. */
   update(sunDist: number, pixelRatio: number, on: boolean, focus: string | undefined) {
-    const k = Cosmicflows.presence(sunDist) * Math.min(1, (FAR / sunDist) ** 2);
+    const k = Cosmicflows.presence(sunDist) * Math.min(1, (this.far / sunDist) ** 2);
     this.group.visible = on && this.loaded && k > 0.01;
-    const f = SUPERSTRUCTURES.findIndex((s) => s.id === focus);
+    const f = this.sets.findIndex((s) => s.id === focus);
     for (const [m, a] of [
       [this.dots, 0.9],
       [this.lines, 0.4],
@@ -183,4 +205,22 @@ export class Superstructures {
       m.uniforms.focus.value = f;
     }
   }
+}
+
+/** The bursts behind the claimed Hercules-Corona Borealis Great Wall, its only set. */
+export const HERCULES_WALL = { id: 'hercules-corona-borealis-wall', color: '#9fb4ff' };
+// framed whole from about twice as far out as the superstructures, so they dim from further
+export const HERCULES_WALL_FAR = 2.5e10 * AU_PER_LY;
+
+/** Horváth et al. 2015's 44 bursts between z of 1.6 and 2.1: RA, Dec, comoving Mpc, and 1 for the 25 inside
+ * the circle their strongest count used, drawn bigger. */
+export async function wallPoints(url: string) {
+  const res = await fetch(url);
+  if (!res.ok) {
+    return null;
+  }
+  const data = (await res.json()) as { bursts: number[][] };
+  return data.bursts.map(
+    ([ra, dec, mpc, inside]): WebPoint => ({ set: 0, ra, dec, mpc, size: inside ? 6 : 3.5 }),
+  );
 }
