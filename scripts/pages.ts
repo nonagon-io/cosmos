@@ -1,5 +1,6 @@
 // Writes a copy of the built index.html for every body, region and event, in Thai at /<id>/ and English at
 // /en/<id>/, each with its own title, description, link preview and card text, plus the sitemap and a 404 page.
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
@@ -65,6 +66,8 @@ function imageSize(file: string): [number, number] {
 
 interface Page {
   id: string | null;
+  // the data files the page is built from, for the sitemap's lastmod
+  files?: string[];
   name?: string;
   desc: string;
   image?: string;
@@ -126,6 +129,7 @@ function pages(lang: Lang): Page[] {
     const parent = b.parent ? d.bodies.find((x) => x.id === b.parent) : undefined;
     return {
       id: b.id,
+      files: ['bodies.yaml'],
       name: b.name,
       desc: b.desc ?? '',
       kind: parent && b.kind === 'moon' ? t.moonOf(parent.name) : t.kinds[b.kind],
@@ -150,6 +154,7 @@ function pages(lang: Lang): Page[] {
     const note = modelNote(r.id);
     return {
       id: r.id,
+      files: ['regions.yaml'],
       name: r.name,
       desc: r.desc ?? '',
       image: photo(r),
@@ -164,6 +169,7 @@ function pages(lang: Lang): Page[] {
 
   const eventPage = (e: Dataset['events'][number]): Page => ({
     id: e.id,
+    files: ['events.yaml'],
     name: e.title,
     desc: e.desc ?? '',
     kind: `${t.event} · ${when(e)}`,
@@ -195,6 +201,43 @@ for (const p of pages('th')) {
 
 const template = readFileSync(join(dist, 'index.html'), 'utf8');
 
+function ld(lang: Lang, p: Page, url: string, desc: string, image: string) {
+  const t = dict[lang];
+  const home = SITE + routeUrl(lang, null);
+  if (!p.id) {
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'WebApplication',
+      name: t.title,
+      url,
+      description: t.metaDesc,
+      applicationCategory: 'EducationalApplication',
+      inLanguage: ['th', 'en'],
+      isAccessibleForFree: true,
+      creator: { '@type': 'Organization', name: 'Nonagon Co., Ltd.', url: 'https://nonagon.info' },
+    };
+  }
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: p.name,
+    url,
+    description: desc,
+    inLanguage: lang,
+    primaryImageOfPage: image,
+    isPartOf: { '@type': 'WebSite', name: t.title, url: home },
+    about: { '@type': 'Thing', name: p.name, description: desc },
+    citation: p.sources?.map((s) => ({ '@type': 'CreativeWork', name: s.title, url: s.url })),
+    breadcrumb: {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: t.title, item: home },
+        { '@type': 'ListItem', position: 2, name: p.name, item: url },
+      ],
+    },
+  };
+}
+
 function render(lang: Lang, p: Page, all: Page[], extraHead = '') {
   const t = dict[lang];
   const title = p.name ? `${p.name} · ${t.title}` : t.metaTitle;
@@ -221,19 +264,7 @@ function render(lang: Lang, p: Page, all: Page[], extraHead = '') {
     `<meta property="og:image:alt" content="${esc(p.name ?? t.metaTitle)}">`,
     `<meta property="og:locale" content="${lang === 'en' ? 'en_US' : 'th_TH'}">`,
     `<meta name="twitter:card" content="summary_large_image">`,
-    p.id
-      ? ''
-      : `<script type="application/ld+json">${JSON.stringify({
-          '@context': 'https://schema.org',
-          '@type': 'WebApplication',
-          name: t.title,
-          url,
-          description: t.metaDesc,
-          applicationCategory: 'EducationalApplication',
-          inLanguage: ['th', 'en'],
-          isAccessibleForFree: true,
-          creator: { '@type': 'Organization', name: 'Nonagon Co., Ltd.', url: 'https://nonagon.info' },
-        })}</script>`,
+    `<script type="application/ld+json">${JSON.stringify(ld(lang, p, url, desc, image)).replace(/</g, '\\u003c')}</script>`,
     extraHead,
   ]
     .filter(Boolean)
@@ -307,12 +338,31 @@ writeFileSync(
   ),
 );
 
-const ids = pages('th').map((p) => p.id);
+// the last commit to the page's data or its English translation; needs the full history in the checkout
+const changed = new Map<string, string>();
+const lastmod = (files: string[]) => {
+  const paths = files.flatMap((f) => [`data/${f}`, `data/i18n/en/${f}`]);
+  const key = paths.join();
+  if (!changed.has(key)) {
+    const out = execFileSync('git', ['log', '-1', '--format=%cI', '--', ...paths], {
+      cwd: root,
+      encoding: 'utf8',
+    });
+    changed.set(key, out.trim().slice(0, 10));
+  }
+  return changed.get(key);
+};
+const thPages = pages('th');
+const ids = thPages.map((p) => p.id);
+const mods = thPages.map((p) => lastmod(p.files ?? ['bodies.yaml', 'regions.yaml', 'events.yaml']));
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${ids
   .flatMap((id, i) =>
-    (['th', 'en'] as const).map((l) => `  <url><loc>${SITE}${routeUrl(l, id)}</loc>${urls[i]}</url>`),
+    (['th', 'en'] as const).map(
+      (l) =>
+        `  <url><loc>${SITE}${routeUrl(l, id)}</loc>${mods[i] ? `<lastmod>${mods[i]}</lastmod>` : ''}${urls[i]}</url>`,
+    ),
   )
   .join('\n')}
 </urlset>
