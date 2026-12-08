@@ -3,6 +3,7 @@ import './styles.css';
 import { dayOf, Ephemeris, type OrbitData } from './astro/ephemeris';
 import type { Vec } from './astro/kepler';
 import { setupBrowse } from './browse';
+import { isCategory } from './categories';
 import { loadLocalized } from './data/load';
 import { type Body, DataError, type Region, type SpaceEvent, type View } from './data/schema';
 import { dropdown } from './dropdown';
@@ -608,7 +609,7 @@ async function start() {
     }
   };
   setupSearch(store, go);
-  setupBrowse(store, go);
+  const openBrowse = setupBrowse(store, go);
 
   rig.onClick = (x, y) => {
     const id = world.pick(x, y);
@@ -827,6 +828,20 @@ async function start() {
   };
   if (linked || resume?.sel) {
     follow(store.selection);
+  } else if (isCategory(routeId)) {
+    // a category's page opens its list; closing it leaves the home address
+    openBrowse(routeId);
+    document.title = `${t.categories[routeId].name} · ${t.title}`;
+    document.getElementById('browse')?.addEventListener(
+      'close',
+      () => {
+        if (location.pathname === routeUrl(locale, routeId)) {
+          history.replaceState(null, '', routeUrl(locale, null));
+          document.title = t.metaTitle;
+        }
+      },
+      { once: true },
+    );
   } else if (routeId) {
     history.replaceState(null, '', routeUrl(locale, null));
   }

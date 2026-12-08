@@ -1,71 +1,51 @@
+import { bodyCategory, CATEGORIES, type Category, regionCategory } from './categories';
 import { esc } from './format';
 import { t } from './i18n';
 import type { Hit } from './search';
 import type { Store } from './store';
 import { eventWhen } from './when';
 
-interface Category {
-  key: keyof typeof t.browseCats;
+interface Tab {
+  key: Category;
   // items, under optional subheadings
   groups: { title?: string; hits: Hit[] }[];
 }
 
-/** A button by the search that opens everything there is to visit, by category. */
+/** A button by the search that opens everything there is to visit, by category; returns a way to open it at one. */
 export function setupBrowse(store: Store, choose: (h: Hit) => void) {
   const { bodies, regions, events } = store.data;
-  const body = (k: string[]) =>
-    bodies.filter((b) => k.includes(b.kind)).map((b): Hit => ({ kind: 'body', item: b }));
-  const region = (f: (r: (typeof regions)[number]) => boolean) =>
-    regions.filter(f).map((r): Hit => ({ kind: 'region', item: r }));
+  const hits = (c: Category): Hit[] => [
+    ...bodies.filter((b) => bodyCategory(b) === c).map((b): Hit => ({ kind: 'body', item: b })),
+    ...regions.filter((r) => regionCategory(r) === c).map((r): Hit => ({ kind: 'region', item: r })),
+  ];
   const parents = bodies.filter((b) => bodies.some((m) => m.kind === 'moon' && m.parent === b.id));
 
-  const cats: Category[] = [
-    { key: 'planets', groups: [{ hits: body(['star', 'planet']) }] },
-    { key: 'dwarfs', groups: [{ hits: body(['dwarf']) }] },
-    {
-      key: 'moons',
-      groups: parents.map((p) => ({
-        title: t.moonOf(p.name),
-        hits: bodies
-          .filter((m) => m.kind === 'moon' && m.parent === p.id)
-          .map((m): Hit => ({ kind: 'body', item: m })),
-      })),
-    },
-    { key: 'small', groups: [{ hits: body(['asteroid', 'comet', 'interstellar']) }] },
-    { key: 'craft', groups: [{ hits: body(['spacecraft']) }] },
-    { key: 'zones', groups: [{ hits: region((r) => !r.at) }] },
-    { key: 'clusters', groups: [{ hits: region((r) => r.at?.type === 'cluster') }] },
-    { key: 'nebulae', groups: [{ hits: region((r) => r.at?.type === 'nebula') }] },
-    { key: 'pulsars', groups: [{ hits: region((r) => r.at?.type === 'pulsar') }] },
-    { key: 'binaries', groups: [{ hits: region((r) => r.at?.type === 'binary') }] },
-    { key: 'stars', groups: [{ hits: region((r) => r.at?.type === 'star') }] },
-    {
-      key: 'planetary',
-      groups: [{ hits: region((r) => r.at?.type === 'planetary' || r.at?.type === 'disk') }],
-    },
-    {
-      key: 'galaxies',
-      groups: [
-        {
-          hits: region((r) => !!r.at && ['galaxy', 'blackhole', 'quasar', 'agn'].includes(r.at.type)),
-        },
-      ],
-    },
-    {
-      key: 'superstructures',
-      groups: [{ hits: region((r) => !!r.at && ['supercluster', 'void', 'claimed'].includes(r.at.type)) }],
-    },
-    {
-      key: 'events',
-      groups: [
-        {
-          hits: [...events]
-            .sort((a, b) => store.eventDay(a) - store.eventDay(b))
-            .map((e): Hit => ({ kind: 'event', item: e })),
-        },
-      ],
-    },
-  ].filter((c) => c.groups.some((g) => g.hits.length)) as Category[];
+  const cats: Tab[] = CATEGORIES.map((key): Tab => {
+    if (key === 'moons') {
+      return {
+        key,
+        groups: parents.map((p) => ({
+          title: t.moonOf(p.name),
+          hits: bodies
+            .filter((m) => m.kind === 'moon' && m.parent === p.id)
+            .map((m): Hit => ({ kind: 'body', item: m })),
+        })),
+      };
+    }
+    if (key === 'events') {
+      return {
+        key,
+        groups: [
+          {
+            hits: [...events]
+              .sort((a, b) => store.eventDay(a) - store.eventDay(b))
+              .map((e): Hit => ({ kind: 'event', item: e })),
+          },
+        ],
+      };
+    }
+    return { key, groups: [{ hits: hits(key) }] };
+  }).filter((c) => c.groups.some((g) => g.hits.length));
 
   const dialog = document.getElementById('browse') as HTMLDialogElement;
   const tabs = dialog.querySelector('.browse-tabs') as HTMLElement;
@@ -73,7 +53,7 @@ export function setupBrowse(store: Store, choose: (h: Hit) => void) {
   let current = 0;
   let shown: Hit[] = [];
 
-  const count = (c: Category) => c.groups.reduce((n, g) => n + g.hits.length, 0);
+  const count = (c: Tab) => c.groups.reduce((n, g) => n + g.hits.length, 0);
   const item = (h: Hit) => {
     const i = shown.push(h) - 1;
     if (h.kind === 'body') {
@@ -92,16 +72,18 @@ export function setupBrowse(store: Store, choose: (h: Hit) => void) {
     tabs.innerHTML = cats
       .map(
         (c, i) =>
-          `<button type="button" role="tab" data-c="${i}" aria-selected="${i === current}">${t.browseCats[c.key]}<small>${count(c)}</small></button>`,
+          `<button type="button" role="tab" data-c="${i}" aria-selected="${i === current}">${esc(t.categories[c.key].name)}<small>${count(c)}</small></button>`,
       )
       .join('');
     shown = [];
-    list.innerHTML = cats[current].groups
+    list.innerHTML = `<p class="browse-intro">${esc(t.categories[cats[current].key].intro)}</p>${cats[
+      current
+    ].groups
       .map(
         (g) =>
           `${g.title ? `<h3>${esc(g.title)}</h3>` : ''}<div class="browse-items">${g.hits.map(item).join('')}</div>`,
       )
-      .join('');
+      .join('')}`;
     list.scrollTop = 0;
   };
 
@@ -127,8 +109,14 @@ export function setupBrowse(store: Store, choose: (h: Hit) => void) {
     }
   });
   dialog.querySelector('.close')?.addEventListener('click', () => dialog.close());
-  document.getElementById('browse-btn')?.addEventListener('click', () => {
+  const open = (key?: Category) => {
+    const i = cats.findIndex((c) => c.key === key);
+    if (i >= 0) {
+      current = i;
+    }
     render();
     dialog.showModal();
-  });
+  };
+  document.getElementById('browse-btn')?.addEventListener('click', () => open());
+  return open;
 }

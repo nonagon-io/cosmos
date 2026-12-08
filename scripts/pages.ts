@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
+import { bodyCategory, CATEGORIES, regionCategory } from '../src/categories.ts';
 import { localize, type Translations } from '../src/data/localize.ts';
 import { buildDataset, type Dataset } from '../src/data/schema.ts';
 import { formats } from '../src/fmt.ts';
@@ -79,6 +80,9 @@ interface Page {
   wikidata?: string;
   photos?: string[];
   related?: string[];
+  // the category page it is listed on, or for a category page the ids it lists
+  category?: string;
+  members?: string[];
 }
 
 const AU_PER_LY = 63241.077;
@@ -137,6 +141,7 @@ function pages(lang: Lang): Page[] {
       rows,
       sources: b.sources,
       wikidata: b.wikidata,
+      category: bodyCategory(b),
       related: [
         ...(parent ? [parent.id] : []),
         ...d.bodies.filter((x) => x.parent === b.id).map((x) => x.id),
@@ -165,6 +170,7 @@ function pages(lang: Lang): Page[] {
       notes: note ? [note] : [],
       sources: r.sources,
       wikidata: r.wikidata,
+      category: regionCategory(r),
       photos: r.photos?.map((p) => `${t.photoKind[p.kind]} · ${p.by} ${p.year} · ${p.credit}`),
       related: eventsOn(r.id),
     };
@@ -179,15 +185,27 @@ function pages(lang: Lang): Page[] {
     notes: e.uncertain ? [e.uncertain] : [],
     sources: e.sources,
     wikidata: e.wikidata,
+    category: 'events',
     related: [e.focus, ...d.events.filter((x) => x.focus === e.focus && x.id !== e.id).map((x) => x.id)],
   });
 
-  const all: Page[] = [
-    { id: null, desc: t.metaDesc },
-    ...d.bodies.map(bodyPage),
-    ...d.regions.map(regionPage),
-    ...d.events.map(eventPage),
-  ];
+  const objects = [...d.bodies.map(bodyPage), ...d.regions.map(regionPage), ...d.events.map(eventPage)];
+  for (const p of objects) {
+    if (!p.category) {
+      throw new Error(`"${p.id}" is in no category`);
+    }
+  }
+  const categories = CATEGORIES.map((c): Page => {
+    const members = objects.filter((p) => p.category === c);
+    return {
+      id: c,
+      files: [...new Set(members.flatMap((p) => p.files ?? []))],
+      name: t.categories[c].name,
+      desc: t.categories[c].intro,
+      members: members.map((p) => p.id as string),
+    };
+  });
+  const all: Page[] = [{ id: null, desc: t.metaDesc }, ...categories, ...objects];
   // links only to objects that have pages of their own, under their names
   for (const p of all) {
     p.related = [...new Set(p.related?.filter((id) => nameOf.has(id)))];
@@ -197,17 +215,57 @@ function pages(lang: Lang): Page[] {
 
 // an id named like one of the site's own folders would overwrite or shadow it
 const taken = new Set(readdirSync(dist).concat('en'));
+const seen = new Set<string>();
 for (const p of pages('th')) {
-  if (p.id && taken.has(p.id)) {
-    throw new Error(`id "${p.id}" clashes with dist/${p.id}`);
+  if (p.id && (taken.has(p.id) || seen.has(p.id))) {
+    throw new Error(`id "${p.id}" clashes with dist/${p.id} or another page`);
   }
+  seen.add(p.id ?? '');
 }
 
 const template = readFileSync(join(dist, 'index.html'), 'utf8');
 
-function ld(lang: Lang, p: Page, url: string, desc: string, image: string) {
+function ld(
+  lang: Lang,
+  p: Page,
+  url: string,
+  desc: string,
+  image: string,
+  nameOf: Map<string | null, string | undefined>,
+) {
   const t = dict[lang];
   const home = SITE + routeUrl(lang, null);
+  const crumbs = [
+    { name: t.title, item: home },
+    ...(p.category ? [{ name: t.categories[p.category].name, item: SITE + routeUrl(lang, p.category) }] : []),
+    { name: p.name, item: url },
+  ];
+  const breadcrumb = {
+    '@type': 'BreadcrumbList',
+    itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, ...c })),
+  };
+  if (p.members) {
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: p.name,
+      url,
+      description: desc,
+      inLanguage: lang,
+      isPartOf: { '@type': 'WebSite', name: t.title, url: home },
+      breadcrumb,
+      mainEntity: {
+        '@type': 'ItemList',
+        numberOfItems: p.members.length,
+        itemListElement: p.members.map((id, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          name: nameOf.get(id),
+          url: SITE + routeUrl(lang, id),
+        })),
+      },
+    };
+  }
   if (!p.id) {
     return {
       '@context': 'https://schema.org',
@@ -237,13 +295,7 @@ function ld(lang: Lang, p: Page, url: string, desc: string, image: string) {
       sameAs: p.wikidata ? `https://www.wikidata.org/wiki/${p.wikidata}` : undefined,
     },
     citation: p.sources?.map((s) => ({ '@type': 'CreativeWork', name: s.title, url: s.url })),
-    breadcrumb: {
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: t.title, item: home },
-        { '@type': 'ListItem', position: 2, name: p.name, item: url },
-      ],
-    },
+    breadcrumb,
   };
 }
 
@@ -255,6 +307,7 @@ function render(lang: Lang, p: Page, all: Page[], extraHead = '') {
   const imagePath = p.image ? `photos/${p.image}` : 'og.png';
   const image = `${SITE}/${imagePath}`;
   const [iw, ih] = imageSize(join(dist, imagePath));
+  const nameOf = new Map(all.map((x) => [x.id, x.name]));
   const head = [
     `<meta name="description" content="${esc(desc)}">`,
     `<link rel="canonical" href="${url}">`,
@@ -273,22 +326,24 @@ function render(lang: Lang, p: Page, all: Page[], extraHead = '') {
     `<meta property="og:image:alt" content="${esc(p.name ?? t.metaTitle)}">`,
     `<meta property="og:locale" content="${lang === 'en' ? 'en_US' : 'th_TH'}">`,
     `<meta name="twitter:card" content="summary_large_image">`,
-    `<script type="application/ld+json">${JSON.stringify(ld(lang, p, url, desc, image)).replace(/</g, '\\u003c')}</script>`,
+    `<script type="application/ld+json">${JSON.stringify(ld(lang, p, url, desc, image, nameOf)).replace(/</g, '\\u003c')}</script>`,
     extraHead,
   ]
     .filter(Boolean)
     .join('\n  ');
-  // the home page links every object so crawlers find them without running the app
+  const list = (head: string, items: string[]) =>
+    items.length ? `<h3>${head}</h3><ul>${items.map((x) => `<li>${x}</li>`).join('')}</ul>` : '';
+  const link = (id: string | null) =>
+    `<a href="${routeUrl(lang, id)}">${esc((id ? nameOf.get(id) : t.title) ?? id ?? '')}</a>`;
+  // the home page links every object, by category, so crawlers find them without running the app
   const links = p.id
     ? ''
-    : `<ul>${all
-        .filter((x) => x.id)
-        .map((x) => `<li><a href="${routeUrl(lang, x.id)}">${esc(x.name ?? '')}</a></li>`)
-        .join('')}</ul>`;
-  const nameOf = new Map(all.map((x) => [x.id, x.name]));
-  const list = (head: string, items: string[]) =>
-    items.length ? `<h3>${esc(head)}</h3><ul>${items.map((x) => `<li>${x}</li>`).join('')}</ul>` : '';
+    : all
+        .filter((x) => x.members)
+        .map((c) => list(link(c.id), (c.members ?? []).map(link)))
+        .join('');
   const body = [
+    p.id ? `<nav>${[null, ...(p.category ? [p.category] : [])].map(link).join(' › ')}</nav>` : '',
     p.kind ? `<p>${esc(p.kind)}</p>` : '',
     p.rows?.length
       ? `<dl>${p.rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`
@@ -298,15 +353,13 @@ function render(lang: Lang, p: Page, all: Page[], extraHead = '') {
       .filter(Boolean)
       .map((x) => `<p>${esc(x)}</p>`),
     ...(p.notes ?? []).map((x) => `<p>${esc(x)}</p>`),
-    list(t.photos, (p.photos ?? []).map(esc)),
+    p.members ? `<ul>${p.members.map((id) => `<li>${link(id)}</li>`).join('')}</ul>` : '',
+    list(esc(t.photos), (p.photos ?? []).map(esc)),
     list(
-      t.sources,
+      esc(t.sources),
       (p.sources ?? []).map((s) => `<a href="${esc(s.url)}" rel="noopener">${esc(s.title)}</a>`),
     ),
-    list(
-      t.seeAlso,
-      (p.related ?? []).map((id) => `<a href="${routeUrl(lang, id)}">${esc(nameOf.get(id) ?? id)}</a>`),
-    ),
+    list(esc(t.seeAlso), (p.related ?? []).map(link)),
   ].join('');
   const about = `<div id="about" class="sr-only"><h2>${esc(p.name ?? t.metaTitle)}</h2>${body}${links}</div>`;
   return template

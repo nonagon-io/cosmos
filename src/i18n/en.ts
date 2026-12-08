@@ -179,23 +179,6 @@ export const en: Dict = {
   searchHint: 'Search planets, moons, craft or events',
   browseTip: 'Everything, by category',
   browseTitle: 'Everything',
-  browseCats: {
-    planets: 'Sun and planets',
-    dwarfs: 'Dwarf planets',
-    moons: 'Moons',
-    small: 'Asteroids and comets',
-    craft: 'Spacecraft',
-    zones: 'Regions and edges',
-    clusters: 'Star clusters',
-    nebulae: 'Nebulae',
-    pulsars: 'Pulsars and neutron stars',
-    binaries: 'Binary stars',
-    stars: 'Stars',
-    planetary: 'Other planetary systems and disks',
-    galaxies: 'Galaxies and black holes',
-    superstructures: 'Superstructures and voids',
-    events: 'Events',
-  },
   searchNone: 'Nothing found',
 
   kinds: {
@@ -491,6 +474,78 @@ export const en: Dict = {
   sources: 'Sources',
   seeAlso: 'See also',
   photos: 'Photos',
+  categories: {
+    planets: {
+      name: 'Planets',
+      intro:
+        'The eight planets of the Solar System, from Mercury, nearest the Sun, out to Neptune, each on its real orbit for the date. Open one to see its size, mass, year and day.',
+    },
+    moons: {
+      name: 'Moons',
+      intro:
+        'The main moons of Earth, Mars, Jupiter, Saturn, Uranus, Neptune and Pluto, from our own Moon to Titan with its thick air and Enceladus spraying ice from under its crust.',
+    },
+    'dwarf-planets': {
+      name: 'Dwarf planets',
+      intro:
+        'Dwarf planets such as Pluto, Eris and Ceres, and far bodies beyond Neptune such as Sedna and Farfarout that take centuries to thousands of years to go round the Sun once.',
+    },
+    'asteroids-comets': {
+      name: 'Asteroids and comets',
+      intro:
+        'Large asteroids such as Vesta and Pallas, ones spacecraft have visited and ones that will pass close to Earth, famous comets such as Halley’s, and the three objects known to have come from outside the Solar System.',
+    },
+    spacecraft: {
+      name: 'Spacecraft',
+      intro:
+        'The craft that have gone farthest, Pioneer, Voyager and New Horizons, along with the International Space Station and the Hubble and James Webb space telescopes.',
+    },
+    stars: {
+      name: 'Stars',
+      intro:
+        'The Sun, the nearest star Proxima Centauri, the red supergiant Betelgeuse, planetary systems such as TRAPPIST-1, and binaries hiding black holes.',
+    },
+    'star-clusters': {
+      name: 'Star clusters',
+      intro:
+        'Open clusters such as the Pleiades and the Hyades, whose stars were born together, and globular clusters such as Omega Centauri with millions of stars.',
+    },
+    nebulae: {
+      name: 'Nebulae',
+      intro:
+        'Nebulae where stars are being born such as the Orion Nebula, planetary nebulae from dying stars, and supernova remnants such as the Crab Nebula, placed at their real positions and distances.',
+    },
+    'neutron-stars': {
+      name: 'Pulsars and neutron stars',
+      intro:
+        'Pulsars, magnetars and neutron stars, the cores left when stars blow up as supernovae. Some spin hundreds of times a second.',
+    },
+    galaxies: {
+      name: 'Galaxies',
+      intro:
+        'The Milky Way, neighbours such as Andromeda and the Magellanic Clouds, colliding galaxies, supermassive black holes, and quasars billions of light-years away.',
+    },
+    'cosmic-voids': {
+      name: 'Cosmic voids',
+      intro:
+        'Regions hundreds of millions of light-years across with hardly any galaxies, such as the Boötes Void, and voids that have been proposed but not confirmed.',
+    },
+    superclusters: {
+      name: 'Large-scale structures',
+      intro:
+        'The largest structures in the universe, groups of galaxy clusters hundreds of millions of light-years long, out to the cosmic microwave background at the edge of what we can see.',
+    },
+    'solar-system-regions': {
+      name: 'Regions of the Solar System',
+      intro:
+        'The asteroid belt, the Jupiter trojans, the Kuiper belt, the heliosphere, and the Oort cloud reaching out more than a light-year.',
+    },
+    events: {
+      name: 'Events',
+      intro:
+        'Moments in astronomy and space exploration, from supernovae written down a thousand years ago and the Apollo 11 landing to comets still to come back. Open one to see the sky on that day.',
+    },
+  },
   companionGalaxy: 'Companion galaxy',
   centerOn: 'Center on it',
   centerNow: 'Centered on',

@@ -1978,3 +1978,8 @@ select:focus-visible {
 .info h2 .nb {
   white-space: nowrap;
 }
+
+.browse-intro {
+  margin: 0 0 12px;
+  color: var(--muted);
+}
