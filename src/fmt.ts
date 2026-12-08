@@ -51,3 +51,14 @@ export function formats(t: Dict) {
 
 export const esc = (s: string) =>
   s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
+
+/**
+ * A title escaped, with each short run of Thai kept whole: Thai has no spaces, and the browser's dictionary cuts a
+ * borrowed word like ดิโพลรีเพลเลอร์ in the middle, so a line breaks at a space instead. Long runs, whole phrases,
+ * are left to break as they would.
+ */
+export const escTitle = (s: string) =>
+  s
+    .split(/(\s+)/)
+    .map((w) => (/[฀-๿]/.test(w) && w.length <= 18 ? `<span class="nb">${esc(w)}</span>` : esc(w)))
+    .join('');

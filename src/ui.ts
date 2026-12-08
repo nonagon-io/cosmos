@@ -3,7 +3,7 @@ import { periodDays, type Vec } from './astro/kepler';
 import type { Body, Region, SpaceEvent, View } from './data/schema';
 import { setAttr, setHidden } from './dom';
 import { dropdown } from './dropdown';
-import { esc, fmtDistance, fmtLightTime, fmtMass, fmtPeriod } from './format';
+import { esc, escTitle, fmtDistance, fmtLightTime, fmtMass, fmtPeriod } from './format';
 import { t } from './i18n';
 import { appears, remnantGrowth } from './scene/historicsn';
 import { M31_SYSTEM } from './scene/localgroup';
@@ -331,7 +331,7 @@ export function setupUI(store: Store, act: Actions) {
     const sub = b.en !== b.name ? `<p class="sub">${esc(b.en)}</p>` : '<p class="sub"></p>';
     return `
       <header class="info-head"><p class="eyebrow kind"><i style="background:${b.color}"></i>${esc(kindLine(b))}</p>
-      <h2>${esc(b.name)}</h2>${sub}</header>
+      <h2>${escTitle(b.name)}</h2>${sub}</header>
       <dl data-live></dl>
       <dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
       ${clockNote('instant')}
@@ -353,7 +353,7 @@ export function setupUI(store: Store, act: Actions) {
       : `<dt>${t.span}</dt><dd>${fmtDistance(r.inner ?? 0)} – ${fmtDistance(r.outer ?? 0)}<small>${esc(t.lightTime(fmtLightTime(r.outer ?? 0)))}</small></dd>`;
     return `
       <header class="info-head"><p class="eyebrow">${at ? t.dsoKinds[at.type] : t.region}${r.model ? ` · ${t.model}` : ''}</p>
-      <h2>${esc(r.name)}</h2><p class="sub"></p></header>
+      <h2>${escTitle(r.name)}</h2><p class="sub"></p></header>
       <dl>${rows}</dl>
       ${at ? clockNote('seen', at.home ? 0 : at.ly) : clockNote('instant')}
       ${store.future ? futureBox(r.id) : ''}
@@ -475,7 +475,7 @@ export function setupUI(store: Store, act: Actions) {
     const target = store.bodyById.get(e.focus);
     return `
       <header class="info-head"><p class="eyebrow">${t.event} · ${eventWhen(store, e)}</p>
-      <h2>${esc(e.title)}</h2>
+      <h2>${escTitle(e.title)}</h2>
       <p class="sub">${target ? esc(target.name) : ''}</p></header>
       ${eventClock(e)}
       ${e.desc ? `<p>${esc(e.desc)}</p>` : ''}

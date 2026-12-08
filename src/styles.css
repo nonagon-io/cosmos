@@ -1974,3 +1974,7 @@ select:focus-visible {
 .clock p {
   margin: 6px 0 0;
 }
+
+.info h2 .nb {
+  white-space: nowrap;
+}
