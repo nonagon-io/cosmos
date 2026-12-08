@@ -217,6 +217,7 @@ export const th = {
     stars: 'ดาวฤกษ์',
     planetary: 'ระบบดาวเคราะห์อื่นและจานก่อกำเนิด',
     galaxies: 'กาแล็กซีและหลุมดำ',
+    superstructures: 'โครงสร้างยักษ์ของเอกภพ',
     events: 'เหตุการณ์',
   },
 

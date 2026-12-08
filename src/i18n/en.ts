@@ -193,6 +193,7 @@ export const en: Dict = {
     stars: 'Stars',
     planetary: 'Other planetary systems and disks',
     galaxies: 'Galaxies and black holes',
+    superstructures: 'Superstructures',
     events: 'Events',
   },
   searchNone: 'Nothing found',

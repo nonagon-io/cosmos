@@ -47,13 +47,11 @@ export function setupBrowse(store: Store, choose: (h: Hit) => void) {
       key: 'galaxies',
       groups: [
         {
-          hits: region(
-            (r) =>
-              !!r.at && ['galaxy', 'blackhole', 'quasar', 'agn', 'void', 'supercluster'].includes(r.at.type),
-          ),
+          hits: region((r) => !!r.at && ['galaxy', 'blackhole', 'quasar', 'agn', 'void'].includes(r.at.type)),
         },
       ],
     },
+    { key: 'superstructures', groups: [{ hits: region((r) => r.at?.type === 'supercluster') }] },
     {
       key: 'events',
       groups: [

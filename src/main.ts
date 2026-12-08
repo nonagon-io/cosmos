@@ -218,10 +218,11 @@ async function start() {
     const d = eclipticDir(at.ra, at.dec);
     return [[d[0] * at.ly, d[1] * at.ly, d[2] * at.ly], at.radius];
   };
-  /** The regions `id` sits inside, and those inside it, the Milky Way and voids aside. */
+  /** The regions `id` sits inside, and those inside it, the Milky Way and voids aside. A superstructure is seen
+   * whole, so takes in nothing smaller: Quipu's reach would take in the Sun and all round it. */
   const nested = (id: string) => {
     const me = regionAt(id);
-    if (!me) {
+    if (!me || store.regionById.get(id)?.at?.type === 'supercluster') {
       return [];
     }
     return store.data.regions
