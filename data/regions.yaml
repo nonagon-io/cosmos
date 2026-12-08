@@ -1610,7 +1610,7 @@
 # herculesWall). Centred on the 25 inside the circle of Horváth et al. 2015's strongest count; the radius is
 # about half the claimed 2,000 to 3,000 Mpc, as those bursts spread wider than that.
 - id: hercules-corona-borealis-wall
-  name: กำแพงเมืองจีนเฮอร์คิวลีส–มงกุฎเหนือ (ยังไม่ยืนยัน)
+  name: กำแพงใหญ่เฮอร์คิวลีส–มงกุฎเหนือ (ยังไม่ยืนยัน)
   en: Hercules–Corona Borealis Great Wall (unconfirmed)
   at: { type: claimed, ra: 230.85, dec: 50.67, ly: 12500000000, radius: 8000000000 }
   view: 1770000000000000
