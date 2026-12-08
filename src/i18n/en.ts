@@ -193,7 +193,7 @@ export const en: Dict = {
     stars: 'Stars',
     planetary: 'Other planetary systems and disks',
     galaxies: 'Galaxies and black holes',
-    superstructures: 'Superstructures',
+    superstructures: 'Superstructures and voids',
     events: 'Events',
   },
   searchNone: 'Nothing found',
@@ -353,7 +353,13 @@ export const en: Dict = {
   },
   spiralModel:
     "Simulated: built from points like the Milky Way. The size, distance and tilt on our sky are measured, so from Earth it leans the way it does in photographs, but the arms are only sketched to look like them. The 170 small fuzzy dwarf galaxies around come from the Local Volume Database (Pace et al. 2024, November 2026 release), which includes recent discoveries, at their measured positions, distances and sizes; very faint ones are still being found. On the million-year timeline Andromeda and its satellites fall toward the Milky Way's centre at the measured 109 km/s, and the spiral patterns turn as a whole, Andromeda's once in about 350 million years and Triangulum's in about 590. Nobody has measured their pattern speeds, so they are set at 70% of the orbital speed, the Milky Way's share at the Sun. Andromeda's sideways motion is still too uncertain to include on this timeline of millions of years. Whether the two will merge is not certain: the latest work gives about even odds within 10 billion years, which the timeline's \"10 billion years ahead\" shows.",
+  voidNotes: {
+    'local-void':
+      "A void has no sharp edge, and there is no agreed centre for this one. The sphere drawn is the app's own: set the opposite way from the one we are pushed (Tully et al. 2008), about 100 million light years off, with a radius of about 95 million, as Kurapati et al. 2024 fitted a sphere to it. In Tully et al. 2019 the emptiest part is about 69 × 51 × 60 megaparsecs, not round: it leans towards Perseus-Pisces and runs into the voids next to it. Its deepest parts lie behind the plane of the Milky Way, where dust hides them, so they are hard to survey.",
+  } as Record<string, string>,
   claimNotes: {
+    'dipole-repeller':
+      "No one has seen this void in a galaxy survey: it is worked out from how galaxies move. The sphere drawn is at Hoffman et al. 2017's place, with a radius of their ±4,500 km/s uncertainty in distance, not its size, which the paper doesn't give. Newer data (Cosmicflows-3 and -4) move it some 20 degrees and merge it with another region of repulsion towards the CMB Cold Spot. The dark round it here is mostly for want of data: this direction lies low by the Milky Way, where no redshift survey drawn here reaches this far, so it is no evidence of a void.",
     'hercules-corona-borealis-wall':
       "The structure itself isn't drawn, as no one has seen it. What is drawn are the 44 gamma-ray bursts the claim rests on, from Horváth et al. 2015's table, between z of 1.6 and 2.1: their places on the sky and redshifts are measured, and they are placed by redshift the way the survey quasars are. The big dots are the 25 inside the 51.3 degree circle that gave the paper's strongest result, the small ones the other 19. The cone is that circle seen from Earth, cut by the shell of redshifts counted in: the claim is that more bursts fall inside it than chance would put there, not that they are strung together, so no lines join them. The paper gives no centre for that circle; the app found it again from their table, where it counts the same 25, so where this region is and how big are estimates. Each dot is a single star that blew up some 10 billion years ago, not a galaxy or a cluster.",
   } as Record<string, string>,

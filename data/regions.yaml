@@ -1531,6 +1531,51 @@
     - { title: "Pandey et al. 2021 (ApJ)", url: "https://arxiv.org/abs/2107.01774" }
     - { title: "Douglass et al. 2023, void catalogue of SDSS DR7 (ApJS)", url: "https://arxiv.org/abs/2202.01226" }
 
+# The void beside the Local Group, which we are moving away from. No agreed centre: placed the opposite way to that
+# motion (Tully et al. 2008, l 210, b -2 reversed), at a centre half the void's 60 Mpc depth along it, radius from
+# Kurapati et al. 2024's sphere fit (29 Mpc, H0 = 75 taken).
+- id: local-void
+  name: ช่องว่างท้องถิ่น (Local Void)
+  en: The Local Void
+  at: { type: void, ra: 279.03, dec: -1.67, ly: 101000000, radius: 95000000 }
+  view: 15800000000000
+  area: true
+  desc: >-
+    บริเวณที่แทบไม่มีกาแล็กซีติดกับกลุ่มกาแล็กซีท้องถิ่นของเรา เริ่มห่างออกไปแค่ราว 3 ล้านปีแสง กินพื้นที่ราว 40% ของฟ้า
+    ทางกลุ่มดาวนกอินทรี คนแบกงู และคนยิงธนู กว้างราว 200 ล้านปีแสง R. Brent Tully และ Rick Fisher พบในปี 1987
+    ช่องว่างไม่ได้ดึงอะไร แต่สสารรอบๆ ดึงออกจากมัน กลุ่มกาแล็กซีท้องถิ่นจึงถูกผลักออกจากช่องว่างนี้ราว 260 กม./วินาที
+    (Tully et al. 2008) มันกับกระจุกหญิงสาวรวมกันอธิบายการเคลื่อนที่ของเราเทียบกับรังสีพื้นหลัง 631 กม./วินาทีได้ราวครึ่งหนึ่ง (Tully et al. 2019)
+    ข้างในไม่ได้ว่างเปล่า Pustilnik et al. 2019 นับกาแล็กซีได้ราว 120 แห่งในส่วนที่ใกล้ที่สุดภายใน 80 ล้านปีแสง
+    และกล้อง MeerKAT ยังพบกาแล็กซีในส่วนที่อยู่หลังระนาบทางช้างเผือก (Kurapati et al. 2024)
+  sources:
+    - { title: "Tully et al. 2008 (ApJ 676, 184), our motion away from it", url: "https://arxiv.org/abs/0705.4139" }
+    - { title: "Tully et al. 2019 (ApJ 880, 24), Cosmography of the Local Void", url: "https://arxiv.org/abs/1905.08329" }
+    - { title: "Anand et al. 2019 (ApJ 880, 52)", url: "https://arxiv.org/abs/1905.11416" }
+    - { title: "Pustilnik et al. 2019 (MNRAS 482, 4329), nearby voids and their galaxies", url: "https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=J/MNRAS/482/4329" }
+    - { title: "Kurapati et al. 2024 (MNRAS 528, 542), MeerKAT behind the Galaxy", url: "https://arxiv.org/abs/2312.05237" }
+
+# A region of low density pushing us, inferred from galaxy motions, not seen; drawn as its place and the
+# uncertainty in its distance (Hoffman et al. 2017, SG [11000, -6000, 10000] km/s, 16,000 ± 4,500, H0 = 75).
+- id: dipole-repeller
+  name: ดิโพลรีเพลเลอร์ (Dipole Repeller)
+  en: The Dipole Repeller
+  at: { type: claimed, ra: 336.96, dec: 36.86, ly: 697000000, radius: 196000000 }
+  view: 31600000000000
+  area: true
+  desc: >-
+    บริเวณที่สสารเบาบางห่างราว 700 ล้านปีแสงในทิศกลุ่มดาวกิ้งก่าและแอนดรอมิดา ที่ Hoffman, Pomarède, Tully และ Courtois
+    เสนอในปี 2017 จากการเคลื่อนที่ของกาแล็กซีราว 5,000 แห่ง กลุ่มกาแล็กซีท้องถิ่นเคลื่อนเทียบกับรังสีพื้นหลังราว 630 กม./วินาที
+    ในทิศที่ห่างออกจากบริเวณนี้และเข้าหาโครงสร้างยักษ์ Shapley ในอีกฟากฟ้า เปเปอร์บอกว่าบริเวณนี้คุมการไหลรวม
+    ส่วน Shapley คุมการบิดของการไหล ส่วนข่าวของมหาวิทยาลัยบอกว่าแรงผลักกับแรงดึงสำคัญพอๆ กัน
+    แต่ยังไม่มีการสำรวจกาแล็กซีที่ยืนยันว่ามีช่องว่างตรงนั้นจริง ข้อมูล Cosmicflows-3 ย้ายมันใกล้เข้ามาราว 12%
+    และ Cosmicflows-4 (Dupuy & Courtois 2023) ย้ายไปราว 20 องศาและรวมกับบริเวณผลักอีกแห่งในทิศ CMB Cold Spot
+    งานเรื่องการไหลรวมในปี 2026 ก็ไม่ได้ใช้มันอธิบาย
+  sources:
+    - { title: "Hoffman et al. 2017 (Nature Astronomy 1, 0036)", url: "https://arxiv.org/abs/1702.02483" }
+    - { title: "Courtois et al. 2017 (ApJL 847, L6), with Cosmicflows-3", url: "https://arxiv.org/abs/1708.07547" }
+    - { title: "Dupuy & Courtois 2023 (A&A 678, A176), with Cosmicflows-4", url: "https://arxiv.org/abs/2305.02339" }
+    - { title: "University of Hawaiʻi news release, 2017", url: "https://manoa.hawaii.edu/news/article.php?aId=8383" }
+
 # Böhringer et al. 2025's five superstructures among the X-ray clusters between z of 0.03 and 0.06, drawn from
 # their member list (scripts/fetch-data.ts, superstructures; src/scene/superstructures.ts). Centre and radius
 # are those of the members as drawn, on the app's H0 = 75 scale.

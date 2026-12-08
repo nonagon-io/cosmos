@@ -362,12 +362,12 @@ export function setupUI(store: Store, act: Actions) {
       ${r.galaxies ? `<p class="note">${esc(t.galaxyField)}</p>` : ''}
       ${at?.home ? `<p class="note">${esc(t.galaxyModel)}</p>` : ''}
       ${at?.type === 'blackhole' ? `<p class="note">${esc(t.blackholeModel)}</p>` : at?.type === 'pulsar' && t.pulsarModels[r.id] ? `<p class="note">${esc(t.pulsarModels[r.id])}</p>` : (at?.type === 'quasar' || at?.type === 'agn') && t.quasarModels[r.id] ? `<p class="note">${esc(t.quasarModels[r.id])}</p>` : at?.type === 'cluster' && t.clusterModels[r.id] ? `<p class="note">${esc(t.clusterModels[r.id])}</p>` : (at?.type === 'planetary' || at?.type === 'disk' || at?.type === 'star') && t.planetaryModels[r.id] ? `<p class="note">${esc(t.planetaryModels[r.id])}</p>` : at?.type === 'binary' && t.binaryModels[r.id] ? `<p class="note">${esc(t.binaryModels[r.id])}</p>` : t.remnantModels[r.id] ? `<p class="note">${esc(t.remnantModels[r.id])}</p>` : ''}
-      ${at?.type === 'void' ? `<p class="note">${esc(t.voidNote)}</p>` : ''}
+      ${r.id === 'bootes-void' ? `<p class="note">${esc(t.voidNote)}</p>` : at?.type === 'void' && t.voidNotes[r.id] ? `<p class="note">${esc(t.voidNotes[r.id])}</p>` : ''}
       ${at?.type === 'supercluster' ? `<p class="note">${esc(t.superNote)}</p>` : ''}
       ${at?.type === 'claimed' && t.claimNotes[r.id] ? `<p class="note">${esc(t.claimNotes[r.id])}</p>` : ''}
       ${M31_SYSTEM.has(r.id) ? `<p class="note">${esc(t.spiralModel)}</p>` : ''}
       ${at?.glow ? `<p class="note">${esc(t.nebulaGlow)}</p>` : ''}
-      ${at?.type === 'void' ? `<p class="note">${esc(t.voidEye)}</p>` : ''}
+      ${r.id === 'bootes-void' ? `<p class="note">${esc(t.voidEye)}</p>` : ''}
       ${r.catalog ? `<p class="note">${esc(t.catalogDensity)}</p><p class="note">${esc(t.catalogDrift)}</p>` : ''}
       ${r.id === 'oort-cloud' ? `<p class="note">${esc(t.oortDensity)}</p>` : ''}
       ${irRow(r)}
