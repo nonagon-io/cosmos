@@ -50,6 +50,8 @@ export class Survey {
         opacity: { value: 0 },
         zoom: SEEN.zoom,
         reach: SEEN.reach,
+        least: SEEN.least,
+        leastAt: SEEN.leastAt,
       },
       transparent: true,
       depthWrite: false,

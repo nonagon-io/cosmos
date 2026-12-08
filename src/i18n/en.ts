@@ -496,7 +496,7 @@ export const en: Dict = {
   centerNow: 'Centered on',
   l2: 'Lagrange point L2',
   voidEye:
-    'Zooming is the observer growing or shrinking. Zoomed out to frame the void, they are big enough to see the galaxies round it; zoomed in, they are small and the same galaxies are far off for their size, so those past about three times the zoom distance dim with the square of the distance. The nearest galaxies to the middle are about 20 million light years off, and a naked eye makes out one like Andromeda only to about 10 million, so the sky there really is black. Had the Milky Way been here, we would not have known of other galaxies until big telescopes.',
+    'Zooming is the observer growing or shrinking. Zoomed out to frame the void, they are big enough to see the galaxies round it; zoomed in, they are small and the same galaxies are far off for their size, so those past about three times the zoom distance dim with the square of the distance. Deep in the void they dim only so far and stay faintly in view, as through a small telescope. The nearest galaxies to the middle are about 20 million light years off, and a naked eye makes out one like Andromeda only to about 10 million. Had the Milky Way been here, we would still see its stars fill the sky, but other galaxies would be too faint for the naked eye.',
   centerTipPlace: 'Turn to this and orbit it, from where the camera is now (C)',
   centerTip: 'Turn to, orbit and follow this body, from where the camera is now (C key)',
   chase: 'Face direction of travel',

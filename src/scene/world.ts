@@ -210,6 +210,9 @@ const LABEL_TOO_FAST = 12;
 const LABEL_SLOW_AGAIN = 5;
 
 /** Owns the renderer, the scene graph and the per-frame update of everything in it. */
+// how bright, against full, the galaxies round a void stay seen from deep inside it
+const VOID_LEAST = 0.3;
+
 export class World {
   readonly renderer: WebGLRenderer;
   readonly rig: CameraRig;
@@ -1626,6 +1629,11 @@ export class World {
     this.localGroup.update(this.height, cam.fov, [cx, cy, cz], trueSize, camDist);
     this.localVolume.update(this.height, cam.fov, [cx, cy, cz], trueSize, camDist);
     SEEN.zoom.value = camDist;
+    // deep in a void the galaxies round it stay faintly in view, more so the deeper in
+    const voidR = fr?.at?.type === 'void' ? fr.at.radius * AU_PER_LY : 0;
+    SEEN.least.value = voidR ? VOID_LEAST * (1 - MathUtils.smoothstep(camDist / voidR, 0.5, 1)) : 0;
+    // the walls, about twice the radius off from inside
+    SEEN.leastAt.value = voidR * 2 || 1;
     this.cosmicflows.update(Math.hypot(cx, cy, cz), pr);
     this.superstructures.update(Math.hypot(cx, cy, cz), pr, layers.area, fr?.id);
     this.herculesWall.update(Math.hypot(cx, cy, cz), pr, layers.area, fr?.id);

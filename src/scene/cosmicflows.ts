@@ -40,11 +40,15 @@ const CLUSTERS: { id: string; ra: number; dec: number; mpc: number }[] = [
  * Zooming is the observer growing or shrinking: zoomed out far enough to frame something, they see the galaxies
  * round it; zoomed in, they are small and the same galaxies are far off for their size. So a galaxy keeps full
  * brightness out to `reach` times the camera's distance to what it is on, `zoom`, and dims with the square of
- * the distance beyond.
+ * the distance beyond. Deep in a void, though, the observer is no longer just small but somewhere real, looking
+ * out at the walls: those galaxies stay faintly in view, `least` of full brightness out to `leastAt` AU from the
+ * camera and down with the square of the distance past that, as through a small telescope.
  */
 export const SEEN = {
   zoom: { value: 1e30 },
   reach: { value: 3 },
+  least: { value: 0 },
+  leastAt: { value: 1 },
 };
 
 export const POINT_VERT = /* glsl */ `
@@ -52,12 +56,15 @@ ${LOGDEPTH_VERT_PARS}
 uniform float size;
 uniform float zoom;
 uniform float reach;
+uniform float least;
+uniform float leastAt;
 varying float vKeep;
 void main() {
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
   float dist = length(mv.xyz);
   float r = reach * zoom / dist;
-  vKeep = min(1.0, r * r);
+  float w = min(1.0, leastAt / dist);
+  vKeep = max(min(1.0, r * r), least * w * w);
   if (vKeep < 0.01) {
     gl_PointSize = 0.0;
     gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
@@ -109,6 +116,8 @@ export class Cosmicflows {
         opacity: { value: 0 },
         zoom: SEEN.zoom,
         reach: SEEN.reach,
+        least: SEEN.least,
+        leastAt: SEEN.leastAt,
       },
       transparent: true,
       depthWrite: false,
