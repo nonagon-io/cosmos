@@ -86,8 +86,8 @@ interface Data {
 }
 
 /**
- * The clusters of the five superstructures, each a dot growing with its mass, strung on the shortest links
- * that join each structure. They sit among the survey galaxies, placed by redshift the same way.
+ * The clusters of the five superstructures, each a dot growing with its mass, with the friends-of-friends links
+ * that make each one. They sit among the survey galaxies, placed by redshift the same way.
  */
 export class Superstructures {
   private readonly group = new Group();
