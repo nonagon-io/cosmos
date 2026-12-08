@@ -597,7 +597,7 @@ export class World {
     );
     this.herculesWall = new Superstructures(this.world, [HERCULES_WALL], HERCULES_WALL_FAR);
     void wallPoints(`${import.meta.env.BASE_URL}data/hercules-wall.json`).then(
-      (d) => d && this.herculesWall.load(d),
+      (d) => d && this.herculesWall.load(d.points, d.links),
     );
     this.cmb = new Cmb(this.world, `${import.meta.env.BASE_URL}textures/cmb_planck.png`);
     this.localVolume = new LocalVolume(

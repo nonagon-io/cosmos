@@ -178,6 +178,7 @@ ton-disk: { name: The disk }
 ton-blr: { name: The broad-line region }
 ton-torus: { name: The ring of dust }
 bootes-inside: { name: Middle of the void }
+hcb-cone: { name: The cone counted in }
 sgr-s2-pericentre: { name: S2 at its closest }
 sgr-s2: { name: Orbit of S2 }
 sgr-s-stars: { name: The S-star cluster }

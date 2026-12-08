@@ -213,14 +213,45 @@ export const HERCULES_WALL = { id: 'hercules-corona-borealis-wall', color: '#9fb
 export const HERCULES_WALL_FAR = 2.5e10 * AU_PER_LY;
 
 /** Horváth et al. 2015's 44 bursts between z of 1.6 and 2.1: RA, Dec, comoving Mpc, and 1 for the 25 inside
- * the circle their strongest count used, drawn bigger. */
+ * the circle their strongest count used, drawn bigger. With that circle as a cone from us cut by the shell of
+ * those redshifts: its near and far rims, and lines between them. */
 export async function wallPoints(url: string) {
   const res = await fetch(url);
   if (!res.ok) {
     return null;
   }
-  const data = (await res.json()) as { bursts: number[][] };
-  return data.bursts.map(
+  const data = (await res.json()) as {
+    bursts: number[][];
+    cone: { ra: number; dec: number; radius: number; near: number; far: number };
+  };
+  const points = data.bursts.map(
     ([ra, dec, mpc, inside]): WebPoint => ({ set: 0, ra, dec, mpc, size: inside ? 6 : 3.5 }),
   );
+  const links: number[] = [];
+  const { ra, dec, radius, near, far } = data.cone;
+  const r = Math.PI / 180;
+  const seg = 96;
+  const rim = (mpc: number) => {
+    const start = points.length;
+    for (let i = 0; i < seg; i++) {
+      // the point `radius` from the centre, `i` of the way round, on the sky
+      const a = (i / seg) * 2 * Math.PI;
+      const sd =
+        Math.sin(dec * r) * Math.cos(radius * r) + Math.cos(dec * r) * Math.sin(radius * r) * Math.cos(a);
+      const d = Math.asin(sd);
+      const dra = Math.atan2(
+        Math.sin(a) * Math.sin(radius * r) * Math.cos(dec * r),
+        Math.cos(radius * r) - Math.sin(dec * r) * sd,
+      );
+      points.push({ set: 0, ra: ra + dra / r, dec: d / r, mpc, size: 0 });
+      links.push(start + i, start + ((i + 1) % seg));
+    }
+    return start;
+  };
+  const a = rim(near);
+  const b = rim(far);
+  for (let i = 0; i < seg; i += seg / 12) {
+    links.push(a + i, b + i);
+  }
+  return { points, links };
 }

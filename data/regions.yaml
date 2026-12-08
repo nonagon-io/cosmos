@@ -1613,7 +1613,8 @@
   name: กำแพงใหญ่เฮอร์คิวลีส–มงกุฎเหนือ (ยังไม่ยืนยัน)
   en: Hercules–Corona Borealis Great Wall (unconfirmed)
   at: { type: claimed, ra: 230.85, dec: 50.67, ly: 12500000000, radius: 8000000000 }
-  view: 1770000000000000
+  # far enough out to take in the whole cone of the circle counted in
+  view: 2280000000000000
   desc: >-
     โครงสร้างที่ถูกอ้างว่าใหญ่ที่สุดในเอกภพ ยาวราว 2,000 ถึง 3,000 เมกะพาร์เซก หรือราว 6,500 ถึง 10,000 ล้านปีแสง
     ที่ redshift 1.6 ถึง 2.1 ซึ่งแสงเดินทางมาราว 10,000 ล้านปี แต่ยังไม่ได้รับการยืนยัน

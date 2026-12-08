@@ -2037,6 +2037,8 @@ async function herculesWall() {
   const inside = bursts.filter((b) => sep(b.ra, b.dec) <= WALL_CIRCLE.radius).length;
   console.log(`  ${bursts.length} bursts, ${inside} inside the circle`);
   save('hercules-wall.json', {
+    // the circle as a cone cut by the shell it counted in, comoving Mpc
+    cone: { ...WALL_CIRCLE, near: +comoving(1.6).toFixed(1), far: +comoving(2.1).toFixed(1) },
     bursts: bursts.map((b) => [
       +b.ra.toFixed(4),
       +b.dec.toFixed(4),
