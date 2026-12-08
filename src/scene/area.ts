@@ -54,6 +54,8 @@ export function sphereLines(radius: number) {
 }
 
 const OBLIQUITY = 23.4392911 * MathUtils.DEG2RAD;
+const COLOR = '#8fb4ff';
+const FOCUS_COLOR = '#c4de54';
 
 /**
  * The edge of a region drawn as such a sphere, for the Areas layer: a void, say, that has nothing else to show it.
@@ -112,7 +114,7 @@ export class Area {
    * from what it is centred on. Zoomed in on a star, a void hundreds of millions of light years off would still
    * fill part of the sky, but with nothing else at its scale in view it looks near, so it waits for the zoom.
    */
-  update(pos: Vec, scale: number, camDist: number, zoom: number, show: boolean) {
+  update(pos: Vec, scale: number, camDist: number, zoom: number, show: boolean, focused = false) {
     if (this.outline && show && !this.loading) {
       void this.load();
     }
@@ -122,6 +124,9 @@ export class Area {
     const out = camDist / r;
     const k = Math.min(1, Math.max(0, (out - 0.6) / 0.8)) * MathUtils.smoothstep(zoom / r, 0.05, 0.2);
     this.lines.visible = show && out < 200 && k > 0;
-    (this.lines.material as LineBasicMaterial).opacity = 0.32 * k;
+    // the one in focus picked out from those it overlaps
+    const m = this.lines.material as LineBasicMaterial;
+    m.color.set(focused ? FOCUS_COLOR : COLOR);
+    m.opacity = (focused ? 0.55 : 0.32) * k;
   }
 }

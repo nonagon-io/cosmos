@@ -1878,6 +1878,7 @@ export class World {
           Math.hypot(...rel(p)),
           this.rig.distance,
           layers.area,
+          area.id === this.rig.focusId,
         );
       }
     }
