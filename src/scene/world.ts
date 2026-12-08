@@ -91,6 +91,7 @@ import { SgrA } from './sgra';
 import { SIRIUS } from './sirius';
 import { Sn1987a } from './sn1987a';
 import { AU_PER_LY, eclipticDir, type StarData, type StarField, Stars3D, skyStars } from './stars';
+import { Superstructures } from './superstructures';
 import { Survey, type SurveyManifest, type SurveyName } from './survey';
 import { CometTails } from './tails';
 import { haze } from './textures';
@@ -327,6 +328,7 @@ export class World {
   private readonly localGroup: LocalGroup;
   private readonly localVolume: LocalVolume;
   private readonly cosmicflows: Cosmicflows;
+  private readonly superstructures: Superstructures;
   private readonly cmb: Cmb;
   private readonly surveys: Survey[] = [];
   /** Galaxies other than ours, where the Solar System's dates mean nothing however close the camera is. */
@@ -488,7 +490,7 @@ export class World {
         pos,
         base: [...pos],
         galactic: r.at.type === 'galaxy' || r.at.type === 'blackhole',
-        expands: r.at.type === 'void' || r.at.type === 'quasar',
+        expands: r.at.type === 'void' || r.at.type === 'supercluster' || r.at.type === 'quasar',
         radius: r.at.radius * AU_PER_LY,
         glow,
       });
@@ -580,6 +582,8 @@ export class World {
       store.data.regions.filter((r) => r.at?.type === 'galaxy' && !r.at.home).map((r) => `region:${r.id}`),
     );
     this.cosmicflows = new Cosmicflows(this.world);
+    this.superstructures = new Superstructures(this.world);
+    void this.superstructures.load(`${import.meta.env.BASE_URL}data/superstructures.json`);
     this.cmb = new Cmb(this.world, `${import.meta.env.BASE_URL}textures/cmb_planck.png`);
     this.localVolume = new LocalVolume(
       this.world,
@@ -1170,6 +1174,7 @@ export class World {
     );
     this.localVolume.setTime(far);
     this.cosmicflows.setTime(far);
+    this.superstructures.setTime(far);
     this.cmb.setTime(far);
     for (const s of this.surveys) {
       s.setTime(far);
@@ -1178,6 +1183,7 @@ export class World {
     const a = scaleFactor(this.store.gyr);
     const fade = MathUtils.lerp(0.06, 1, MathUtils.smoothstep(COSMIC_AGE + this.store.gyr, 0.4, 3));
     this.cosmicflows.setExpansion(a, fade);
+    this.superstructures.setExpansion(a);
     this.cmb.setExpansion(a);
     for (const s of this.surveys) {
       s.setExpansion(a, fade);
@@ -1463,7 +1469,7 @@ export class World {
     const fr = this.rig.focusId.startsWith('region:')
       ? store.regionById.get(this.rig.focusId.slice(7))
       : undefined;
-    this.onVoid = fr?.at?.type === 'void';
+    this.onVoid = fr?.at?.type === 'void' || fr?.at?.type === 'supercluster';
     const onVoid = this.onVoid;
     const trueSize = layers.trueSize || onVoid;
 
@@ -1604,6 +1610,7 @@ export class World {
     this.localVolume.update(this.height, cam.fov, [cx, cy, cz], trueSize, camDist);
     SEEN.zoom.value = camDist;
     this.cosmicflows.update(Math.hypot(cx, cy, cz), pr);
+    this.superstructures.update(Math.hypot(cx, cy, cz), pr, layers.area, fr?.id);
     this.cmb.update(Math.hypot(cx, cy, cz));
     for (const s of this.surveys) {
       s.update(Math.hypot(cx, cy, cz), pr, dt, this.frameMs, layers[s.name]);
@@ -2253,7 +2260,12 @@ export class World {
         continue;
       }
       // out on a void the Galaxy is a speck; what lies inside it is not labelled
-      if (this.onVoid && reg.at?.type !== 'galaxy' && reg.at?.type !== 'void') {
+      if (
+        this.onVoid &&
+        reg.at?.type !== 'galaxy' &&
+        reg.at?.type !== 'void' &&
+        reg.at?.type !== 'supercluster'
+      ) {
         continue;
       }
       // nor while zoomed in on something small, as the galaxies themselves fade then
@@ -2262,7 +2274,10 @@ export class World {
       }
       // a void is named, like its sphere, only once the zoom reaches its scale: from inside the Galaxy, one
       // hundreds of millions of light years off would seem to hang among the stars
-      if (reg.at?.type === 'void' && camDist < 0.05 * reg.at.radius * AU_PER_LY) {
+      if (
+        (reg.at?.type === 'void' || reg.at?.type === 'supercluster') &&
+        camDist < 0.05 * reg.at.radius * AU_PER_LY
+      ) {
         continue;
       }
       if (at) {

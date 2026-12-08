@@ -225,7 +225,10 @@ async function start() {
       return [];
     }
     return store.data.regions
-      .filter((o) => o.id !== id && o.id !== 'milky-way' && o.at && o.at.type !== 'void')
+      .filter(
+        (o) =>
+          o.id !== id && o.id !== 'milky-way' && o.at && o.at.type !== 'void' && o.at.type !== 'supercluster',
+      )
       .filter((o) => {
         const it = regionAt(o.id);
         if (!it) {
@@ -256,7 +259,7 @@ async function start() {
     }
     // a void is seen from well off our line of sight: zooming out straight back along it would fly the camera
     // through the Milky Way, where the galaxy catalogues give way to our own neighbourhood
-    if (at?.type === 'void') {
+    if (at?.type === 'void' || at?.type === 'supercluster') {
       const d = eclipticDir(at.ra, at.dec);
       const side: Vec = [d[1], -d[0], 0];
       const sl = Math.hypot(...side) || 1;

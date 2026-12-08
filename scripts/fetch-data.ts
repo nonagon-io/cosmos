@@ -1933,6 +1933,70 @@ async function cmb() {
   console.log(`  cmb_planck.png`);
 }
 
+// The five superstructures Böhringer et al. 2025 found among the X-ray clusters of CLASSIX between z of 0.03 and
+// 0.06 (A&A 695, A59, CC BY 4.0; VizieR J/A+A/695/A59): Quipu, Shapley, Serpens-Corona Borealis, Hercules and
+// Sculptor-Pegasus, 185 clusters in all. Each is placed by its redshift like the survey galaxies, so it sits on
+// them. The paper links clusters friends-of-friends with a length set by how many clusters are round each, which
+// needs the whole catalogue; drawn here is the shortest set of links that joins each structure's members.
+const SUPER = 'J/A+A/695/A59';
+
+async function superstructures() {
+  console.log('superstructures');
+  const rows = (await vizier(SUPER)).filter((r) => r.Name?.startsWith('RXCJ'));
+  const members = rows.map((r) => ({
+    ss: Number(r.SSID),
+    name: r.Name.replace(/^RXCJ/, 'RXC J'),
+    ra: Number(r.RAJ2000),
+    dec: Number(r.DEJ2000),
+    mpc: comoving(Number(r.z)),
+    m200: Number(r.M200),
+  }));
+  const xyz = members.map((m) => {
+    const c = Math.cos(m.dec * DEG);
+    return [
+      c * Math.cos(m.ra * DEG) * m.mpc,
+      c * Math.sin(m.ra * DEG) * m.mpc,
+      Math.sin(m.dec * DEG) * m.mpc,
+    ];
+  });
+  const dist = (i: number, j: number) => Math.hypot(...xyz[i].map((v, k) => v - xyz[j][k]));
+  const links: number[] = [];
+  for (let s = 1; s <= 5; s++) {
+    const ids = members.flatMap((m, i) => (m.ss === s ? [i] : []));
+    // Prim's: grow the tree from the first member by the shortest link out of it each time
+    const inTree = new Set([ids[0]]);
+    while (inTree.size < ids.length) {
+      let best = [Infinity, -1, -1];
+      for (const i of inTree) {
+        for (const j of ids) {
+          if (!inTree.has(j) && dist(i, j) < best[0]) {
+            best = [dist(i, j), i, j];
+          }
+        }
+      }
+      links.push(best[1], best[2]);
+      inTree.add(best[2]);
+    }
+    const c = [0, 1, 2].map((k) => ids.reduce((sum, i) => sum + xyz[i][k], 0) / ids.length);
+    const r = Math.max(...ids.map((i) => Math.hypot(...xyz[i].map((v, k) => v - c[k]))));
+    const d = Math.hypot(...c);
+    let longest = 0;
+    for (const i of ids) {
+      for (const j of ids) {
+        longest = Math.max(longest, dist(i, j));
+      }
+    }
+    console.log(
+      `  ${s}: ${ids.length} clusters, centre ra ${((Math.atan2(c[1], c[0]) / DEG + 360) % 360).toFixed(2)} dec ${(Math.asin(c[2] / d) / DEG).toFixed(2)} at ${Math.round(d * LY_PER_PC)}e6 ly, reach ${Math.round(r * LY_PER_PC)}e6 ly, longest ${longest.toFixed(0)} Mpc`,
+    );
+  }
+  save('superstructures.json', {
+    members: members.map((m) => [m.ss, +m.ra.toFixed(4), +m.dec.toFixed(4), +m.mpc.toFixed(2), m.m200]),
+    names: members.map((m) => m.name),
+    links,
+  });
+}
+
 const STEPS: Record<string, () => Promise<void>> = {
   smallBodies,
   named,
@@ -1952,6 +2016,7 @@ const STEPS: Record<string, () => Promise<void>> = {
   cmb,
   localBubble,
   bootesVoid,
+  superstructures,
   sagittarius,
   textures,
 };

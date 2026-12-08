@@ -109,6 +109,8 @@ const Region = z.object({
         'disk',
         'star',
         'void',
+        // a chain of galaxy clusters hundreds of millions of light years long
+        'supercluster',
       ]),
       ra: z.number(),
       dec: z.number(),

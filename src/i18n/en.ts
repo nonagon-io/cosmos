@@ -233,6 +233,7 @@ export const en: Dict = {
     star: 'Red supergiant',
     pulsar: 'Pulsar',
     void: 'Cosmic void',
+    supercluster: 'Superstructure',
   },
   arms: new Map([
     ['scutum-centaurus', 'Scutum–Centaurus Arm'],
@@ -350,6 +351,8 @@ export const en: Dict = {
   },
   spiralModel:
     "Simulated: built from points like the Milky Way. The size, distance and tilt on our sky are measured, so from Earth it leans the way it does in photographs, but the arms are only sketched to look like them. The 170 small fuzzy dwarf galaxies around come from the Local Volume Database (Pace et al. 2024, November 2026 release), which includes recent discoveries, at their measured positions, distances and sizes; very faint ones are still being found. On the million-year timeline Andromeda and its satellites fall toward the Milky Way's centre at the measured 109 km/s, and the spiral patterns turn as a whole, Andromeda's once in about 350 million years and Triangulum's in about 590. Nobody has measured their pattern speeds, so they are set at 70% of the orbital speed, the Milky Way's share at the Sun. Andromeda's sideways motion is still too uncertain to include on this timeline of millions of years. Whether the two will merge is not certain: the latest work gives about even odds within 10 billion years, which the timeline's \"10 billion years ahead\" shows.",
+  superNote:
+    "Each dot is a galaxy cluster seen in X-rays, from ROSAT's CLASSIX catalogue, that Böhringer et al. 2025 count as a member: its place on the sky and its redshift are measured, its size goes with a mass worked out from its X-ray light, good to about 40 per cent. It is placed by its redshift the way the survey galaxies are, on the app's H0 = 75 scale; the paper uses 70, so what is drawn is about 7 per cent shorter than the lengths on the card. The paper links clusters friends-of-friends with a length set by how many clusters are round each, which needs the whole catalogue; the lines drawn are the app's own, the shortest set that joins every member, not a measured filament.",
   voidNote:
     'Its place and size are from the survey that found it (Kirshner et al. 1981). A void has no sharp edge: galaxies thin out from its walls toward the middle. In the catalogues used here a sphere about 100 million light years in radius at its centre holds about a fifth of the galaxies the same sphere does elsewhere at that distance. It is not quite empty either: some 60 galaxies have been found inside.',
   galaxyField:
@@ -518,5 +521,5 @@ export const en: Dict = {
   codeLicense: 'code MIT',
   photoLicense: 'CC BY 4.0',
   credits:
-    'Data: NASA/JPL Horizons, JPL SBDB, astronomy-engine, HYG (CC BY-SA 4.0, converted), constellation lines d3-celestial (Olaf Frohn, BSD), CelesTrak · Textures: Solar System Scope (CC BY 4.0), NASA/JHUAPL/SwRI · Spacecraft models: NASA 3D Resources · Dwarf galaxies: Local Volume Database (Pace 2024) · Nearby galaxies: UNGC (Karachentsev 2013), PGC (Paturel 2003) · Galaxy distances: Cosmicflows-4 (Tully 2023), 2MRS (Huchra 2012), 6dFGS (Jones 2009), groups (Tully 2015, Tempel 2017), SDSS DR17, DESI DR1, Quaia (Storey-Fisher 2024) · CMB: Planck 2018 (ESA)',
+    'Data: NASA/JPL Horizons, JPL SBDB, astronomy-engine, HYG (CC BY-SA 4.0, converted), constellation lines d3-celestial (Olaf Frohn, BSD), CelesTrak · Textures: Solar System Scope (CC BY 4.0), NASA/JHUAPL/SwRI · Spacecraft models: NASA 3D Resources · Dwarf galaxies: Local Volume Database (Pace 2024) · Nearby galaxies: UNGC (Karachentsev 2013), PGC (Paturel 2003) · Galaxy distances: Cosmicflows-4 (Tully 2023), 2MRS (Huchra 2012), 6dFGS (Jones 2009), groups (Tully 2015, Tempel 2017), SDSS DR17, DESI DR1, Quaia (Storey-Fisher 2024), superstructures (Böhringer 2025, CC BY 4.0) · CMB: Planck 2018 (ESA)',
 };

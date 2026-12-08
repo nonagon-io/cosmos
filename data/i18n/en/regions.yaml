@@ -437,6 +437,43 @@ galaxy-field:
   desc: About 55,000 galaxies with measured distances from the Cosmicflows-4 catalogue (Tully et al. 2023), out to some 2.6 billion light years, and some 31,000 more from the 2MASS Redshift Survey (Huchra et al. 2012), which has every galaxy bright enough over almost the whole sky within about a billion light years, some 99,000 from the 6dF Galaxy Survey (Jones et al. 2009), which fills in the southern sky out to about 2.5 billion, and some 2.4 million from the Sloan Digital Sky Survey, out to about 8.5 billion light years, and 2.4 million galaxies and quasars from DESI (the Dark Energy Spectroscopic Instrument), out to about 20 billion, and some 1.2 million quasars over the whole sky from Quaia (Storey-Fisher et al. 2024). Each point is a whole galaxy of billions of stars. Galaxies are not spread evenly but gather into clusters, sheets and filaments hundreds of millions of light years long, with great voids between. The Milky Way sits on the outskirts of the Virgo Supercluster.
 bootes-void:
   desc: A region almost empty of galaxies, about 330 million light years across and some 700 million light years away toward Boötes. Found in 1981 and often called the Great Void, it is one of the largest known. Had the Milky Way sat at its centre, we would not have known other galaxies existed until the 1960s. Most of the universe is voids like this, between walls and filaments of galaxies. The edge drawn in the Areas layer is from the void catalogue Douglass et al. 2023 found in SDSS's galaxies, which does not see one void here but several touching ones, each a union of spheres. Drawn are the 7 whose centres lie within about 145 million light years of this void's centre, smoothed over some 18 degrees so the bulge of each sphere is lost; which of them count as the Boötes Void is the app's choice, not the paper's.
+quipu:
+  desc: >-
+    A string of 68 galaxy clusters about 1.4 billion light years (428 megaparsecs) long and some 2.4 × 10^17 times
+    the Sun's mass, 380 to 890 million light years away, running across the southern sky below the plane of the
+    Milky Way and up into the north. Böhringer et al. announced it in 2025 and named it after the quipu, the
+    knotted cords the Inca kept records on, for its long line with branches. It is the longest structure known in
+    the nearby universe, and its northern end goes behind the Milky Way's dust, so it may go on further; the
+    southern end all but meets the Vela supercluster, also behind the Milky Way. The same team found four more
+    superstructures at these distances. The five hold about 45 per cent of the galaxy clusters and a quarter of
+    the matter in about 13 per cent of the volume. Their pull sets the galaxies round them moving, which can put
+    a Hubble constant measured nearby out by one to a few per cent, and helps explain the Local Group's own
+    motion. Structures this size don't break the standard model of the universe: in a simulation of it the
+    authors found 23 like them in 5.4 times the volume.
+shapley-superstructure:
+  desc: >-
+    The densest gathering of galaxy clusters in the nearby universe: 23 clusters about 290 million light years
+    (90 megaparsecs) long and some 8 × 10^16 times the Sun's mass, about 650 million light years away towards
+    Centaurus. Harlow Shapley noticed it as a cloud of galaxies in 1930. In Böhringer et al. 2025 it has about
+    4.8 times the average density of clusters, the most of the five. It is the main pull behind the Local Group's
+    motion against the cosmic background, beyond the Great Attractor in the same direction.
+serpens-corona-borealis:
+  desc: >-
+    34 galaxy clusters about 760 million light years (234 megaparsecs) long and some 1.8 × 10^17 times the Sun's
+    mass, 500 million to a billion light years away, running from Serpens up into Corona Borealis. After Quipu
+    it is the largest and heaviest of the five Böhringer
+    et al. 2025 found.
+hercules-superstructure:
+  desc: >-
+    28 galaxy clusters about 500 million light years (154 megaparsecs) long and some 6 × 10^16 times the Sun's
+    mass, the nearest of the five at 330 to 620 million light years, towards Hercules. It is the thinnest
+    of them, with about 1.7 times the average density of clusters, and reaches
+    in towards us past the distances the survey set out to cover.
+sculptor-pegasus:
+  desc: >-
+    32 galaxy clusters about 700 million light years (216 megaparsecs) long and some 1.3 × 10^17 times the Sun's
+    mass, 500 to 900 million light years away, running from Sculptor in the south up into Pegasus across the
+    celestial equator. One of the five superstructures Böhringer et al. 2025 found.
 ton-618:
   desc: One of the brightest quasars known, towards Canes Venatici. A quasar is the centre of a galaxy whose supermassive black hole is swallowing gas so fast that the gas falling in shines brighter than all the galaxy's stars together. TON 618 gives off more than 100 trillion times the Sun's light, thousands of times the whole Milky Way. Its black hole is some 40 to 66 billion times the Sun's mass, one of the heaviest ever measured and about ten thousand times Sgr A*. Its Schwarzschild radius is some 1,300 AU, dozens of times Neptune's orbit. Its redshift of 2.219 means the light we see travelled about 10.8 billion years, leaving when the universe was some 3 billion years old, so we see it as it was then. The universe expanded on the way, so it is now some 16.7 billion light years off, worked out the same way as the quasar points in the app; with the values from the Planck satellite it comes to about 18 billion. It was first catalogued in 1957 in a survey of faint blue stars at the Tonantzintla Observatory in Mexico, which gives it its name, and only later found to be a quasar. Through a telescope it is a faint star-like point of about magnitude 16.
 centaurus-a:

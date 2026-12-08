@@ -1531,6 +1531,81 @@
     - { title: "Pandey et al. 2021 (ApJ)", url: "https://arxiv.org/abs/2107.01774" }
     - { title: "Douglass et al. 2023, void catalogue of SDSS DR7 (ApJS)", url: "https://arxiv.org/abs/2202.01226" }
 
+# Böhringer et al. 2025's five superstructures among the X-ray clusters between z of 0.03 and 0.06, drawn from
+# their member list (scripts/fetch-data.ts, superstructures; src/scene/superstructures.ts). Centre and radius
+# are those of the members as drawn, on the app's H0 = 75 scale.
+- id: quipu
+  name: ควิปู (Quipu) โครงสร้างที่ใหญ่ที่สุดในเอกภพใกล้ตัว
+  en: Quipu, the largest structure in the nearby universe
+  at: { type: supercluster, ra: 74.95, dec: -20.15, ly: 417000000, radius: 788000000 }
+  view: 140000000000000
+  desc: >-
+    สายของกระจุกกาแล็กซี 68 กระจุก ยาวราว 1,400 ล้านปีแสง (428 เมกะพาร์เซก) หนักราว 2.4 × 10¹⁷ เท่าดวงอาทิตย์
+    ห่างจากเราราว 380 ถึง 890 ล้านปีแสง ทอดผ่านฟ้าซีกใต้ใต้ระนาบทางช้างเผือก จากใต้สุดขึ้นไปถึงทางเหนือ
+    Böhringer et al. ประกาศในปี 2025 ตั้งชื่อตามควิปู เชือกผูกปมที่ชาวอินคาใช้จดบันทึก เพราะดูเป็นเส้นยาวมีกิ่งแตกออกมา
+    เป็นโครงสร้างที่ยาวที่สุดที่รู้จักในเอกภพช่วงใกล้ตัวเรา ปลายด้านเหนือหายเข้าไปหลังฝุ่นของทางช้างเผือกจึงอาจยาวกว่านี้
+    ปลายด้านใต้แทบต่อกับซูเปอร์คลัสเตอร์ Vela ซึ่งก็อยู่หลังทางช้างเผือกเช่นกัน
+    ทีมเดียวกันพบโครงสร้างยักษ์อีกสี่แห่งในช่วงระยะเดียวกัน ทั้งห้ามีกระจุกกาแล็กซีราว 45% และมวลราว 25%
+    อยู่ในปริมาตรแค่ราว 13% แรงโน้มถ่วงของพวกมันดึงกาแล็กซีรอบๆ ให้เคลื่อน ทำให้ค่าคงที่ฮับเบิลที่วัดใกล้ตัวคลาดได้ 1 ถึงไม่กี่ %
+    และช่วยอธิบายการเคลื่อนที่ของกลุ่มกาแล็กซีท้องถิ่น โครงสร้างขนาดนี้ไม่ขัดกับแบบจำลองเอกภพมาตรฐาน
+    ในแบบจำลองพบแบบนี้ราว 23 แห่งในปริมาตรใหญ่กว่า 5.4 เท่า
+  sources:
+    - { title: "Böhringer et al. 2025 (A&A 695, A59), the five superstructures", url: "https://doi.org/10.1051/0004-6361/202453582" }
+    - { title: "VizieR J/A+A/695/A59, their 185 clusters", url: "https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=J/A%2BA/695/A59" }
+
+- id: shapley-superstructure
+  name: โครงสร้างยักษ์ Shapley
+  en: The Shapley superstructure
+  at: { type: supercluster, ra: 200.6, dec: -33.8, ly: 626000000, radius: 157000000 }
+  view: 28000000000000
+  desc: >-
+    กลุ่มกระจุกกาแล็กซีที่แน่นที่สุดในเอกภพใกล้ตัว 23 กระจุก ยาวราว 290 ล้านปีแสง (90 เมกะพาร์เซก)
+    หนักราว 8 × 10¹⁶ เท่าดวงอาทิตย์ ห่างราว 650 ล้านปีแสงในทิศกลุ่มดาวคนครึ่งม้า
+    Harlow Shapley เห็นมันเป็นกลุ่มก้อนของกาแล็กซีตั้งแต่ปี 1930 ใน Böhringer et al. 2025 มันมีกระจุกหนาแน่นกว่าค่าเฉลี่ยราว 4.8 เท่า มากที่สุดในห้าแห่ง
+    เป็นแหล่งดึงหลักของการเคลื่อนที่ของกลุ่มกาแล็กซีท้องถิ่นเทียบกับรังสีพื้นหลัง และอยู่เลย Great Attractor ไปในทิศเดียวกัน
+  sources:
+    - { title: "Böhringer et al. 2025 (A&A 695, A59), the five superstructures", url: "https://doi.org/10.1051/0004-6361/202453582" }
+    - { title: "VizieR J/A+A/695/A59, their 185 clusters", url: "https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=J/A%2BA/695/A59" }
+
+- id: serpens-corona-borealis
+  name: โครงสร้างยักษ์งู–มงกุฎเหนือ
+  en: The Serpens–Corona Borealis superstructure
+  at: { type: supercluster, ra: 232.96, dec: 21.43, ly: 689000000, radius: 392000000 }
+  view: 65000000000000
+  desc: >-
+    กระจุกกาแล็กซี 34 กระจุก ยาวราว 760 ล้านปีแสง (234 เมกะพาร์เซก) หนักราว 1.8 × 10¹⁷ เท่าดวงอาทิตย์
+    ห่างราว 500 ถึง 1,000 ล้านปีแสง ทอดจากกลุ่มดาวงูขึ้นไปถึงมงกุฎเหนือ
+    ใหญ่และหนักเป็นอันดับสองรองจากควิปูในห้าแห่งที่ Böhringer et al. 2025 พบ
+  sources:
+    - { title: "Böhringer et al. 2025 (A&A 695, A59), the five superstructures", url: "https://doi.org/10.1051/0004-6361/202453582" }
+    - { title: "VizieR J/A+A/695/A59, their 185 clusters", url: "https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=J/A%2BA/695/A59" }
+
+- id: hercules-superstructure
+  name: โครงสร้างยักษ์เฮอร์คิวลีส
+  en: The Hercules superstructure
+  at: { type: supercluster, ra: 250.09, dec: 32.66, ly: 384000000, radius: 253000000 }
+  view: 44000000000000
+  desc: >-
+    กระจุกกาแล็กซี 28 กระจุก ยาวราว 500 ล้านปีแสง (154 เมกะพาร์เซก) หนักราว 6 × 10¹⁶ เท่าดวงอาทิตย์
+    ใกล้ที่สุดในห้าแห่ง ห่างราว 330 ถึง 620 ล้านปีแสง ทางกลุ่มดาวเฮอร์คิวลีส
+    บางที่สุดในห้าแห่ง กระจุกหนาแน่นกว่าค่าเฉลี่ยราว 1.7 เท่า และมันลามออกนอกช่วงระยะที่งานวิจัยตั้งใจสำรวจเข้ามาทางเรา
+  sources:
+    - { title: "Böhringer et al. 2025 (A&A 695, A59), the five superstructures", url: "https://doi.org/10.1051/0004-6361/202453582" }
+    - { title: "VizieR J/A+A/695/A59, their 185 clusters", url: "https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=J/A%2BA/695/A59" }
+
+- id: sculptor-pegasus
+  name: โครงสร้างยักษ์ช่างแกะสลัก–ม้าบิน
+  en: The Sculptor–Pegasus superstructure
+  at: { type: supercluster, ra: 6.76, dec: -4.5, ly: 567000000, radius: 435000000 }
+  view: 73000000000000
+  desc: >-
+    กระจุกกาแล็กซี 32 กระจุก ยาวราว 700 ล้านปีแสง (216 เมกะพาร์เซก) หนักราว 1.3 × 10¹⁷ เท่าดวงอาทิตย์
+    ห่างราว 500 ถึง 900 ล้านปีแสง ทอดจากกลุ่มดาวช่างแกะสลักทางใต้ขึ้นไปถึงม้าบิน ข้ามเส้นศูนย์สูตรฟ้า
+    เป็นหนึ่งในห้าโครงสร้างยักษ์ที่ Böhringer et al. 2025 พบ
+  sources:
+    - { title: "Böhringer et al. 2025 (A&A 695, A59), the five superstructures", url: "https://doi.org/10.1051/0004-6361/202453582" }
+    - { title: "VizieR J/A+A/695/A59, their 185 clusters", url: "https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=J/A%2BA/695/A59" }
+
 # A quasar, placed by its RA/Dec and its redshift turned into a distance the way the survey points are
 # (scripts/fetch-data.ts); what is round the hole is a model (src/scene/ton618.ts).
 - id: ton-618
