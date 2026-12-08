@@ -92,9 +92,9 @@ void main() {
 
 /**
  * The edge of a region drawn as such a sphere, for the Areas layer: a void, say, that has nothing else to show it.
- * With an `outline` its measured shape instead, from data/<outline>.json, loaded the first time it shows: either
- * its reach in light years on a grid of RA (fast) and Dec from the south pole up, or a surface, `v` vertices in
- * `unit` light years along J2000 axes from its centre and `f` triangles, drawn as a shell.
+ * With an `outline` its measured shape instead, drawn as a see-through shell, from data/<outline>.json, loaded the
+ * first time it shows: either its reach in light years on a grid of RA (fast) and Dec from the south pole up, or a
+ * surface, `v` vertices in `unit` light years along J2000 axes from its centre and `f` triangles.
  */
 export class Area {
   private readonly lines: LineSegments;
@@ -117,73 +117,64 @@ export class Area {
     if (!res.ok) {
       return;
     }
-    const {
-      step,
-      r,
-      unit: u,
-      v,
-      f,
-    } = (await res.json()) as {
+    const data = (await res.json()) as {
       step: number;
       r: number[];
       unit?: number;
       v?: number[];
       f?: number[];
     };
-    const unit = this.radius / AU_PER_LY;
-    const g = this.lines.geometry;
-    if (v && f && u) {
-      // J2000 to the scene's ecliptic frame
-      const c = Math.cos(OBLIQUITY);
-      const s = Math.sin(OBLIQUITY);
-      const pts = new Float32Array(v.length);
-      for (let i = 0; i < v.length; i += 3) {
-        pts[i] = (v[i] * u) / unit;
-        pts[i + 1] = ((v[i + 1] * c + v[i + 2] * s) * u) / unit;
-        pts[i + 2] = ((-v[i + 1] * s + v[i + 2] * c) * u) / unit;
+    let { unit: u = 1, v, f } = data;
+    if (!v || !f) {
+      // the grid of reaches as a surface: a vertex for each cell, joined to the next along and up
+      const { step, r } = data;
+      const nLon = 360 / step;
+      const nLat = 180 / step + 1;
+      v = [];
+      f = [];
+      for (let j = 0; j < nLat; j++) {
+        const dec = (j * step - 90) * MathUtils.DEG2RAD;
+        for (let k = 0; k < nLon; k++) {
+          const ra = k * step * MathUtils.DEG2RAD;
+          const d = r[j * nLon + k];
+          v.push(d * Math.cos(dec) * Math.cos(ra), d * Math.cos(dec) * Math.sin(ra), d * Math.sin(dec));
+          if (j < nLat - 1) {
+            const a = j * nLon + k;
+            const b = j * nLon + ((k + 1) % nLon);
+            f.push(a, b, b + nLon, a, b + nLon, a + nLon);
+          }
+        }
       }
-      const sg = new BufferGeometry();
-      sg.setAttribute('position', new BufferAttribute(pts, 3));
-      sg.setIndex(f);
-      sg.computeVertexNormals();
-      this.shell = new Mesh(
-        sg,
-        new ShaderMaterial({
-          vertexShader: SHELL_VERT,
-          fragmentShader: SHELL_FRAG,
-          uniforms: { color: { value: new Color(COLOR) }, opacity: { value: 0 } },
-          transparent: true,
-          depthWrite: false,
-          side: DoubleSide,
-        }),
-      );
-      this.shell.frustumCulled = false;
-      this.shell.visible = false;
-      this.parent.add(this.shell);
-      return;
+      u = 1;
     }
-    const nLon = 360 / step;
-    const nLat = 180 / step + 1;
-    const cell = (j: number, k: number) => r[Math.min(j, nLat - 1) * nLon + (k % nLon)];
-    const reach = (d: Vec) => {
-      // the scene's ecliptic frame back to the RA and Dec of the grid
-      const y = d[1] * Math.cos(OBLIQUITY) - d[2] * Math.sin(OBLIQUITY);
-      const z = d[1] * Math.sin(OBLIQUITY) + d[2] * Math.cos(OBLIQUITY);
-      const ra = (Math.atan2(y, d[0]) * MathUtils.RAD2DEG + 360) % 360;
-      const dec = Math.asin(MathUtils.clamp(z, -1, 1)) * MathUtils.RAD2DEG;
-      const fj = (dec + 90) / step;
-      const fk = ra / step;
-      const j = Math.floor(fj);
-      const k = Math.floor(fk);
-      const u = fk - k;
-      const v = fj - j;
-      const lo = cell(j, k) * (1 - u) + cell(j, k + 1) * u;
-      const hi = cell(j + 1, k) * (1 - u) + cell(j + 1, k + 1) * u;
-      return (lo * (1 - v) + hi * v) / unit;
-    };
-    // more lines than a sphere's, or the lumps fall between them
-    g.setAttribute('position', new BufferAttribute(linePoints(reach, 8), 3));
-    g.computeBoundingSphere();
+    // J2000 to the scene's ecliptic frame, in units of the radius
+    const unit = this.radius / AU_PER_LY;
+    const c = Math.cos(OBLIQUITY);
+    const s = Math.sin(OBLIQUITY);
+    const pts = new Float32Array(v.length);
+    for (let i = 0; i < v.length; i += 3) {
+      pts[i] = (v[i] * u) / unit;
+      pts[i + 1] = ((v[i + 1] * c + v[i + 2] * s) * u) / unit;
+      pts[i + 2] = ((-v[i + 1] * s + v[i + 2] * c) * u) / unit;
+    }
+    const g = new BufferGeometry();
+    g.setAttribute('position', new BufferAttribute(pts, 3));
+    g.setIndex(f);
+    g.computeVertexNormals();
+    this.shell = new Mesh(
+      g,
+      new ShaderMaterial({
+        vertexShader: SHELL_VERT,
+        fragmentShader: SHELL_FRAG,
+        uniforms: { color: { value: new Color(COLOR) }, opacity: { value: 0 } },
+        transparent: true,
+        depthWrite: false,
+        side: DoubleSide,
+      }),
+    );
+    this.shell.frustumCulled = false;
+    this.shell.visible = false;
+    this.parent.add(this.shell);
   }
 
   /**
