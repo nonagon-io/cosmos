@@ -293,6 +293,9 @@ export function buildDataset(raw: Record<string, string>): Dataset {
     ids.add(b.id);
   }
   for (const r of d.regions) {
+    if (ids.has(r.id)) {
+      problems.push(`regions.yaml: id "${r.id}" ซ้ำ`);
+    }
     ids.add(r.id);
     if (!r.at && !(r.inner && r.outer)) {
       problems.push(`regions.yaml: ${r.id}: ต้องมี inner กับ outer หรือ at`);
@@ -337,7 +340,8 @@ export function buildDataset(raw: Record<string, string>): Dataset {
   }
   const evIds = new Set<string>();
   for (const e of d.events) {
-    if (evIds.has(e.id)) {
+    // every id is a page's URL, so an event can't share one with a body or region
+    if (evIds.has(e.id) || ids.has(e.id)) {
       problems.push(`events.yaml: id "${e.id}" ซ้ำ`);
     }
     evIds.add(e.id);

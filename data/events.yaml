@@ -580,7 +580,7 @@
   sources:
     - { title: "Doyle et al. 2011 (Science)", url: "https://arxiv.org/abs/1109.3432" }
 
-- id: sn-1987a
+- id: sn-1987a-explodes
   wikidata: Q584905
   date: '1987-02-23'
   title: ซูเปอร์โนวา 1987A ระเบิดในเมฆแมเจลลันใหญ่
