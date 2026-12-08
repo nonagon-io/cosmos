@@ -2054,9 +2054,9 @@ async function herculesWall() {
 // download it, so this reads the glTF from CF3_VOIDS_DIR. Its vertices are supergalactic km/s plus 30000 on each
 // axis, laid out as (SGX, -SGZ, SGY), as the paper's minima found in it show; Tully's H0 = 75 makes them Mpc.
 // They are long and folded, which lines of latitude round one centre can't follow, so the surface is drawn as
-// where it crosses planes of constant SGX and of constant SGZ, CF3_SLICES of each across the void. The model's
-// triangles are coarse and drawn so they zigzag, so the surface is first made finer and smoothed (smoothMesh):
-// prettier, but no longer quite the model. Written in
+// where it crosses CF3_SLICES planes across its longest supergalactic axis, rings round its cross-sections.
+// Pieces under CF3_MIN_PIECE of the biggest's triangles are left out, and the model's coarse triangles would
+// zigzag, so the surface is first made finer and smoothed (smoothMesh): prettier, but no longer quite the model. Written in
 // light years along J2000 axes from the middle of the surface (each triangle weighted by its area).
 const CF3_VOIDS = [
   { id: 'local-void', material: 'density_iso-0.7_LV_back' },
@@ -2064,13 +2064,14 @@ const CF3_VOIDS = [
   { id: 'sculptor-void', material: 'density_iso-0.7_SV_back' },
 ];
 const H0_TULLY = 75;
-const CF3_SLICES = 10;
+const CF3_SLICES = 8;
+const CF3_MIN_PIECE = 0.15;
 
 // Each triangle split in four CF3_SPLITS times, then Taubin smoothing (each vertex moved towards the mean of its
 // neighbours, then back out a little, so the whole doesn't shrink) CF3_SMOOTH times. Vertices are welded by place
 // first, as the model repeats them.
 const CF3_SPLITS = 2;
-const CF3_SMOOTH = 30;
+const CF3_SMOOTH = 60;
 
 function smoothMesh(points: number[][], index: number[]) {
   const weld = new Map<string, number>();
@@ -2087,6 +2088,26 @@ function smoothMesh(points: number[][], index: number[]) {
   for (let i = 0; i < index.length; i += 3) {
     faces.push([id[index[i]], id[index[i + 1]], id[index[i + 2]]]);
   }
+  // the pieces, joined through shared vertices; the small ones dropped
+  const up = pts.map((_, i) => i);
+  const root = (x: number): number => {
+    let r = x;
+    while (up[r] !== r) {
+      up[r] = up[up[r]];
+      r = up[r];
+    }
+    return r;
+  };
+  for (const [a, b, c] of faces) {
+    up[root(a)] = root(b);
+    up[root(b)] = root(c);
+  }
+  const count = new Map<number, number>();
+  for (const f of faces) {
+    count.set(root(f[0]), (count.get(root(f[0])) ?? 0) + 1);
+  }
+  const most = Math.max(...count.values());
+  faces = faces.filter((f) => (count.get(root(f[0])) ?? 0) >= most * CF3_MIN_PIECE);
   for (let s = 0; s < CF3_SPLITS; s++) {
     const mid = new Map<string, number>();
     const at = (a: number, b: number) => {
@@ -2208,9 +2229,13 @@ async function cf3Voids() {
     }
     const seg: number[] = [];
     let far = 0;
-    for (const axis of [0, 2]) {
-      const lo = Math.min(...sg.map((p) => p[axis]));
-      const hi = Math.max(...sg.map((p) => p[axis]));
+    const used = tris.flat();
+    const lowest = (k: number) => used.reduce((m, p) => Math.min(m, p[k]), Infinity);
+    const highest = (k: number) => used.reduce((m, p) => Math.max(m, p[k]), -Infinity);
+    const longest = [0, 1, 2].sort((a, b) => highest(b) - lowest(b) - (highest(a) - lowest(a)))[0];
+    for (const axis of [longest]) {
+      const lo = lowest(axis);
+      const hi = highest(axis);
       const step = (hi - lo) / CF3_SLICES;
       for (let n = 0; n < CF3_SLICES; n++) {
         const at = lo + (n + 0.5) * step;

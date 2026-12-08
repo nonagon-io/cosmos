@@ -1536,7 +1536,7 @@
 - id: local-void
   name: ช่องว่างท้องถิ่น (Local Void)
   en: The Local Void
-  at: { type: void, ra: 346.91, dec: 51.46, ly: 76400000, radius: 113000000 }
+  at: { type: void, ra: 346.34, dec: 51.78, ly: 76500000, radius: 114000000 }
   view: 15800000000000
   area: true
   # drawn in the shape of Tully et al. 2019's surface (scripts/fetch-data.ts, cf3Voids)
@@ -1631,12 +1631,12 @@
     - { title: "Mazurenko et al. 2024 (MNRAS 527, 4388)", url: "https://arxiv.org/abs/2311.17988" }
     - { title: "Stiskalek, Desmond & Banik 2025 (MNRAS)", url: "https://arxiv.org/abs/2506.10518" }
 
-# The void in front of the Hercules supercluster, at the middle of Tully et al. 2019's surface at density -0.7 (all
-# its pieces), radius its furthest reach from there; their deepest point is SG (-16, +53, +67) Mpc.
+# The void in front of the Hercules supercluster, at the middle of Tully et al. 2019's surface at density -0.7 (its
+# bigger pieces), radius its furthest reach from there; their deepest point is SG (-16, +53, +67) Mpc.
 - id: hercules-void
   name: ช่องว่างเฮอร์คิวลีส (Hercules Void)
   en: The Hercules Void
-  at: { type: void, ra: 199.67, dec: 27.63, ly: 195700000, radius: 381000000 }
+  at: { type: void, ra: 208.51, dec: 26.73, ly: 203200000, radius: 360000000 }
   view: 53000000000000
   area: true
   outline: hercules-void
@@ -1644,8 +1644,8 @@
     ช่องว่างใหญ่ที่ส่วนที่บางที่สุดอยู่ห่างราว 280 ล้านปีแสงทางกลุ่มดาวเฮอร์คิวลีส หน้ากระจุกกาแล็กซีเฮอร์คิวลีสพอดี
     Tarenghi et al. พบในปี 1980 ว่าในทิศนั้นแทบไม่มีกาแล็กซีระหว่างเรากับกระจุก เป็นช่องว่างแรกๆ ที่มีคนสังเกตเห็น
     Einasto et al. เรียกส่วนใหญ่ของมันว่า Northern Local Supervoid ส่วน Tully et al. 2019 วัดจากการเคลื่อนที่ของกาแล็กซี
-    ได้ขอบเขตราว 155 × 104 × 187 เมกะพาร์เซก ที่ระดับที่เขาใช้ มันแตกเป็นหลายก้อนกระจายกว้างราว 760 ล้านปีแสง
-    กึ่งกลางของทุกก้อนรวมกันอยู่ห่างราว 200 ล้านปีแสงทางกลุ่มดาวผมเบเรนิซ ชื่อนี้อาจสับสนได้ เพราะมันไม่ได้อยู่ในกระจุกเฮอร์คิวลีสหรือโครงสร้างยักษ์เฮอร์คิวลีส แต่อยู่ข้างหน้า
+    ได้ขอบเขตราว 155 × 104 × 187 เมกะพาร์เซก ที่ระดับที่เขาใช้ มันแตกเป็นหลายก้อน ก้อนใหญ่ๆ กระจายกว้างราว 720 ล้านปีแสง
+    กึ่งกลางของก้อนเหล่านั้นรวมกันอยู่ห่างราว 200 ล้านปีแสงทางกลุ่มดาวผมเบเรนิซ ชื่อนี้อาจสับสนได้ เพราะมันไม่ได้อยู่ในกระจุกเฮอร์คิวลีสหรือโครงสร้างยักษ์เฮอร์คิวลีส แต่อยู่ข้างหน้า
   sources:
     - { title: "Tarenghi et al. 1980 (ApJ 235, 724)", url: "https://ui.adsabs.harvard.edu/abs/1980ApJ...235..724T" }
     - { title: "Lindner et al. 1995 (A&A 301, 329)", url: "https://arxiv.org/abs/astro-ph/9503044" }
@@ -1657,7 +1657,7 @@
 - id: sculptor-void
   name: ช่องว่างช่างแกะสลัก (Sculptor Void)
   en: The Sculptor Void
-  at: { type: void, ra: 311.91, dec: -54.67, ly: 246300000, radius: 347000000 }
+  at: { type: void, ra: 311.65, dec: -54.89, ly: 245600000, radius: 333000000 }
   view: 44000000000000
   area: true
   outline: sculptor-void
@@ -1665,7 +1665,7 @@
     ช่องว่างที่แกนกลางอยู่ตรงขอบกลุ่มดาวช่างแกะสลักกับคนแบกหม้อน้ำ ห่างราว 230 ล้านปีแสง ใกล้ขั้วใต้ของทางช้างเผือก จึงมองเห็นได้ชัดไม่มีฝุ่นบัง
     da Costa et al. 1988 พบในการสำรวจ redshift ทางฟ้าซีกใต้ El-Ad & Piran 1997 นับเป็นช่องว่างหมายเลข 5 ของ SSRS2
     กว้างเทียบเท่าทรงกลมราว 150 ล้านปีแสง Courtois et al. 2013 เรียกมันว่า South Pole Void
-    ในแบบจำลองของ Tully et al. 2019 ซึ่งนับส่วนที่บางน้อยกว่าด้วย มันยาวราว 700 ล้านปีแสงและต่อกับช่องว่างท้องถิ่น
+    ในแบบจำลองของ Tully et al. 2019 ซึ่งนับส่วนที่บางน้อยกว่าด้วย มันยาวราว 670 ล้านปีแสงและต่อกับช่องว่างท้องถิ่น
     กึ่งกลางของทั้งก้อนจึงไปอยู่ทางกลุ่มดาวชาวอินเดียน ห่างราว 250 ล้านปีแสง
   sources:
     - { title: "da Costa et al. 1988 (ApJ 327, 544)", url: "https://ui.adsabs.harvard.edu/abs/1988ApJ...327..544D" }
