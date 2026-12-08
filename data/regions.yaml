@@ -1627,6 +1627,59 @@
     - { title: "Mazurenko et al. 2024 (MNRAS 527, 4388)", url: "https://arxiv.org/abs/2311.17988" }
     - { title: "Stiskalek, Desmond & Banik 2025 (MNRAS)", url: "https://arxiv.org/abs/2506.10518" }
 
+# Tully et al. 2019's deepest point of the void in front of the Hercules supercluster, SG (-16, +53, +67) Mpc at
+# H0 = 75; radius the sphere of the volume of their 155 x 104 x 187 Mpc extent.
+- id: hercules-void
+  name: ช่องว่างเฮอร์คิวลีส (Hercules Void)
+  en: The Hercules Void
+  at: { type: void, ra: 242.4, dec: 18.2, ly: 283000000, radius: 235000000 }
+  view: 38600000000000
+  area: true
+  desc: >-
+    ช่องว่างใหญ่ห่างราว 280 ล้านปีแสงทางกลุ่มดาวเฮอร์คิวลีส อยู่หน้ากระจุกกาแล็กซีเฮอร์คิวลีสพอดี
+    Tarenghi et al. พบในปี 1980 ว่าในทิศนั้นแทบไม่มีกาแล็กซีระหว่างเรากับกระจุก เป็นช่องว่างแรกๆ ที่มีคนสังเกตเห็น
+    Einasto et al. เรียกส่วนใหญ่ของมันว่า Northern Local Supervoid ส่วน Tully et al. 2019 วัดจากการเคลื่อนที่ของกาแล็กซี
+    ได้ขอบเขตราว 155 × 104 × 187 เมกะพาร์เซก ชื่อนี้อาจสับสนได้ เพราะมันไม่ได้อยู่ในกระจุกเฮอร์คิวลีสหรือโครงสร้างยักษ์เฮอร์คิวลีส แต่อยู่ข้างหน้า
+  sources:
+    - { title: "Tarenghi et al. 1980 (ApJ 235, 724)", url: "https://ui.adsabs.harvard.edu/abs/1980ApJ...235..724T" }
+    - { title: "Lindner et al. 1995 (A&A 301, 329)", url: "https://arxiv.org/abs/astro-ph/9503044" }
+    - { title: "Tully et al. 2019 (ApJ 880, 24)", url: "https://arxiv.org/abs/1905.08329" }
+
+# SSRS2 void 5 of El-Ad & Piran 1997: 23h48m, -24.65, 53.0 Mpc/h, equivalent diameter 34.8 Mpc/h (H0 = 75).
+- id: sculptor-void
+  name: ช่องว่างช่างแกะสลัก (Sculptor Void)
+  en: The Sculptor Void
+  at: { type: void, ra: 357.0, dec: -24.65, ly: 231000000, radius: 76000000 }
+  view: 12500000000000
+  area: true
+  desc: >-
+    ช่องว่างทางกลุ่มดาวช่างแกะสลัก ห่างราว 230 ล้านปีแสง ใกล้ขั้วใต้ของทางช้างเผือก จึงมองเห็นได้ชัดไม่มีฝุ่นบัง
+    da Costa et al. 1988 พบในการสำรวจ redshift ทางฟ้าซีกใต้ El-Ad & Piran 1997 นับเป็นช่องว่างหมายเลข 5 ของ SSRS2
+    กว้างเทียบเท่าทรงกลมราว 150 ล้านปีแสง Courtois et al. 2013 เรียกมันว่า South Pole Void
+    ใน Tully et al. 2019 มันยาวไปถึงราว 600 ล้านปีแสง และต่อกับช่องว่างท้องถิ่น
+  sources:
+    - { title: "da Costa et al. 1988 (ApJ 327, 544)", url: "https://ui.adsabs.harvard.edu/abs/1988ApJ...327..544D" }
+    - { title: "El-Ad & Piran 1997 (ApJ), voids in SSRS2", url: "https://arxiv.org/abs/astro-ph/9702135" }
+    - { title: "Courtois et al. 2013 (AJ), cosmography", url: "https://arxiv.org/abs/1306.0091" }
+    - { title: "Tully et al. 2019 (ApJ 880, 24)", url: "https://arxiv.org/abs/1905.08329" }
+
+# Kopylov & Kopylova: 13h, +40, z 0.107; the largest sphere free of clusters, 150 Mpc/h across (200 Mpc at H0 = 75).
+- id: giant-void
+  name: ช่องว่างยักษ์ (Giant Void)
+  en: The Giant Void
+  at: { type: void, ra: 195, dec: 40, ly: 1360000000, radius: 326000000 }
+  view: 54000000000000
+  area: true
+  desc: >-
+    บริเวณที่ไม่มีกระจุกกาแล็กซีใหญ่เลย ห่างราว 1,400 ล้านปีแสงทางกลุ่มดาวสุนัขล่าเนื้อ ที่ redshift ราว 0.11
+    ทรงกลมที่ไม่มีกระจุกเลยกว้างราว 650 ล้านปีแสง และทั้งบริเวณยาวได้ถึงราว 1,200 ล้านปีแสง จึงเป็นหนึ่งในช่องว่างใหญ่ที่สุดที่รู้จัก
+    Kopylov & Kopylova ศึกษากระจุกรอบขอบของมันในปี 2002 และ 2024 และไม่พบว่ากระจุกเหล่านั้นไหลออกจากช่องว่าง
+    ซึ่งต่างจากที่ช่องว่างใกล้ๆ อย่างช่องว่างท้องถิ่นผลักเรา
+  sources:
+    - { title: "Kopylov & Kopylova 2002 (A&A 382, 389)", url: "https://doi.org/10.1051/0004-6361:20011500" }
+    - { title: "Kopylova & Kopylov 2024 (Astron. Rep. 68, 761)", url: "https://arxiv.org/abs/2409.16871" }
+    - { title: "Stavrev 2000 (A&AS 144, 323), voids among clusters", url: "https://ui.adsabs.harvard.edu/abs/2000A%26AS..144..323S" }
+
 # Böhringer et al. 2025's five superstructures among the X-ray clusters between z of 0.03 and 0.06, drawn from
 # their member list (scripts/fetch-data.ts, superstructures; src/scene/superstructures.ts). Centre and radius
 # are those of the members as drawn, on the app's H0 = 75 scale.

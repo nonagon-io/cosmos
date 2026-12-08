@@ -477,6 +477,26 @@ kbc-void:
     the Hubble tension, as in a void the galaxies round us would recede faster than usual; but supernovae (Kenworthy
     et al. 2019) and velocity fields (Stiskalek et al. 2025) find it can't. Its main backers are Banik, Kroupa and
     colleagues, who also put forward MOND gravity.
+hercules-void:
+  desc: >-
+    A large void some 280 million light years away towards Hercules, right in front of the Hercules Cluster.
+    Tarenghi et al. found in 1980 that there were hardly any galaxies between us and the cluster that way, one of
+    the first voids noticed. Einasto et al. called most of it the Northern Local Supervoid; Tully et al. 2019,
+    from how galaxies move, measured it at about 155 × 104 × 187 megaparsecs. The name can mislead: it is not in
+    the Hercules Cluster or the Hercules superstructure but in front of them.
+sculptor-void:
+  desc: >-
+    A void towards Sculptor some 230 million light years away, near the Milky Way's south pole, so seen clear of
+    dust. da Costa et al. 1988 found it in a southern redshift survey; El-Ad & Piran 1997 list it as SSRS2 void 5,
+    the size of a sphere about 150 million light years across. Courtois et al. 2013 call it the South Pole Void.
+    In Tully et al. 2019 it stretches to some 600 million light years and runs into the Local Void.
+giant-void:
+  desc: >-
+    A region with no rich galaxy clusters at all, some 1.4 billion light years away towards Canes Venatici at a
+    redshift of about 0.11. The sphere with no cluster in it is about 650 million light years across, and the whole
+    region reaches about 1.2 billion, among the largest voids known. Kopylov & Kopylova studied the clusters round
+    its edge in 2002 and 2024 and found them not flowing out of it, unlike the push nearer voids such as the Local
+    Void give us.
 quipu:
   desc: >-
     A string of 68 galaxy clusters about 1.4 billion light years (428 megaparsecs) long and some 2.4 × 10^17 times

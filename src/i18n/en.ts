@@ -354,6 +354,12 @@ export const en: Dict = {
   spiralModel:
     "Simulated: built from points like the Milky Way. The size, distance and tilt on our sky are measured, so from Earth it leans the way it does in photographs, but the arms are only sketched to look like them. The 170 small fuzzy dwarf galaxies around come from the Local Volume Database (Pace et al. 2024, November 2026 release), which includes recent discoveries, at their measured positions, distances and sizes; very faint ones are still being found. On the million-year timeline Andromeda and its satellites fall toward the Milky Way's centre at the measured 109 km/s, and the spiral patterns turn as a whole, Andromeda's once in about 350 million years and Triangulum's in about 590. Nobody has measured their pattern speeds, so they are set at 70% of the orbital speed, the Milky Way's share at the Sun. Andromeda's sideways motion is still too uncertain to include on this timeline of millions of years. Whether the two will merge is not certain: the latest work gives about even odds within 10 billion years, which the timeline's \"10 billion years ahead\" shows.",
   voidNotes: {
+    'hercules-void':
+      'The sphere drawn is centred on the emptiest point Tully et al. 2019 found ("Hercules−6.5"), which isn\'t the middle of the whole void; its radius of about 235 million light years gives the volume of the extent they measured, 155 × 104 × 187 megaparsecs. The real shape is not round.',
+    'sculptor-void':
+      'The sphere drawn has the place and equivalent size from El-Ad & Piran 1997 (SSRS2 void 5). Tully et al. 2019, counting less empty parts too, make it much longer, about 193 × 87 × 136 megaparsecs, so its size depends on where its edge is drawn.',
+    'giant-void':
+      "The sphere drawn is the largest one with no galaxy cluster in it (Kopylov & Kopylova 2002 and 2024), about 650 million light years across on the app's scale. The 1 to 1.3 billion light years often quoted come from working at H0 = 50. This void is found from rich clusters, not single galaxies, and lies too deep for the SDSS void catalogue to outline it.",
     'eridanus-supervoid':
       'The sphere drawn is centred on the CMB Cold Spot, at the distance and size DES found (Kovács et al. 2022), a redshift of about 0.15 and a radius of 200 h⁻¹ Mpc; Szapudi et al. 2015 put it further, at about 0.22, with 220 h⁻¹ Mpc. There is no table of its shape. The cold spot on the Planck map drawn here, this way, is the real one.',
     'local-void':
