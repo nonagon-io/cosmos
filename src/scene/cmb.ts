@@ -12,16 +12,16 @@ import {
 } from 'three';
 import type { Vec } from '../astro/kepler';
 import { LOGDEPTH_FRAG, LOGDEPTH_FRAG_PARS, LOGDEPTH_VERT, LOGDEPTH_VERT_PARS } from './glsl';
-import { AU_PER_LY } from './stars';
 
 /**
  * Comoving distance to the surface of last scattering at z = 1090, for the same flat universe the galaxies are
  * placed in (H0 = 75, Ωm = 0.3), about 41 billion light years.
  */
 export const CMB_AU = 2.62e15;
-// light years from the Sun over which it fades in, past the farthest galaxies
-const FADE_FROM = 1.2e10;
-const FADE_TO = 3e10;
+// the share of the way out to it over which it fades in: only as the camera is about to leave it, and done
+// just after
+const FADE_FROM = 0.8;
+const FADE_TO = 1.2;
 
 const vert = /* glsl */ `
 ${LOGDEPTH_VERT_PARS}
@@ -104,18 +104,14 @@ export class Cmb {
 
   /** `sunDist` is the camera's distance from the Sun in AU. */
   update(sunDist: number) {
-    const k = MathUtils.smoothstep(
-      Math.log10(sunDist / AU_PER_LY),
-      Math.log10(FADE_FROM),
-      Math.log10(FADE_TO),
-    );
     const r = sunDist / (CMB_AU * this.expansion);
-    // from within it is a map laid over a sky the eye would see dark: barely there among the galaxies, and
-    // brought up only over the last stretch to the shell
-    this.back.uniforms.opacity.value = k * MathUtils.lerp(0.04, 0.35, MathUtils.smoothstep(r, 0.8, 1));
+    // from within it is a map laid over a sky the eye would see dark, so it waits for the last stretch to the
+    // shell; fetched a little before
+    const k = MathUtils.smoothstep(r, FADE_FROM, FADE_TO);
+    this.back.uniforms.opacity.value = k * 0.35;
     this.front.uniforms.opacity.value = k * 0.28 * MathUtils.smoothstep(r, 1.15, 2);
     // fetched only once someone comes out this far, and shown once it is in
-    if (k > 0.01 && !this.tex) {
+    if (r > FADE_FROM * 0.8 && !this.tex) {
       this.tex = new TextureLoader().load(this.url, () => {
         this.back.uniforms.map.value = this.tex;
         this.front.uniforms.map.value = this.tex;
