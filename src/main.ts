@@ -101,8 +101,12 @@ const selName = (s: Selection) =>
 
 async function start() {
   applyStatic();
-  // the build's text for crawlers and screen readers without JS; the card says the same once it opens
-  document.getElementById('about')?.remove();
+  // the build's text for crawlers and screen readers without JS; the card says the same once it opens.
+  // Kept in the page so a crawler that renders the app still tells the pages apart.
+  const about = document.getElementById('about');
+  if (about) {
+    about.inert = true;
+  }
   let store: Store;
   try {
     store = new Store(await loadLocalized(locale));
