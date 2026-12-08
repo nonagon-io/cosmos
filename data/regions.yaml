@@ -1536,8 +1536,8 @@
 - id: local-void
   name: ช่องว่างท้องถิ่น (Local Void)
   en: The Local Void
-  at: { type: void, ra: 346.34, dec: 51.78, ly: 76500000, radius: 114000000 }
-  view: 15800000000000
+  at: { type: void, ra: 345.86, dec: 52.29, ly: 76800000, radius: 116000000 }
+  view: 22000000000000
   area: true
   # drawn in the shape of Tully et al. 2019's surface (scripts/fetch-data.ts, cf3Voids)
   outline: local-void
@@ -1553,7 +1553,7 @@
   sources:
     - { title: "Tully et al. 2008 (ApJ 676, 184), our motion away from it", url: "https://arxiv.org/abs/0705.4139" }
     - { title: "Tully et al. 2019 (ApJ 880, 24), Cosmography of the Local Void", url: "https://arxiv.org/abs/1905.08329" }
-    - { title: "3D model: \"Cosmicflows-3: Cosmography of the Local Void\" by Daniel Pomarède, CC BY 4.0 (smoothed and cut into lines here)", url: "https://sketchfab.com/3d-models/cosmicflows-3-cosmography-of-the-local-void-78885b3d303d4b6e99cfe099b43929fb" }
+    - { title: "3D model: \"Cosmicflows-3: Cosmography of the Local Void\" by Daniel Pomarède, CC BY 4.0 (smoothed here)", url: "https://sketchfab.com/3d-models/cosmicflows-3-cosmography-of-the-local-void-78885b3d303d4b6e99cfe099b43929fb" }
     - { title: "Anand et al. 2019 (ApJ 880, 52)", url: "https://arxiv.org/abs/1905.11416" }
     - { title: "Pustilnik et al. 2019 (MNRAS 482, 4329), nearby voids and their galaxies", url: "https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=J/MNRAS/482/4329" }
     - { title: "Kurapati et al. 2024 (MNRAS 528, 542), MeerKAT behind the Galaxy", url: "https://arxiv.org/abs/2312.05237" }
@@ -1636,7 +1636,7 @@
 - id: hercules-void
   name: ช่องว่างเฮอร์คิวลีส (Hercules Void)
   en: The Hercules Void
-  at: { type: void, ra: 208.51, dec: 26.73, ly: 203200000, radius: 360000000 }
+  at: { type: void, ra: 208.6, dec: 26.65, ly: 203300000, radius: 371000000 }
   view: 53000000000000
   area: true
   outline: hercules-void
@@ -1650,14 +1650,14 @@
     - { title: "Tarenghi et al. 1980 (ApJ 235, 724)", url: "https://ui.adsabs.harvard.edu/abs/1980ApJ...235..724T" }
     - { title: "Lindner et al. 1995 (A&A 301, 329)", url: "https://arxiv.org/abs/astro-ph/9503044" }
     - { title: "Tully et al. 2019 (ApJ 880, 24)", url: "https://arxiv.org/abs/1905.08329" }
-    - { title: "3D model: \"Cosmicflows-3: Cosmography of the Local Void\" by Daniel Pomarède, CC BY 4.0 (smoothed and cut into lines here)", url: "https://sketchfab.com/3d-models/cosmicflows-3-cosmography-of-the-local-void-78885b3d303d4b6e99cfe099b43929fb" }
+    - { title: "3D model: \"Cosmicflows-3: Cosmography of the Local Void\" by Daniel Pomarède, CC BY 4.0 (smoothed here)", url: "https://sketchfab.com/3d-models/cosmicflows-3-cosmography-of-the-local-void-78885b3d303d4b6e99cfe099b43929fb" }
 
 # At the middle of Tully et al. 2019's surface at density -0.7, radius its furthest reach from there. SSRS2 void 5
 # of El-Ad & Piran 1997, the core, is at 23h48m, -24.65, 53.0 Mpc/h.
 - id: sculptor-void
   name: ช่องว่างช่างแกะสลัก (Sculptor Void)
   en: The Sculptor Void
-  at: { type: void, ra: 311.65, dec: -54.89, ly: 245600000, radius: 333000000 }
+  at: { type: void, ra: 311.72, dec: -54.77, ly: 245700000, radius: 349000000 }
   view: 44000000000000
   area: true
   outline: sculptor-void
@@ -1672,7 +1672,7 @@
     - { title: "El-Ad & Piran 1997 (ApJ), voids in SSRS2", url: "https://arxiv.org/abs/astro-ph/9702135" }
     - { title: "Courtois et al. 2013 (AJ), cosmography", url: "https://arxiv.org/abs/1306.0091" }
     - { title: "Tully et al. 2019 (ApJ 880, 24)", url: "https://arxiv.org/abs/1905.08329" }
-    - { title: "3D model: \"Cosmicflows-3: Cosmography of the Local Void\" by Daniel Pomarède, CC BY 4.0 (smoothed and cut into lines here)", url: "https://sketchfab.com/3d-models/cosmicflows-3-cosmography-of-the-local-void-78885b3d303d4b6e99cfe099b43929fb" }
+    - { title: "3D model: \"Cosmicflows-3: Cosmography of the Local Void\" by Daniel Pomarède, CC BY 4.0 (smoothed here)", url: "https://sketchfab.com/3d-models/cosmicflows-3-cosmography-of-the-local-void-78885b3d303d4b6e99cfe099b43929fb" }
 
 # Kopylov & Kopylova: 13h, +40, z 0.107; the largest sphere free of clusters, 150 Mpc/h across (200 Mpc at H0 = 75).
 - id: giant-void

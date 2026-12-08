@@ -1,12 +1,17 @@
 import {
   BufferAttribute,
   BufferGeometry,
+  Color,
+  DoubleSide,
   type Group,
   LineBasicMaterial,
   LineSegments,
   MathUtils,
+  Mesh,
+  ShaderMaterial,
 } from 'three';
 import type { Vec } from '../astro/kepler';
+import { LOGDEPTH_FRAG, LOGDEPTH_FRAG_PARS, LOGDEPTH_VERT, LOGDEPTH_VERT_PARS } from './glsl';
 import { AU_PER_LY } from './stars';
 
 /** Lines of latitude and longitude round a centre, each point `reach` of its direction out from it. */
@@ -57,18 +62,47 @@ const OBLIQUITY = 23.4392911 * MathUtils.DEG2RAD;
 const COLOR = '#8fb4ff';
 const FOCUS_COLOR = '#c4de54';
 
+// a see-through shell: faint where it faces the camera, brighter where it turns away, so its outline and folds show
+const SHELL_VERT = /* glsl */ `
+${LOGDEPTH_VERT_PARS}
+varying vec3 vN;
+varying vec3 vV;
+void main() {
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  vN = normalize(normalMatrix * normal);
+  vV = normalize(-mv.xyz);
+  gl_Position = projectionMatrix * mv;
+  ${LOGDEPTH_VERT}
+}
+`;
+
+const SHELL_FRAG = /* glsl */ `
+${LOGDEPTH_FRAG_PARS}
+uniform vec3 color;
+uniform float opacity;
+varying vec3 vN;
+varying vec3 vV;
+void main() {
+  ${LOGDEPTH_FRAG}
+  float edge = 1.0 - abs(dot(normalize(vN), normalize(vV)));
+  gl_FragColor = vec4(color, opacity * (0.04 + 0.96 * pow(edge, 3.0)));
+  #include <colorspace_fragment>
+}
+`;
+
 /**
  * The edge of a region drawn as such a sphere, for the Areas layer: a void, say, that has nothing else to show it.
  * With an `outline` its measured shape instead, from data/<outline>.json, loaded the first time it shows: either
- * its reach in light years on a grid of RA (fast) and Dec from the south pole up, or `seg`, line segments already
- * drawn on its surface, in light years along J2000 axes from its centre.
+ * its reach in light years on a grid of RA (fast) and Dec from the south pole up, or a surface, `v` vertices in
+ * `unit` light years along J2000 axes from its centre and `f` triangles, drawn as a shell.
  */
 export class Area {
   private readonly lines: LineSegments;
+  private shell?: Mesh<BufferGeometry, ShaderMaterial>;
   private loading = false;
 
   constructor(
-    parent: Group,
+    private readonly parent: Group,
     readonly id: string,
     private readonly radius: number,
     private readonly outline?: string,
@@ -83,21 +117,49 @@ export class Area {
     if (!res.ok) {
       return;
     }
-    const { step, r, seg } = (await res.json()) as { step: number; r: number[]; seg?: number[] };
+    const {
+      step,
+      r,
+      unit: u,
+      v,
+      f,
+    } = (await res.json()) as {
+      step: number;
+      r: number[];
+      unit?: number;
+      v?: number[];
+      f?: number[];
+    };
     const unit = this.radius / AU_PER_LY;
     const g = this.lines.geometry;
-    if (seg) {
+    if (v && f && u) {
       // J2000 to the scene's ecliptic frame
       const c = Math.cos(OBLIQUITY);
       const s = Math.sin(OBLIQUITY);
-      const pts = new Float32Array(seg.length);
-      for (let i = 0; i < seg.length; i += 3) {
-        pts[i] = seg[i] / unit;
-        pts[i + 1] = (seg[i + 1] * c + seg[i + 2] * s) / unit;
-        pts[i + 2] = (-seg[i + 1] * s + seg[i + 2] * c) / unit;
+      const pts = new Float32Array(v.length);
+      for (let i = 0; i < v.length; i += 3) {
+        pts[i] = (v[i] * u) / unit;
+        pts[i + 1] = ((v[i + 1] * c + v[i + 2] * s) * u) / unit;
+        pts[i + 2] = ((-v[i + 1] * s + v[i + 2] * c) * u) / unit;
       }
-      g.setAttribute('position', new BufferAttribute(pts, 3));
-      g.computeBoundingSphere();
+      const sg = new BufferGeometry();
+      sg.setAttribute('position', new BufferAttribute(pts, 3));
+      sg.setIndex(f);
+      sg.computeVertexNormals();
+      this.shell = new Mesh(
+        sg,
+        new ShaderMaterial({
+          vertexShader: SHELL_VERT,
+          fragmentShader: SHELL_FRAG,
+          uniforms: { color: { value: new Color(COLOR) }, opacity: { value: 0 } },
+          transparent: true,
+          depthWrite: false,
+          side: DoubleSide,
+        }),
+      );
+      this.shell.frustumCulled = false;
+      this.shell.visible = false;
+      this.parent.add(this.shell);
       return;
     }
     const nLon = 360 / step;
@@ -138,8 +200,18 @@ export class Area {
     this.lines.scale.setScalar(r);
     const out = camDist / r;
     const k = Math.min(1, Math.max(0, (out - 0.6) / 0.8)) * MathUtils.smoothstep(zoom / r, 0.05, 0.2);
-    this.lines.visible = show && out < 200 && k > 0;
+    const on = show && out < 200 && k > 0;
     // the one in focus picked out from those it overlaps
+    if (this.shell) {
+      this.lines.visible = false;
+      this.shell.visible = on;
+      this.shell.position.set(...pos);
+      this.shell.scale.setScalar(r);
+      this.shell.material.uniforms.color.value.set(focused ? FOCUS_COLOR : COLOR);
+      this.shell.material.uniforms.opacity.value = (focused ? 0.45 : 0.2) * k;
+      return;
+    }
+    this.lines.visible = on;
     const m = this.lines.material as LineBasicMaterial;
     m.color.set(focused ? FOCUS_COLOR : COLOR);
     m.opacity = (focused ? 0.55 : 0.32) * k;

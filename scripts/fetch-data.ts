@@ -2053,24 +2053,24 @@ async function herculesWall() {
 // Cosmicflows-3 model falls to 0.7 below average, the level the paper sizes them by. Sketchfab wants a login to
 // download it, so this reads the glTF from CF3_VOIDS_DIR. Its vertices are supergalactic km/s plus 30000 on each
 // axis, laid out as (SGX, -SGZ, SGY), as the paper's minima found in it show; Tully's H0 = 75 makes them Mpc.
-// They are long and folded, which lines of latitude round one centre can't follow, so the surface is drawn as
-// where it crosses CF3_SLICES planes across its longest supergalactic axis, rings round its cross-sections.
-// Pieces under CF3_MIN_PIECE of the biggest's triangles are left out, and the model's coarse triangles would
-// zigzag, so the surface is first made finer and smoothed (smoothMesh): prettier, but no longer quite the model. Written in
-// light years along J2000 axes from the middle of the surface (each triangle weighted by its area).
+// They are long and folded, which lines of latitude round one centre can't follow, so the surface itself is kept,
+// to be drawn as a see-through shell. Pieces under CF3_MIN_PIECE of the biggest's triangles are left out, and the
+// model's triangles are coarse, so the surface is first made finer and smoothed (smoothMesh): prettier, but no
+// longer quite the model. Written as vertices in MESH_UNIT light years along J2000 axes from the middle of the
+// surface (each triangle weighted by its area), and triangles as triples of their indices.
 const CF3_VOIDS = [
   { id: 'local-void', material: 'density_iso-0.7_LV_back' },
   { id: 'hercules-void', material: 'density_iso-0.7_HV_back' },
   { id: 'sculptor-void', material: 'density_iso-0.7_SV_back' },
 ];
 const H0_TULLY = 75;
-const CF3_SLICES = 8;
+const MESH_UNIT = 1e5;
 const CF3_MIN_PIECE = 0.15;
 
 // Each triangle split in four CF3_SPLITS times, then Taubin smoothing (each vertex moved towards the mean of its
 // neighbours, then back out a little, so the whole doesn't shrink) CF3_SMOOTH times. Vertices are welded by place
 // first, as the model repeats them.
-const CF3_SPLITS = 2;
+const CF3_SPLITS = 1;
 const CF3_SMOOTH = 60;
 
 function smoothMesh(points: number[][], index: number[]) {
@@ -2227,44 +2227,28 @@ async function cf3Voids() {
     for (let k = 0; k < 3; k++) {
       mid[k] /= area;
     }
-    const seg: number[] = [];
+    // the surface's vertices renumbered to those still used
+    const keep = new Map<number, number>();
+    const v: number[] = [];
+    const f: number[] = [];
     let far = 0;
-    const used = tris.flat();
-    const lowest = (k: number) => used.reduce((m, p) => Math.min(m, p[k]), Infinity);
-    const highest = (k: number) => used.reduce((m, p) => Math.max(m, p[k]), -Infinity);
-    const longest = [0, 1, 2].sort((a, b) => highest(b) - lowest(b) - (highest(a) - lowest(a)))[0];
-    for (const axis of [longest]) {
-      const lo = lowest(axis);
-      const hi = highest(axis);
-      const step = (hi - lo) / CF3_SLICES;
-      for (let n = 0; n < CF3_SLICES; n++) {
-        const at = lo + (n + 0.5) * step;
-        for (const tri of tris) {
-          const cut: number[][] = [];
-          for (let k = 0; k < 3; k++) {
-            const a = tri[k];
-            const b = tri[(k + 1) % 3];
-            if ((a[axis] - at) * (b[axis] - at) < 0) {
-              const f = (at - a[axis]) / (b[axis] - a[axis]);
-              cut.push([0, 1, 2].map((q) => a[q] + f * (b[q] - a[q]) - mid[q]));
-            }
-          }
-          if (cut.length === 2) {
-            for (const p of cut) {
-              const e = toEq(p);
-              far = Math.max(far, Math.hypot(...e));
-              seg.push(...e.map((v) => Math.round(v / 1e4) * 1e4));
-            }
-          }
+    for (const face of faces) {
+      for (const i of face) {
+        if (!keep.has(i)) {
+          keep.set(i, keep.size);
+          const p = toEq(pts[i].map((x, k) => x - mid[k]));
+          far = Math.max(far, Math.hypot(...p));
+          v.push(...p.map((x) => Math.round(x / MESH_UNIT)));
         }
+        f.push(keep.get(i) as number);
       }
     }
     const c = toEq(mid);
     const ly = Math.hypot(...c);
     console.log(
-      `  ${id}: middle ra ${((Math.atan2(c[1], c[0]) / DEG + 360) % 360).toFixed(2)} dec ${(Math.asin(c[2] / ly) / DEG).toFixed(2)} at ${(ly / 1e6).toFixed(1)} Mly, furthest ${(far / 1e6).toFixed(1)} Mly from it, ${seg.length / 6} segments`,
+      `  ${id}: middle ra ${((Math.atan2(c[1], c[0]) / DEG + 360) % 360).toFixed(2)} dec ${(Math.asin(c[2] / ly) / DEG).toFixed(2)} at ${(ly / 1e6).toFixed(1)} Mly, furthest ${(far / 1e6).toFixed(1)} Mly from it, ${f.length / 3} triangles`,
     );
-    save(`${id}.json`, { seg });
+    save(`${id}.json`, { unit: MESH_UNIT, v, f });
   }
 }
 
