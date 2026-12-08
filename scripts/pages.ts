@@ -76,6 +76,7 @@ interface Page {
   rows?: [string, string][];
   notes?: string[];
   sources?: { title: string; url: string }[];
+  wikidata?: string;
   photos?: string[];
   related?: string[];
 }
@@ -135,6 +136,7 @@ function pages(lang: Lang): Page[] {
       kind: parent && b.kind === 'moon' ? t.moonOf(parent.name) : t.kinds[b.kind],
       rows,
       sources: b.sources,
+      wikidata: b.wikidata,
       related: [
         ...(parent ? [parent.id] : []),
         ...d.bodies.filter((x) => x.parent === b.id).map((x) => x.id),
@@ -162,6 +164,7 @@ function pages(lang: Lang): Page[] {
       rows,
       notes: note ? [note] : [],
       sources: r.sources,
+      wikidata: r.wikidata,
       photos: r.photos?.map((p) => `${t.photoKind[p.kind]} · ${p.by} ${p.year} · ${p.credit}`),
       related: eventsOn(r.id),
     };
@@ -175,6 +178,7 @@ function pages(lang: Lang): Page[] {
     kind: `${t.event} · ${when(e)}`,
     notes: e.uncertain ? [e.uncertain] : [],
     sources: e.sources,
+    wikidata: e.wikidata,
     related: [e.focus, ...d.events.filter((x) => x.focus === e.focus && x.id !== e.id).map((x) => x.id)],
   });
 
@@ -226,7 +230,12 @@ function ld(lang: Lang, p: Page, url: string, desc: string, image: string) {
     inLanguage: lang,
     primaryImageOfPage: image,
     isPartOf: { '@type': 'WebSite', name: t.title, url: home },
-    about: { '@type': 'Thing', name: p.name, description: desc },
+    about: {
+      '@type': 'Thing',
+      name: p.name,
+      description: desc,
+      sameAs: p.wikidata ? `https://www.wikidata.org/wiki/${p.wikidata}` : undefined,
+    },
     citation: p.sources?.map((s) => ({ '@type': 'CreativeWork', name: s.title, url: s.url })),
     breadcrumb: {
       '@type': 'BreadcrumbList',

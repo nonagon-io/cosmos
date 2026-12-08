@@ -9,6 +9,7 @@
 # `illustrated` marks an artist's texture, not one made from images; the app labels it as such.
 
 - id: sun
+  wikidata: Q525
   name: ดวงอาทิตย์
   en: Sun
   kind: star
@@ -24,6 +25,7 @@
     - { title: "NASA Sun fact sheet", url: "https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html" }
 
 - id: mercury
+  wikidata: Q308
   name: ดาวพุธ
   en: Mercury
   kind: planet
@@ -40,6 +42,7 @@
     - { title: "NASA Science: Mercury facts", url: "https://science.nasa.gov/mercury/facts/" }
 
 - id: venus
+  wikidata: Q313
   name: ดาวศุกร์
   en: Venus
   kind: planet
@@ -56,6 +59,7 @@
     - { title: "NASA Science: Venus facts", url: "https://science.nasa.gov/venus/venus-facts/" }
 
 - id: earth
+  wikidata: Q2
   name: โลก
   en: Earth
   kind: planet
@@ -73,6 +77,7 @@
     - { title: "NASA Science: Earth facts", url: "https://science.nasa.gov/earth/facts/" }
 
 - id: moon
+  wikidata: Q405
   name: ดวงจันทร์
   en: Moon
   kind: moon
@@ -89,6 +94,7 @@
     - { title: "NASA Moon fact sheet", url: "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html" }
 
 - id: mars
+  wikidata: Q111
   name: ดาวอังคาร
   en: Mars
   kind: planet
@@ -107,6 +113,7 @@
     - { title: "NASA Photojournal: Olympus Mons", url: "https://science.nasa.gov/photojournal/pj-olympus-mons-26/" }
 
 - id: phobos
+  wikidata: Q7547
   name: โฟบอส
   en: Phobos
   kind: moon
@@ -123,6 +130,7 @@
     - { title: "JPL SSD planetary satellite physical parameters", url: "https://ssd.jpl.nasa.gov/sats/phys_par/" }
 
 - id: deimos
+  wikidata: Q7548
   name: ไดมอส
   en: Deimos
   kind: moon
@@ -139,6 +147,7 @@
     - { title: "JPL SSD planetary satellite physical parameters", url: "https://ssd.jpl.nasa.gov/sats/phys_par/" }
 
 - id: jupiter
+  wikidata: Q319
   name: ดาวพฤหัสบดี
   en: Jupiter
   kind: planet
@@ -157,6 +166,7 @@
     - { title: "NASA Science: Jupiter facts", url: "https://science.nasa.gov/jupiter/jupiter-facts/" }
 
 - id: io
+  wikidata: Q3123
   name: ไอโอ
   en: Io
   kind: moon
@@ -172,6 +182,7 @@
     - { title: "JPL SSD planetary satellite physical parameters", url: "https://ssd.jpl.nasa.gov/sats/phys_par/" }
 
 - id: europa
+  wikidata: Q3143
   name: ยูโรปา
   en: Europa
   kind: moon
@@ -187,6 +198,7 @@
     - { title: "JPL SSD planetary satellite physical parameters", url: "https://ssd.jpl.nasa.gov/sats/phys_par/" }
 
 - id: ganymede
+  wikidata: Q3169
   name: แกนีมีด
   en: Ganymede
   kind: moon
@@ -202,6 +214,7 @@
     - { title: "JPL SSD planetary satellite physical parameters", url: "https://ssd.jpl.nasa.gov/sats/phys_par/" }
 
 - id: callisto
+  wikidata: Q3134
   name: คัลลิสโต
   en: Callisto
   kind: moon
@@ -217,6 +230,7 @@
     - { title: "JPL SSD planetary satellite physical parameters", url: "https://ssd.jpl.nasa.gov/sats/phys_par/" }
 
 - id: saturn
+  wikidata: Q193
   name: ดาวเสาร์
   en: Saturn
   kind: planet
@@ -237,6 +251,7 @@
     - { title: "NASA Science: Saturn facts", url: "https://science.nasa.gov/saturn/facts/" }
 
 - id: mimas
+  wikidata: Q15034
   name: ไมมัส
   en: Mimas
   kind: moon
@@ -252,6 +267,7 @@
     - { title: "JPL SSD planetary satellite physical parameters", url: "https://ssd.jpl.nasa.gov/sats/phys_par/" }
 
 - id: enceladus
+  wikidata: Q3303
   name: เอนเซลาดัส
   en: Enceladus
   kind: moon
@@ -268,6 +284,7 @@
     - { title: "JPL SSD planetary satellite physical parameters", url: "https://ssd.jpl.nasa.gov/sats/phys_par/" }
 
 - id: tethys
+  wikidata: Q15047
   name: ทีทิส
   en: Tethys
   kind: moon
@@ -283,6 +300,7 @@
     - { title: "JPL SSD planetary satellite physical parameters", url: "https://ssd.jpl.nasa.gov/sats/phys_par/" }
 
 - id: dione
+  wikidata: Q15040
   name: ไดโอนี
   en: Dione
   kind: moon
@@ -298,6 +316,7 @@
     - { title: "NASA Science: Dione", url: "https://science.nasa.gov/saturn/moons/dione/" }
 
 - id: rhea
+  wikidata: Q15050
   name: รีอา
   en: Rhea
   kind: moon
@@ -313,6 +332,7 @@
     - { title: "JPL SSD planetary satellite physical parameters", url: "https://ssd.jpl.nasa.gov/sats/phys_par/" }
 
 - id: titan
+  wikidata: Q2565
   name: ไททัน
   en: Titan
   kind: moon
@@ -328,6 +348,7 @@
     - { title: "JPL SSD planetary satellite physical parameters", url: "https://ssd.jpl.nasa.gov/sats/phys_par/" }
 
 - id: hyperion
+  wikidata: Q15037
   name: ไฮเปอเรียน
   en: Hyperion
   kind: moon
@@ -343,6 +364,7 @@
     - { title: "JPL SSD planetary satellite physical parameters", url: "https://ssd.jpl.nasa.gov/sats/phys_par/" }
 
 - id: iapetus
+  wikidata: Q17958
   name: ไอแอพิทัส
   en: Iapetus
   kind: moon
@@ -359,6 +381,7 @@
     - { title: "JPL SSD planetary satellite physical parameters", url: "https://ssd.jpl.nasa.gov/sats/phys_par/" }
 
 - id: phoebe
+  wikidata: Q17975
   name: ฟีบี
   en: Phoebe
   kind: moon
@@ -374,6 +397,7 @@
     - { title: "JPL SSD planetary satellite physical parameters", url: "https://ssd.jpl.nasa.gov/sats/phys_par/" }
 
 - id: uranus
+  wikidata: Q324
   name: ดาวยูเรนัส
   en: Uranus
   kind: planet
@@ -392,6 +416,7 @@
     - { title: "NASA Science: Uranus facts", url: "https://science.nasa.gov/uranus/facts/" }
 
 - id: miranda
+  wikidata: Q3352
   name: มิแรนดา
   en: Miranda
   kind: moon
@@ -407,6 +432,7 @@
     - { title: "NASA APOD: Verona Rupes", url: "https://science.nasa.gov/image-article/apod-2020-november-29-verona-rupes-tallest-known-cliff-in-the-solar-system/" }
 
 - id: ariel
+  wikidata: Q3343
   name: แอเรียล
   en: Ariel
   kind: moon
@@ -422,6 +448,7 @@
     - { title: "JPL SSD planetary satellite physical parameters", url: "https://ssd.jpl.nasa.gov/sats/phys_par/" }
 
 - id: umbriel
+  wikidata: Q3338
   name: อัมเบรียล
   en: Umbriel
   kind: moon
@@ -437,6 +464,7 @@
     - { title: "JPL SSD planetary satellite physical parameters", url: "https://ssd.jpl.nasa.gov/sats/phys_par/" }
 
 - id: titania
+  wikidata: Q3322
   name: ไททาเนีย
   en: Titania
   kind: moon
@@ -452,6 +480,7 @@
     - { title: "JPL SSD planetary satellite physical parameters", url: "https://ssd.jpl.nasa.gov/sats/phys_par/" }
 
 - id: oberon
+  wikidata: Q3332
   name: โอเบอรอน
   en: Oberon
   kind: moon
@@ -467,6 +496,7 @@
     - { title: "NASA Uranian satellite fact sheet", url: "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uraniansatfact.html" }
 
 - id: neptune
+  wikidata: Q332
   name: ดาวเนปจูน
   en: Neptune
   kind: planet
@@ -487,6 +517,7 @@
     - { title: "NASA Science: Neptune facts", url: "https://science.nasa.gov/neptune/neptune-facts/" }
 
 - id: triton
+  wikidata: Q3359
   name: ไทรทัน
   en: Triton
   kind: moon
@@ -502,6 +533,7 @@
     - { title: "JPL SSD planetary satellite physical parameters", url: "https://ssd.jpl.nasa.gov/sats/phys_par/" }
 
 - id: nereid
+  wikidata: Q16076
   name: เนรีด
   en: Nereid
   kind: moon
@@ -518,6 +550,7 @@
     - { title: "NASA Neptunian satellite fact sheet", url: "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptuniansatfact.html" }
 
 - id: pluto
+  wikidata: Q339
   name: ดาวพลูโต
   en: Pluto
   kind: dwarf
@@ -538,6 +571,7 @@
     - { title: "NASA Science: Pluto", url: "https://science.nasa.gov/dwarf-planets/pluto/" }
 
 - id: charon
+  wikidata: Q6604
   name: แครอน
   en: Charon
   kind: moon
@@ -557,6 +591,7 @@
     - { title: "NASA Photojournal PIA19866 (Charon global map)", url: "https://science.nasa.gov/photojournal/global-map-of-plutos-moon-charon/" }
 
 - id: ceres
+  wikidata: Q596
   name: ซีรีส
   en: Ceres
   kind: dwarf
@@ -574,6 +609,7 @@
     - { title: "JPL Small-Body Database: 1 Ceres", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=1" }
 
 - id: vesta
+  wikidata: Q3030
   name: เวสตา
   en: Vesta
   kind: asteroid
@@ -588,6 +624,7 @@
     - { title: "JPL Small-Body Database: 4 Vesta", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=4" }
 
 - id: pallas
+  wikidata: Q3002
   name: พัลลัส
   en: Pallas
   kind: asteroid
@@ -600,6 +637,7 @@
     - { title: "JPL Small-Body Database: 2 Pallas", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=2" }
 
 - id: eros
+  wikidata: Q16711
   name: อีรอส
   en: Eros
   kind: asteroid
@@ -613,6 +651,7 @@
     - { title: "JPL Small-Body Database: 433 Eros", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=433" }
 
 - id: apophis
+  wikidata: Q118931
   name: อะโพฟิส
   en: Apophis
   kind: asteroid
@@ -626,6 +665,7 @@
     - { title: "JPL Small-Body Database: 99942 Apophis", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=99942" }
 
 - id: bennu
+  wikidata: Q11558
   name: เบนนู
   en: Bennu
   kind: asteroid
@@ -639,6 +679,7 @@
     - { title: "JPL Small-Body Database: 101955 Bennu", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=101955" }
 
 - id: eris
+  wikidata: Q611
   name: อีรีส
   en: Eris
   kind: dwarf
@@ -656,6 +697,7 @@
     - { title: "Szakáts et al. 2023 (Eris rotation)", url: "https://arxiv.org/abs/2211.07987" }
 
 - id: haumea
+  wikidata: Q601
   name: เฮาเมอา
   en: Haumea
   kind: dwarf
@@ -673,6 +715,7 @@
     - { title: "JPL Small-Body Database: 136108 Haumea", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=136108" }
 
 - id: makemake
+  wikidata: Q604
   name: มาคีมาคี
   en: Makemake
   kind: dwarf
@@ -689,6 +732,7 @@
     - { title: "JPL Small-Body Database: 136472 Makemake", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=136472" }
 
 - id: gonggong
+  wikidata: Q6587
   name: กงกง
   en: Gonggong
   kind: dwarf
@@ -702,6 +746,7 @@
     - { title: "Kiss et al. 2019 (Gonggong mass and size)", url: "https://arxiv.org/abs/1903.05439" }
 
 - id: quaoar
+  wikidata: Q15586
   name: ควาอัวร์
   en: Quaoar
   kind: dwarf
@@ -716,6 +761,7 @@
     - { title: "Morgado et al. 2023 (Quaoar ring)", url: "https://doi.org/10.1038/s41586-022-05629-6" }
 
 - id: orcus
+  wikidata: Q15603
   name: ออร์คัส
   en: Orcus
   kind: dwarf
@@ -730,6 +776,7 @@
     - { title: "JPL Small-Body Database: 90482 Orcus", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=90482" }
 
 - id: sedna
+  wikidata: Q15610
   name: เซดนา
   en: Sedna
   kind: dwarf
@@ -743,6 +790,7 @@
     - { title: "JPL Small-Body Database: 90377 Sedna", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=90377" }
 
 - id: vp113
+  wikidata: Q15980607
   name: 2012 VP113
   en: 2012 VP113
   kind: dwarf
@@ -756,6 +804,7 @@
     - { title: "Trujillo & Sheppard 2014 (2012 VP113)", url: "https://doi.org/10.1038/nature13156" }
 
 - id: leleakuhonua
+  wikidata: Q56855015
   name: เลเลอาคูโฮนัว
   en: Leleākūhonua
   kind: asteroid
@@ -769,6 +818,7 @@
     - { title: "JPL Small-Body Database: 541132 Leleakuhonua", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=541132" }
 
 - id: farfarout
+  wikidata: Q61896559
   name: ฟาร์ฟาร์เอาต์
   en: Farfarout
   kind: asteroid
@@ -783,6 +833,7 @@
     - { title: "JPL Small-Body Database: 2018 AG37 (Farfarout)", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=2018%20AG37" }
 
 - id: arrokoth
+  wikidata: Q18325885
   name: อาร์โรคอท
   en: Arrokoth
   kind: asteroid
@@ -796,6 +847,7 @@
     - { title: "JPL Small-Body Database: 486958 Arrokoth", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=486958" }
 
 - id: halley
+  wikidata: Q23054
   name: ดาวหางฮัลเลย์
   en: Halley's Comet
   kind: comet
@@ -810,6 +862,7 @@
     - { title: "JPL Small-Body Database: 1P/Halley", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=1P" }
 
 - id: encke
+  wikidata: Q166940
   name: ดาวหางเองเคอ
   en: Comet Encke
   kind: comet
@@ -825,6 +878,7 @@
     - { title: "JPL Small-Body Database: 2P/Encke", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=2P" }
 
 - id: churyumov-gerasimenko
+  wikidata: Q844672
   name: ดาวหาง 67P
   en: 67P/Churyumov–Gerasimenko
   kind: comet
@@ -839,6 +893,7 @@
     - { title: "JPL Small-Body Database: 67P/Churyumov-Gerasimenko", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=67P" }
 
 - id: hale-bopp
+  wikidata: Q69854
   name: ดาวหางเฮล–บอปป์
   en: Comet Hale–Bopp
   kind: comet
@@ -854,6 +909,7 @@
     - { title: "JPL Small-Body Database: C/1995 O1 (Hale-Bopp)", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=C/1995%20O1" }
 
 - id: hyakutake
+  wikidata: Q16741
   name: ดาวหางเฮียะกุตะเกะ
   en: Comet Hyakutake
   kind: comet
@@ -868,6 +924,7 @@
     - { title: "JPL Small-Body Database: C/1996 B2 (Hyakutake)", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=C/1996%20B2" }
 
 - id: neowise
+  wikidata: Q90776919
   name: ดาวหางนีโอไวส์
   en: Comet NEOWISE
   kind: comet
@@ -882,6 +939,7 @@
     - { title: "NASA Earth Observatory: Comet NEOWISE (2020)", url: "https://science.nasa.gov/earth/earth-observatory/on-this-day-in-2020-comet-neowise-151536/" }
 
 - id: tsuchinshan-atlas
+  wikidata: Q116946460
   name: ดาวหางจื่อจินซาน–แอตลัส
   en: Comet Tsuchinshan–ATLAS
   kind: comet
@@ -895,6 +953,7 @@
     - { title: "NASA: Ancient Oort Cloud comet (Oct 2024)", url: "https://www.nasa.gov/blogs/watch-the-skies/2024/10/02/ancient-oort-cloud-comet-to-make-first-documented-pass-by-earth-in-mid-october/" }
 
 - id: bernardinelli-bernstein
+  wikidata: Q107314146
   name: ดาวหางเบอร์นาร์ดิเนลลี–เบิร์นสไตน์
   en: Comet Bernardinelli–Bernstein
   kind: comet
@@ -910,6 +969,7 @@
     - { title: "NASA: Hubble confirms largest comet nucleus", url: "https://science.nasa.gov/missions/hubble/hubble-confirms-largest-comet-nucleus-ever-seen/" }
 
 - id: oumuamua
+  wikidata: Q42313338
   name: โอมูอามูอา
   en: ʻOumuamua
   kind: interstellar
@@ -938,6 +998,7 @@
     - { title: "Mashchenko 2019 (ʻOumuamua light-curve model)", url: "https://arxiv.org/abs/1906.03696" }
 
 - id: borisov
+  wikidata: Q67328765
   name: ดาวหางบอริซอฟ
   en: 2I/Borisov
   kind: interstellar
@@ -952,6 +1013,7 @@
     - { title: "JPL Small-Body Database: 2I/Borisov", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=2I" }
 
 - id: atlas3i
+  wikidata: Q135193382
   name: 3I/ATLAS
   en: 3I/ATLAS
   kind: interstellar
@@ -974,6 +1036,7 @@
     - { title: "Jewitt et al. 2025 (Hubble observations of 3I/ATLAS)", url: "https://arxiv.org/abs/2508.02934" }
 
 - id: pioneer-10
+  wikidata: Q59103
   name: ไพโอเนียร์ 10
   en: Pioneer 10
   kind: spacecraft
@@ -989,6 +1052,7 @@
     - { title: "NASA 3D Resources (model source)", url: "https://github.com/nasa/NASA-3D-Resources" }
 
 - id: pioneer-11
+  wikidata: Q59113
   name: ไพโอเนียร์ 11
   en: Pioneer 11
   kind: spacecraft
@@ -1003,6 +1067,7 @@
     - { title: "NASA 3D Resources (model source)", url: "https://github.com/nasa/NASA-3D-Resources" }
 
 - id: voyager-1
+  wikidata: Q48469
   name: วอยเอเจอร์ 1
   en: Voyager 1
   kind: spacecraft
@@ -1017,6 +1082,7 @@
     - { title: "NASA 3D Resources (model source)", url: "https://github.com/nasa/NASA-3D-Resources" }
 
 - id: voyager-2
+  wikidata: Q48475
   name: วอยเอเจอร์ 2
   en: Voyager 2
   kind: spacecraft
@@ -1031,6 +1097,7 @@
     - { title: "NASA 3D Resources (model source)", url: "https://github.com/nasa/NASA-3D-Resources" }
 
 - id: new-horizons
+  wikidata: Q48461
   name: นิวฮอไรซันส์
   en: New Horizons
   kind: spacecraft
@@ -1045,6 +1112,7 @@
     - { title: "NASA 3D Resources (model source)", url: "https://github.com/nasa/NASA-3D-Resources" }
 
 - id: iss
+  wikidata: Q25271
   name: สถานีอวกาศนานาชาติ (ISS)
   en: International Space Station
   kind: spacecraft
@@ -1068,6 +1136,7 @@
     - { title: "NASA selects ISS US Deorbit Vehicle", url: "https://www.nasa.gov/news-release/nasa-selects-international-space-station-us-deorbit-vehicle/" }
 
 - id: hubble
+  wikidata: Q2513
   name: กล้องโทรทรรศน์อวกาศฮับเบิล
   en: Hubble Space Telescope
   kind: spacecraft
@@ -1092,6 +1161,7 @@
     - { title: "NASA Science: Missions to Hubble", url: "https://science.nasa.gov/mission/hubble/observatory/missions-to-hubble/" }
 
 - id: jwst
+  wikidata: Q186447
   name: กล้องโทรทรรศน์อวกาศเจมส์ เว็บบ์ (JWST)
   en: James Webb Space Telescope
   kind: spacecraft

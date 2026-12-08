@@ -1,6 +1,7 @@
 # Regions are drawn from the small-body data (belts) or as models (heliosphere, Oort cloud).
 # `inner`/`outer` are distances from the Sun in AU, `view` the camera distance to show the whole region.
 - id: asteroid-belt
+  wikidata: Q2179
   name: แถบดาวเคราะห์น้อย
   en: Asteroid belt
   inner: 2.1
@@ -13,6 +14,7 @@
     - { title: "NASA: Asteroid facts", url: "https://science.nasa.gov/solar-system/asteroids/facts/" }
 
 - id: trojans
+  wikidata: Q8101032
   name: ดาวเคราะห์น้อยทรอย
   en: Jupiter trojans
   inner: 4.9
@@ -24,6 +26,7 @@
     - { title: "NASA: Lucy mission", url: "https://science.nasa.gov/mission/lucy/" }
 
 - id: kuiper-belt
+  wikidata: Q427
   name: แถบไคเปอร์
   en: Kuiper belt
   inner: 30
@@ -36,6 +39,7 @@
     - { title: "NASA: Kuiper Belt facts", url: "https://science.nasa.gov/solar-system/kuiper-belt/facts/" }
 
 - id: heliosphere
+  wikidata: Q131687
   name: เฮลิโอสเฟียร์
   en: Heliosphere
   inner: 94
@@ -47,6 +51,7 @@
     - { title: "NASA: Voyager 1", url: "https://science.nasa.gov/mission/voyager/voyager-1/" }
 
 - id: oort-cloud
+  wikidata: Q40864
   name: เมฆออร์ต
   en: Oort cloud
   inner: 2000
@@ -73,6 +78,7 @@
 
 # The inner edge of its wall is drawn in src/scene/localbubble.ts from scripts' localBubble step
 - id: local-bubble
+  wikidata: Q329182
   name: ฟองท้องถิ่น
   en: Local Bubble
   inner: 16250000
@@ -91,6 +97,7 @@
     - { title: "Wallner et al. 2016 (Nature), iron-60 on the sea floor", url: "https://doi.org/10.1038/nature17196" }
 
 - id: hyades
+  wikidata: Q13511
   name: กระจุกดาวไฮยาดีส
   en: Hyades
   at: { type: cluster, ra: 66.75, dec: 15.87, ly: 153, radius: 9 }
@@ -101,6 +108,7 @@
     - { title: "Perryman et al. 1998 (A&A)", url: "https://arxiv.org/abs/astro-ph/9707253" }
 
 - id: coma-cluster
+  wikidata: Q84275359
   name: กระจุกดาวผมเบเรนิซ
   en: Coma Star Cluster
   at: { type: cluster, ra: 186.0, dec: 26.0, ly: 280, radius: 7 }
@@ -110,6 +118,7 @@
     - { title: "Gaia Collaboration 2018, DR2 HR diagrams (A&A)", url: "https://arxiv.org/abs/1804.09378" }
 
 - id: omega-centauri
+  wikidata: Q14275
   name: โอเมกาเซนทอรี
   en: Omega Centauri
   at: { type: cluster, ra: 201.696833, dec: -47.479569, ly: 17700, radius: 26 }
@@ -128,6 +137,7 @@
     - { title: "Clontz et al. 2024, ages", url: "https://arxiv.org/abs/2409.13855" }
 
 - id: m13
+  wikidata: Q11312
   name: กระจุกดาวใหญ่ในเฮอร์คิวลีส (M13)
   en: Great Globular Cluster in Hercules (M13)
   at: { type: cluster, ra: 250.421812, dec: 36.459861, ly: 24200, radius: 12 }
@@ -147,6 +157,7 @@
     - { title: "Cornell Chronicle 1999: the Arecibo message", url: "https://news.cornell.edu/node/282623" }
 
 - id: 47-tucanae
+  wikidata: Q14276
   name: 47 ทูคานี
   en: 47 Tucanae
   at: { type: cluster, ra: 6.023792, dec: -72.081306, ly: 14700, radius: 14 }
@@ -164,6 +175,7 @@
     - { title: "Della Croce et al. 2024 (A&A), black hole limit", url: "https://arxiv.org/abs/2310.15221" }
 
 - id: pleiades
+  wikidata: Q13423
   name: กระจุกดาวลูกไก่
   en: Pleiades
   at: { type: cluster, ra: 56.75, dec: 24.12, ly: 444, radius: 6 }
@@ -176,6 +188,7 @@
     - { title: "Gibson & Nordsieck 2003, the Pleiades reflection nebula II (ApJ)", url: "https://ui.adsabs.harvard.edu/abs/2003ApJ...589..362G/abstract" }
 
 - id: ic2391
+  wikidata: Q915499
   name: กระจุกดาวโอไมครอนเวลอรัม
   en: Omicron Velorum Cluster
   at: { type: cluster, ra: 130.1, dec: -53.0, ly: 490, radius: 3 }
@@ -186,6 +199,7 @@
     - { title: "Barrado y Navascues et al. 1999 (ApJL)", url: "https://arxiv.org/abs/astro-ph/9907007" }
 
 - id: alpha-persei
+  wikidata: Q1072618
   name: กระจุกดาวแอลฟาเพอร์ซิอัส
   en: Alpha Persei Cluster
   at: { type: cluster, ra: 51.7, dec: 49.0, ly: 570, radius: 10 }
@@ -195,6 +209,7 @@
     - { title: "Gaia Collaboration 2018, DR2 HR diagrams (A&A)", url: "https://arxiv.org/abs/1804.09378" }
 
 - id: praesepe
+  wikidata: Q13760
   name: กระจุกดาวรังผึ้ง
   en: Beehive Cluster
   at: { type: cluster, ra: 130.1, dec: 19.67, ly: 607, radius: 6.3 }
@@ -205,6 +220,7 @@
     - { title: "NASA Hubble: Messier 44", url: "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-44/" }
 
 - id: helix-nebula
+  wikidata: Q97017154
   name: เนบิวลาเกลียว
   en: Helix Nebula
   at: { type: nebula, ra: 337.41, dec: -20.84, ly: 650, radius: 1.6 }
@@ -217,6 +233,7 @@
     - { title: "Chornay & Walton 2021 (A&A), Gaia EDR3 PN distances", url: "https://arxiv.org/abs/2102.13654" }
 
 - id: orion-nebula
+  wikidata: Q13903
   name: เนบิวลานายพราน
   en: Orion Nebula
   at: { type: nebula, ra: 83.82, dec: -5.39, ly: 1344, radius: 12 }
@@ -230,6 +247,7 @@
     - { title: "Kuhn et al. 2019 (ApJ), Gaia DR2 young clusters", url: "https://arxiv.org/abs/1807.02115" }
 
 - id: horsehead-nebula
+  wikidata: Q14271
   name: เนบิวลาหัวม้า
   en: Horsehead Nebula
   at: { type: nebula, ra: 85.245, dec: -2.458, ly: 1375, radius: 5 }
@@ -243,6 +261,7 @@
     - { title: "Kounkel et al. 2017 (ApJ), GOBELINS II", url: "https://arxiv.org/abs/1609.04041" }
 
 - id: dumbbell-nebula
+  wikidata: Q13628
   name: เนบิวลาดัมเบลล์
   en: Dumbbell Nebula
   at: { type: nebula, ra: 299.902, dec: 22.721, ly: 1270, radius: 1.87 }
@@ -255,6 +274,7 @@
     - { title: "NASA Hubble: Messier 27", url: "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-27/" }
 
 - id: veil-nebula
+  wikidata: Q828325
   name: เนบิวลาม่าน
   en: Veil Nebula
   at: { type: nebula, ra: 312.75, dec: 30.67, ly: 2400, radius: 60 }
@@ -268,6 +288,7 @@
     - { title: "NASA Hubble: Veil Nebula supernova remnant", url: "https://science.nasa.gov/missions/hubble/veil-nebula-supernova-remnant/" }
 
 - id: ring-nebula
+  wikidata: Q13969
   name: เนบิวลาวงแหวน
   en: Ring Nebula
   at: { type: nebula, ra: 283.396, dec: 33.029, ly: 2570, radius: 1.3 }
@@ -281,6 +302,7 @@
     - { title: "Wesson et al. 2024 (MNRAS), JWST Ring Nebula I", url: "https://arxiv.org/abs/2308.09027" }
 
 - id: cats-eye-nebula
+  wikidata: Q15829
   name: เนบิวลาตาแมว
   en: Cat's Eye Nebula
   at: { type: nebula, ra: 269.639, dec: 66.633, ly: 4270, radius: 1.95 }
@@ -292,6 +314,7 @@
     - { title: "Reed et al. 1999 (AJ)", url: "https://arxiv.org/abs/astro-ph/9907313" }
 
 - id: lagoon-nebula
+  wikidata: Q11243
   name: เนบิวลาทะเลสาบ
   en: Lagoon Nebula
   at: { type: nebula, ra: 270.925, dec: -24.38, ly: 4360, radius: 53 }
@@ -304,6 +327,7 @@
     - { title: "Kuhn et al. 2019 (ApJ), Gaia DR2 young clusters", url: "https://arxiv.org/abs/1807.02115" }
 
 - id: trifid-nebula
+  wikidata: Q11377
   name: เนบิวลาไตรฟิด
   en: Trifid Nebula
   at: { type: nebula, ra: 270.675, dec: -22.97, ly: 4100, radius: 17 }
@@ -316,6 +340,7 @@
     - { title: "NASA Hubble: Messier 20", url: "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-20/" }
 
 - id: rosette-nebula
+  wikidata: Q108041
   name: เนบิวลากุหลาบ
   en: Rosette Nebula
   at: { type: nebula, ra: 97.98, dec: 4.95, ly: 5200, radius: 65 }
@@ -328,6 +353,7 @@
     - { title: "Kuhn et al. 2019 (ApJ), Gaia DR2 young clusters", url: "https://arxiv.org/abs/1807.02115" }
 
 - id: eagle-nebula
+  wikidata: Q11349
   name: เนบิวลานกอินทรี
   en: Eagle Nebula
   at: { type: nebula, ra: 274.700, dec: -13.807, ly: 5700, radius: 35 }
@@ -341,6 +367,7 @@
     - { title: "McLeod et al. 2015 (MNRAS)", url: "https://arxiv.org/abs/1504.03323" }
 
 - id: crab-nebula
+  wikidata: Q10934
   name: เนบิวลาปู
   en: Crab Nebula
   at: { type: nebula, ra: 83.633, dec: 22.0145, ly: 6500, radius: 5.5 }
@@ -356,6 +383,7 @@
 
 # The neutron star in the Crab Nebula, at its measured place; everything round it is a model (src/scene/pulsar.ts).
 - id: crab-pulsar
+  wikidata: Q1044623
   name: พัลซาร์ปู
   en: Crab Pulsar
   at: { type: pulsar, ra: 83.63322, dec: 22.01446, ly: 6500, radius: 1.057e-12 }
@@ -368,6 +396,7 @@
     - { title: "Cocke, Disney & Taylor 1969 (Nature)", url: "https://doi.org/10.1038/221525a0" }
 # The neutron star in the Vela supernova remnant, at its measured place; everything round it is a model.
 - id: vela-pulsar
+  wikidata: Q167462
   name: พัลซาร์เวลา
   en: Vela Pulsar
   at: { type: pulsar, ra: 128.83588, dec: -45.17635, ly: 936, radius: 1.057e-12 }
@@ -391,6 +420,7 @@
     - { title: "ATNF Pulsar Catalogue: J0835-4510", url: "https://www.atnf.csiro.au/research/pulsar/psrcat/proc_form.php?version=2.6.1&F0=F0&F1=F1&startUserDefined=true&pulsar_names=J0835-4510&ephemeris=short&submit_ephemeris=Get+Ephemeris&style=Long+with+last+digit+error&state=query" }
     - { title: "Large, Vaughan & Mills 1968 (Nature)", url: "https://doi.org/10.1038/220340a0" }
 - id: geminga
+  wikidata: Q18096
   name: เจมินกา (Geminga)
   en: Geminga
   at: { type: pulsar, ra: 98.475638, dec: 17.770253, ly: 815, radius: 1.057e-12 }
@@ -414,6 +444,7 @@
     - { title: "ATNF Pulsar Catalogue: J0633+1746", url: "https://www.atnf.csiro.au/research/pulsar/psrcat/proc_form.php?version=2.6.1&F0=F0&F1=F1&startUserDefined=true&pulsar_names=J0633%2B1746&ephemeris=short&submit_ephemeris=Get+Ephemeris&style=Long+with+last+digit+error&state=query" }
 # Pulsars with something in orbit, at their measured places; the orbits are measured, the rest a model.
 - id: psr-b1257-12
+  wikidata: Q528
   name: พัลซาร์ลิช (PSR B1257+12)
   en: PSR B1257+12 (Lich)
   at: { type: pulsar, ra: 195.014903, dec: 12.682353, ly: 2316, radius: 1.057e-12 }
@@ -431,6 +462,7 @@
     - { title: "Yan et al. 2013, VLBI parallax", url: "https://arxiv.org/abs/1211.0111" }
     - { title: "ATNF Pulsar Catalogue: B1257+12", url: "https://www.atnf.csiro.au/research/pulsar/psrcat/proc_form.php?version=2.6.1&F0=F0&F1=F1&startUserDefined=true&pulsar_names=B1257%2B12&ephemeris=short&submit_ephemeris=Get+Ephemeris&style=Long+with+last+digit+error&state=query" }
 - id: psr-b1913-16
+  wikidata: Q155920
   name: พัลซาร์ฮัลส์–เทย์เลอร์ (PSR B1913+16)
   en: Hulse–Taylor Pulsar (PSR B1913+16)
   at: { type: pulsar, ra: 288.86666425, dec: 16.10760744, ly: 13600, radius: 1.057e-12 }
@@ -453,6 +485,7 @@
     - { title: "ATNF Pulsar Catalogue: B1913+16", url: "https://www.atnf.csiro.au/research/pulsar/psrcat/proc_form.php?version=2.6.1&P0=P0&Dist=Dist&startUserDefined=true&pulsar_names=B1913%2B16&ephemeris=short&submit_ephemeris=Get+Ephemeris&style=Long+with+last+digit+error&state=query" }
 
 - id: psr-j0952-0607
+  wikidata: Q88607970
   name: พัลซาร์แม่ม่ายดำ PSR J0952−0607
   en: Black widow PSR J0952−0607
   at: { type: pulsar, ra: 148.034673, dec: -6.123192, ly: 20400, radius: 1.057e-12 }
@@ -473,6 +506,7 @@
     - { title: "Romani et al. 2025, mass update", url: "https://arxiv.org/abs/2512.05099" }
 
 - id: rx-j1856-3754
+  wikidata: Q1151964
   name: ดาวนิวตรอนโดดเดี่ยว RX J1856.5−3754
   en: RX J1856.5−3754 (isolated neutron star)
   at: { type: pulsar, ra: 284.147542, dec: -37.909944, ly: 400, radius: 1.057e-12 }
@@ -512,6 +546,7 @@
     - { title: "Basu, Mitra & Rankin 2015 (ApJ), beam geometry", url: "https://arxiv.org/abs/1411.0117" }
 
 - id: psr-j1748-2446ad
+  wikidata: Q119583
   name: PSR J1748−2446ad ในกระจุกดาวเทอร์ซาน 5
   en: PSR J1748−2446ad in Terzan 5
   at: { type: pulsar, ra: 267.016033, dec: -24.778289, ly: 21600, radius: 1.057e-12 }
@@ -530,6 +565,7 @@
     - { title: "Baumgardt & Vasiliev 2021 (MNRAS), distance", url: "https://arxiv.org/abs/2105.09526" }
     - { title: "Padmanabh et al. 2024 (A&A), 49 pulsars", url: "https://arxiv.org/abs/2403.17799" }
 - id: double-pulsar
+  wikidata: Q1387203
   name: พัลซาร์คู่ (PSR J0737−3039)
   en: Double Pulsar (PSR J0737−3039)
   at: { type: pulsar, ra: 114.463534, dec: -30.661307, ly: 2397, radius: 1.057e-12 }
@@ -551,6 +587,7 @@
     - { title: "Perera et al. 2010 (ApJ)", url: "https://arxiv.org/abs/1008.1097" }
     - { title: "Lower et al. 2024 (A&A)", url: "https://arxiv.org/abs/2311.06445" }
 - id: psr-j0437-4715
+  wikidata: Q7120753
   name: พัลซาร์ PSR J0437−4715
   en: PSR J0437−4715
   at: { type: pulsar, ra: 69.316368, dec: -47.252584, ly: 512, radius: 1.057e-12 }
@@ -569,6 +606,7 @@
     - { title: "van Straten et al. 2001 (Nature)", url: "https://arxiv.org/abs/astro-ph/0108254" }
     - { title: "ATNF Pulsar Catalogue: J0437-4715", url: "https://www.atnf.csiro.au/research/pulsar/psrcat/proc_form.php?version=2.6.1&F0=F0&F1=F1&startUserDefined=true&pulsar_names=J0437-4715&ephemeris=short&submit_ephemeris=Get+Ephemeris&style=Long+with+last+digit+error&state=query" }
 - id: sgr-1806-20
+  wikidata: Q1141601
   name: แมกนีตาร์ SGR 1806−20
   en: SGR 1806−20 (magnetar)
   at: { type: pulsar, ra: 272.163904, dec: -20.411069, ly: 28400, radius: 1.057e-12 }
@@ -610,6 +648,7 @@
     - { title: "Vinciguerra et al. 2024 (ApJ), re-analysis", url: "https://arxiv.org/abs/2308.09469" }
     - { title: "ATNF Pulsar Catalogue: J0030+0451", url: "https://www.atnf.csiro.au/research/pulsar/psrcat/proc_form.php?version=2.6.1&F0=F0&F1=F1&startUserDefined=true&pulsar_names=J0030%2B0451&ephemeris=short&submit_ephemeris=Get+Ephemeris&style=Long+with+last+digit+error&state=query" }
 - id: psr-j0337-1715
+  wikidata: Q15600690
   name: พัลซาร์ในระบบดาวสามดวง (PSR J0337+1715)
   en: PSR J0337+1715 (pulsar in a triple)
   at: { type: pulsar, ra: 54.432608, dec: 17.254119, ly: 4240, radius: 1.057e-12 }
@@ -628,6 +667,7 @@
     - { title: "Voisin et al. 2020 (A&A)", url: "https://arxiv.org/abs/2005.01388" }
     - { title: "ATNF Pulsar Catalogue: J0337+1715", url: "https://www.atnf.csiro.au/research/pulsar/psrcat/proc_form.php?version=2.6.1&F0=F0&F1=F1&startUserDefined=true&pulsar_names=J0337%2B1715&ephemeris=short&submit_ephemeris=Get+Ephemeris&style=Long+with+last+digit+error&state=query" }
 - id: eta-carinae
+  wikidata: Q12185
   name: อีตาคารินี
   en: Eta Carinae
   at: { type: binary, ra: 161.264775, dec: -59.684425, ly: 7500, radius: 0.4 }
@@ -641,6 +681,7 @@
     - { title: "Damineli et al. 2008, the 5.54-year cycle (MNRAS)", url: "https://arxiv.org/abs/0806.4367" }
 
 - id: carina-nebula
+  wikidata: Q50042
   name: เนบิวลากระดูกงูเรือ
   en: Carina Nebula
   at: { type: nebula, ra: 161.265, dec: -59.867, ly: 7500, radius: 115 }
@@ -653,6 +694,7 @@
     - { title: "Smith & Brooks 2008 (Handbook of Star Forming Regions)", url: "https://arxiv.org/abs/0809.5081" }
 
 - id: coalsack
+  wikidata: Q14273
   name: เนบิวลาถุงถ่านหิน
   en: Coalsack Nebula
   at: { type: nebula, ra: 192.5, dec: -62.5, ly: 600, radius: 30 }
@@ -664,6 +706,7 @@
     - { title: "Dharmawardena et al. 2023 (MNRAS), 3D cloud structure", url: "https://arxiv.org/abs/2210.03615" }
 
 - id: southern-ring-nebula
+  wikidata: Q725489
   name: เนบิวลาวงแหวนใต้
   en: Southern Ring Nebula
   at: { type: nebula, ra: 151.7574, dec: -40.4364, ly: 2460, radius: 0.45 }
@@ -677,6 +720,7 @@
     - { title: "De Marco et al. 2022 (Nature Astronomy)", url: "https://arxiv.org/abs/2301.02775" }
 
 - id: eskimo-nebula
+  wikidata: Q215543
   name: เนบิวลาเอสกิโม
   en: Eskimo Nebula
   at: { type: nebula, ra: 112.2949, dec: 20.9118, ly: 5640, radius: 0.65 }
@@ -689,6 +733,7 @@
     - { title: "Chornay & Walton 2021 (A&A), Gaia EDR3 PN distances", url: "https://arxiv.org/abs/2102.13654" }
 
 - id: butterfly-nebula
+  wikidata: Q497739
   name: เนบิวลาผีเสื้อ
   en: Butterfly Nebula
   at: { type: nebula, ra: 258.4342, dec: -37.1044, ly: 3400, radius: 1.7 }
@@ -702,6 +747,7 @@
     - { title: "Szyszka et al. 2009 (ApJL)", url: "https://arxiv.org/abs/0909.5143" }
 
 - id: owl-nebula
+  wikidata: Q14359
   name: เนบิวลานกฮูก
   en: Owl Nebula
   at: { type: nebula, ra: 168.6989, dec: 55.019, ly: 2640, radius: 1.3 }
@@ -714,6 +760,7 @@
     - { title: "Guerrero et al. 2003 (AJ)", url: "https://arxiv.org/abs/astro-ph/0303056" }
 
 - id: cone-nebula
+  wikidata: Q1709076
   name: เนบิวลากรวย
   en: Cone Nebula
   at: { type: nebula, ra: 100.25, dec: 9.65, ly: 2355, radius: 20 }
@@ -725,6 +772,7 @@
     - { title: "Kuhn et al. 2019 (ApJ), Gaia DR2 young clusters", url: "https://arxiv.org/abs/1807.02115" }
 
 - id: north-america-nebula
+  wikidata: Q265515
   name: เนบิวลาอเมริกาเหนือ
   en: North America Nebula
   at: { type: nebula, ra: 314.0, dec: 44.4, ly: 2590, radius: 65 }
@@ -737,6 +785,7 @@
     - { title: "Kuhn et al. 2020 (ApJ)", url: "https://arxiv.org/abs/2006.08622" }
 
 - id: heart-nebula
+  wikidata: Q33586
   name: เนบิวลาหัวใจ
   en: Heart Nebula
   at: { type: nebula, ra: 38.3417, dec: 61.4433, ly: 7000, radius: 150 }
@@ -746,6 +795,7 @@
   desc: IC 1805 ในกลุ่มดาวแคสซิโอเปีย ห่างราว 6,500–7,500 ปีแสง กว้างราว 300 ปีแสง ลมและแสงจากกระจุกดาวมวลมาก Melotte 15 ตรงกลางเป่าก๊าซออกเป็นโพรง เหลือเป็นเปลือกไฮโดรเจนสีแดง ปมสว่างทางขอบตะวันตกคือ NGC 896 อยู่ติดกับเนบิวลาวิญญาณ รูปทรงสามมิติที่เห็นเป็นแบบจำลอง เพราะเราเห็นเนบิวลาจากด้านเดียว ตำแหน่ง ระยะ และขนาดอิงค่าที่วัดได้จริง ส่วนทิศที่หันบนฟ้าเป็นค่าประมาณ สีเป็นสีของแสงที่แก๊สแต่ละชนิดเปล่งออกมาจริง แต่สีไหนอยู่ตรงไหน สว่างแค่ไหน รวมถึงแถบฝุ่น วาดด้วยมือเลียนแบบภาพถ่าย ภาพในแอปสว่างและสีจัดแบบภาพถ่ายเปิดรับแสงนาน ตาเปล่าไม่เห็น เห็นได้ในภาพถ่ายเท่านั้น
 
 - id: soul-nebula
+  wikidata: Q1196507
   name: เนบิวลาวิญญาณ
   en: Soul Nebula
   at: { type: nebula, ra: 43.85, dec: 60.41, ly: 7000, radius: 150 }
@@ -755,6 +805,7 @@
   desc: IC 1848 ในกลุ่มดาวแคสซิโอเปีย ข้างเนบิวลาหัวใจ ห่างราว 6,500–7,500 ปีแสง กว้างราว 300 ปีแสง มีโพรงสองโพรงเรียงกันตะวันออก-ตะวันตก แต่ละโพรงถูกกระจุกดาวเกิดใหม่ของตัวเองเป่าออก ขอบโพรงยังมีดาวเกิดใหม่ต่อเนื่อง รูปทรงสามมิติที่เห็นเป็นแบบจำลอง เพราะเราเห็นเนบิวลาจากด้านเดียว ตำแหน่ง ระยะ และขนาดอิงค่าที่วัดได้จริง ส่วนทิศที่หันบนฟ้าเป็นค่าประมาณ สีเป็นสีของแสงที่แก๊สแต่ละชนิดเปล่งออกมาจริง แต่สีไหนอยู่ตรงไหน สว่างแค่ไหน รวมถึงแถบฝุ่น วาดด้วยมือเลียนแบบภาพถ่าย ภาพในแอปสว่างและสีจัดแบบภาพถ่ายเปิดรับแสงนาน ตาเปล่าไม่เห็น เห็นได้ในภาพถ่ายเท่านั้น
 
 - id: pacman-nebula
+  wikidata: Q641074
   name: เนบิวลาแพคแมน
   en: Pacman Nebula
   at: { type: nebula, ra: 13.2471, dec: 56.6219, ly: 9200, radius: 48 }
@@ -767,6 +818,7 @@
     - { title: "Sato et al. 2008 (PASJ)", url: "https://arxiv.org/abs/0806.4635" }
 
 - id: bubble-nebula
+  wikidata: Q725471
   name: เนบิวลาฟองสบู่
   en: Bubble Nebula
   at: { type: nebula, ra: 350.2013, dec: 61.2017, ly: 9200, radius: 4 }
@@ -781,6 +833,7 @@
     - { title: "NASA Hubble: Hubble Sees a Star Inflating a Giant Bubble", url: "https://science.nasa.gov/missions/hubble/hubble-sees-a-star-inflating-a-giant-bubble/" }
 
 - id: witch-head-nebula
+  wikidata: Q1079743
   name: เนบิวลาหัวแม่มด
   en: Witch Head Nebula
   at: { type: nebula, ra: 76.23, dec: -7.25, ly: 780, radius: 20.5 }
@@ -790,6 +843,7 @@
     - { title: "Guieu et al. 2010 (ApJ), Spitzer IC 2118", url: "https://arxiv.org/abs/1007.0241" }
 
 - id: rho-ophiuchi
+  wikidata: Q56510806
   name: กลุ่มเมฆโรโอฟิวคัส
   en: Rho Ophiuchi cloud complex
   at: { type: nebula, ra: 246.5, dec: -25.0, ly: 450, radius: 25 }
@@ -802,6 +856,7 @@
     - { title: "Ortiz-Leon et al. 2017 (ApJ), GOBELINS I", url: "https://arxiv.org/abs/1611.06466" }
 
 - id: cygnus-x-1
+  wikidata: Q332674
   name: หงส์ X-1 (Cygnus X-1)
   en: Cygnus X-1
   at: { type: binary, ra: 299.590316, dec: 35.201585, ly: 7240, radius: 0.00052 }
@@ -824,6 +879,7 @@
     - { title: "Ramachandran et al. 2025 (A&A), lighter masses", url: "https://arxiv.org/abs/2504.05885" }
 
 - id: ss-433
+  wikidata: Q1029902
   name: SS 433 ไอพ่นที่ส่ายเป็นเกลียว
   en: SS 433, the corkscrew jets
   at: { type: binary, ra: 287.95650637, dec: 4.98270853, ly: 17939, radius: 0.5 }
@@ -854,6 +910,7 @@
     - { title: "LHAASO Collaboration 2024, ultrahigh-energy gamma rays from SS 433/W50", url: "https://arxiv.org/abs/2410.08988" }
 
 - id: gaia-bh1
+  wikidata: Q114345349
   name: Gaia BH1 หลุมดำที่ใกล้โลกที่สุด
   en: Gaia BH1, the nearest black hole
   at: { type: binary, ra: 262.171208, dec: -0.581092, ly: 1543, radius: 0.000022 }
@@ -871,6 +928,7 @@
     - { title: "Chakrabarti et al. 2023 (AJ)", url: "https://arxiv.org/abs/2210.05003" }
 
 - id: gaia-bh3
+  wikidata: Q90472389
   name: Gaia BH3 หลุมดำดาวฤกษ์ที่หนักที่สุดในทางช้างเผือก
   en: Gaia BH3, the heaviest stellar black hole in the Milky Way
   at: { type: binary, ra: 294.82785022, dec: 14.93091911, ly: 1902, radius: 0.00047 }
@@ -893,6 +951,7 @@
     - { title: "Kervella et al. 2025, VLTI/GRAVITY", url: "https://arxiv.org/abs/2502.19473" }
 
 - id: wr-140
+  wikidata: Q114632222
   name: WR 140 ดาวคู่ที่พ่นเปลือกฝุ่น
   en: WR 140, the binary that blows dust shells
   at: { type: binary, ra: 305.116567, dec: 43.854522, ly: 5350, radius: 1.2 }
@@ -913,6 +972,7 @@
 # A red dwarf and its seven planets, placed by 2MASS's position and Gaia DR4's parallax (80.262 mas); the planets
 # themselves are drawn in src/scene/trappist1.ts.
 - id: trappist-1
+  wikidata: Q23986556
   name: TRAPPIST-1 ดาวแคระแดงกับดาวเคราะห์เจ็ดดวง
   en: TRAPPIST-1 and its seven planets
   at: { type: planetary, ra: 346.622, dec: -5.04125, ly: 40.64, radius: 0.000001 }
@@ -936,6 +996,7 @@
 # A red supergiant and its close companion, at its J2000 position and MacLeod et al. 2024's 172 pc; drawn in
 # src/scene/betelgeuse.ts.
 - id: betelgeuse
+  wikidata: Q12124
   name: บีเทลจุส ดาวยักษ์ใหญ่แดง
   en: Betelgeuse, the red supergiant
   at: { type: star, ra: 88.792939, dec: 7.407064, ly: 561, radius: 0.0000576 }
@@ -963,6 +1024,7 @@
 # Alpha Centauri A and B at their centre of mass, its J2000 place carried back from Akeson et al. 2021's 2019.5
 # position by its proper motion, and their parallax; the stars are drawn in src/scene/alphacen.ts.
 - id: algol
+  wikidata: Q13080
   name: อัลกอล (Algol) ดาวคู่บังกัน
   en: Algol, the eclipsing binary
   at: { type: planetary, ra: 47.0422089, dec: 40.9556507, ly: 93.99, radius: 0.0001 }
@@ -991,6 +1053,7 @@
     - { title: "TESS light curves of Algol (MAST, HALO-TESS)", url: "https://archive.stsci.edu/hlsp/halo-tess" }
 
 - id: epsilon-aurigae
+  wikidata: Q13222
   name: เอปไซลอนสารถี (Epsilon Aurigae) ดาวที่ถูกจานฝุ่นบัง
   en: Epsilon Aurigae, eclipsed by a disk of dust
   at: { type: planetary, ra: 75.49222654, dec: 43.82331031, ly: 2129.8, radius: 0.0003 }
@@ -1017,6 +1080,7 @@
     - { title: "Chadima et al. 2010, Spectroscopic and photometric observations of epsilon Aur (IBVS)", url: "https://arxiv.org/abs/1005.0285" }
 
 - id: sirius
+  wikidata: Q3409
   name: ซิริอุส A และ B (Sirius)
   en: Sirius A and B
   at: { type: planetary, ra: 101.28715533, dec: -16.71611586, ly: 8.608, radius: 0.0005 }
@@ -1050,6 +1114,7 @@
     - { title: "Long et al. 2023, Search for planets round Sirius A", url: "https://arxiv.org/abs/2303.05559" }
 
 - id: alpha-centauri
+  wikidata: Q12176
   name: แอลฟาคนครึ่งม้า (Alpha Centauri)
   en: Alpha Centauri
   at: { type: planetary, ra: 219.899375, dec: -60.835425, ly: 4.344, radius: 0.0006 }
@@ -1092,6 +1157,7 @@
 # tentative bias correction); the planets
 # are drawn in src/scene/proxima.ts.
 - id: proxima-centauri
+  wikidata: Q14266
   name: พร็อกซิมาคนครึ่งม้า ดาวที่ใกล้ที่สุด
   en: Proxima Centauri, the nearest star
   at: { type: planetary, ra: 217.42894, dec: -62.67949, ly: 4.2464, radius: 0.000001 }
@@ -1112,6 +1178,7 @@
     - { title: "Gaia DR4 (2026), parallax", url: "https://www.cosmos.esa.int/web/gaia/dr4" }
 
 - id: barnards-star
+  wikidata: Q14268
   name: ดาวของบาร์นาร์ด ดาวที่เคลื่อนบนฟ้าเร็วที่สุด
   en: Barnard's Star, the fastest across our sky
   at: { type: planetary, ra: 269.448167, dec: 4.743738, ly: 5.9628, radius: 0.000001 }
@@ -1140,6 +1207,7 @@
 # A Sun-like star and the first planet found round one, at Hipparcos's position and Gaia DR4's parallax
 # (64.593 mas); the planet is drawn in src/scene/peg51.ts.
 - id: 51-pegasi
+  wikidata: Q14265
   name: 51 เพกาซัส ดาวเคราะห์ดวงแรกรอบดาวแบบดวงอาทิตย์
   en: 51 Pegasi, the first planet round a Sun-like star
   at: { type: planetary, ra: 344.36658, dec: 20.76883, ly: 50.49, radius: 0.000001 }
@@ -1160,6 +1228,7 @@
 # A young A star and its belts of debris, at SIMBAD's position and Hipparcos's parallax (129.81 mas); the belts are
 # drawn in src/scene/fomalhaut.ts.
 - id: fomalhaut
+  wikidata: Q13169
   name: โฟมัลฮอต ดาวที่มีวงแหวนเศษฝุ่น
   en: Fomalhaut and its rings of debris
   at: { type: planetary, ra: 344.41269, dec: -29.62224, ly: 25.13, radius: 0.0024 }
@@ -1179,6 +1248,7 @@
 # Two dwarf stars that eclipse each other and the planet that goes round both, at the Exoplanet Archive's
 # position and Gaia DR4's distance (75.56 pc); drawn in src/scene/kepler16.ts.
 - id: kepler-16
+  wikidata: Q1190765
   name: Kepler-16 ดาวเคราะห์ที่มีดวงอาทิตย์สองดวง
   en: Kepler-16, a planet with two suns
   at: { type: planetary, ra: 289.07583, dec: 51.75723, ly: 246.5, radius: 0.0000127 }
@@ -1197,6 +1267,7 @@
 # A young A star and the four giant planets imaged round it, at SIMBAD's position and Gaia DR4's parallax
 # (24.512 mas); the planets are drawn in src/scene/hr8799.ts.
 - id: hr-8799
+  wikidata: Q584300
   name: HR 8799 ดาวเคราะห์ยักษ์สี่ดวงที่ถ่ายภาพได้
   en: HR 8799 and its four imaged giants
   at: { type: planetary, ra: 346.86965, dec: 21.13425, ly: 133.06, radius: 0.0012 }
@@ -1222,6 +1293,7 @@
 # A young star in its planet-forming disk, at ALMA's position and the 140 pc ALMA Partnership 2015 took for
 # Taurus; the disk is drawn in src/scene/hltau.ts.
 - id: hl-tau
+  wikidata: Q4039974
   name: HL Tauri จานก่อกำเนิดดาวเคราะห์
   en: HL Tauri, a planet-forming disk
   at: { type: disk, ra: 67.910106, dec: 18.232567, ly: 456.6, radius: 0.0019 }
@@ -1237,6 +1309,7 @@
     - { title: "Kwon et al. 2011 (ApJ), the disk at 1.3 mm", url: "https://arxiv.org/abs/1107.5275" }
 
 - id: sn-1006-snr
+  wikidata: Q934700
   name: ซากซูเปอร์โนวา SN 1006
   en: SN 1006
   at: { type: nebula, ra: 225.708, dec: -41.933, ly: 7080, radius: 31 }
@@ -1247,6 +1320,7 @@
     - { title: "Green's catalogue: G327.6+14.6", url: "https://www.mrao.cam.ac.uk/surveys/snrs-2017/snrs.G327.6+14.6.html" }
 
 - id: tycho-snr
+  wikidata: Q554280
   name: ซากซูเปอร์โนวาของทิโค
   en: Tycho's Supernova Remnant
   at: { type: nebula, ra: 6.325, dec: 64.15, ly: 9800, radius: 11.4 }
@@ -1258,6 +1332,7 @@
     - { title: "Green's catalogue: G120.1+1.4", url: "https://www.mrao.cam.ac.uk/surveys/snrs-2017/snrs.G120.1+1.4.html" }
 
 - id: kepler-snr
+  wikidata: Q320670
   name: ซากซูเปอร์โนวาของเคปเลอร์
   en: Kepler's Supernova Remnant
   at: { type: nebula, ra: 262.675, dec: -21.483, ly: 16600, radius: 7.3 }
@@ -1269,6 +1344,7 @@
     - { title: "Green's catalogue: G4.5+6.8", url: "https://www.mrao.cam.ac.uk/surveys/snrs-2017/snrs.G4.5+6.8.html" }
 
 - id: cassiopeia-a
+  wikidata: Q618273
   name: แคสซิโอเปีย เอ
   en: Cassiopeia A
   at: { type: nebula, ra: 350.8583, dec: 58.8114, ly: 11100, radius: 8 }
@@ -1282,6 +1358,7 @@
     - { title: "Chandra: Cassiopeia A (2009)", url: "https://chandra.harvard.edu/photo/2009/casa/" }
 
 - id: tarantula-nebula
+  wikidata: Q224145
   name: เนบิวลาทารันทูลา
   en: Tarantula Nebula
   at: { type: nebula, ra: 84.6583, dec: -69.095, ly: 161700, radius: 930 }
@@ -1295,6 +1372,7 @@
     - { title: "Kalari et al. 2022 (ApJ)", url: "https://arxiv.org/abs/2207.13078" }
 
 - id: thors-helmet
+  wikidata: Q832978
   name: เนบิวลาหมวกธอร์
   en: Thor's Helmet
   at: { type: nebula, ra: 109.625, dec: -13.23, ly: 13500, radius: 17 }
@@ -1307,6 +1385,7 @@
     - { title: "Rate & Crowther 2020 (MNRAS), Gaia DR2 Wolf-Rayet distances", url: "https://arxiv.org/abs/1912.10125" }
 
 - id: iris-nebula
+  wikidata: Q649379
   name: เนบิวลาไอริส
   en: Iris Nebula
   at: { type: nebula, ra: 315.3983, dec: 68.1694, ly: 1150, radius: 3 }
@@ -1319,6 +1398,7 @@
     - { title: "Saha et al. 2020 (MNRAS)", url: "https://arxiv.org/abs/2005.00519" }
 
 - id: flame-nebula
+  wikidata: Q490342
   name: เนบิวลาเปลวไฟ
   en: Flame Nebula
   at: { type: nebula, ra: 85.475, dec: -1.85, ly: 1350, radius: 6 }
@@ -1331,6 +1411,7 @@
     - { title: "Kounkel et al. 2017 (ApJ), GOBELINS II", url: "https://arxiv.org/abs/1609.04041" }
 
 - id: pillars-of-creation
+  wikidata: Q573260
   name: เสาแห่งการก่อกำเนิด
   en: Pillars of Creation
   at: { type: nebula, ra: 274.72, dec: -13.84, ly: 5700, radius: 2 }
@@ -1346,6 +1427,7 @@
 # The Galaxy. Its centre and the Magellanic Clouds are placed by their measured RA/Dec and distance; the disk and
 # arms around them are a model (src/scene/galaxy.ts).
 - id: milky-way
+  wikidata: Q321
   name: ทางช้างเผือก
   en: Milky Way
   at: { type: galaxy, ra: 266.41683, dec: -29.00781, ly: 26670, radius: 50000, home: true }
@@ -1359,6 +1441,7 @@
     - { title: "Bland-Hawthorn & Gerhard 2016 (ARA&A)", url: "https://arxiv.org/abs/1602.07702" }
 
 - id: sgr-a
+  wikidata: Q237284
   name: ใจกลางทางช้างเผือก (Sgr A*)
   en: Galactic centre (Sgr A*)
   at: { type: blackhole, ra: 266.41683, dec: -29.00781, ly: 26670, radius: 0.0000033 }
@@ -1372,6 +1455,7 @@
     - { title: "Nobel Prize in Physics 2020, press release", url: "https://www.nobelprize.org/prizes/physics/2020/press-release/" }
 
 - id: sn-1987a
+  wikidata: Q584905
   name: ซูเปอร์โนวา 1987A
   en: SN 1987A
   at: { type: nebula, ra: 83.866750, dec: -69.269741, ly: 161700, radius: 3 }
@@ -1385,6 +1469,7 @@
     - { title: "Fransson et al. 2024, a neutron star (Science)", url: "https://arxiv.org/abs/2403.04386" }
 
 - id: gw170817
+  wikidata: Q38080891
   name: GW170817 ดาวนิวตรอนชนกัน
   en: GW170817
   at: { type: nebula, ra: 197.450374, dec: -23.381485, ly: 132700000, radius: 1 }
@@ -1404,6 +1489,7 @@
     - { title: "Hjorth et al. 2017, NGC 4993 (ApJL)", url: "https://arxiv.org/abs/1710.05856" }
 
 - id: lmc
+  wikidata: Q49957
   name: เมฆแมเจลลันใหญ่
   en: Large Magellanic Cloud
   at: { type: galaxy, ra: 80.894, dec: -69.756, ly: 163000, radius: 7000, glow: '#cdd6ff' }
@@ -1424,6 +1510,7 @@
 # position is M54's, at the dwarf's centre, and the distance Vasiliev & Belokurov 2020's 26.5 kpc. The radius
 # takes in most of the stream, which is what there is to see
 - id: sagittarius-dwarf
+  wikidata: Q32885
   name: ดาราจักรแคระคนยิงธนูและสายดาวของมัน
   en: Sagittarius Dwarf Galaxy and its stream
   at: { type: galaxy, ra: 283.764, dec: -30.48, ly: 86400, radius: 50000 }
@@ -1445,6 +1532,7 @@
     - { title: "Ibata, Gilmore & Irwin 1994, the discovery (Nature)", url: "https://www.nature.com/articles/370194a0" }
 
 - id: smc
+  wikidata: Q49984
   name: เมฆแมเจลลันเล็ก
   en: Small Magellanic Cloud
   at: { type: galaxy, ra: 13.187, dec: -72.829, ly: 200000, radius: 3500, glow: '#cdd6ff' }
@@ -1458,6 +1546,7 @@
     - { title: "Murray et al. 2024, the SMC as two pieces", url: "https://arxiv.org/abs/2312.07750" }
 
 - id: andromeda
+  wikidata: Q2469
   name: กาแล็กซีแอนดรอเมดา (M31)
   en: Andromeda Galaxy (M31)
   at: { type: galaxy, ra: 10.68471, dec: 41.26875, ly: 2550000, radius: 76000 }
@@ -1481,6 +1570,7 @@
     - { title: "Corbelli et al. 2010, the rotation curve (A&A)", url: "https://arxiv.org/abs/0912.4133" }
 
 - id: triangulum
+  wikidata: Q13724
   name: กาแล็กซีสามเหลี่ยม (M33)
   en: Triangulum Galaxy (M33)
   at: { type: galaxy, ra: 23.46208, dec: 30.66017, ly: 2640000, radius: 30000 }
@@ -1517,6 +1607,7 @@
     - { title: "Quaia (Storey-Fisher et al. 2024)", url: "https://arxiv.org/abs/2306.17749" }
 
 - id: bootes-void
+  wikidata: Q520083
   name: ช่องว่างคนเลี้ยงสัตว์ (Boötes Void)
   en: Boötes Void
   at: { type: void, ra: 218, dec: 46, ly: 670000000, radius: 165000000 }
@@ -1534,6 +1625,7 @@
 # The void beside the Local Group, which we are moving away from. Placed at the middle of Tully et al. 2019's
 # surface at density -0.7, radius its furthest reach from there.
 - id: local-void
+  wikidata: Q3545364
   name: ช่องว่างท้องถิ่น (Local Void)
   en: The Local Void
   at: { type: void, ra: 345.86, dec: 52.29, ly: 76800000, radius: 116000000 }
@@ -1561,6 +1653,7 @@
 # A region of low density pushing us, inferred from galaxy motions, not seen; drawn as its place and the
 # uncertainty in its distance (Hoffman et al. 2017, SG [11000, -6000, 10000] km/s, 16,000 ± 4,500, H0 = 75).
 - id: dipole-repeller
+  wikidata: Q28555856
   name: ดิโพลรีเพลเลอร์ (Dipole Repeller)
   en: The Dipole Repeller
   at: { type: claimed, ra: 336.96, dec: 36.86, ly: 697000000, radius: 196000000 }
@@ -1607,6 +1700,7 @@
 
 # Claimed from galaxy counts to be round us, so centred on the Sun (ly 1 marks it); radius 300 Mpc at H0 = 70.
 - id: kbc-void
+  wikidata: Q30688620
   name: ช่องว่าง KBC (KBC Void) ที่ล้อมรอบเรา
   en: The KBC Void round us
   at: { type: claimed, ra: 0, dec: 90, ly: 1, radius: 913000000 }
@@ -1655,6 +1749,7 @@
 # At the middle of Tully et al. 2019's surface at density -0.7, radius its furthest reach from there. SSRS2 void 5
 # of El-Ad & Piran 1997, the core, is at 23h48m, -24.65, 53.0 Mpc/h.
 - id: sculptor-void
+  wikidata: Q79138748
   name: ช่องว่างช่างแกะสลัก (Sculptor Void)
   en: The Sculptor Void
   at: { type: void, ra: 311.72, dec: -54.77, ly: 245700000, radius: 349000000 }
@@ -1676,6 +1771,7 @@
 
 # Kopylov & Kopylova: 13h, +40, z 0.107; the largest sphere free of clusters, 150 Mpc/h across (200 Mpc at H0 = 75).
 - id: giant-void
+  wikidata: Q11309670
   name: ช่องว่างยักษ์ (Giant Void)
   en: The Giant Void
   at: { type: void, ra: 195, dec: 40, ly: 1360000000, radius: 326000000 }
@@ -1714,6 +1810,7 @@
     - { title: "VizieR J/A+A/695/A59, their 185 clusters", url: "https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=J/A%2BA/695/A59" }
 
 - id: shapley-superstructure
+  wikidata: Q1513087
   name: โครงสร้างยักษ์ Shapley
   en: The Shapley superstructure
   at: { type: supercluster, ra: 200.6, dec: -33.8, ly: 626000000, radius: 157000000 }
@@ -1770,6 +1867,7 @@
 # herculesWall). Centred on the 25 inside the circle of Horváth et al. 2015's strongest count; the radius is
 # about half the claimed 2,000 to 3,000 Mpc, as those bursts spread wider than that.
 - id: hercules-corona-borealis-wall
+  wikidata: Q15241043
   name: กำแพงใหญ่เฮอร์คิวลีส–มงกุฎเหนือ (ยังไม่ยืนยัน)
   en: Hercules–Corona Borealis Great Wall (unconfirmed)
   at: { type: claimed, ra: 230.85, dec: 50.67, ly: 12500000000, radius: 8000000000 }
@@ -1799,6 +1897,7 @@
 # A quasar, placed by its RA/Dec and its redshift turned into a distance the way the survey points are
 # (scripts/fetch-data.ts); what is round the hole is a model (src/scene/ton618.ts).
 - id: ton-618
+  wikidata: Q45067390
   name: เควซาร์ TON 618
   en: Quasar TON 618
   at: { type: quasar, ra: 187.10404, dec: 31.47714, ly: 16700000000, radius: 0.054 }
@@ -1814,6 +1913,7 @@
 
 # The nearest radio galaxy, its black hole placed like M87's; what is round it is a model (src/scene/quasar.ts)
 - id: centaurus-a
+  wikidata: Q487255
   name: เซนทอรัส เอ (NGC 5128)
   en: Centaurus A (NGC 5128)
   at: { type: agn, ra: 201.36506, dec: -43.01911, ly: 12400000, radius: 0.000045 }
@@ -1836,6 +1936,7 @@
     - { title: "Feain et al. 2011, the giant lobes at 1.4 GHz (ApJ)", url: "https://arxiv.org/abs/1104.0077" }
 
 - id: m104
+  wikidata: Q91461627
   name: กาแล็กซีหมวกปีก (M104)
   en: Sombrero Galaxy (M104)
   at: { type: agn, ra: 189.99763, dec: -11.62306, ly: 31100000, radius: 0.00053 }
@@ -1858,6 +1959,7 @@
     - { title: "Jiang et al. 2023, CO-CHANGES I: how fast the ring turns", url: "https://arxiv.org/abs/2308.06750" }
 
 - id: m51
+  wikidata: Q13957
   name: กาแล็กซีน้ำวน (M51)
   en: Whirlpool Galaxy (M51)
   at: { type: galaxy, ra: 202.46963, dec: 47.19521, ly: 27980000, radius: 46000 }
@@ -1881,6 +1983,7 @@
     - { title: "Zimmer, Rand & McGraw 2004, the arms' pattern speed (ApJ)", url: "https://arxiv.org/abs/astro-ph/0404365" }
 
 - id: ngc-5195
+  wikidata: Q378209
   name: NGC 5195
   en: NGC 5195
   at: { type: galaxy, ra: 202.49808, dec: 47.26617, ly: 28030000, radius: 23000 }
@@ -1896,6 +1999,7 @@
     - { title: "Theis & Spinneker 2003, modelling the encounter (Ap&SS)", url: "https://arxiv.org/abs/astro-ph/0306502" }
 
 - id: m81
+  wikidata: Q81102410
   name: กาแล็กซีโบเด (M81)
   en: Bode's Galaxy (M81)
   at: { type: agn, ra: 148.88822, dec: 69.0653, ly: 11840000, radius: 0.000057 }
@@ -1917,6 +2021,7 @@
     - { title: "Feng et al. 2014, the arms' pattern speed (ApJ)", url: "https://arxiv.org/abs/1402.7315" }
 
 - id: m82
+  wikidata: Q14026
   name: กาแล็กซีซิการ์ (M82)
   en: Cigar Galaxy (M82)
   at: { type: galaxy, ra: 148.9705, dec: 69.67948, ly: 11840000, radius: 19000 }
@@ -1937,6 +2042,7 @@
     - { title: "Greco et al. 2012, how fast its stars go round (ApJ)", url: "https://arxiv.org/abs/1202.0824" }
 
 - id: antennae
+  wikidata: Q725595
   name: กาแล็กซีหนวดแมลง (NGC 4038/4039)
   en: Antennae Galaxies (NGC 4038/4039)
   at: { type: galaxy, ra: 180.47205, dec: -18.87655, ly: 69470000, radius: 180000 }
@@ -1971,6 +2077,7 @@
     - { title: "Saviane et al. 2008, the short red giant distance (ApJ)", url: "https://arxiv.org/abs/0802.1045" }
 
 - id: cartwheel
+  wikidata: Q1208155
   name: กาแล็กซีกงล้อ (Cartwheel)
   en: Cartwheel Galaxy
   at: { type: galaxy, ra: 9.4214, dec: -33.71631, ly: 380000000, radius: 75000 }
@@ -2010,6 +2117,7 @@
     - { title: "Dark Energy Survey DR2 picture, through CDS hips2fits", url: "https://alasky.cds.unistra.fr/hips-image-services/hips2fits" }
 
 - id: stephans-quintet
+  wikidata: Q5114
   name: กลุ่มกาแล็กซีห้าดวงของสเตฟาน (Stephan's Quintet)
   en: Stephan's Quintet
   at: { type: galaxy, ra: 339.01477, dec: 33.97572, ly: 272000000, radius: 200000 }
@@ -2047,6 +2155,7 @@
     - { title: "Pan-STARRS DR1 picture, through CDS hips2fits", url: "https://alasky.cds.unistra.fr/hips-image-services/hips2fits" }
 
 - id: bullet-cluster
+  wikidata: Q208935
   name: กระจุกกาแล็กซีกระสุน (Bullet Cluster)
   en: Bullet Cluster
   at: { type: galaxy, ra: 104.64708, dec: -55.94897, ly: 3591000000, radius: 5000000 }
@@ -2089,6 +2198,7 @@
     - { title: "Mastropietro & Burkert 2008, simulating the Bullet Cluster (MNRAS)", url: "https://arxiv.org/abs/0711.0967" }
 
 - id: hoags-object
+  wikidata: Q872197
   name: วัตถุของโฮก (Hoag's Object)
   en: Hoag's Object
   at: { type: galaxy, ra: 229.31005, dec: 21.58554, ly: 554000000, radius: 85000 }
@@ -2118,6 +2228,7 @@
     - { title: "Pan-STARRS DR1 picture, through CDS hips2fits", url: "https://alasky.cds.unistra.fr/hips-image-services/hips2fits" }
 
 - id: malin-1
+  wikidata: Q4180017
   name: มาลิน 1 (Malin 1)
   en: Malin 1
   at: { type: galaxy, ra: 189.24731, dec: 14.33032, ly: 1071000000, radius: 400000 }
@@ -2161,6 +2272,7 @@
     - { title: "NED, position and redshift", url: "https://ned.ipac.caltech.edu/" }
 
 - id: ngc-1052-df2
+  wikidata: Q51338449
   name: NGC 1052-DF2
   en: NGC 1052-DF2
   at: { type: galaxy, ra: 40.445, dec: -8.40333, ly: 72080000, radius: 15000 }
@@ -2198,6 +2310,7 @@
     - { title: "Fahrion et al. 2025, globular cluster kinematics with MUSE", url: "https://arxiv.org/abs/2503.03404" }
 
 - id: mom-z14
+  wikidata: Q134693052
   name: MoM-z14
   en: MoM-z14
   at: { type: galaxy, ra: 150.0933255, dec: 2.2731627, ly: 30940000000, radius: 1500 }
@@ -2228,6 +2341,7 @@
     - { title: "Arrabal Haro et al. 2023, CEERS-93316 at z = 4.9 (Nature)", url: "https://arxiv.org/abs/2303.15431" }
 
 - id: m87
+  wikidata: Q14041
   name: M87 และหลุมดำ M87*
   en: M87 and its black hole M87*
   at: { type: agn, ra: 187.70593, dec: 12.39112, ly: 54800000, radius: 0.00527 }
@@ -2245,6 +2359,7 @@
     - { title: "Liepold et al. 2023 (ApJL), the galaxy's shape", url: "https://arxiv.org/abs/2302.07884" }
 
 - id: 3c-273
+  wikidata: Q229318
   name: เควซาร์ 3C 273
   en: Quasar 3C 273
   at: { type: quasar, ra: 187.27792, dec: 2.05239, ly: 1985000000, radius: 0.00021 }
@@ -2261,6 +2376,7 @@
     - { title: "Hönig 2019 (ApJ)", url: "https://arxiv.org/abs/1909.08639" }
 
 - id: phoenix-a
+  wikidata: Q2617291
   name: Phoenix A ใจกลางกระจุกกาแล็กซีฟีนิกซ์
   en: Phoenix A, heart of the Phoenix Cluster
   at: { type: quasar, ra: 356.1829521, dec: -42.7201167, ly: 6703000000, radius: 0.0146 }
@@ -2303,6 +2419,7 @@
     - { title: "Kitayama et al. 2020, ALMA SZ imaging of the Phoenix cluster core (PASJ)", url: "https://arxiv.org/abs/2001.11239" }
 
 - id: cmb
+  wikidata: Q15605
   name: รังสีไมโครเวฟพื้นหลัง
   en: Cosmic microwave background
   inner: 2620000000000000

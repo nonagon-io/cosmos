@@ -19,6 +19,11 @@ const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'วันที่ต้�
 
 // where what a card says comes from: papers, catalogues, mission pages
 const sources = z.array(z.object({ title: z.string(), url: z.string().url() })).optional();
+// the Wikidata item the object is, for search engines
+const wikidata = z
+  .string()
+  .regex(/^Q\d+$/)
+  .optional();
 
 const Body = z.object({
   id,
@@ -82,6 +87,7 @@ const Body = z.object({
     .optional(),
   desc: z.string().optional(),
   sources,
+  wikidata,
 });
 
 const Region = z.object({
@@ -156,6 +162,7 @@ const Region = z.object({
     .optional(),
   desc: z.string(),
   sources,
+  wikidata,
 });
 
 const View = z.object({
@@ -187,6 +194,7 @@ const Event = z
     title: z.string(),
     desc: z.string().optional(),
     sources,
+    wikidata,
     focus: id,
     distance: z.number().positive(),
     importance: z.union([z.literal(1), z.literal(2), z.literal(3)]).default(1),
