@@ -349,7 +349,7 @@ export function setupUI(store: Store, act: Actions) {
   const regionCard = (r: Region) => {
     const at = r.at;
     const rows = at
-      ? `<dt>${at.home ? t.distCentre : t.distSun}</dt><dd>${fmtDistance(at.ly * AU_PER_LY)}</dd><dt>${t.size}</dt><dd>${fmtDistance(at.radius * 2 * AU_PER_LY)}</dd>`
+      ? `<dt>${at.home ? t.distCentre : t.distSun}</dt><dd>${at.ly <= 1 ? t.aroundUs : fmtDistance(at.ly * AU_PER_LY)}</dd><dt>${t.size}</dt><dd>${fmtDistance(at.radius * 2 * AU_PER_LY)}</dd>`
       : `<dt>${t.span}</dt><dd>${fmtDistance(r.inner ?? 0)} – ${fmtDistance(r.outer ?? 0)}<small>${esc(t.lightTime(fmtLightTime(r.outer ?? 0)))}</small></dd>`;
     return `
       <header class="info-head"><p class="eyebrow">${at ? t.dsoKinds[at.type] : t.region}${r.model ? ` · ${t.model}` : ''}</p>

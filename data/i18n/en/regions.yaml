@@ -456,6 +456,27 @@ dipole-repeller:
     there. Cosmicflows-3 put it some 12 per cent nearer, and Cosmicflows-4 (Dupuy & Courtois 2023) moved it some
     20 degrees and merged it with another region of repulsion towards the CMB Cold Spot. Work on bulk flows in 2026
     doesn't call on it.
+eridanus-supervoid:
+  desc: >-
+    A giant void some 1.9 billion light years away towards Eridanus, about 1.7 billion light years across, with
+    some 20 per cent fewer galaxies than average, right in front of the "Cold Spot" on the cosmic microwave
+    background. Vielva et al. found that spot in WMAP's data in 2004: about 10 degrees across and some 70
+    microkelvin colder than round it, which Planck confirmed, odd at about the 3σ level. Szapudi et al. 2015 found
+    the void and put forward that light crossing a void that is growing loses energy (the ISW effect) and so looks
+    colder. DES confirmed the void from gravitational lensing in 2022, but in the standard model it cools the light
+    by only about 20 microkelvin, some 10 to 30 per cent of the spot. A redshift survey (Mackenzie et al. 2017) and
+    the CMB's own lensing (Owusu et al. 2023) don't back the void as the main cause either. The rest of the spot is
+    likely a rare fluctuation from the start, which can't yet be proven.
+kbc-void:
+  desc: >-
+    The claim that we sit in a region with fewer galaxies than average, about 1.8 billion light years across,
+    named after Keenan, Barger and Cowie, who found in 2013 that the near-infrared light of galaxies beyond some
+    1.3 billion light years adds up to about 1.5 times that round us. Several galaxy counts agree that our part is
+    thinner than average, by about 15 to 25 per cent (Whitbourn & Shanks 2014, Wong et al. 2022), but how much is
+    argued: Haslbauer et al. 2020 read it as 46 per cent, a 6σ clash with the standard model. Some use it to explain
+    the Hubble tension, as in a void the galaxies round us would recede faster than usual; but supernovae (Kenworthy
+    et al. 2019) and velocity fields (Stiskalek et al. 2025) find it can't. Its main backers are Banik, Kroupa and
+    colleagues, who also put forward MOND gravity.
 quipu:
   desc: >-
     A string of 68 galaxy clusters about 1.4 billion light years (428 megaparsecs) long and some 2.4 × 10^17 times

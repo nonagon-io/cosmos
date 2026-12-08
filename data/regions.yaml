@@ -1576,6 +1576,57 @@
     - { title: "Dupuy & Courtois 2023 (A&A 678, A176), with Cosmicflows-4", url: "https://arxiv.org/abs/2305.02339" }
     - { title: "University of Hawaiʻi news release, 2017", url: "https://manoa.hawaii.edu/news/article.php?aId=8383" }
 
+# A supervoid in front of the CMB Cold Spot, at the Cold Spot's place and DES's redshift and size (Kovács et al.
+# 2022: z 0.15, 200 Mpc/h; comoving 579 Mpc and a radius of 267 Mpc at H0 = 75).
+- id: eridanus-supervoid
+  name: ซูเปอร์วอยด์อีริดานัส (Eridanus Supervoid)
+  en: The Eridanus Supervoid
+  at: { type: void, ra: 48.3, dec: -20.4, ly: 1888000000, radius: 870000000 }
+  view: 140000000000000
+  area: true
+  desc: >-
+    ช่องว่างยักษ์ห่างราว 1,900 ล้านปีแสงในทิศกลุ่มดาวแม่น้ำอีริดานัส กว้างราว 1,700 ล้านปีแสง กาแล็กซีบางกว่าค่าเฉลี่ยราว 20%
+    อยู่หน้า "จุดเย็น" (Cold Spot) บนรังสีพื้นหลังไมโครเวฟพอดี จุดเย็นนี้ Vielva et al. พบในข้อมูล WMAP ปี 2004
+    กว้างราว 10 องศา เย็นกว่ารอบๆ ราว 70 ไมโครเคลวิน และ Planck ยืนยัน มันผิดปกติในระดับราว 3σ
+    Szapudi et al. 2015 พบช่องว่างนี้และเสนอว่าแสงที่ผ่านช่องว่างที่กำลังขยายจะเสียพลังงาน (ปรากฏการณ์ ISW) จนดูเย็นลง
+    DES ยืนยันในปี 2022 จากเลนส์ความโน้มถ่วงว่าช่องว่างมีจริง แต่ตามแบบจำลองมาตรฐานมันทำให้เย็นลงได้แค่ราว 20 ไมโครเคลวิน
+    หรือราว 10–30% ของจุดเย็น การสำรวจ redshift (Mackenzie et al. 2017) และเลนส์ของ CMB เอง (Owusu et al. 2023)
+    ก็ไม่สนับสนุนว่าช่องว่างเป็นต้นเหตุหลัก ส่วนที่เหลือของจุดเย็นจึงน่าจะเป็นความผันผวนดั้งเดิมที่หาได้ยาก ซึ่งยังพิสูจน์ไม่ได้
+  sources:
+    - { title: "Vielva et al. 2004 (ApJ 609, 22), the Cold Spot in WMAP", url: "https://arxiv.org/abs/astro-ph/0310273" }
+    - { title: "Planck 2015 XVI, isotropy and statistics", url: "https://arxiv.org/abs/1506.07135" }
+    - { title: "Szapudi et al. 2015 (MNRAS 450, 288), the supervoid", url: "https://arxiv.org/abs/1405.1566" }
+    - { title: "Finelli et al. 2016 (MNRAS)", url: "https://arxiv.org/abs/1405.1555" }
+    - { title: "Mackenzie et al. 2017 (MNRAS), 2CSz redshifts", url: "https://arxiv.org/abs/1704.03814" }
+    - { title: "Kovács et al. 2022 (MNRAS), DES Y3", url: "https://arxiv.org/abs/2112.07699" }
+    - { title: "Owusu et al. 2023 (JCAP), CMB lensing", url: "https://arxiv.org/abs/2211.16139" }
+
+# Claimed from galaxy counts to be round us, so centred on the Sun (ly 1 marks it); radius 300 Mpc at H0 = 70.
+- id: kbc-void
+  name: ช่องว่าง KBC (KBC Void) ที่ล้อมรอบเรา
+  en: The KBC Void round us
+  at: { type: claimed, ra: 0, dec: 90, ly: 1, radius: 913000000 }
+  view: 150000000000000
+  area: true
+  desc: >-
+    ข้ออ้างว่าเราอยู่ในบริเวณที่กาแล็กซีบางกว่าค่าเฉลี่ย กว้างราว 1,800 ล้านปีแสง ตั้งชื่อตาม Keenan, Barger และ Cowie
+    ที่ในปี 2013 พบว่าความสว่างรวมของกาแล็กซีในแสงอินฟราเรดใกล้ที่ระยะเกินราว 1,300 ล้านปีแสง มากกว่าแถวบ้านเราราว 1.5 เท่า
+    การนับกาแล็กซีหลายชิ้นเห็นตรงกันว่าแถวเราบางกว่าค่าเฉลี่ย ราว 15–25% (Whitbourn & Shanks 2014, Wong et al. 2022)
+    แต่ความลึกยังเถียงกัน Haslbauer et al. 2020 อ่านได้ถึง 46% และบอกว่าขัดกับแบบจำลองมาตรฐานถึง 6σ
+    บางคนใช้มันอธิบายปัญหาค่าคงที่ฮับเบิล เพราะถ้าเราอยู่ในช่องว่าง กาแล็กซีรอบๆ จะถอยห่างเร็วกว่าปกติ
+    แต่งานจากซูเปอร์โนวา (Kenworthy et al. 2019) และจากสนามความเร็ว (Stiskalek et al. 2025) พบว่าแก้ปัญหานั้นไม่ได้
+    ผู้สนับสนุนหลักคือกลุ่มของ Banik และ Kroupa ซึ่งเสนอแรงโน้มถ่วงแบบ MOND ด้วย
+  sources:
+    - { title: "Keenan, Barger & Cowie 2013 (ApJ 775, 62)", url: "https://arxiv.org/abs/1304.2884" }
+    - { title: "Whitbourn & Shanks 2014 (MNRAS)", url: "https://arxiv.org/abs/1307.4405" }
+    - { title: "Kenworthy, Scolnic & Riess 2019 (ApJ), supernova limits", url: "https://arxiv.org/abs/1901.08681" }
+    - { title: "Haslbauer, Banik & Kroupa 2020 (MNRAS 499, 2845)", url: "https://arxiv.org/abs/2009.11292" }
+    - { title: "Sedgwick et al. 2021 (MNRAS 500, 3728)", url: "https://arxiv.org/abs/1911.03155" }
+    - { title: "Wong et al. 2022 (MNRAS 511, 5742)", url: "https://arxiv.org/abs/2107.08505" }
+    - { title: "Camarena et al. 2022 (CQG 39, 184001)", url: "https://arxiv.org/abs/2205.05422" }
+    - { title: "Mazurenko et al. 2024 (MNRAS 527, 4388)", url: "https://arxiv.org/abs/2311.17988" }
+    - { title: "Stiskalek, Desmond & Banik 2025 (MNRAS)", url: "https://arxiv.org/abs/2506.10518" }
+
 # Böhringer et al. 2025's five superstructures among the X-ray clusters between z of 0.03 and 0.06, drawn from
 # their member list (scripts/fetch-data.ts, superstructures; src/scene/superstructures.ts). Centre and radius
 # are those of the members as drawn, on the app's H0 = 75 scale.

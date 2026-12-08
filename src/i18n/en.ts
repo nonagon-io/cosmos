@@ -354,10 +354,16 @@ export const en: Dict = {
   spiralModel:
     "Simulated: built from points like the Milky Way. The size, distance and tilt on our sky are measured, so from Earth it leans the way it does in photographs, but the arms are only sketched to look like them. The 170 small fuzzy dwarf galaxies around come from the Local Volume Database (Pace et al. 2024, November 2026 release), which includes recent discoveries, at their measured positions, distances and sizes; very faint ones are still being found. On the million-year timeline Andromeda and its satellites fall toward the Milky Way's centre at the measured 109 km/s, and the spiral patterns turn as a whole, Andromeda's once in about 350 million years and Triangulum's in about 590. Nobody has measured their pattern speeds, so they are set at 70% of the orbital speed, the Milky Way's share at the Sun. Andromeda's sideways motion is still too uncertain to include on this timeline of millions of years. Whether the two will merge is not certain: the latest work gives about even odds within 10 billion years, which the timeline's \"10 billion years ahead\" shows.",
   voidNotes: {
+    'eridanus-supervoid':
+      'The sphere drawn is centred on the CMB Cold Spot, at the distance and size DES found (Kovács et al. 2022), a redshift of about 0.15 and a radius of 200 h⁻¹ Mpc; Szapudi et al. 2015 put it further, at about 0.22, with 220 h⁻¹ Mpc. There is no table of its shape. The cold spot on the Planck map drawn here, this way, is the real one.',
     'local-void':
       "A void has no sharp edge, and there is no agreed centre for this one. The sphere drawn is the app's own: set the opposite way from the one we are pushed (Tully et al. 2008), about 100 million light years off, with a radius of about 95 million, as Kurapati et al. 2024 fitted a sphere to it. In Tully et al. 2019 the emptiest part is about 69 × 51 × 60 megaparsecs, not round: it leans towards Perseus-Pisces and runs into the voids next to it. Its deepest parts lie behind the plane of the Milky Way, where dust hides them, so they are hard to survey.",
   } as Record<string, string>,
+  // a region centred on us, given a distance of a light year or less
+  aroundUs: 'Centred on us',
   claimNotes: {
+    'kbc-void':
+      'The sphere drawn is centred on us, with a radius of about 910 million light years (300 Mpc at H0 = 70, after Keenan et al. 2013). Every paper takes it as roughly round with us near the middle; only Mazurenko et al. 2024 put us some 140 to 200 Mpc off centre, and they give no direction. There is no table of its shape. How empty it is varies widely between papers, from about 4 per cent (Camarena et al. 2022) to 46 per cent (Haslbauer et al. 2020).',
     'dipole-repeller':
       "No one has seen this void in a galaxy survey: it is worked out from how galaxies move. The sphere drawn is at Hoffman et al. 2017's place, with a radius of their ±4,500 km/s uncertainty in distance, not its size, which the paper doesn't give. Newer data (Cosmicflows-3 and -4) move it some 20 degrees and merge it with another region of repulsion towards the CMB Cold Spot. The dark round it here is mostly for want of data: this direction lies low by the Milky Way, where no redshift survey drawn here reaches this far, so it is no evidence of a void.",
     'hercules-corona-borealis-wall':

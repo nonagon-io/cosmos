@@ -60,5 +60,5 @@ export const esc = (s: string) =>
 export const escTitle = (s: string) =>
   s
     .split(/(\s+)/)
-    .map((w) => (/[฀-๿]/.test(w) && w.length <= 18 ? `<span class="nb">${esc(w)}</span>` : esc(w)))
+    .map((w) => (/[฀-๿]/.test(w) && w.length <= 24 ? `<span class="nb">${esc(w)}</span>` : esc(w)))
     .join('');
