@@ -144,6 +144,7 @@ function pages(lang: Lang): Page[] {
       sources: b.sources,
       wikidata: b.wikidata,
       category: bodyCategory(b),
+      shots: [b.id, ...eventsOn(b.id)],
       related: [
         ...(parent ? [parent.id] : []),
         ...d.bodies.filter((x) => x.parent === b.id).map((x) => x.id),
@@ -167,6 +168,7 @@ function pages(lang: Lang): Page[] {
       name: r.name,
       desc: r.desc ?? '',
       image: photo(r),
+      shots: [r.id, ...eventsOn(r.id)],
       kind: at ? t.dsoKinds[at.type] : t.region,
       rows,
       notes: note ? [note] : [],
@@ -190,6 +192,10 @@ function pages(lang: Lang): Page[] {
     category: 'events',
     // an event's own view is often an empty sky on its date; what it happened to shows better
     shots: [e.focus, e.id],
+    image: (() => {
+      const r = d.regions.find((x) => x.id === e.focus);
+      return r && photo(r);
+    })(),
     related: [e.focus, ...d.events.filter((x) => x.focus === e.focus && x.id !== e.id).map((x) => x.id)],
   });
 
@@ -303,17 +309,20 @@ function ld(
   };
 }
 
-const shotOf = (p: Page) =>
-  (p.shots ?? (p.id && !p.members ? [p.id] : []))
-    .map((id) => `og/${id}.jpg`)
-    .find((f) => existsSync(join(dist, f)));
+// a category shows its first member that has a picture
+const pictureOf = (p: Page, byId: Map<string | null, Page>): string | undefined =>
+  p.image
+    ? `photos/${p.image}`
+    : p.members
+      ? p.members.map((id) => pictureOf(byId.get(id) as Page, byId)).find(Boolean)
+      : (p.shots ?? []).map((id) => `og/${id}.jpg`).find((f) => existsSync(join(dist, f)));
 
 function render(lang: Lang, p: Page, all: Page[], extraHead = '') {
   const t = dict[lang];
   const title = p.name ? `${p.name} · ${t.title}` : t.metaTitle;
   const desc = clip(p.desc || t.metaDesc);
   const url = SITE + routeUrl(lang, p.id);
-  const imagePath = p.image ? `photos/${p.image}` : (shotOf(p) ?? 'og.png');
+  const imagePath = pictureOf(p, new Map(all.map((x) => [x.id, x]))) ?? 'og.png';
   const image = `${SITE}/${imagePath}`;
   const [iw, ih] = imageSize(join(dist, imagePath));
   const nameOf = new Map(all.map((x) => [x.id, x.name]));

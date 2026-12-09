@@ -31,6 +31,9 @@ const dark = new Set<string>(existsSync(darkFile) ? JSON.parse(readFileSync(dark
 const asked = process.argv.slice(2);
 const ids = asked.length ? asked : all.filter((id) => !dark.has(id) && !existsSync(join(out, `${id}.jpg`)));
 
+const DARK = 0.001;
+const DIM = 0.004;
+
 // the share of pixels bright enough to make out
 async function litShare(b64: string) {
   const blob = await (await fetch(`data:image/jpeg;base64,${b64}`)).blob();
@@ -72,16 +75,34 @@ for (const [i, id] of ids.entries()) {
     await page.addStyleTag({ content: 'body > :not(#view):not(#haze) { visibility: hidden !important; }' });
     // the longest flight is 6.5 s, and textures finish loading after
     await page.waitForTimeout(10000);
-    const jpg = await page.screenshot({ type: 'jpeg', quality: 82 });
-    const lit = await page.evaluate(litShare, jpg.toString('base64'));
-    if (lit < 0.001) {
+    const shoot = async () => {
+      const jpg = await page.screenshot({ type: 'jpeg', quality: 82 });
+      return { jpg, lit: await page.evaluate(litShare, jpg.toString('base64')) };
+    };
+    let shot = await shoot();
+    // a star or a far cluster shows as a dot from where the app stops: come closer, but not into its face
+    await page.mouse.move(600, 315);
+    for (let step = 0; shot.lit < DIM && step < 7; step++) {
+      for (let k = 0; k < 2; k++) {
+        await page.mouse.wheel(0, -300);
+        await page.waitForTimeout(80);
+      }
+      await page.waitForTimeout(1500);
+      const next = await shoot();
+      if (next.lit > 0.6) {
+        break;
+      }
+      shot = next;
+    }
+    const lit = shot.lit;
+    if (lit < DARK) {
       dark.add(id);
       rmSync(join(out, `${id}.jpg`), { force: true });
     } else {
       dark.delete(id);
-      writeFileSync(join(out, `${id}.jpg`), jpg);
+      writeFileSync(join(out, `${id}.jpg`), shot.jpg);
     }
-    console.log(`${i + 1}/${ids.length} ${id}${lit < 0.001 ? ' (too dark)' : ''}`);
+    console.log(`${i + 1}/${ids.length} ${id}${lit < DARK ? ' (too dark)' : ''}`);
   } catch (e) {
     failed.push(id);
     console.error(`${id}: ${(e as Error).message}`);
