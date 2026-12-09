@@ -1,7 +1,7 @@
 // Writes a copy of the built index.html for every body, region and event, in Thai at /<id>/ and English at
 // /en/<id>/, each with its own title, description, link preview and card text, plus the sitemap and a 404 page.
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
 import { bodyCategory, CATEGORIES, regionCategory } from '../src/categories.ts';
@@ -83,6 +83,8 @@ interface Page {
   // the category page it is listed on, or for a category page the ids it lists
   category?: string;
   members?: string[];
+  // ids whose view from npm run og could stand for this page, best first
+  shots?: string[];
 }
 
 const AU_PER_LY = 63241.077;
@@ -186,6 +188,8 @@ function pages(lang: Lang): Page[] {
     sources: e.sources,
     wikidata: e.wikidata,
     category: 'events',
+    // an event's own view is often an empty sky on its date; what it happened to shows better
+    shots: [e.focus, e.id],
     related: [e.focus, ...d.events.filter((x) => x.focus === e.focus && x.id !== e.id).map((x) => x.id)],
   });
 
@@ -299,12 +303,17 @@ function ld(
   };
 }
 
+const shotOf = (p: Page) =>
+  (p.shots ?? (p.id && !p.members ? [p.id] : []))
+    .map((id) => `og/${id}.jpg`)
+    .find((f) => existsSync(join(dist, f)));
+
 function render(lang: Lang, p: Page, all: Page[], extraHead = '') {
   const t = dict[lang];
   const title = p.name ? `${p.name} · ${t.title}` : t.metaTitle;
   const desc = clip(p.desc || t.metaDesc);
   const url = SITE + routeUrl(lang, p.id);
-  const imagePath = p.image ? `photos/${p.image}` : 'og.png';
+  const imagePath = p.image ? `photos/${p.image}` : (shotOf(p) ?? 'og.png');
   const image = `${SITE}/${imagePath}`;
   const [iw, ih] = imageSize(join(dist, imagePath));
   const nameOf = new Map(all.map((x) => [x.id, x.name]));
@@ -431,3 +440,10 @@ ${ids
 `;
 writeFileSync(join(dist, 'sitemap.xml'), sitemap);
 console.log(`pages: ${ids.length * 2}, sitemap and 404 written`);
+const dark = new Set<string>(JSON.parse(readFileSync(join(import.meta.dirname, 'og-dark.json'), 'utf8')));
+const unshot = thPages.filter(
+  (p) => p.id && !p.members && !p.image && !dark.has(p.id) && !existsSync(join(dist, 'og', `${p.id}.jpg`)),
+);
+if (unshot.length) {
+  console.warn(`no preview picture yet (npm run og): ${unshot.map((p) => p.id).join(' ')}`);
+}
