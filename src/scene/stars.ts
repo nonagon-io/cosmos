@@ -7,6 +7,7 @@ import {
   MathUtils,
   Points,
   ShaderMaterial,
+  Vector4,
 } from 'three';
 import type { Vec } from '../astro/kepler';
 import {
@@ -134,6 +135,7 @@ uniform float exposure;
 uniform float floor;
 uniform float backdrop;
 uniform float near;
+uniform vec4 focus;
 varying vec3 vColor;
 varying float vAlpha;
 varying float vSize;
@@ -149,7 +151,10 @@ void main() {
   // the same look as the sky sphere, and the naked-eye limit there
   vAlpha = clamp(floor + flux * 3.0, floor, 1.0) * (1.0 - smoothstep(6.2, 7.0, mag));
   // what the camera is zoomed in on, and round it, keeps its light; only the stars well behind it dim
-  vAlpha *= mix(1.0, backdrop, smoothstep(near, 2.0 * near, length(mv.xyz)));
+  // and so do the stars of what it is on, such as a cluster's, however close in it is
+  float behind = smoothstep(near, 2.0 * near, length(mv.xyz));
+  if (focus.w > 0.0) behind *= smoothstep(focus.w, 1.5 * focus.w, length(mv.xyz - focus.xyz));
+  vAlpha *= mix(1.0, backdrop, behind);
   vColor = aColor;
   gl_Position = projectionMatrix * mv;
   ${LOGDEPTH_VERT}
@@ -221,6 +226,7 @@ export class Stars3D {
         floor: { value: 0.25 },
         backdrop: { value: 1 },
         near: { value: 0 },
+        focus: { value: new Vector4() },
       },
       transparent: true,
       depthWrite: false,
@@ -296,12 +302,16 @@ export class Stars3D {
   static backdrop = 1;
   /** AU from the camera within which the catalogue's stars keep their light: about what it is zoomed in on. */
   static near = 0;
+  /** How far ahead what the camera is on is, and its radius, 0 if not known, both in AU. */
+  static focusDist = 0;
+  static focusR = 0;
 
   update(pixelRatio: number, sunDist: number, opacity = 1) {
     this.mat.uniforms.scale.value = pixelRatio;
     this.mat.uniforms.opacity.value = opacity;
     this.mat.uniforms.backdrop.value = Stars3D.backdrop;
     this.mat.uniforms.near.value = Stars3D.near;
+    this.mat.uniforms.focus.value.set(0, 0, -Stars3D.focusDist, Stars3D.focusR);
     this.mat.uniforms.exposure.value = Stars3D.exposure(sunDist);
     // tens of thousands of faint stars piled up read as a white wall; keep the faint ones quieter out there
     this.mat.uniforms.floor.value = 0.25 * (1 - 0.65 * Stars3D.away(sunDist));

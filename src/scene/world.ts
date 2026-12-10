@@ -1580,6 +1580,8 @@ export class World {
     Stars3D.backdrop = BACKDROP_LEAST ** (closeIn * MathUtils.clamp(Stars3D.exposure(sunDist), 0, 1));
     this.galaxy.backdrop = Stars3D.backdrop;
     Stars3D.near = 3 * camDist;
+    Stars3D.focusDist = camDist;
+    Stars3D.focusR = (fr?.at?.radius ?? 0) * AU_PER_LY;
     this.smallBodies.update(
       day,
       pr,
