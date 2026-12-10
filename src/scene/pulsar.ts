@@ -619,7 +619,7 @@ export const PULSARS: Record<string, PulsarSpec> = {
     jets: [],
     seed: 1748,
     clockSpeed: 5,
-    clockReach: 5,
+    clockReach: 30,
     cluster: { east: 90360, north: -18270, rc: 0.29, rt: 8.9, stars: 2400000 },
     companions: [
       {
