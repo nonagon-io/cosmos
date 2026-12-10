@@ -1932,9 +1932,9 @@ export class World {
         this.height / (2 * Math.tan(MathUtils.degToRad(cam.fov / 2))),
       );
     }
-    // zoomed in from 500 to 25 light years on Terzan 5, half its stars, so what is in it shows
+    // zoomed in from 1500 to 25 light years on Terzan 5, half its stars, so what is in it shows
     const lz = Math.log10(camDist / AU_PER_LY);
-    const half = MathUtils.smoothstep(lz, 1.4, 1.55) * (1 - MathUtils.smoothstep(lz, 2.55, 2.7));
+    const half = MathUtils.smoothstep(lz, 1.4, 1.55) * (1 - MathUtils.smoothstep(lz, 3.03, 3.18));
     for (const p of this.pulsars) {
       if (p.cluster) {
         p.cluster.thin = 1 - 0.5 * half;
