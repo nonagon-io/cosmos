@@ -623,18 +623,22 @@ export class Galaxy {
     return [v.x, v.y, v.z];
   }
 
-  /** Shows the model once the camera is far enough out that the Galaxy, not the nearby stars, fills the view. */
-  update(height: number, fovDeg: number, cam: Vec, trueSize: boolean, zoom: number) {
+  /**
+   * Shows the model once the camera is far enough out that the Galaxy, not the nearby stars, fills the view.
+   * `out` (AU) is how far out the view counts as, if further than the camera itself (world.ts).
+   */
+  update(height: number, fovDeg: number, cam: Vec, trueSize: boolean, zoom: number, out = 0) {
     const sunDist = Math.hypot(...cam);
+    const shown = Galaxy.presence(Math.max(sunDist, out));
     const scale = height / (2 * Math.tan(MathUtils.degToRad(fovDeg / 2)));
     // zoomed in close on something out there, its stand-in stars stay as the band of the Milky Way across the
     // sky, dimmed under the made-up stars round the camera (localstars.ts); the glow would only be a blur
     const close = MathUtils.smoothstep(Math.log10(zoom / AU_PER_LY), 1, 2);
-    const k = Galaxy.presence(sunDist) * close;
+    const k = shown * close;
     const lg = Math.log10(sunDist / AU_PER_LY);
     // the glow only reads as a glow from well outside; from inside it breaks into blobs
     const h = k * MathUtils.smoothstep(lg, 3.9, 4.6);
-    const band = Galaxy.presence(sunDist) * (0.6 + 0.4 * close);
+    const band = shown * (0.6 + 0.4 * close);
     const c = this.centre;
     const s = this.shift;
     const d = [cam[0] - c[0] + s[0], cam[1] - c[1] + s[1], cam[2] - c[2] + s[2]];

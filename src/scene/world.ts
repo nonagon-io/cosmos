@@ -1606,7 +1606,10 @@ export class World {
     this.skyMat.uniforms.opacity.value = onVoid ? 0 : 1 - Stars3D.away(sunDist);
     // gone, it is not worth drawing
     this.sky.visible = this.skyMat.uniforms.opacity.value > 0;
-    const galaxy = Galaxy.presence(sunDist);
+    // on something out past the Sun's neighbourhood, the Milky Way stays drawn as from out there even as the
+    // camera passes the Sun, rather than giving way to the catalogue's stars there and coming back after
+    const focusOut = Math.hypot(...focus);
+    const galaxy = Galaxy.presence(Math.max(sunDist, focusOut));
     // set before the Galaxy, which scales and fades the glows of satellite galaxies on top
     for (const o of this.deepSky) {
       if (o.glow) {
@@ -1629,7 +1632,7 @@ export class World {
       const g = this.sgr.group.position;
       this.galaxy.dim = 1 - 0.875 * SgrA.nearness(Math.hypot(cx - g.x, cy - g.y, cz - g.z));
     }
-    this.galaxy.update(this.height, cam.fov, [cx, cy, cz], trueSize, camDist);
+    this.galaxy.update(this.height, cam.fov, [cx, cy, cz], trueSize, camDist, focusOut);
     // Andromeda and Triangulum from afar are clouds of the Local Group's, close up stars of their own models
     for (const h of this.holes) {
       if (h instanceof Quasar && M31_SYSTEM.has(h.id)) {
