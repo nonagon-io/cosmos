@@ -128,6 +128,8 @@ export interface PulsarSpec {
   spots?: Spot[];
   /** Which of the clock's speeds it starts at. */
   clockSpeed?: number;
+  /** How near, in AU, the timeline shows; by default six times the widest orbit. */
+  clockReach?: number;
 }
 
 /** A circle on the star, colatitude from the spin axis's north and longitude, radius, degrees; less its hole. */
@@ -617,6 +619,7 @@ export const PULSARS: Record<string, PulsarSpec> = {
     jets: [],
     seed: 1748,
     clockSpeed: 5,
+    clockReach: 5,
     cluster: { east: 90360, north: -18270, rc: 0.29, rt: 8.9, stars: 2400000 },
     companions: [
       {
@@ -1122,7 +1125,7 @@ export class Pulsar {
     }
     const span = Math.max(0, ...comps.map((c) => c.a * (1 + c.e)));
     this.clockKind = comps.length ? 'binary' : 'pulsar';
-    this.clockReach = Math.max(0.01, span * 6);
+    this.clockReach = this.spec.clockReach ?? Math.max(0.01, span * 6);
     this.clockSpeed = this.spec.clockSpeed ?? 1;
     this.reach =
       2 *
