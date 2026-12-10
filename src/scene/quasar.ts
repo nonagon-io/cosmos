@@ -12,15 +12,17 @@ import {
   Plane,
   Points,
   PointsMaterial,
+  Quaternion,
   ShaderMaterial,
   Vector2,
   Vector3,
 } from 'three';
 import type { Vec } from '../astro/kepler';
 import { ARMS, galactic, LY_PER_KPC } from './galaxy';
-import { LOGDEPTH_FRAG, LOGDEPTH_FRAG_PARS, LOGDEPTH_VERT, LOGDEPTH_VERT_PARS } from './glsl';
+import { EXTINCTION, LOGDEPTH_FRAG, LOGDEPTH_FRAG_PARS, LOGDEPTH_VERT, LOGDEPTH_VERT_PARS } from './glsl';
 import { cutAcross, type Hole, HoleDisk, skyAxes } from './hole';
 import { rng } from './particles';
+import { GALACTIC_POLE } from './sgra';
 import { haze } from './textures';
 
 const AU_PER_LY = 63241;
@@ -822,6 +824,7 @@ uniform float boost;
 uniform float pr;
 uniform float gain;
 varying vec3 vColor;
+${EXTINCTION}
 void main() {
   // past about one a pixel toward the middle, keep only a share there, brighter
   float rpx = length(position) * ppa;
@@ -834,6 +837,10 @@ void main() {
   // from further than aFull they crowd together on screen as 1/d^2, so each is dimmed as much
   float f = aFull / dist;
   vec3 c = aColor * min(1.0, f * f) * boost * gain / keep;
+  if (dust > 0.0) {
+    // ours, seen from inside: dimmed and reddened by the dust between, as the bulge's stars are (sgra.ts)
+    c *= pow(vec3(10.0), -0.4 * extinction(position / 206265.0) * vec3(0.75, 1.0, 1.3));
+  }
   // a point brighter than white would be cut to white and its light lost, which left a galaxy's crowded middle
   // dark from afar: it spreads over more pixels instead
   float over = clamp(max(c.r, max(c.g, c.b)), 1.0, 4.0);
@@ -951,6 +958,7 @@ export class Quasar implements Hole {
   private readonly wind: Points | null = null;
   /** The galaxy's stars and dust, which turn together about `spinAxis` at `spinRate` radians a million years. */
   private readonly spin = new Group();
+  private readonly spinBack = new Quaternion();
   private readonly spinAxis = new Vector3();
   private spinRate = 0;
   /** Where it is, an array the World moves along the timeline. */
@@ -1737,6 +1745,9 @@ export class Quasar implements Hole {
           boost: { value: 1 },
           pr: { value: 1 },
           gain: { value: 1 },
+          cam: { value: new Vector3() },
+          gpole: { value: new Vector3(0, 0, 1) },
+          dust: { value: 0 },
         },
         transparent: true,
         depthWrite: false,
@@ -2060,7 +2071,9 @@ export class Quasar implements Hole {
       // drawn only so many as the galaxy has room for on screen: all of them piled onto a few pixels stall the GPU
       // across the whole of it, disk and all, or a galaxy with a small bulge and a big disk got a few stars
       const across = 2 * this.reach * pxPerAu * pr;
-      const k = Math.max(1, Math.min(this.starCount, Math.ceil(across * across * 0.3)));
+      // ours works out the dust before each of its stars: half of them, each the brighter, can't be told from all
+      const share = this.m.home ? 0.5 : 1;
+      const k = Math.max(1, Math.ceil(Math.min(this.starCount, across * across * 0.3) * share));
       for (const s of this.starParts) {
         s.points.geometry.setDrawRange(0, Math.ceil((s.count * k) / this.starCount));
       }
@@ -2071,6 +2084,16 @@ export class Quasar implements Hole {
       u.pr.value = pr;
       u.boost.value = (this.starCount / k) * STAR_GAIN;
       u.gain.value = fade;
+      if (this.m.home) {
+        // the camera among the stars, which turn with the spin about the Galaxy's pole, in pc from the hole
+        u.cam.value
+          .set(...toCam)
+          .applyQuaternion(this.spinBack.copy(this.spin.quaternion).invert())
+          .divideScalar(206265);
+        u.gpole.value.set(...GALACTIC_POLE).applyQuaternion(this.spinBack);
+        // as the bulge's (sgra.ts)
+        u.dust.value = 0.0015;
+      }
     }
     for (const pts of this.split) {
       if (pts.material === this.stars?.material) {
