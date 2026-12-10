@@ -70,6 +70,12 @@ void main() {
   // the stars drawn one for one round the camera hand over to the sample of the whole further out
   float s = smoothstep(0.55, 1.0, length(position - eye) / reach);
   vAlpha *= mix(1.0, mix(1.0 - s, s, far), handoff);
+  // too faint to see from here: not drawn at all (the fragment shader would drop it anyway)
+  if (vAlpha < 0.004) {
+    gl_PointSize = 0.0;
+    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+    return;
+  }
   vColor = aColor;
   gl_Position = projectionMatrix * mv;
   ${LOGDEPTH_VERT}

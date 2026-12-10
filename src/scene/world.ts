@@ -1601,6 +1601,8 @@ export class World {
     // the sky sphere only holds stars with no distance, nearly all far off: they stay put until the camera is
     // some hundreds of light years from the Sun, wherever it is looking
     this.skyMat.uniforms.opacity.value = onVoid ? 0 : 1 - Stars3D.away(sunDist);
+    // gone, it is not worth drawing
+    this.sky.visible = this.skyMat.uniforms.opacity.value > 0;
     const galaxy = Galaxy.presence(sunDist);
     // set before the Galaxy, which scales and fades the glows of satellite galaxies on top
     for (const o of this.deepSky) {
