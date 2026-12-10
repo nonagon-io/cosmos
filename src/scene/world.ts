@@ -1579,6 +1579,7 @@ export class World {
     const closeIn = 1 - MathUtils.smoothstep(Math.log10(camDist), 0, Math.log10(BACKDROP_LY * AU_PER_LY));
     Stars3D.backdrop = BACKDROP_LEAST ** (closeIn * MathUtils.clamp(Stars3D.exposure(sunDist), 0, 1));
     this.galaxy.backdrop = Stars3D.backdrop;
+    Stars3D.near = 3 * camDist;
     this.smallBodies.update(
       day,
       pr,

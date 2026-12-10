@@ -132,6 +132,8 @@ attribute float aAbs;
 uniform float scale;
 uniform float exposure;
 uniform float floor;
+uniform float backdrop;
+uniform float near;
 varying vec3 vColor;
 varying float vAlpha;
 varying float vSize;
@@ -146,6 +148,8 @@ void main() {
   gl_PointSize = vSize * scale;
   // the same look as the sky sphere, and the naked-eye limit there
   vAlpha = clamp(floor + flux * 3.0, floor, 1.0) * (1.0 - smoothstep(6.2, 7.0, mag));
+  // what the camera is zoomed in on, and round it, keeps its light; only the stars well behind it dim
+  vAlpha *= mix(1.0, backdrop, smoothstep(near, 2.0 * near, length(mv.xyz)));
   vColor = aColor;
   gl_Position = projectionMatrix * mv;
   ${LOGDEPTH_VERT}
@@ -215,6 +219,8 @@ export class Stars3D {
         opacity: { value: 1 },
         exposure: { value: 0 },
         floor: { value: 0.25 },
+        backdrop: { value: 1 },
+        near: { value: 0 },
       },
       transparent: true,
       depthWrite: false,
@@ -288,10 +294,14 @@ export class Stars3D {
    * something out there so that it shows; every star stays, only fainter.
    */
   static backdrop = 1;
+  /** AU from the camera within which the catalogue's stars keep their light: about what it is zoomed in on. */
+  static near = 0;
 
   update(pixelRatio: number, sunDist: number, opacity = 1) {
     this.mat.uniforms.scale.value = pixelRatio;
-    this.mat.uniforms.opacity.value = opacity * Stars3D.backdrop;
+    this.mat.uniforms.opacity.value = opacity;
+    this.mat.uniforms.backdrop.value = Stars3D.backdrop;
+    this.mat.uniforms.near.value = Stars3D.near;
     this.mat.uniforms.exposure.value = Stars3D.exposure(sunDist);
     // tens of thousands of faint stars piled up read as a white wall; keep the faint ones quieter out there
     this.mat.uniforms.floor.value = 0.25 * (1 - 0.65 * Stars3D.away(sunDist));
