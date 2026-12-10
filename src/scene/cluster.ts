@@ -486,6 +486,8 @@ export class Cluster {
     const base = Stars3D.exposure(sunDist);
     f.exposure.value = MathUtils.lerp(Math.min(base, EXPOSURE), base, localShown);
     f.handoff.value = localShown;
+    // the field is the Milky Way's, not the cluster's
+    f.opacity.value = k * Stars3D.backdrop;
     f.cap.value = MathUtils.clamp((((FIELD_PC * AU_PER_PC) / Math.max(d, 1)) * 900) / 40, 1, 7);
   }
 }

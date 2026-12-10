@@ -18,6 +18,7 @@ import { orient, solveKepler, type Vec } from '../astro/kepler';
 import { LOGDEPTH_FRAG, LOGDEPTH_FRAG_PARS, LOGDEPTH_VERT, LOGDEPTH_VERT_PARS } from './glsl';
 import { cutAcross, type Hole, HoleDisk, skyAxes } from './hole';
 import { rng } from './particles';
+import { Stars3D } from './stars';
 import { dot } from './textures';
 
 // Orbits of the S-stars as astronomers see them on the sky: a (arcsec), e, i, Ω, ω (degrees), time of
@@ -490,7 +491,8 @@ export class SgrA implements Hole {
     const k = Math.max(1, Math.min(this.clusterCount, Math.ceil(across * across * 0.3)));
     this.cluster.geometry.setDrawRange(0, k);
     // among the S-stars the rest step back to an eighth, so the orbits stand out
-    cu.boost.value = (this.clusterCount / k) * (1 - 0.875 * near);
+    // and close in on something out among them, dimmed as the rest of the Milky Way is (stars.ts)
+    cu.boost.value = (this.clusterCount / k) * (1 - 0.875 * near) * Stars3D.backdrop;
     cu.ppa.value = pxPerAu * pr;
   }
 

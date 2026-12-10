@@ -267,7 +267,7 @@ export class LocalStars {
     }
     const u = this.mat.uniforms;
     u.scale.value = pixelRatio;
-    u.opacity.value = k;
+    u.opacity.value = k * Stars3D.backdrop;
     u.exposure.value = Stars3D.exposure(sunDist);
     u.floor.value = 0.25 * (1 - 0.65 * Stars3D.presence(camDist));
     const g = this.group.position;

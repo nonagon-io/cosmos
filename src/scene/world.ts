@@ -147,6 +147,10 @@ const NONE = new Map<number, Vec>();
 const COSMIC_OUT = 1e9;
 // light years from the Sun beyond which the dwarf galaxies get names
 const LOCAL_GROUP_LABELS = 500000;
+// zoom, in light years, from which the Milky Way behind starts to dim, and the least of its light it keeps,
+// reached at 1 AU
+const BACKDROP_LY = 400;
+const BACKDROP_LEAST = 0.05;
 // zoom, in light years, out to which the galaxy points need no extra exposure
 const WEB_EXPOSE_LY = 2e9;
 // device pixels the black hole's disk starts out allowed to trace, and the size past which frame times adjust
@@ -1570,6 +1574,11 @@ export class World {
     this.placeL2();
 
     const sunDist = Math.max(1e-9, Math.hypot(cx, cy, cz));
+    // Zoomed in on something out there, the Milky Way behind dims so it shows, as an exposure made for it
+    // would: evenly in magnitudes, so the eye sees it go steadily; not round the Sun, where the sky is as we see it
+    const closeIn = 1 - MathUtils.smoothstep(Math.log10(camDist), 0, Math.log10(BACKDROP_LY * AU_PER_LY));
+    Stars3D.backdrop = BACKDROP_LEAST ** (closeIn * MathUtils.clamp(Stars3D.exposure(sunDist), 0, 1));
+    this.galaxy.backdrop = Stars3D.backdrop;
     this.smallBodies.update(
       day,
       pr,

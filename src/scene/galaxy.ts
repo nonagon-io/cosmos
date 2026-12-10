@@ -331,6 +331,8 @@ export class Galaxy {
   grow = 1;
   /** How bright the disk is drawn, below 1 to step back behind something in front of it. */
   dim = 1;
+  /** As Stars3D.backdrop, set by world.ts. */
+  backdrop = 1;
   /** How far the model of it star by star (quasar.ts) has taken over, 0 to 1. */
   handOver = 0;
   /** How far each Cloud has gone into the Galaxy, on the Local Group's future, by region id. */
@@ -641,7 +643,7 @@ export class Galaxy {
     const minPx = Math.max(3, GALAXY_MIN_PX * minSizeAt(sunDist, 2e7, 1.5e8));
     this.grow = trueSize ? 1 : Math.max(1, minPx / px);
     const kept = 1 - (this.byStars.get('milky-way') ?? 0);
-    this.seen = band * this.dim * kept;
+    this.seen = band * this.dim * this.backdrop * kept;
     this.placeFrame();
     for (const [c, o] of [
       [this.stars, band * kept],
@@ -649,7 +651,10 @@ export class Galaxy {
     ] as const) {
       c.mat.uniforms.scale.value = scale;
       c.mat.uniforms.grow.value = this.grow;
-      c.show(o * this.dim * (1 - this.handOver) * exposureFor(px * this.grow), px * this.grow);
+      c.show(
+        o * this.dim * this.backdrop * (1 - this.handOver) * exposureFor(px * this.grow),
+        px * this.grow,
+      );
     }
 
     for (const d of this.dwarfs) {
