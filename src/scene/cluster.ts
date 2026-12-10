@@ -196,6 +196,9 @@ export class Cluster {
   private readonly kinds: Kind[];
   private cell = '';
   shown = 0;
+  /** 0..1, set from outside: the share of the cluster's own stars drawn. */
+  thin = 1;
+  private nBright = 0;
 
   constructor(
     parent: Group,
@@ -296,11 +299,15 @@ export class Cluster {
       abs.push(isBright ? m : m - boost);
       glow.push(isBright ? 0 : 1);
     }
+    // the glow first, then the stars, so that a share of the stars can be drawn (thin)
+    const turn = (a: number[], k: number) =>
+      new Float32Array([...a.slice(k * nBright), ...a.slice(0, k * nBright)]);
     const g = new BufferGeometry();
-    g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
-    g.setAttribute('aColor', new BufferAttribute(new Float32Array(col), 3));
-    g.setAttribute('aAbs', new BufferAttribute(new Float32Array(abs), 1));
-    g.setAttribute('aGlow', new BufferAttribute(new Float32Array(glow), 1));
+    g.setAttribute('position', new BufferAttribute(turn(pos, 3), 3));
+    g.setAttribute('aColor', new BufferAttribute(turn(col, 3), 3));
+    g.setAttribute('aAbs', new BufferAttribute(turn(abs, 1), 1));
+    g.setAttribute('aGlow', new BufferAttribute(turn(glow, 1), 1));
+    this.nBright = nBright;
     this.far = new Points(g, this.mats[1]);
     this.far.frustumCulled = false;
     this.far.position.set(...centre);
@@ -453,6 +460,7 @@ export class Cluster {
       this.field.visible = this.far.visible;
     }
     this.local.visible = this.far.visible && d < this.rt + REACH_AU;
+    this.far.geometry.setDrawRange(0, SAMPLE + Math.ceil(this.nBright * this.thin));
     if (!this.far.visible) {
       return;
     }
