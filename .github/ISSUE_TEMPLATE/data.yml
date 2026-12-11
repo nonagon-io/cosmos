@@ -1,0 +1,31 @@
+name: Wrong or missing data
+description: A number, date, position or text that's wrong, or an object or event that should be there
+labels: [data]
+body:
+  - type: input
+    id: what
+    attributes:
+      label: Object or event
+      description: Its link, or its name if it isn't in the app yet
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: What should change
+      description: What it says now and what it should say, or what to add.
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources
+      description: Papers, agency pages or catalogues that back it up.
+    validations:
+      required: true
+  - type: checkboxes
+    id: pr
+    attributes:
+      label: Pull request
+      options:
+        - label: I'd like to make the change myself

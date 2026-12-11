@@ -109,7 +109,7 @@ Every body, region and event has its own page at `/<id>/` (Thai) and `/en/<id>/`
 
 ## License
 
-The code is MIT, © 2026 Nonagon Co., Ltd. (see `LICENSE`). It's a demo we keep ourselves, so we don't take pull requests, but you're welcome to fork it.
+The code is MIT, © 2026 Nonagon Co., Ltd. (see `LICENSE`). Fixes and additions are welcome, the data especially; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 The data, maps, models and photos are not ours and keep their own licenses, credited above, on the page and on each card. The star files in `public/data` are converted from HYG and stay under CC BY-SA 4.0. Planet maps from Solar System Scope and the photos from ESA/Hubble, ESA/Webb, ESO and NOIRLab are CC BY 4.0; NASA's are public domain. The Veil, Eskimo and Pacman photos are from Wikimedia Commons, CC0 and CC BY-SA 4.0 as their cards say.
 

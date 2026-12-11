@@ -1,0 +1,21 @@
+name: Bug
+description: Something looks wrong, breaks or runs slowly
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you saw and what you expected. A screenshot helps.
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link
+      description: The page where it happens, e.g. https://cosmos.nonagon.info/en/jupiter/
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: Chrome 131 on a MacBook Air M2

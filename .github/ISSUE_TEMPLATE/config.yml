@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Questions and ideas
+    url: https://github.com/nonagon-io/cosmos/discussions
+    about: Ask about the app or the science, or float an idea before it's an issue
