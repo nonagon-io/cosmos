@@ -88,7 +88,7 @@ float noise(vec3 x) {
 float clouds(vec3 x) {
   float v = 0.0;
   float a = 0.5;
-  for (int k = 0; k < 4; k++) {
+  for (int k = 0; k < 3; k++) {
     v += a * noise(x);
     x = x * 2.03 + 17.1;
     a *= 0.5;
@@ -100,6 +100,15 @@ float clouds(vec3 x) {
 // along the Galactic plane, thinning as exp(-|z|/H), cut off at the disk's edge and broken into clouds
 const float H = 100.0;
 const float EDGE = 15000.0;
+const float STEP = 600.0;
+const float REACH = 5000.0;
+// the integral of exp(-|z|/H) along a straight stretch of path, z running from z0 to z1
+float layer(float z0, float z1, float len) {
+  float dz = z1 - z0;
+  return abs(dz) < 0.01 * H
+    ? len * exp(-abs(z0 + z1) * 0.5 / H)
+    : len * (sign(z1) * (1.0 - exp(-abs(z1) / H)) - sign(z0) * (1.0 - exp(-abs(z0) / H))) * H / dz;
+}
 float extinction(vec3 s) {
   vec3 d = s - cam;
   float len = length(d);
@@ -114,13 +123,22 @@ float extinction(vec3 s) {
   vec3 a = cam + u * t0;
   float z0 = dot(a, gpole);
   float z1 = dot(s, gpole);
-  float dz = z1 - z0;
-  // z runs straight along the path, so the integral of exp(-|z|/H) has a closed form
-  float path = abs(dz) < 0.01 * H
-    ? len * exp(-abs(z0 + z1) * 0.5 / H)
-    : len * (sign(z1) * (1.0 - exp(-abs(z1) / H)) - sign(z0) * (1.0 - exp(-abs(z0) / H))) * H / dz;
-  // clouds at about 1 and 3 kpc along the line of sight, where most of the dust toward the centre is
-  float lumps = 0.5 * (clouds((a + u * min(len, 1000.0)) / 90.0) + clouds((a + u * min(len, 3000.0)) / 150.0));
-  return dust * path * (0.3 + 2.2 * smoothstep(0.3, 0.7, lumps));
+  float slope = (z1 - z0) / len;
+  float reach = min(len, REACH);
+  // The clouds stay put as the camera moves: they're sampled on planes across the ray at fixed places in
+  // space, each standing for the stretch of path around it. Past REACH the dust is left smooth
+  float o = dot(a, u);
+  float first = ceil(o / STEP) * STEP - o - STEP;
+  float sum = 0.0;
+  for (int i = 0; i < 10; i++) {
+    float t = first + float(i) * STEP;
+    float lo = max(0.0, t - 0.5 * STEP);
+    float hi = min(reach, t + 0.5 * STEP);
+    if (hi <= lo) continue;
+    float f = smoothstep(0.48, 0.62, clouds((a + u * t) / 200.0)) * smoothstep(0.0, 400.0, t);
+    sum += layer(z0 + slope * lo, z0 + slope * hi, hi - lo) * (0.15 + 3.5 * f);
+  }
+  sum += layer(z0 + slope * reach, z1, len - reach) * 1.0;
+  return dust * sum;
 }
 `;
