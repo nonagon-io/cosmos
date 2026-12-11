@@ -2,6 +2,8 @@
 
 Thanks for helping. The most useful things are fixes and additions to the data: a number that's wrong, a missing star cluster or galaxy, an event worth a place on the timeline, a better translation. Bug reports are welcome too.
 
+Everyone taking part is expected to follow the [code of conduct](CODE_OF_CONDUCT.md). Report anything that breaks it to conduct@nonagon.info.
+
 For a change to the code, open an issue first and say what you have in mind. The rendering is tuned by hand for both looks and frame rate, so a change that looks small can slow the Galaxy views down. It's easier to agree on the approach before you put work in.
 
 ## Setting up
