@@ -18,7 +18,10 @@ const color = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'สีต้องเป็
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'วันที่ต้องเป็นรูปแบบ "YYYY-MM-DD"');
 
 // where what a card says comes from: papers, catalogues, mission pages
-const sources = z.array(z.object({ title: z.string(), url: z.string().url() })).optional();
+const sources = z
+  .array(z.object({ title: z.string(), url: z.string().url() }))
+  .refine((l) => new Set(l.map((x) => x.url)).size === l.length, 'แหล่งที่มาซ้ำกัน')
+  .optional();
 // the Wikidata item the object is, for search engines
 const wikidata = z
   .string()

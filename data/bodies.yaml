@@ -248,7 +248,6 @@
   sources:
     - { title: "NASA Saturn fact sheet", url: "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html" }
     - { title: "NASA Science: Saturn facts", url: "https://science.nasa.gov/saturn/facts/" }
-    - { title: "NASA Science: Saturn facts", url: "https://science.nasa.gov/saturn/facts/" }
 
 - id: mimas
   wikidata: Q15034
@@ -279,7 +278,6 @@
   color: '#f2f4f6'
   desc: พ่นไอน้ำและน้ำแข็งออกมาจากรอยแยกที่ขั้วใต้ จากมหาสมุทรใต้ผิว และเป็นต้นทางของวงแหวน E
   sources:
-    - { title: "NASA Science: Enceladus", url: "https://science.nasa.gov/saturn/moons/enceladus/" }
     - { title: "NASA Science: Enceladus", url: "https://science.nasa.gov/saturn/moons/enceladus/" }
     - { title: "JPL SSD planetary satellite physical parameters", url: "https://ssd.jpl.nasa.gov/sats/phys_par/" }
 
@@ -376,7 +374,6 @@
   color: '#a3988a'
   desc: ซีกหนึ่งดำเหมือนถ่าน อีกซีกขาวเหมือนหิมะ และมีสันเขาตามแนวเส้นศูนย์สูตร
   sources:
-    - { title: "NASA Science: Iapetus", url: "https://science.nasa.gov/saturn/moons/iapetus/" }
     - { title: "NASA Science: Iapetus", url: "https://science.nasa.gov/saturn/moons/iapetus/" }
     - { title: "JPL SSD planetary satellite physical parameters", url: "https://ssd.jpl.nasa.gov/sats/phys_par/" }
 
@@ -514,7 +511,6 @@
     - { title: "NASA Neptune fact sheet", url: "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html" }
     - { title: "NASA Science: Neptune facts", url: "https://science.nasa.gov/neptune/neptune-facts/" }
     - { title: "NASA Science: Neptune moons", url: "https://science.nasa.gov/neptune/moons/" }
-    - { title: "NASA Science: Neptune facts", url: "https://science.nasa.gov/neptune/neptune-facts/" }
 
 - id: triton
   wikidata: Q3359
@@ -691,7 +687,6 @@
   color: '#e9e6e1'
   desc: มวลมากกว่าพลูโตเล็กน้อย การค้นพบในปี 2005 ทำให้ IAU ต้องนิยามคำว่าดาวเคราะห์ใหม่
   sources:
-    - { title: "NASA Science: Eris", url: "https://science.nasa.gov/dwarf-planets/eris/" }
     - { title: "NASA Science: Eris", url: "https://science.nasa.gov/dwarf-planets/eris/" }
     - { title: "Solar System Scope textures", url: "https://www.solarsystemscope.com/textures/" }
     - { title: "Szakáts et al. 2023 (Eris rotation)", url: "https://arxiv.org/abs/2211.07987" }
@@ -874,7 +869,6 @@
   desc: คาบสั้นที่สุดในบรรดาดาวหางที่เห็นได้ คือ 3.3 ปี และเป็นต้นทางของฝนดาวตกทอริดส์
   sources:
     - { title: "NASA Science: 2P/Encke", url: "https://science.nasa.gov/solar-system/comets/2p-encke/" }
-    - { title: "NASA Science: 2P/Encke", url: "https://science.nasa.gov/solar-system/comets/2p-encke/" }
     - { title: "JPL Small-Body Database: 2P/Encke", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=2P" }
 
 - id: churyumov-gerasimenko
@@ -904,7 +898,6 @@
   color: '#bfe4ff'
   desc: ดาวหางใหญ่ปี 1997 เห็นได้ด้วยตาเปล่านานถึง 18 เดือน วงโคจรราว 2,500 ปี
   sources:
-    - { title: "NASA Science: Hale-Bopp", url: "https://science.nasa.gov/solar-system/comets/c-1995-o1-hale-bopp/" }
     - { title: "NASA Science: Hale-Bopp", url: "https://science.nasa.gov/solar-system/comets/c-1995-o1-hale-bopp/" }
     - { title: "JPL Small-Body Database: C/1995 O1 (Hale-Bopp)", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=C/1995%20O1" }
 
@@ -1031,7 +1024,6 @@
     แต่ทุกภาพเห็นแค่ฝ้า ส่วนแกนกลางเล็กเกินกว่าจะแยกเห็นได้
   sources:
     - { title: "NASA Science: 3I/ATLAS", url: "https://science.nasa.gov/solar-system/comets/3i-atlas/" }
-    - { title: "NASA Science: 3I/ATLAS", url: "https://science.nasa.gov/solar-system/comets/3i-atlas/" }
     - { title: "JPL Small-Body Database: 3I/ATLAS", url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=3I" }
     - { title: "Jewitt et al. 2025 (Hubble observations of 3I/ATLAS)", url: "https://arxiv.org/abs/2508.02934" }
 
@@ -1047,7 +1039,6 @@
   color: '#9ef0c0'
   desc: ยานลำแรกที่ข้ามแถบดาวเคราะห์น้อยและบินผ่านดาวพฤหัสบดี (1973) ติดแผ่นโลหะสลักข้อความถึงผู้ที่อาจพบ ติดต่อได้ครั้งสุดท้ายปี 2003
   sources:
-    - { title: "NASA Science: Pioneer 10", url: "https://science.nasa.gov/mission/pioneer-10/" }
     - { title: "NASA Science: Pioneer 10", url: "https://science.nasa.gov/mission/pioneer-10/" }
     - { title: "NASA 3D Resources (model source)", url: "https://github.com/nasa/NASA-3D-Resources" }
 

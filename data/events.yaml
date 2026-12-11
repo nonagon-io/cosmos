@@ -25,7 +25,6 @@
   importance: 2
   sources:
     - { title: "Science History Institute: The comet panic of 1910 revisited", url: https://www.sciencehistory.org/stories/magazine/the-comet-panic-of-1910-revisited/ }
-    - { title: "Science History Institute: The comet panic of 1910 revisited", url: https://www.sciencehistory.org/stories/magazine/the-comet-panic-of-1910-revisited/ }
 
 - id: pluto-found
   date: '1930-02-18'
@@ -78,7 +77,6 @@
   distance: 0.04
   importance: 2
   sources:
-    - { title: "NASA Science: Pioneer 10", url: https://science.nasa.gov/mission/pioneer-10/ }
     - { title: "NASA Science: Pioneer 10", url: https://science.nasa.gov/mission/pioneer-10/ }
 
 - id: cygnus-x-1-black-hole
@@ -177,7 +175,6 @@
   importance: 3
   sources:
     - { title: "NASA Science: Voyager 2", url: https://science.nasa.gov/mission/voyager/voyager-2/ }
-    - { title: "NASA Science: Voyager 2", url: https://science.nasa.gov/mission/voyager/voyager-2/ }
 
 - id: halley-1986
   date: '1986-02-09'
@@ -188,7 +185,6 @@
   importance: 2
   sources:
     - { title: "NASA Science: Comet 1P/Halley", url: https://science.nasa.gov/solar-system/comets/1p-halley/ }
-    - { title: "ESA: Giotto overview", url: https://www.esa.int/missions/about-us/directorates/science/giotto-overview }
     - { title: "ESA: Giotto overview", url: https://www.esa.int/missions/about-us/directorates/science/giotto-overview }
 
 - id: voyager-2-neptune
@@ -212,7 +208,6 @@
   distance: 45
   importance: 3
   sources:
-    - { title: "NASA Science: 10 things about the Pale Blue Dot", url: https://science.nasa.gov/earth/10-things-you-might-not-know-about-voyagers-famous-pale-blue-dot-photo/ }
     - { title: "NASA Science: 10 things about the Pale Blue Dot", url: https://science.nasa.gov/earth/10-things-you-might-not-know-about-voyagers-famous-pale-blue-dot-photo/ }
 
 - id: sl9
@@ -276,7 +271,6 @@
   distance: 0.5
   importance: 2
   sources:
-    - { title: "IAU: Result of the 2006 General Assembly resolution votes", url: https://www.iau.org/IAU/Iau/News/PR2006/iau-2006-general-assembly-resolution-votes.aspx }
     - { title: "IAU: Result of the 2006 General Assembly resolution votes", url: https://www.iau.org/IAU/Iau/News/PR2006/iau-2006-general-assembly-resolution-votes.aspx }
 
 - id: voyager-1-heliopause
@@ -349,7 +343,6 @@
   importance: 2
   sources:
     - { title: "NASA: Small asteroid or comet visits from beyond the solar system", url: https://www.nasa.gov/solar-system/small-asteroid-or-comet-visits-from-beyond-the-solar-system/ }
-    - { title: "NASA: Small asteroid or comet visits from beyond the solar system", url: https://www.nasa.gov/solar-system/small-asteroid-or-comet-visits-from-beyond-the-solar-system/ }
 
 - id: voyager-2-heliopause
   date: '2018-11-05'
@@ -390,7 +383,6 @@
   distance: 12
   importance: 1
   sources:
-    - { title: "NASA: The great conjunction of Jupiter and Saturn", url: https://www.nasa.gov/solar-system/the-great-conjunction-of-jupiter-and-saturn/ }
     - { title: "NASA: The great conjunction of Jupiter and Saturn", url: https://www.nasa.gov/solar-system/the-great-conjunction-of-jupiter-and-saturn/ }
 
 - id: jwst-launch
