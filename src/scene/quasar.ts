@@ -23,7 +23,7 @@ import { EXTINCTION, LOGDEPTH_FRAG, LOGDEPTH_FRAG_PARS, LOGDEPTH_VERT, LOGDEPTH_
 import { cutAcross, type Hole, HoleDisk, skyAxes } from './hole';
 import { rng } from './particles';
 import { GALACTIC_POLE } from './sgra';
-import { haze } from './textures';
+import { cloudTexture, haze } from './textures';
 
 const AU_PER_LY = 63241;
 
@@ -1748,6 +1748,7 @@ export class Quasar implements Hole {
           cam: { value: new Vector3() },
           gpole: { value: new Vector3(0, 0, 1) },
           dust: { value: 0 },
+          cloudTex: { value: cloudTexture() },
         },
         transparent: true,
         depthWrite: false,

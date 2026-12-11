@@ -19,7 +19,7 @@ import { EXTINCTION, LOGDEPTH_FRAG, LOGDEPTH_FRAG_PARS, LOGDEPTH_VERT, LOGDEPTH_
 import { cutAcross, type Hole, HoleDisk, skyAxes } from './hole';
 import { rng } from './particles';
 import { Stars3D } from './stars';
-import { dot } from './textures';
+import { cloudTexture, dot } from './textures';
 
 // Orbits of the S-stars as astronomers see them on the sky: a (arcsec), e, i, Ω, ω (degrees), time of
 // pericentre and period (years). Gillessen et al. 2017, S2 from GRAVITY 2019, S4711 and S4714 from Peißker
@@ -366,6 +366,7 @@ export class SgrA implements Hole {
           gpole: { value: new Vector3(...pole) },
           // magnitudes per parsec in the plane
           dust: { value: 0.0015 },
+          cloudTex: { value: cloudTexture() },
         },
         transparent: true,
         depthWrite: false,

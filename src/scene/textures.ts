@@ -1,4 +1,15 @@
-import { CanvasTexture, Color, SRGBColorSpace, type Texture, TextureLoader } from 'three';
+import {
+  CanvasTexture,
+  Color,
+  Data3DTexture,
+  LinearFilter,
+  RedFormat,
+  RepeatWrapping,
+  SRGBColorSpace,
+  type Texture,
+  TextureLoader,
+} from 'three';
+import { rng } from './particles';
 
 const BASE = import.meta.env.BASE_URL;
 const loader = new TextureLoader();
@@ -145,4 +156,64 @@ export function glow() {
     glowTexture.colorSpace = SRGBColorSpace;
   }
   return glowTexture;
+}
+
+let cloudCache: Data3DTexture | undefined;
+
+/**
+ * Fractal value noise in a 128-texel cube that tiles, three octaves with lattices 4, 2 and 1 texels apart,
+ * weighted 0.5, 0.25, 0.125 and scaled to fill 0..1. Sampled in shaders in place of computing the noise there.
+ */
+export function cloudTexture() {
+  if (cloudCache) {
+    return cloudCache;
+  }
+  const N = 128;
+  const rand = rng(91);
+  const data = new Uint8Array(N * N * N);
+  const sum = new Float32Array(N * N * N);
+  const smooth = (f: number) => f * f * (3 - 2 * f);
+  for (const [cell, w] of [
+    [4, 0.5],
+    [2, 0.25],
+    [1, 0.125],
+  ]) {
+    const M = N / cell;
+    const lattice = new Float32Array(M * M * M).map(() => rand());
+    const at = (i: number, j: number, k: number) => lattice[((k % M) * M + (j % M)) * M + (i % M)];
+    for (let z = 0; z < N; z++) {
+      const k = Math.floor(z / cell);
+      const fz = smooth((z % cell) / cell);
+      for (let y = 0; y < N; y++) {
+        const j = Math.floor(y / cell);
+        const fy = smooth((y % cell) / cell);
+        for (let x = 0; x < N; x++) {
+          const i = Math.floor(x / cell);
+          const fx = smooth((x % cell) / cell);
+          const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+          const v = lerp(
+            lerp(lerp(at(i, j, k), at(i + 1, j, k), fx), lerp(at(i, j + 1, k), at(i + 1, j + 1, k), fx), fy),
+            lerp(
+              lerp(at(i, j, k + 1), at(i + 1, j, k + 1), fx),
+              lerp(at(i, j + 1, k + 1), at(i + 1, j + 1, k + 1), fx),
+              fy,
+            ),
+            fz,
+          );
+          sum[(z * N + y) * N + x] += w * v;
+        }
+      }
+    }
+  }
+  for (let n = 0; n < sum.length; n++) {
+    data[n] = Math.round((sum[n] / 0.875) * 255);
+  }
+  const t = new Data3DTexture(data, N, N, N);
+  t.format = RedFormat;
+  t.wrapS = t.wrapT = t.wrapR = RepeatWrapping;
+  t.minFilter = t.magFilter = LinearFilter;
+  t.unpackAlignment = 1;
+  t.needsUpdate = true;
+  cloudCache = t;
+  return t;
 }

@@ -71,29 +71,12 @@ export const EXTINCTION = /* glsl */ `
 uniform vec3 cam;
 uniform vec3 gpole;
 uniform float dust;
+uniform highp sampler3D cloudTex;
+const float CLOUD_TILE = 6400.0;
 
-float hash(vec3 p) {
-  p = fract(p * 0.3183099 + 0.1) * 17.0;
-  return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
-}
-float noise(vec3 x) {
-  vec3 i = floor(x);
-  vec3 f = fract(x);
-  f = f * f * (3.0 - 2.0 * f);
-  return mix(
-    mix(mix(hash(i), hash(i + vec3(1, 0, 0)), f.x), mix(hash(i + vec3(0, 1, 0)), hash(i + vec3(1, 1, 0)), f.x), f.y),
-    mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x), mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y),
-    f.z);
-}
+// fractal noise from 0 to 0.875, read from a 3D texture that repeats every CLOUD_TILE pc
 float clouds(vec3 x) {
-  float v = 0.0;
-  float a = 0.5;
-  for (int k = 0; k < 3; k++) {
-    v += a * noise(x);
-    x = x * 2.03 + 17.1;
-    a *= 0.5;
-  }
-  return v;
+  return 0.875 * texture(cloudTex, x / CLOUD_TILE).r;
 }
 
 // Visual extinction in magnitudes between the camera and a star, both in pc from Sgr A*. The dust is a layer
@@ -135,7 +118,7 @@ float extinction(vec3 s) {
     float lo = max(0.0, t - 0.5 * STEP);
     float hi = min(reach, t + 0.5 * STEP);
     if (hi <= lo) continue;
-    float f = smoothstep(0.48, 0.62, clouds((a + u * t) / 200.0)) * smoothstep(0.0, 400.0, t);
+    float f = smoothstep(0.45, 0.58, clouds(a + u * t)) * smoothstep(0.0, 400.0, t);
     sum += layer(z0 + slope * lo, z0 + slope * hi, hi - lo) * (0.15 + 3.5 * f);
   }
   sum += layer(z0 + slope * reach, z1, len - reach) * 1.0;
