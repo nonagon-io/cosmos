@@ -1,0 +1,33 @@
+# Galaxies and beyond
+
+## The Local Group
+
+Further out is the Local Group (`src/scene/localgroup.ts`). Andromeda and Triangulum are point models like the Milky Way, at their measured distances and tilted on our sky by their measured position angle and inclination, so a fly-to along our line of sight shows them as photographed; their arms are only sketched. The dwarf galaxies are soft blobs their measured half-light size, 170 confirmed ones within 3 Mpc from the Local Volume Database (Pace et al. 2024; `npm run fetch-data localGroup` pulls a pinned release). On the million-year timeline Andromeda and its satellites fall toward the Milky Way at the measured 109 km/s, and both spirals turn their patterns whole, at 70% of their measured orbital speeds since their pattern speeds are unknown. Far off, each galaxy draws only as many points as its size on screen needs, brightened to keep the total light, or a few hundred thousand points piled onto a few pixels would stall the GPU.
+
+## The Local Volume
+
+Past that, out to about 35 million light years, are the 754 other galaxies of the Updated Nearby Galaxy Catalog (Karachentsev et al. 2013), in `src/scene/localvolume.ts`. Each is one flat quad drawn as a sketch of its type (elliptical, spiral or irregular) at its measured distance, size and inclination. The catalogue has no position angles, so those come from the PGC (Paturel et al. 2003) matched by position, about 300 of them; the famous ones the PGC misses or gets wrong (M51, M101, M83, IC 342 and a few more) are set by hand from the papers that measured them, and the rest, mostly small dwarfs, get an arbitrary one. `npm run fetch-data localVolume` rebuilds the file.
+
+## Galaxy surveys
+
+Furthest out are the 55,000 galaxies with measured distances in Cosmicflows-4 (Tully et al. 2023), as points out to about 2.6 billion light years (`src/scene/cosmicflows.ts`, `npm run fetch-data cosmicflows`). One galaxy's distance is off by 20% or so, which would stretch every cluster into a streak pointing at us, so all members of a group sit at the group's error-weighted mean. The empty band across the sky is the zone of avoidance, where the Milky Way's own dust hides what lies behind it. A few big clusters are named.
+
+Cosmicflows-4 is patchy on the sky, so the 2MASS Redshift Survey (Huchra et al. 2012) fills it in: some 31,000 more galaxies, complete to K = 11.75 over almost the whole sky, out to about a billion light years (`npm run fetch-data redshifts`). They have only a redshift, so they sit at their velocity over H0 = 75, the scale Cosmicflows-4 is on, and at their group's mean velocity from Tully's (2015) group catalogue so clusters don't stretch into fingers pointing at us.
+
+The 6dF Galaxy Survey (Jones et al. 2009) fills in the southern sky that SDSS missed: its reliable redshifts, about 99,000 not already drawn, placed by redshift in the CMB frame and drawn with the 2MRS ones (`npm run fetch-data sixdf`). I found no group catalogue for it on VizieR, so its clusters keep their fingers of god.
+
+Beyond those are the 2.4 million galaxies of SDSS DR17 with good redshifts, out to z = 0.8, at their comoving distance on the same scale (`src/scene/survey.ts`, `npm run fetch-data sdss`, a few minutes against SkyServer). Below z = 0.2 they take the group-corrected distances of Tempel et al. (2017). The survey covered about a third of the sky, so this part of the map is two fans. The data is about 15 MB, so it is shuffled once and cut into files: the first 100,000 load after the page is up, the rest only once the camera is 100 million light years out, and none of the rest when the browser asks to save data. Any prefix of the shuffled order is an even sample, so the picture fills in evenly as files arrive and a slow machine just draws fewer. All the galaxy points add up unclamped in a half-float target and are toned onto the frame logarithmically, or the dense middle would burn out to white. The exposure goes up as the camera zooms in among them, where they spread out to a few per pixel.
+
+Past SDSS are DESI DR1's luminous red galaxies, star-forming galaxies and quasars from its large-scale structure catalogues, those beyond z = 0.6 only, a random 2.4 million of their 5.3 million, out to about 20 billion light years (`npm run fetch-data desi`, which streams about 600 MB of FITS). Same files and loading as SDSS; the rest of them start to download once the camera is a billion light years out.
+
+Quaia (Storey-Fisher et al. 2024) adds about 1.2 million quasars from Gaia and unWISE over the whole sky, so the deep map isn't only two fans (`npm run fetch-data quaia`). Its redshifts come from Gaia's low-resolution spectra and are rough; quasars DESI has are left out in favour of DESI's. Loaded the same way, from a billion light years out. SDSS, DESI and Quaia each have a toggle.
+
+## Expansion and the microwave background
+
+Out past 1.5 billion light years the timeline switches to billions of years and runs the expansion back to when the universe was about 400 million years old. The scale factor comes from flat ΛCDM with Planck's H0 = 67.7 and Ωm = 0.31; everything beyond the Local Group (the survey galaxies, the Boötes Void and the CMB sphere) is scaled by it about the Sun, and the galaxies fade below an age of about 3 billion years. Nothing is evolved: it is today's galaxies at earlier sizes.
+
+Around everything is the cosmic microwave background from Planck's 2018 SMICA map, on a sphere at the comoving distance of last scattering for the same cosmology, about 41 billion light years (`npm run fetch-data cmb`, which streams the 2 GB HEALPix map, averages it down to Nside 256 and resamples it to an ecliptic PNG). The texture loads only once the camera is out past 12 billion light years.
+
+## The Boötes Void
+
+The Boötes Void is a region (`void` type) at its published place and size (Kirshner et al. 1981). It does show in this data: a sphere about 100 million light years in radius at its centre holds about a fifth of the galaxies the same sphere does elsewhere at that distance. From far out the galaxies in front of and behind it fill it in, so it reads best from close. Zooming works as the observer growing or shrinking: every galaxy catalogue keeps a galaxy at full brightness out to three times the camera's distance from what it is on, and dims it with the square of the distance beyond (`SEEN` in `src/scene/cosmicflows.ts`). Framing the void shows the galaxies round it; zooming into its middle, where the nearest are about 20 million light years off, ends in a black sky. While the camera is on a void everything is drawn true to size, and nothing inside the Milky Way (the Solar System, nearby stars, nebulae, clusters, Sgr A*) is drawn or labelled.
